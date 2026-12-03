@@ -64,8 +64,12 @@ public:
      * @param outlineThickness Thickness of the outline, in pixels
      * @return The requested glyph
      */
-    const sf::Glyph&
-    getGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness = 0.f) const;
+    const sf::Glyph& getGlyph(
+        std::uint32_t codePoint,
+        unsigned int  characterSize,
+        bool          bold,
+        float         outlineThickness = 0.f
+    ) const;
 
     /**
      * @brief Returns whether or not the font contains the requested character

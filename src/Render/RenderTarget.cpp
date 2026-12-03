@@ -16,8 +16,13 @@ namespace bl
 {
 namespace rc
 {
-RenderTarget::SceneInstance::
-    SceneInstance(engine::Engine& e, Renderer& r, RenderTarget* owner, rg::AssetPool& pool, SceneRef s)
+RenderTarget::SceneInstance::SceneInstance(
+    engine::Engine& e,
+    Renderer&       r,
+    RenderTarget*   owner,
+    rg::AssetPool&  pool,
+    SceneRef        s
+)
 : scene(s)
 , overlay(nullptr)
 , graph(e, r, pool, owner, s.get())
@@ -229,8 +234,10 @@ void RenderTarget::setClearColor(const Color& color) {
 }
 
 glm::vec2 RenderTarget::transformToWorldSpace(const glm::vec2& sp) const {
-    const glm::vec2
-              ndc((sp.x - viewport.x) / viewport.width * 2.f - 1.f, (sp.y - viewport.y) / viewport.height * 2.f - 1.f);
+    const glm::vec2 ndc(
+        (sp.x - viewport.x) / viewport.width * 2.f - 1.f,
+        (sp.y - viewport.y) / viewport.height * 2.f - 1.f
+    );
     glm::mat4 tform(1.f);
     if (hasScene() && scenes.back().camera) {
         tform = scenes.back().camera->getProjectionMatrix(viewport) * scenes.back().camera->getViewMatrix();
@@ -246,8 +253,10 @@ glm::vec2 RenderTarget::getMousePosInWorldSpace() const {
 }
 
 glm::vec2 RenderTarget::transformToOverlaySpace(const glm::vec2& sp) const {
-    const glm::vec2
-        ndc((sp.x - viewport.x) / viewport.width * 2.f - 1.f, (sp.y - viewport.y) / viewport.height * 2.f - 1.f);
+    const glm::vec2 ndc(
+        (sp.x - viewport.x) / viewport.width * 2.f - 1.f,
+        (sp.y - viewport.y) / viewport.height * 2.f - 1.f
+    );
     cam::OverlayCamera& cam   = const_cast<cam::OverlayCamera&>(overlayCamera);
     glm::mat4           tform = cam.getProjectionMatrix(viewport) * cam.getViewMatrix();
     tform                     = glm::inverse(tform);

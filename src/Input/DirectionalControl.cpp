@@ -40,9 +40,10 @@ void DirectionalControl::saveToConfig(const std::string& prefix) const {
 }
 
 void DirectionalControl::loadFromConfig(const std::string& prefix) {
-    config.type = bl::engine::Configuration::getOrDefault<
-                      std::string>(typeKey(prefix), config.type == Type::Mouse ? MouseStr : StickStr)
-                       == MouseStr ?
+    config.type = bl::engine::Configuration::getOrDefault<std::string>(
+                      typeKey(prefix),
+                      config.type == Type::Mouse ? MouseStr : StickStr
+                  ) == MouseStr ?
                       Type::Mouse :
                       Type::Joystick;
     if (config.type == Type::Joystick) { config.joystick.loadFromConfig(stickKey(prefix)); }

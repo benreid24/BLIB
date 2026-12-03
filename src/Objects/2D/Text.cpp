@@ -46,8 +46,12 @@ void Text::create(
     addSection(content, fontSize, color, style);
 }
 
-txt::BasicText&
-Text::addSection(const sf::String& content, unsigned int fontSize, const rc::Color& color, std::uint32_t style) {
+txt::BasicText& Text::addSection(
+    const sf::String& content,
+    unsigned int      fontSize,
+    const rc::Color&  color,
+    std::uint32_t     style
+) {
     txt::BasicText& t = sections.emplace_back(*this);
     t.setString(content);
     t.setFillColor(color);
@@ -263,8 +267,10 @@ Text::CharSearchResult Text::findCharacterAtLocalPosition(const glm::vec2& posit
         for (std::uint32_t i = 0; i < sections[si].wordWrappedContent.getSize(); ++i) {
             const std::uint32_t curChar = sections[si].wordWrappedContent[i];
             const glm::vec2     advance = sections[si].advanceCharacterPos(font, nextPos, curChar, prevChar);
-            const sf::FloatRect
-                bounds({nextPos.x, nextPos.y}, {advance.x - nextPos.x, sections[si].computeLineSpacing(font)});
+            const sf::FloatRect bounds(
+                {nextPos.x, nextPos.y},
+                {advance.x - nextPos.x, sections[si].computeLineSpacing(font)}
+            );
 
             if (bounds.contains(localPos)) { return {si, i}; }
 

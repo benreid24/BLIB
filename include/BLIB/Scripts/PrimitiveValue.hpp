@@ -292,8 +292,10 @@ private:
 } // namespace script
 } // namespace bl
 
-inline constexpr bl::script::PrimitiveValue::Type
-operator|(bl::script::PrimitiveValue::Type l, bl::script::PrimitiveValue::Type r) {
+inline constexpr bl::script::PrimitiveValue::Type operator|(
+    bl::script::PrimitiveValue::Type l,
+    bl::script::PrimitiveValue::Type r
+) {
     return static_cast<bl::script::PrimitiveValue::Type>(static_cast<std::uint8_t>(l) | static_cast<std::uint8_t>(r));
 }
 

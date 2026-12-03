@@ -37,8 +37,11 @@ std::uint32_t addLine(
             rc::prim::Vertex(glm::vec3(-outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
         vertices[i + 4] =
             rc::prim::Vertex(glm::vec3(lineLength + outlineThickness, top - outlineThickness, 0.f), color, texCoords);
-        vertices[i + 5] = rc::prim::
-            Vertex(glm::vec3(lineLength + outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
+        vertices[i + 5] = rc::prim::Vertex(
+            glm::vec3(lineLength + outlineThickness, bottom + outlineThickness, 0.f),
+            color,
+            texCoords
+        );
     }
     return i + 6;
 }
@@ -64,10 +67,16 @@ std::uint32_t addGlyphQuad(
     const float v2 = static_cast<float>(glyph.textureRect.position.y + glyph.textureRect.size.y) + padding;
 
     if (vertices) {
-        vertices[i] = rc::prim::
-            Vertex(glm::vec3(position.x + left - italicShear * top, position.y + top, 0.f), color, glm::vec2(u1, v1));
-        vertices[i + 1] = rc::prim::
-            Vertex(glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f), color, glm::vec2(u2, v1));
+        vertices[i] = rc::prim::Vertex(
+            glm::vec3(position.x + left - italicShear * top, position.y + top, 0.f),
+            color,
+            glm::vec2(u1, v1)
+        );
+        vertices[i + 1] = rc::prim::Vertex(
+            glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f),
+            color,
+            glm::vec2(u2, v1)
+        );
         vertices[i + 2] = rc::prim::Vertex(
             glm::vec3(position.x + left - italicShear * bottom, position.y + bottom, 0.f),
             color,
@@ -78,8 +87,11 @@ std::uint32_t addGlyphQuad(
             color,
             glm::vec2(u1, v2)
         );
-        vertices[i + 4] = rc::prim::
-            Vertex(glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f), color, glm::vec2(u2, v1));
+        vertices[i + 4] = rc::prim::Vertex(
+            glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f),
+            color,
+            glm::vec2(u2, v1)
+        );
         vertices[i + 5] = rc::prim::Vertex(
             glm::vec3(position.x + right - italicShear * bottom, position.y + bottom, 0.f),
             color,
@@ -131,8 +143,11 @@ void BasicText::setOutlineThickness(unsigned int t) {
     owner.queueCommit();
 }
 
-std::uint32_t
-BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font, rc::prim::Vertex* vertices, glm::vec2& cornerPos) {
+std::uint32_t BasicText::refreshVertices(
+    as::TypedRef<asi::FontPayload> font,
+    rc::prim::Vertex*              vertices,
+    glm::vec2&                     cornerPos
+) {
     // Clear the previous geometry
     cachedBounds = sf::FloatRect();
     cachedPos    = cornerPos;

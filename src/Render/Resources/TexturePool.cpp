@@ -267,8 +267,11 @@ TextureRef TexturePool::createTexture(const glm::u32vec2& size, const vk::Textur
     return txtr;
 }
 
-TextureRef
-TexturePool::createRenderTexture(const glm::u32vec2& size, VkFormat format, vk::SamplerOptions::Type sampler) {
+TextureRef TexturePool::createRenderTexture(
+    const glm::u32vec2&      size,
+    VkFormat                 format,
+    vk::SamplerOptions::Type sampler
+) {
     std::unique_lock lock(mutex);
 
     // allocate id
@@ -288,8 +291,10 @@ TexturePool::createRenderTexture(const glm::u32vec2& size, VkFormat format, vk::
     return txtr;
 }
 
-TextureRef
-TexturePool::getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAsset, const vk::TextureOptions& options) {
+TextureRef TexturePool::getOrLoadTexture(
+    as::TypedRef<asi::ImagePayload> imageAsset,
+    const vk::TextureOptions&       options
+) {
     if (!imageAsset) {
         BL_LOG_ERROR << "Attempted to get or load texture with null image asset";
         return TextureRef{*this, errorTexture, ErrorTextureId};
@@ -323,8 +328,10 @@ TexturePool::getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAsset, const 
     return txtr;
 }
 
-TextureRef
-TexturePool::getOrLoadTexture(as::TypedRef<asi::TexturePayload> textureAsset, const vk::TextureOptions& options) {
+TextureRef TexturePool::getOrLoadTexture(
+    as::TypedRef<asi::TexturePayload> textureAsset,
+    const vk::TextureOptions&         options
+) {
     if (!textureAsset) {
         BL_LOG_ERROR << "Attempted to get or load texture with null texture asset";
         return TextureRef{*this, errorTexture, ErrorTextureId};
@@ -363,8 +370,10 @@ TextureRef TexturePool::getOrLoadTexture(const sf::Image& src, const vk::Texture
     return txtr;
 }
 
-TextureRef
-TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cubemap, vk::SamplerOptions::Type sampler) {
+TextureRef TexturePool::getOrCreateCubemap(
+    as::TypedRef<asi::CubemapPayload> cubemap,
+    vk::SamplerOptions::Type          sampler
+) {
     // check if we already have it
     const auto it = cubemapAssetMap.find(cubemap.getUUID());
     if (it != cubemapAssetMap.end()) {
@@ -461,8 +470,11 @@ TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cubemap, vk::S
     return cm;
 }
 
-void TexturePool::
-    onFrameStart(ds::SetWriteHelper& setWriter, VkDescriptorSet currentSet, VkDescriptorSet currentRtSet) {
+void TexturePool::onFrameStart(
+    ds::SetWriteHelper& setWriter,
+    VkDescriptorSet     currentSet,
+    VkDescriptorSet     currentRtSet
+) {
     if (!queuedUpdates.current().empty()) {
         // prepare descriptor updates before waiting
         setWriter.hintWriteCount(queuedUpdates.current().size() * 2);

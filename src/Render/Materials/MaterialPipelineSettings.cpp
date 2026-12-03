@@ -32,20 +32,28 @@ MaterialPipelineSettings& MaterialPipelineSettings::withPipeline(vk::PipelinePar
     return *this;
 }
 
-MaterialPipelineSettings&
-MaterialPipelineSettings::withRenderPhasePipelineOverride(RenderPhase phase, PhasePipelineOverride overrideBehavior) {
+MaterialPipelineSettings& MaterialPipelineSettings::withRenderPhasePipelineOverride(
+    RenderPhase           phase,
+    PhasePipelineOverride overrideBehavior
+) {
     renderPhaseOverrides[phase] = PipelineInfo(overrideBehavior);
     return *this;
 }
 
-MaterialPipelineSettings& MaterialPipelineSettings::
-    withRenderPhasePipelineOverride(RenderPhase phase, std::uint32_t pipelineId, std::uint32_t specialization) {
+MaterialPipelineSettings& MaterialPipelineSettings::withRenderPhasePipelineOverride(
+    RenderPhase   phase,
+    std::uint32_t pipelineId,
+    std::uint32_t specialization
+) {
     renderPhaseOverrides[phase] = PipelineInfo(pipelineId, specialization);
     return *this;
 }
 
-MaterialPipelineSettings& MaterialPipelineSettings::
-    withRenderPhasePipelineOverride(RenderPhase phase, vk::PipelineParameters* params, std::uint32_t specialization) {
+MaterialPipelineSettings& MaterialPipelineSettings::withRenderPhasePipelineOverride(
+    RenderPhase             phase,
+    vk::PipelineParameters* params,
+    std::uint32_t           specialization
+) {
     renderPhaseOverrides[phase] = PipelineInfo(params, specialization);
     return *this;
 }

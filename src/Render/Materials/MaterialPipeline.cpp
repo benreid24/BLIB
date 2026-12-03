@@ -20,15 +20,22 @@ MaterialPipeline::MaterialPipeline(Renderer& renderer, std::uint32_t id, const M
     }
 }
 
-VkPipeline
-MaterialPipeline::getRawPipeline(RenderPhase phase, std::uint32_t renderPassId, std::uint32_t objectSpec) const {
+VkPipeline MaterialPipeline::getRawPipeline(
+    RenderPhase   phase,
+    std::uint32_t renderPassId,
+    std::uint32_t objectSpec
+) const {
     const std::uint32_t pipelineSpec = settings.renderPhaseOverrides[phase].specialization;
     const std::uint32_t spec         = pipelineSpec == 0 ? objectSpec : pipelineSpec;
     return pipelines[phase]->rawPipeline(renderPassId, spec);
 }
 
-bool MaterialPipeline::
-    bind(VkCommandBuffer commandBuffer, RenderPhase phase, std::uint32_t renderPassId, std::uint32_t objectSpec) {
+bool MaterialPipeline::bind(
+    VkCommandBuffer commandBuffer,
+    RenderPhase     phase,
+    std::uint32_t   renderPassId,
+    std::uint32_t   objectSpec
+) {
     vk::Pipeline* p = pipelines[phase];
     if (!p) { return false; }
 

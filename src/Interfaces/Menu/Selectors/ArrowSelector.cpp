@@ -9,9 +9,9 @@ namespace
 const float HeightRatio = 0.5f;
 
 std::array<glm::vec2, 3> makeTriangle(float w) {
-    return std::array<
-        glm::vec2,
-        3>({glm::vec2{0.f, 0.f}, glm::vec2{w, w * HeightRatio}, glm::vec2{0.f, 2.f * w * HeightRatio}});
+    return std::array<glm::vec2, 3>(
+        {glm::vec2{0.f, 0.f}, glm::vec2{w, w * HeightRatio}, glm::vec2{0.f, 2.f * w * HeightRatio}}
+    );
 }
 } // namespace
 

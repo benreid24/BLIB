@@ -115,8 +115,10 @@ DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::DescriptorComponentB
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::
-    link(sr::EntityComponentShaderResourceBase* set, scene::Key k) {
+void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::link(
+    sr::EntityComponentShaderResourceBase* set,
+    scene::Key                             k
+) {
 #ifdef BLIB_DEBUG
     if (descriptorSet != nullptr && descriptorSet != set) {
         BL_LOG_ERROR << "Component is used in more than one descriptor set component module";

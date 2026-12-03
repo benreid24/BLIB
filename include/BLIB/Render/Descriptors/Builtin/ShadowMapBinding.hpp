@@ -38,15 +38,23 @@ private:
     }
 
     virtual void init(vk::VulkanLayer& vulkanState, ds::InitContext& ctx) override;
-    virtual void
-    writeSet(ds::SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed, std::uint32_t frameIndex) override;
-    virtual bool allocateObject(ecs::Entity, scene::Key) override { return true; }
-    virtual void releaseObject(ecs::Entity, scene::Key) override {}
-    virtual void onFrameStart() override;
-    virtual bool staticDescriptorUpdateRequired() const override { return false; }
-    virtual bool dynamicDescriptorUpdateRequired() const override { return false; }
-    virtual std::uint32_t
-    getDynamicOffsetForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout, std::uint32_t, UpdateSpeed) override;
+    virtual void writeSet(
+        ds::SetWriteHelper& writer,
+        VkDescriptorSet     set,
+        UpdateSpeed,
+        std::uint32_t frameIndex
+    ) override;
+    virtual bool          allocateObject(ecs::Entity, scene::Key) override { return true; }
+    virtual void          releaseObject(ecs::Entity, scene::Key) override {}
+    virtual void          onFrameStart() override;
+    virtual bool          staticDescriptorUpdateRequired() const override { return false; }
+    virtual bool          dynamicDescriptorUpdateRequired() const override { return false; }
+    virtual std::uint32_t getDynamicOffsetForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout,
+        std::uint32_t,
+        UpdateSpeed
+    ) override;
 
     template<typename... TBindings>
     friend class ds::Bindings;

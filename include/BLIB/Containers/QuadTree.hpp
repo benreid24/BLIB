@@ -653,8 +653,11 @@ typename QuadTree<TCoord, TPayload>::ResultSet::Iterator QuadTree<TCoord, TPaylo
 }
 
 template<typename TCoord, typename TPayload>
-QuadTree<TCoord, TPayload>::ResultSet::Iterator::
-    Iterator(std::vector<Partition*>& leafs, std::size_t li, std::size_t vi)
+QuadTree<TCoord, TPayload>::ResultSet::Iterator::Iterator(
+    std::vector<Partition*>& leafs,
+    std::size_t              li,
+    std::size_t              vi
+)
 : leafs(leafs)
 , leafIndex(li)
 , valueIndex(vi) {}

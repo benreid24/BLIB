@@ -18,8 +18,10 @@ ComputePipelineCache::ComputePipelineCache(Renderer& renderer)
 
 void ComputePipelineCache::cleanup() { cache.clear(); }
 
-vk::ComputePipeline&
-ComputePipelineCache::createPipeline(std::uint32_t pipelineId, vk::ComputePipelineParameters&& params) {
+vk::ComputePipeline& ComputePipelineCache::createPipeline(
+    std::uint32_t                   pipelineId,
+    vk::ComputePipelineParameters&& params
+) {
     if (cache.find(pipelineId) != cache.end()) {
         throw std::runtime_error("Attempted to create compute pipeline with duplicate id");
     }

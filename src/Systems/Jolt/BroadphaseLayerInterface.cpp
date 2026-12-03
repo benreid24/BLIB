@@ -8,8 +8,9 @@ namespace jolt
 {
 namespace
 {
-constexpr JPH::BroadPhaseLayer
-            DefaultLayer(static_cast<JPH::BroadPhaseLayer::Type>(com::Physics3D::BroadphaseLayer::Moving));
+constexpr JPH::BroadPhaseLayer DefaultLayer(
+    static_cast<JPH::BroadPhaseLayer::Type>(com::Physics3D::BroadphaseLayer::Moving)
+);
 const char* MissingLayerName = "LayerNotNamed";
 } // namespace
 
@@ -40,8 +41,10 @@ const char* BroadPhaseLayerInterface::GetBroadPhaseLayerName(JPH::BroadPhaseLaye
 }
 #endif
 
-void BroadPhaseLayerInterface::
-    setObjectLayerBroadphase(com::Physics3D::ObjectLayer objectLayer, com::Physics3D::BroadphaseLayer broadphase) {
+void BroadPhaseLayerInterface::setObjectLayerBroadphase(
+    com::Physics3D::ObjectLayer     objectLayer,
+    com::Physics3D::BroadphaseLayer broadphase
+) {
     layerMap[static_cast<std::size_t>(objectLayer)] =
         JPH::BroadPhaseLayer(static_cast<JPH::BroadPhaseLayer::Type>(broadphase));
 }

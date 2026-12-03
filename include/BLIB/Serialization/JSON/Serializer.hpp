@@ -101,8 +101,12 @@ struct Serializer {
      * @param tabSize Spaces to indent per level
      * @param currentIndent Current level of indentation in spaces
      */
-    static void
-    serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize, unsigned int currentIndent = 0);
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const T&              value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent = 0
+    );
 };
 
 /**
@@ -303,8 +307,12 @@ struct Serializer<T, false> {
         }
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const T&              value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent
+    ) {
         try {
             detail::serializeStreamVisitor(stream, value, tabSize, currentIndent);
         }
@@ -434,8 +442,12 @@ struct Serializer<U*, false> {
         Serializer<U>::deserializeStream(stream, *result);
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const T value, unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const T               value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent
+    ) {
         if (!value) { throw SerializationError("Cannot serialize null pointer"); }
         Serializer<U>::serializeStream(stream, *value, tabSize, currentIndent);
     }
@@ -542,8 +554,12 @@ struct Serializer<U[N], false> {
         throw SerializationError("Expected closing ']' for JSON array");
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const U* value, unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const U*              value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent
+    ) {
         if (value == nullptr) { throw SerializationError("Cannot serialize null array"); }
         try {
             stream << "[";
@@ -617,8 +633,12 @@ struct Serializer<std::array<U, N>, false> {
         throw SerializationError("Expected closing ']' for JSON array");
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const T&              value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent
+    ) {
         try {
             stream << "[";
             if (tabSize > 0) { stream << "\n"; }
@@ -1193,8 +1213,12 @@ struct Serializer<ctr::Vector2D<U>, false> {
         deserialize(result, val);
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const ctr::Vector2D<U>& value, unsigned int, unsigned int) {
+    static void serializeStream(
+        stream::OutputStream&   stream,
+        const ctr::Vector2D<U>& value,
+        unsigned int,
+        unsigned int
+    ) {
         const Value val = serialize(value);
         try {
             stream << val;
@@ -1266,8 +1290,12 @@ public:
         deserialize(result, val);
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const std::variant<Ts...>& value, unsigned int, unsigned int) {
+    static void serializeStream(
+        stream::OutputStream&      stream,
+        const std::variant<Ts...>& value,
+        unsigned int,
+        unsigned int
+    ) {
         const Value val = serialize(value);
         try {
             stream << val;
@@ -1372,8 +1400,12 @@ struct Serializer<std::optional<T>, false> {
         deserialize(result, val);
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const std::optional<T>& value, unsigned int, unsigned int) {
+    static void serializeStream(
+        stream::OutputStream&   stream,
+        const std::optional<T>& value,
+        unsigned int,
+        unsigned int
+    ) {
         try {
             stream << "{ ";
             stream << "\"has_value\": " << (value.has_value() ? "true" : "false");

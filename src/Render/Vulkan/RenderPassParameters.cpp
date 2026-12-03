@@ -62,8 +62,10 @@ RenderPassParameters& RenderPassParameters::replaceAttachment(std::uint32_t i, V
     return *this;
 }
 
-RenderPassParameters&
-RenderPassParameters::withSemanticAttachmentFormat(std::uint32_t i, SemanticTextureFormat semanticFormat) {
+RenderPassParameters& RenderPassParameters::withSemanticAttachmentFormat(
+    std::uint32_t         i,
+    SemanticTextureFormat semanticFormat
+) {
     if (i >= attachments.size()) { throw std::out_of_range("Attachment index out of range"); }
     semanticFormats[i] = semanticFormat;
     return *this;
@@ -122,8 +124,10 @@ RenderPassParameters&& RenderPassParameters::build() {
 
 RenderPassParameters::SubPass::SubPass() {}
 
-RenderPassParameters::SubPass&
-RenderPassParameters::SubPass::withInputAttachment(std::uint32_t index, VkImageLayout layout) {
+RenderPassParameters::SubPass& RenderPassParameters::SubPass::withInputAttachment(
+    std::uint32_t index,
+    VkImageLayout layout
+) {
     inputAttachments.emplace_back();
     inputAttachments.back().attachment = index;
     inputAttachments.back().layout     = layout;
@@ -137,8 +141,10 @@ RenderPassParameters::SubPass& RenderPassParameters::SubPass::withAttachment(std
     return *this;
 }
 
-RenderPassParameters::SubPass&
-RenderPassParameters::SubPass::withDepthAttachment(std::uint32_t i, VkImageLayout layout) {
+RenderPassParameters::SubPass& RenderPassParameters::SubPass::withDepthAttachment(
+    std::uint32_t i,
+    VkImageLayout layout
+) {
     depthAttachment.emplace();
     depthAttachment.value().layout     = layout;
     depthAttachment.value().attachment = i;

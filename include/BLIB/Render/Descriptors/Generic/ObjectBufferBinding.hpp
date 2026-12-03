@@ -58,26 +58,32 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
-DescriptorSetInstance::EntityBindMode
-ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::getBindMode() const {
+DescriptorSetInstance::EntityBindMode ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    getBindMode() const {
     return DescriptorSetInstance::EntityBindMode::Bindless;
 }
 
 template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
-DescriptorSetInstance::SpeedBucketSetting
-ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::getSpeedMode() const {
+DescriptorSetInstance::SpeedBucketSetting ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    getSpeedMode() const {
     return DescriptorSetInstance::SpeedBucketSetting::RebindForNewSpeed;
 }
 
 template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
-void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
-    init(vk::VulkanLayer&, InitContext& ctx) {
+void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::init(
+    vk::VulkanLayer&,
+    InitContext& ctx
+) {
     components = ctx.sceneShaderResources.getShaderResourceWithKey(ResourceKey);
 }
 
 template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
-void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
-    writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) {
+void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::writeSet(
+    SetWriteHelper& writer,
+    VkDescriptorSet set,
+    UpdateSpeed     speed,
+    std::uint32_t   frameIndex
+) {
     VkDescriptorBufferInfo& bufferInfo = writer.getNewBufferInfo();
     bufferInfo.buffer = speed == UpdateSpeed::Dynamic ? components->getDynamicBuffer().getRawBuffer(frameIndex) :
                                                         components->getStaticBuffer().getRawBuffer(frameIndex);
@@ -92,14 +98,18 @@ void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>
 }
 
 template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
-bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
-    allocateObject(ecs::Entity entity, scene::Key key) {
+bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::allocateObject(
+    ecs::Entity entity,
+    scene::Key  key
+) {
     return components->allocateObject(entity, key) || Optional;
 }
 
 template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
-void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
-    releaseObject(ecs::Entity entity, scene::Key key) {
+void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::releaseObject(
+    ecs::Entity entity,
+    scene::Key  key
+) {
     components->releaseObject(entity, key);
 }
 

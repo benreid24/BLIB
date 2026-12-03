@@ -192,11 +192,12 @@ void Image::destroy() {
 
 void Image::deferDestroy() {
     if (renderer) {
-        renderer->getCleanupManager()
-            .add([vs = &renderer->vulkanState(), vh = viewHandle, img = imageHandle, alloc = alloc]() {
+        renderer->getCleanupManager().add(
+            [vs = &renderer->vulkanState(), vh = viewHandle, img = imageHandle, alloc = alloc]() {
                 vkDestroyImageView(vs->getDevice(), vh, nullptr);
                 vmaDestroyImage(vs->getVmaAllocator(), img, alloc);
-            });
+            }
+        );
         renderer = nullptr;
     }
 }

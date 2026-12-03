@@ -119,8 +119,12 @@ public:
      * @param dedicatedPool Whether or not to use a dedicated descriptor pool for the allocation
      * @return A handle that may be used to release the allocated sets
      */
-    AllocationHandle
-    allocate(VkDescriptorSetLayout layout, VkDescriptorSet* sets, std::size_t setCount, bool dedicatedPool = false);
+    AllocationHandle allocate(
+        VkDescriptorSetLayout layout,
+        VkDescriptorSet*      sets,
+        std::size_t           setCount,
+        bool                  dedicatedPool = false
+    );
 
     /**
      * @brief Releases descriptor sets allocated from this pool

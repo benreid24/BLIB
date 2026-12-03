@@ -13,8 +13,12 @@ namespace rc
 {
 namespace res
 {
-GlobalDescriptors::
-    GlobalDescriptors(engine::Engine& engine, Renderer& renderer, TexturePool& texturePool, MaterialPool& materialPool)
+GlobalDescriptors::GlobalDescriptors(
+    engine::Engine& engine,
+    Renderer&       renderer,
+    TexturePool&    texturePool,
+    MaterialPool&   materialPool
+)
 : engine(engine)
 , renderer(renderer)
 , texturePool(texturePool)

@@ -11,14 +11,12 @@ namespace scene
 {
 SceneSync::SceneSync(ecs::Registry& r)
 : registry(r) {
-    ecsRouter.route<
-        ecs::event::ComponentAdded<com::Rendered>>([this](const ecs::event::ComponentAdded<com::Rendered>& event) {
-        handleComponentAdd(event);
-    });
-    ecsRouter.route<
-        ecs::event::ComponentRemoved<com::Rendered>>([this](const ecs::event::ComponentRemoved<com::Rendered>& event) {
-        handleComponentRemove(event);
-    });
+    ecsRouter.route<ecs::event::ComponentAdded<com::Rendered>>(
+        [this](const ecs::event::ComponentAdded<com::Rendered>& event) { handleComponentAdd(event); }
+    );
+    ecsRouter.route<ecs::event::ComponentRemoved<com::Rendered>>(
+        [this](const ecs::event::ComponentRemoved<com::Rendered>& event) { handleComponentRemove(event); }
+    );
     renderRouter.route<rc::event::SceneObjectRemoved>([this](const rc::event::SceneObjectRemoved& event) {
         handleSceneRemove(event);
     });

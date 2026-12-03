@@ -53,8 +53,12 @@ public:
      * @param start Which side to pack from
      *
      */
-    static Packer::Ptr
-    create(Direction dir = Horizontal, float spacing = 2, SpaceMode mode = Compact, PackStart start = LeftAlign);
+    static Packer::Ptr create(
+        Direction dir     = Horizontal,
+        float     spacing = 2,
+        SpaceMode mode    = Compact,
+        PackStart start   = LeftAlign
+    );
 
     /**
      * @brief Reports the minimum requisition of the element list given

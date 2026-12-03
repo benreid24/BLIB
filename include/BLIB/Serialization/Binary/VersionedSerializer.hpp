@@ -123,8 +123,10 @@ private:
 ///////////////////////////// INLINE FUNCTIONS ////////////////////////////////////
 
 template<typename Payload, typename DefaultLoader, typename... Versions>
-bool VersionedSerializer<Payload, DefaultLoader, Versions...>::
-    write(stream::OutputStream& output, const Payload& value) {
+bool VersionedSerializer<Payload, DefaultLoader, Versions...>::write(
+    stream::OutputStream& output,
+    const Payload&        value
+) {
     detail::OutputStreamWrapper wrapper(output);
     try {
         wrapper.write<std::uint32_t>(Header);

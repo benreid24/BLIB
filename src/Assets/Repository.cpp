@@ -118,8 +118,11 @@ Repository::Repository(Mode mode, const std::string& path)
     registerDriver<asi::FontDriver>(asi::FontDriver::TypeName);
 }
 
-Ref Repository::
-    createAsset(std::string_view type, const std::string& name, const CreateContext::CreateData& createData) {
+Ref Repository::createAsset(
+    std::string_view                 type,
+    const std::string&               name,
+    const CreateContext::CreateData& createData
+) {
     return createAssetShared(type, name, createData, true);
 }
 

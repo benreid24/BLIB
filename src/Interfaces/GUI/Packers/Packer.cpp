@@ -10,9 +10,10 @@ void Packer::packElementIntoSpace(const Element::Ptr& e, const sf::FloatRect& sp
         e->expandsWidth() ? totalSize.x : std::min(e->getRequisition().x, totalSize.x),
         e->expandsHeight() ? totalSize.y : std::min(e->getRequisition().y, totalSize.y)
     );
-    const sf::Vector2f
-        pos(space.position.x + space.size.x * 0.5f - size.x * 0.5f,
-            space.position.y + space.size.y * 0.5f - size.y * 0.5f);
+    const sf::Vector2f pos(
+        space.position.x + space.size.x * 0.5f - size.x * 0.5f,
+        space.position.y + space.size.y * 0.5f - size.y * 0.5f
+    );
     e->assignAcquisition({pos, size});
 }
 

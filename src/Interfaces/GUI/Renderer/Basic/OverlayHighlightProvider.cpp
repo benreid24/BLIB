@@ -49,12 +49,14 @@ void OverlayHighlightProvider::notifyUIState(Element* element, rdr::Component::U
 void OverlayHighlightProvider::doCreate(engine::World& world) {
     enginePtr = &world.engine();
     cover.create(world, {100.f, 100.f});
-    world.engine()
-        .ecs()
-        .setEntityParentDestructionBehavior(cover.entity(), ecs::ParentDestructionBehavior::OrphanedByParent);
+    world.engine().ecs().setEntityParentDestructionBehavior(
+        cover.entity(),
+        ecs::ParentDestructionBehavior::OrphanedByParent
+    );
     cover.getTransform().setDepth(cam::OverlayCamera::MinDepth);
-    cover.material()
-        .setPipeline(rc::mat::MaterialPipelineSettings(rc::cfg::PipelineIds::Unlit2DGeometryNoDepthWrite).build());
+    cover.material().setPipeline(
+        rc::mat::MaterialPipelineSettings(rc::cfg::PipelineIds::Unlit2DGeometryNoDepthWrite).build()
+    );
 }
 
 void OverlayHighlightProvider::doSceneAdd(rc::Overlay* scene) {

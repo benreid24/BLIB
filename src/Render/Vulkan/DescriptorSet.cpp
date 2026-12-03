@@ -60,8 +60,12 @@ void DescriptorSet::deferRelease() {
     }
 }
 
-void DescriptorSet::
-    bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint bindPoint, VkPipelineLayout layout, std::uint32_t index) {
+void DescriptorSet::bind(
+    VkCommandBuffer     commandBuffer,
+    VkPipelineBindPoint bindPoint,
+    VkPipelineLayout    layout,
+    std::uint32_t       index
+) {
     vkCmdBindDescriptorSets(commandBuffer, bindPoint, layout, index, 1, &set, 0, nullptr);
 }
 

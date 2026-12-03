@@ -43,8 +43,10 @@ public:
      * @param flags The flags to create the entity with
      * @return The new entity
      */
-    ecs::Entity
-    createEntity(const ecs::Transaction<ecs::tx::EntityWrite>& transaction, ecs::Flags flags = ecs::Flags::None);
+    ecs::Entity createEntity(
+        const ecs::Transaction<ecs::tx::EntityWrite>& transaction,
+        ecs::Flags                                    flags = ecs::Flags::None
+    );
 
     /**
      * @brief Destroys all entities in this world

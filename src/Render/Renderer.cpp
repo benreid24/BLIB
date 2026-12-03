@@ -103,8 +103,10 @@ bool Renderer::initialize() {
         std::array<VkClearValue, 1>{VkClearValue{.color = Black}}
     );
     assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::ShadowMapAsset>>(rg::AssetTags::ShadowMaps, false);
-    assetFactory.addProvider<
-        rgi::SimpleAssetProvider<rgi::AutoExposureWorkBuffer>>(rg::AssetTags::AutoExposureWorkBuffer, false);
+    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::AutoExposureWorkBuffer>>(
+        rg::AssetTags::AutoExposureWorkBuffer,
+        false
+    );
     constexpr std::array<VkClearValue, 5> GBufferClearValues{
         VkClearValue{.color = Transparent},
         VkClearValue{.color = Black},
@@ -177,8 +179,10 @@ void Renderer::applySettingsToWindow() {
     }
 
     if (!params.letterBox() && params.syncOverlaySize()) {
-        cam::OverlayCamera::
-            setOverlayCoordinateSpace(window.getSfWindow().getSize().x, window.getSfWindow().getSize().y);
+        cam::OverlayCamera::setOverlayCoordinateSpace(
+            window.getSfWindow().getSize().x,
+            window.getSfWindow().getSize().y
+        );
     }
 }
 

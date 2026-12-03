@@ -79,8 +79,12 @@ public:
         button->getSignal(gui::Event::LeftClicked).willCall(std::bind(&DemoState::openFilePicker, this));
         gui->pack(button, true, true);
 
-        gui::Window::Ptr testWindow = gui::Window::
-            create(gui::LinePacker::create(gui::LinePacker::Vertical), "Test Window", gui::Window::Default, {30, 30});
+        gui::Window::Ptr testWindow = gui::Window::create(
+            gui::LinePacker::create(gui::LinePacker::Vertical),
+            "Test Window",
+            gui::Window::Default,
+            {30, 30}
+        );
         label = gui::Label::create("This is a window");
         testWindow->pack(label);
         button = gui::Button::create("Click me");
@@ -93,8 +97,12 @@ public:
         slider->setRequisition({120, 35});
         testWindow->pack(slider);
 
-        testWindow = gui::Window::
-            create(gui::LinePacker::create(gui::LinePacker::Vertical), "Test Window", gui::Window::Default, {200, 30});
+        testWindow = gui::Window::create(
+            gui::LinePacker::create(gui::LinePacker::Vertical),
+            "Test Window",
+            gui::Window::Default,
+            {200, 30}
+        );
         label = gui::Label::create("This is also a window");
         testWindow->pack(label);
         button = gui::Button::create("Click me too");
@@ -135,8 +143,12 @@ public:
         testWindow->pack(scroll, true, true);
         gui->pack(testWindow);
 
-        testWindow = gui::Window::
-            create(gui::LinePacker::create(gui::LinePacker::Vertical), "Text Window", gui::Window::Default, {150, 200});
+        testWindow = gui::Window::create(
+            gui::LinePacker::create(gui::LinePacker::Vertical),
+            "Text Window",
+            gui::Window::Default,
+            {150, 200}
+        );
         gui::CheckButton::Ptr check = gui::CheckButton::create("Keep focused");
         gui::Window*          tmp   = testWindow.get();
         check->getSignal(gui::Event::ValueChanged).willAlwaysCall([tmp](const gui::Event& e, gui::Element*) {
@@ -179,8 +191,9 @@ public:
         nb->addPage(
             "page2.0",
             "Animation",
-            gui::Animation::create(engine.assets()
-                                       .getAssetFromSourcePath<bl::asi::Animation2DSetPayload>("Resources/water.anim"))
+            gui::Animation::create(
+                engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>("Resources/water.anim")
+            )
         );
         nb->addPage("page2", "More Stuff", box);
         box = gui::Box::create(gui::LinePacker::create(gui::LinePacker::Vertical));

@@ -303,8 +303,11 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromHeightmap(
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-void HeightmapTerrain<TVertex, MaterialPipelineId>::
-    updateFromHeightmap(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset, const glm::vec2& size) {
+void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightmap(
+    const ctr::Vector2D<float>& heightmap,
+    const glm::vec2&            offset,
+    const glm::vec2&            size
+) {
     this->heightmap->create(heightmap, offset, size);
     syncFromHeightmap();
 }
@@ -396,8 +399,12 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromHeightFunction(
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 template<typename TFunc>
-void HeightmapTerrain<TVertex, MaterialPipelineId>::
-    updateFromHeightFunction(TFunc&& heightFunction, const glm::vec2& offset, const glm::vec2& size, float step) {
+void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightFunction(
+    TFunc&&          heightFunction,
+    const glm::vec2& offset,
+    const glm::vec2& size,
+    float            step
+) {
     const unsigned int xCount = static_cast<unsigned int>(std::ceil(size.x / step) + 0.1f);
     const unsigned int yCount = static_cast<unsigned int>(std::ceil(size.y / step) + 0.1f);
 
@@ -422,8 +429,10 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap() {
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-bool HeightmapTerrain<TVertex, MaterialPipelineId>::
-    createNavmesh(const com::Navmesh::BuildParams& params, const com::Navmesh::PostprocessingFlags& flags) {
+bool HeightmapTerrain<TVertex, MaterialPipelineId>::createNavmesh(
+    const com::Navmesh::BuildParams&         params,
+    const com::Navmesh::PostprocessingFlags& flags
+) {
     if (!navmesh) { navmesh = world->engine().ecs().emplaceComponent<com::Navmesh>(this->entity()); }
 
     com::Navmesh::GeometryInput geometry;
@@ -500,8 +509,9 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::setIndices(unsigned int xCou
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-JPH::Ref<JPH::Shape>
-HeightmapTerrain<TVertex, MaterialPipelineId>::createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) {
+JPH::Ref<JPH::Shape> HeightmapTerrain<TVertex, MaterialPipelineId>::createPhysicsShape(
+    JPH::Ref<JPH::PhysicsMaterial> material
+) {
     ctr::Vector2D<float>  localHeightmap;
     ctr::Vector2D<float>* usedHeightmap = &heightmap->heightmap;
     if (usedHeightmap->getWidth() != usedHeightmap->getHeight()) {

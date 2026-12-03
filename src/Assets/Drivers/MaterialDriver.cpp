@@ -44,10 +44,10 @@ bool MaterialDriver::doCreate(as::CreateContext& ctx, MaterialPayload& payload) 
                 TexturePayload::CreateData texCreateData;
                 texCreateData.image = imageAsset->getAsset().getUUID();
                 texCreateData.type  = type;
-                auto textureAsset =
-                    ctx.getRepository()
-                        .createAsset<
-                            TexturePayload>(ctx.getAsset().getMetadata().getDisplayName() + "_texture", texCreateData);
+                auto textureAsset   = ctx.getRepository().createAsset<TexturePayload>(
+                    ctx.getAsset().getMetadata().getDisplayName() + "_texture",
+                    texCreateData
+                );
                 if (!textureAsset) {
                     BL_LOG_ERROR
                         << "Failed to create texture asset for embedded texture in material "

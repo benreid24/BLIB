@@ -138,8 +138,10 @@ void ScrollArea::onAcquisition() {
 
     if (showH) {
         const sf::Vector2f barSize(getAcquisition().size.x - BarSize, BarSize);
-        const sf::Vector2f
-            barPos(getAcquisition().position.x, getAcquisition().position.y + getAcquisition().size.y - barSize.y);
+        const sf::Vector2f barPos(
+            getAcquisition().position.x,
+            getAcquisition().position.y + getAcquisition().size.y - barSize.y
+        );
         horScrollbar->setVisible(true);
         horScrollbar->setSliderSize(computeButtonSize(totalSize.x, availableSize.x));
         horScrollbar->setSliderIncrement(computeIncrement(totalSize.x, availableSize.x));
@@ -149,8 +151,10 @@ void ScrollArea::onAcquisition() {
 
     if (showV) {
         const sf::Vector2f barSize(BarSize, getAcquisition().size.y - BarSize);
-        const sf::Vector2f
-            barPos(getAcquisition().position.x + getAcquisition().size.x - barSize.x, getAcquisition().position.y);
+        const sf::Vector2f barPos(
+            getAcquisition().position.x + getAcquisition().size.x - barSize.x,
+            getAcquisition().position.y
+        );
         vertScrollbar->setVisible(true);
         vertScrollbar->setSliderSize(computeButtonSize(totalSize.y, availableSize.y));
         vertScrollbar->setSliderIncrement(computeIncrement(totalSize.y, availableSize.y));

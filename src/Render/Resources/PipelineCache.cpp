@@ -720,8 +720,12 @@ void PipelineCache::createBuiltins() {
                         params.visitSpecializations([hdr, bloom](vk::PipelineSpecialization& specialization) {
                             specialization
                                 .setShaderSpecializationValue<std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, hdr);
-                            specialization.setShaderSpecializationValue<
-                                std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 1, sizeof(std::uint32_t), bloom);
+                            specialization.setShaderSpecializationValue<std::uint32_t>(
+                                VK_SHADER_STAGE_FRAGMENT_BIT,
+                                1,
+                                sizeof(std::uint32_t),
+                                bloom
+                            );
                         });
                         return true;
                     }

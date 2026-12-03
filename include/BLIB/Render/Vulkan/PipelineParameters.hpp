@@ -70,8 +70,11 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return PipelineParameters& A reference to this object
      */
-    PipelineParameters&
-    withShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint = "main");
+    PipelineParameters& withShader(
+        const std::string&    path,
+        VkShaderStageFlagBits stage,
+        const std::string&    entrypoint = "main"
+    );
 
     /**
      * @brief Adds a single shader to this pipeline that is only used if sample shading is enabled
@@ -81,8 +84,11 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return PipelineParameters& A reference to this object
      */
-    PipelineParameters&
-    withSampleShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint = "main");
+    PipelineParameters& withSampleShader(
+        const std::string&    path,
+        VkShaderStageFlagBits stage,
+        const std::string&    entrypoint = "main"
+    );
 
     /**
      * @brief Adds a single shader to this pipeline that is only used if msaa is enabled, msaa
@@ -93,8 +99,11 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return PipelineParameters& A reference to this object
      */
-    PipelineParameters&
-    withResolveShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint = "main");
+    PipelineParameters& withResolveShader(
+        const std::string&    path,
+        VkShaderStageFlagBits stage,
+        const std::string&    entrypoint = "main"
+    );
 
     /**
      * @brief Clears the given shader stage and replaces it with a noop
@@ -250,8 +259,12 @@ public:
      * @param stencilWrite Whether stencil writing is enabled
      * @return A reference to this object
      */
-    PipelineParameters&
-    withSimpleDepthStencil(bool depthTest, bool depthWrite = true, bool stencilTest = false, bool stencilWrite = false);
+    PipelineParameters& withSimpleDepthStencil(
+        bool depthTest,
+        bool depthWrite   = true,
+        bool stencilTest  = false,
+        bool stencilWrite = false
+    );
 
     /**
      * @brief Declares the number of specializations that will be used in this pipeline
@@ -269,8 +282,10 @@ public:
      * @param specialization The specialization parameters
      * @return A reference to this object
      */
-    PipelineParameters&
-    withSpecialization(std::uint32_t specializationId, const PipelineSpecialization& specialization);
+    PipelineParameters& withSpecialization(
+        std::uint32_t                 specializationId,
+        const PipelineSpecialization& specialization
+    );
 
     /**
      * @brief Adds a modifier hook that will be called on settings changed events

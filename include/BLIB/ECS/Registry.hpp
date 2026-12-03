@@ -633,8 +633,11 @@ T* Registry::addComponent(
 
 template<typename T>
 T* Registry::addComponent(Entity ent, T&& val) {
-    return addComponent<
-        T>(ent, std::forward<T>(val), Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
+    return addComponent<T>(
+        ent,
+        std::forward<T>(val),
+        Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this)
+    );
 }
 
 template<typename T>
@@ -732,8 +735,10 @@ void Registry::removeComponent(Entity ent) {
 }
 
 template<typename T>
-void Registry::
-    removeComponent(Entity ent, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
+void Registry::removeComponent(
+    Entity ent,
+    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&
+) {
     if (!entityExistsLocked(ent)) { return; }
 
     auto&      pool = getPool<T>();

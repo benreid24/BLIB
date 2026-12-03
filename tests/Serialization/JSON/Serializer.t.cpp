@@ -91,8 +91,10 @@ TEST(JsonSerializer, BasicTypes) {
 
     std::vector<std::string> v;
     ASSERT_NO_THROW(
-        Serializer<
-            std::vector<std::string>>::deserialize(v, Serializer<std::vector<std::string>>::serialize({"1", "2", "3"}))
+        Serializer<std::vector<std::string>>::deserialize(
+            v,
+            Serializer<std::vector<std::string>>::serialize({"1", "2", "3"})
+        )
     );
     ASSERT_EQ(v.size(), 3);
     EXPECT_EQ(v[0], "1");
@@ -283,8 +285,9 @@ TEST(JsonSerializer, CArray) {
 TEST(JsonSerializer, StdArray) {
     const std::array<int, 3> arr  = {10, 20, 30};
     std::array<int, 3>       read = {};
-    ASSERT_NO_THROW((Serializer<
-                     std::array<int, 3>>::deserialize(read, Serializer<std::array<int, 3>>::serialize(arr))));
+    ASSERT_NO_THROW(
+        (Serializer<std::array<int, 3>>::deserialize(read, Serializer<std::array<int, 3>>::serialize(arr)))
+    );
     EXPECT_EQ(read[0], arr[0]);
     EXPECT_EQ(read[1], arr[1]);
     EXPECT_EQ(read[2], arr[2]);
@@ -294,8 +297,10 @@ TEST(JsonSerializer, UnorderedSet) {
     const std::unordered_set<std::string> set = {"apple", "banana", "cherry"};
     std::unordered_set<std::string>       read;
     ASSERT_NO_THROW(
-        Serializer<std::unordered_set<std::string>>::
-            deserialize(read, Serializer<std::unordered_set<std::string>>::serialize(set))
+        Serializer<std::unordered_set<std::string>>::deserialize(
+            read,
+            Serializer<std::unordered_set<std::string>>::serialize(set)
+        )
     );
     ASSERT_EQ(read.size(), set.size());
     EXPECT_NE(read.find("apple"), read.end());
@@ -388,8 +393,9 @@ TEST(JsonSerializer, Vector2D) {
     grid(1, 1) = 4;
 
     ctr::Vector2D<int> result;
-    ASSERT_NO_THROW((Serializer<
-                     ctr::Vector2D<int>>::deserialize(result, Serializer<ctr::Vector2D<int>>::serialize(grid))));
+    ASSERT_NO_THROW(
+        (Serializer<ctr::Vector2D<int>>::deserialize(result, Serializer<ctr::Vector2D<int>>::serialize(grid)))
+    );
     ASSERT_EQ(result.getWidth(), 2u);
     ASSERT_EQ(result.getHeight(), 2u);
     EXPECT_EQ(result(0, 0), grid(0, 0));
@@ -401,8 +407,10 @@ TEST(JsonSerializer, Vector2D) {
 TEST(JsonSerializer, Variant) {
     const std::variant<std::string, int> v(std::string("hello"));
     std::variant<std::string, int>       result;
-    ASSERT_NO_THROW((Serializer<std::variant<std::string, int>>::
-                         deserialize(result, Serializer<std::variant<std::string, int>>::serialize(v))));
+    ASSERT_NO_THROW((Serializer<std::variant<std::string, int>>::deserialize(
+        result,
+        Serializer<std::variant<std::string, int>>::serialize(v)
+    )));
     ASSERT_EQ(result.index(), v.index());
     EXPECT_EQ(std::get<std::string>(result), "hello");
 }
@@ -410,8 +418,10 @@ TEST(JsonSerializer, Variant) {
 TEST(JsonSerializer, Pair) {
     const std::pair<std::string, int> p("key", 42);
     std::pair<std::string, int>       result;
-    ASSERT_NO_THROW((Serializer<std::pair<std::string, int>>::
-                         deserialize(result, Serializer<std::pair<std::string, int>>::serialize(p))));
+    ASSERT_NO_THROW((Serializer<std::pair<std::string, int>>::deserialize(
+        result,
+        Serializer<std::pair<std::string, int>>::serialize(p)
+    )));
     EXPECT_EQ(result.first, p.first);
     EXPECT_EQ(result.second, p.second);
 }
@@ -437,14 +447,16 @@ TEST(JsonSerializer, Optional) {
     const std::optional<int> noValue;
 
     std::optional<int> rWith;
-    ASSERT_NO_THROW((Serializer<
-                     std::optional<int>>::deserialize(rWith, Serializer<std::optional<int>>::serialize(withValue))));
+    ASSERT_NO_THROW(
+        (Serializer<std::optional<int>>::deserialize(rWith, Serializer<std::optional<int>>::serialize(withValue)))
+    );
     ASSERT_TRUE(rWith.has_value());
     EXPECT_EQ(*rWith, 99);
 
     std::optional<int> rNone;
-    ASSERT_NO_THROW((Serializer<
-                     std::optional<int>>::deserialize(rNone, Serializer<std::optional<int>>::serialize(noValue))));
+    ASSERT_NO_THROW(
+        (Serializer<std::optional<int>>::deserialize(rNone, Serializer<std::optional<int>>::serialize(noValue)))
+    );
     EXPECT_FALSE(rNone.has_value());
 }
 

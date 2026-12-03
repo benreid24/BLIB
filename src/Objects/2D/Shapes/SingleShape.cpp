@@ -20,10 +20,10 @@ SingleShape::~SingleShape() {
 void SingleShape::notifyDirty() {
     dirty = true;
     if (!updateHandle.isQueued() && entity() != ecs::InvalidEntity) {
-        updateHandle =
-            engine()
-                .systems()
-                .addFrameTask(engine::FrameStage::RendererDataSync, std::bind(&SingleShape::ensureUpdated, this));
+        updateHandle = engine().systems().addFrameTask(
+            engine::FrameStage::RendererDataSync,
+            std::bind(&SingleShape::ensureUpdated, this)
+        );
     }
 }
 

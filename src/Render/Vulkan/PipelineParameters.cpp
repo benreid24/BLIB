@@ -81,8 +81,11 @@ PipelineParameters& PipelineParameters::withShaders(const std::string& vert, con
     return *this;
 }
 
-PipelineParameters&
-PipelineParameters::withShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint) {
+PipelineParameters& PipelineParameters::withShader(
+    const std::string&    path,
+    VkShaderStageFlagBits stage,
+    const std::string&    entrypoint
+) {
     for (auto& shader : shaders) {
         if (shader.stage == static_cast<VkShaderStageFlags>(stage)) {
             shader.path       = path;
@@ -94,8 +97,11 @@ PipelineParameters::withShader(const std::string& path, VkShaderStageFlagBits st
     return *this;
 }
 
-PipelineParameters& PipelineParameters::
-    withSampleShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint) {
+PipelineParameters& PipelineParameters::withSampleShader(
+    const std::string&    path,
+    VkShaderStageFlagBits stage,
+    const std::string&    entrypoint
+) {
     for (auto& shader : sampleShaders) {
         if (shader.stage == static_cast<VkShaderStageFlags>(stage)) {
             shader.path       = path;
@@ -107,8 +113,11 @@ PipelineParameters& PipelineParameters::
     return *this;
 }
 
-PipelineParameters& PipelineParameters::
-    withResolveShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint) {
+PipelineParameters& PipelineParameters::withResolveShader(
+    const std::string&    path,
+    VkShaderStageFlagBits stage,
+    const std::string&    entrypoint
+) {
     for (auto& shader : resolveShaders) {
         if (shader.stage == static_cast<VkShaderStageFlags>(stage)) {
             shader.path       = path;
@@ -179,8 +188,11 @@ PipelineParameters& PipelineParameters::removeDescriptorSet(unsigned int i) {
     return *this;
 }
 
-PipelineParameters&
-PipelineParameters::addPushConstantRange(std::uint32_t offset, std::uint32_t len, VkShaderStageFlags stages) {
+PipelineParameters& PipelineParameters::addPushConstantRange(
+    std::uint32_t      offset,
+    std::uint32_t      len,
+    VkShaderStageFlags stages
+) {
 #ifdef BLIB_DEBUG
     if (offset % 4 != 0) { throw std::runtime_error("Custom push constant offset must be a multiple of 4"); }
     if (len % 4 != 0) { throw std::runtime_error("Custom push constant size must be a multiple of 4"); }
@@ -208,8 +220,12 @@ PipelineParameters& PipelineParameters::withDepthStencilState(VkPipelineDepthSte
     return *this;
 }
 
-PipelineParameters&
-PipelineParameters::withSimpleDepthStencil(bool depthTest, bool depthWrite, bool stencilTest, bool stencilWrite) {
+PipelineParameters& PipelineParameters::withSimpleDepthStencil(
+    bool depthTest,
+    bool depthWrite,
+    bool stencilTest,
+    bool stencilWrite
+) {
     depthStencil = &localDepthStencil;
 
     localDepthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
@@ -238,8 +254,10 @@ PipelineParameters& PipelineParameters::withDeclareSpecializations(std::uint32_t
     return *this;
 }
 
-PipelineParameters&
-PipelineParameters::withSpecialization(std::uint32_t id, const PipelineSpecialization& specialization) {
+PipelineParameters& PipelineParameters::withSpecialization(
+    std::uint32_t                 id,
+    const PipelineSpecialization& specialization
+) {
     if (id == 0) {
         mainSpecialization = specialization;
         return *this;

@@ -9,8 +9,12 @@ namespace cam
 {
 namespace c2d
 {
-ConstrainedFollower::
-    ConstrainedFollower(ecs::Registry& registry, ecs::Entity follow, const sf::FloatRect& area, bool fr)
+ConstrainedFollower::ConstrainedFollower(
+    ecs::Registry&       registry,
+    ecs::Entity          follow,
+    const sf::FloatRect& area,
+    bool                 fr
+)
 : pool(&registry.getAllComponents<com::Transform2D>())
 , follow(follow)
 , area(area)

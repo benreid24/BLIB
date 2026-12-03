@@ -118,8 +118,12 @@ bool FontPayload::loadFromMemory() {
 
 const FontPayload::Info& FontPayload::getInfo() const { return m_info; }
 
-const sf::Glyph&
-FontPayload::getGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness) const {
+const sf::Glyph& FontPayload::getGlyph(
+    std::uint32_t codePoint,
+    unsigned int  characterSize,
+    bool          bold,
+    float         outlineThickness
+) const {
     // Build the key by combining the glyph index (based on code point), bold flag, and outline
     // thickness
     std::uint64_t key =
@@ -169,8 +173,9 @@ float FontPayload::getKerning(std::uint32_t first, std::uint32_t second, unsigne
         // Combine kerning with compensation deltas and return the X advance
         // Flooring is required as we use FT_KERNING_UNFITTED flag which is not quantized in 64
         // based grid
-        return std::
-            floor((secondLsbDelta - firstRsbDelta + static_cast<float>(kerning.x) + 32) / static_cast<float>(1 << 6));
+        return std::floor(
+            (secondLsbDelta - firstRsbDelta + static_cast<float>(kerning.x) + 32) / static_cast<float>(1 << 6)
+        );
     }
     else {
         // Invalid font
@@ -245,8 +250,12 @@ void FontPayload::cleanup(bool freeBuffer) {
     if (freeBuffer) { buffer.clear(); }
 }
 
-sf::Glyph
-FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness) const {
+sf::Glyph FontPayload::loadGlyph(
+    std::uint32_t codePoint,
+    unsigned int  characterSize,
+    bool          bold,
+    float         outlineThickness
+) const {
     // The glyph to return
     sf::Glyph glyph;
 

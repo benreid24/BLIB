@@ -177,13 +177,13 @@ inline void EntityComponentShaderResourceBase::markObjectDirty(scene::Key key) {
     }
 }
 
-inline const EntityComponentShaderResourceBase::DirtyRange&
-EntityComponentShaderResourceBase::dirtyDynamicRange() const {
+inline const EntityComponentShaderResourceBase::DirtyRange& EntityComponentShaderResourceBase::
+    dirtyDynamicRange() const {
     return dirtyDynamic;
 }
 
-inline const EntityComponentShaderResourceBase::DirtyRange&
-EntityComponentShaderResourceBase::dirtyStaticRange() const {
+inline const EntityComponentShaderResourceBase::DirtyRange& EntityComponentShaderResourceBase::
+    dirtyStaticRange() const {
     return dirtyStatic;
 }
 
@@ -193,8 +193,10 @@ EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
 , staticRefresh(0x1 << cfg::Limits::MaxConcurrentFrames) {}
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
-    init(engine::Engine& engine, RenderTarget&) {
+void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::init(
+    engine::Engine& engine,
+    RenderTarget&
+) {
     registry = &engine::HeaderHelpers::getRegistry(engine);
     dynamicBuffer.create(engine::HeaderHelpers::getRenderer(engine), cfg::Constants::DefaultSceneObjectCapacity);
     staticBuffer.create(engine::HeaderHelpers::getRenderer(engine), cfg::Constants::DefaultSceneObjectCapacity);
@@ -209,8 +211,10 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
-    allocateObject(ecs::Entity entity, scene::Key key) {
+bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::allocateObject(
+    ecs::Entity entity,
+    scene::Key  key
+) {
     TCom* component = registry->getComponent<TCom>(entity);
     if (!component) { return false; }
 
@@ -231,8 +235,10 @@ bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
-    releaseObject(ecs::Entity entity, scene::Key key) {
+void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::releaseObject(
+    ecs::Entity entity,
+    scene::Key  key
+) {
     TCom* component = registry->getComponent<TCom>(entity);
     if (component) {
         component->unlink();

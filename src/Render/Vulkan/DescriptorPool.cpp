@@ -73,8 +73,12 @@ VkDescriptorSetLayout DescriptorPool::createLayout(const SetBindingInfo& allocIn
     return layout;
 }
 
-DescriptorPool::AllocationHandle
-DescriptorPool::allocate(VkDescriptorSetLayout layout, VkDescriptorSet* sets, std::size_t setCount, bool dedicated) {
+DescriptorPool::AllocationHandle DescriptorPool::allocate(
+    VkDescriptorSetLayout layout,
+    VkDescriptorSet*      sets,
+    std::size_t           setCount,
+    bool                  dedicated
+) {
     std::unique_lock lock(mutex);
 
     // find layout info
@@ -247,8 +251,11 @@ void DescriptorPool::Subpool::allocate(
     }
 }
 
-void DescriptorPool::Subpool::
-    release(const SetBindingInfo& allocInfo, const VkDescriptorSet* sets, std::size_t setCount) {
+void DescriptorPool::Subpool::release(
+    const SetBindingInfo&  allocInfo,
+    const VkDescriptorSet* sets,
+    std::size_t            setCount
+) {
     // update metadata
     freeSets += setCount;
     for (std::size_t j = 0; j < allocInfo.bindingCount; ++j) {

@@ -20,8 +20,11 @@ void Physics3DCharacter::createPhysicsCharacter(
     createPhysicsCharacter(settings, createPhysicsShape(material), add);
 }
 
-void Physics3DCharacter::
-    createPhysicsCharacter(const com::Physics3DCharacter::Settings& settings, JPH::Ref<JPH::Shape> shape, bool add) {
+void Physics3DCharacter::createPhysicsCharacter(
+    const com::Physics3DCharacter::Settings& settings,
+    JPH::Ref<JPH::Shape>                     shape,
+    bool                                     add
+) {
     if (character) {
         BL_LOG_WARN
             << "Physics character already created for entity "

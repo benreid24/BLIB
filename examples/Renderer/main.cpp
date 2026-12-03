@@ -48,17 +48,13 @@ public:
         renderer     = &engine.renderer();
 
         // load resources
-        texture =
-            engine.renderer()
-                .texturePool()
-                .getOrLoadTexture(engine.assets()
-                                      .getAssetFromSourcePath<bl::asi::ImagePayload>("Resources/Textures/texture.png"));
-        messageBoxTxtr = engine.renderer()
-                             .texturePool()
-                             .getOrLoadTexture(engine.assets()
-                                                   .getAssetFromSourcePath<
-                                                       bl::asi::ImagePayload>("Resources/Textures/messageBox.png"));
-        font           = engine.assets().getAssetFromSourcePath<bl::asi::FontPayload>("Resources/Fonts/font.ttf");
+        texture = engine.renderer().texturePool().getOrLoadTexture(
+            engine.assets().getAssetFromSourcePath<bl::asi::ImagePayload>("Resources/Textures/texture.png")
+        );
+        messageBoxTxtr = engine.renderer().texturePool().getOrLoadTexture(
+            engine.assets().getAssetFromSourcePath<bl::asi::ImagePayload>("Resources/Textures/messageBox.png")
+        );
+        font = engine.assets().getAssetFromSourcePath<bl::asi::FontPayload>("Resources/Fonts/font.ttf");
 
         // get first observer and set background color
         bl::rc::Observer& p1 = engine.getPlayer().getRenderObserver();
@@ -103,8 +99,13 @@ public:
         p2.setClearColor({0.f, 1.f, 0.f, 1.f});
         bl::cam::Camera3D* player2Cam =
             p2.setCamera<bl::cam::Camera3D>(glm::vec3{0.f, 0.5f, 2.f}, glm::vec3{0.f, 0.f, 0.f}, 75.f);
-        player2Cam->pushController<
-            bl::cam::c3d::OrbiterController>(glm::vec3{0.f, 0.f, 0.f}, 4.f, glm::vec3{0.3f, 1.f, 0.1f}, 2.f, 4.f);
+        player2Cam->pushController<bl::cam::c3d::OrbiterController>(
+            glm::vec3{0.f, 0.f, 0.f},
+            4.f,
+            glm::vec3{0.3f, 1.f, 0.1f},
+            2.f,
+            4.f
+        );
         player2Cam->addAffector<bl::cam::c3d::CameraShake>(0.1f, 7.f);
 
         //// create object in scene
@@ -177,8 +178,10 @@ public:
         renderTextureNested = engine.renderer().createRenderTexture({200, 200});
         renderTextureNested->pushScene(scene2d);
         renderTextureNested->setClearColor({0.f, 0.f, 1.f, 1.f});
-        renderTextureNested
-            ->setCamera<bl::cam::Camera2D>(glm::vec2(1920.f * 0.5f, 1080.f * 0.25f), glm::vec2(1200.f, 1200.f));
+        renderTextureNested->setCamera<bl::cam::Camera2D>(
+            glm::vec2(1920.f * 0.5f, 1080.f * 0.25f),
+            glm::vec2(1200.f, 1200.f)
+        );
         renderTextureNestedSprite.create(*p2World, renderTextureNested->getTexture());
         renderTextureNestedSprite.getOverlayScaler().scaleToHeightPercent(0.4f);
         renderTextureNestedSprite.getOverlayScaler().positionInParentSpace({0.8f, 0.2f});

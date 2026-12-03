@@ -24,8 +24,12 @@ void Sprite::create(engine::World& world, rc::res::TextureRef texture, const sf:
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Sprite::
-    create(engine::World& world, ecs::Entity existing, rc::res::TextureRef texture, const sf::FloatRect& region) {
+void Sprite::create(
+    engine::World&       world,
+    ecs::Entity          existing,
+    rc::res::TextureRef  texture,
+    const sf::FloatRect& region
+) {
     DrawableObject2D::createComponentOnly(world, existing, world.engine().renderer(), texture, region);
     Textured::create(world.engine().renderer(), &material(), texture);
     OverlayScalable::setLocalSize(component().getSize());

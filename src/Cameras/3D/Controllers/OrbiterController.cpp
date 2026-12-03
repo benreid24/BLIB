@@ -10,8 +10,13 @@ namespace cam
 {
 namespace c3d
 {
-OrbiterController::
-    OrbiterController(const glm::vec3& center, float p, const glm::vec3& normal, float minRadius, float maxRadius)
+OrbiterController::OrbiterController(
+    const glm::vec3& center,
+    float            p,
+    const glm::vec3& normal,
+    float            minRadius,
+    float            maxRadius
+)
 : center(center)
 , time(0.f) {
     setNormal(normal);

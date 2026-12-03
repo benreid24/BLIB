@@ -335,8 +335,9 @@ void tan(SymbolTable&, const std::vector<Value>& args, Value& result) {
 
 void atan2(SymbolTable&, const std::vector<Value>& args, Value& result) {
     Value::validateArgs<PrimitiveValue::TNumeric, PrimitiveValue::TNumeric>("atan2", args);
-    result = static_cast<
-        float>(std::atan2(args[0].value().getNumAsFloat(), args[1].value().getNumAsFloat()) * 180 / 3.1415926);
+    result = static_cast<float>(
+        std::atan2(args[0].value().getNumAsFloat(), args[1].value().getNumAsFloat()) * 180 / 3.1415926
+    );
 }
 
 void min(SymbolTable&, const std::vector<Value>& args, Value& result) {

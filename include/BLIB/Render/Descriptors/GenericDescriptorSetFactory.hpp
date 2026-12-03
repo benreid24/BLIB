@@ -81,11 +81,15 @@ void GenericDescriptorSetFactory<TBindings, BindingStages...>::init(engine::Engi
 }
 
 template<typename TBindings, VkPipelineStageFlags... BindingStages>
-std::unique_ptr<DescriptorSetInstance>
-GenericDescriptorSetFactory<TBindings, BindingStages...>::createDescriptorSet() const {
+std::unique_ptr<DescriptorSetInstance> GenericDescriptorSetFactory<TBindings, BindingStages...>::
+    createDescriptorSet() const {
     TBindings bindingInfo;
-    return std::make_unique<GenericDescriptorSetInstance<
-        TBindings>>(*renderer, descriptorSetLayout, bindingInfo.getBindMode(), bindingInfo.getSpeedMode());
+    return std::make_unique<GenericDescriptorSetInstance<TBindings>>(
+        *renderer,
+        descriptorSetLayout,
+        bindingInfo.getBindMode(),
+        bindingInfo.getSpeedMode()
+    );
 }
 
 template<typename TBindings, VkPipelineStageFlags... BindingStages>

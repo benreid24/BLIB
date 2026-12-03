@@ -16,8 +16,10 @@ MaterialPipelineCache::MaterialPipelineCache(Renderer& renderer)
 : renderer(renderer)
 , nextId(DynamicMaterialPipelineIdStart) {}
 
-mat::MaterialPipeline&
-MaterialPipelineCache::createPipeline(std::uint32_t pipelineId, mat::MaterialPipelineSettings&& settings) {
+mat::MaterialPipeline& MaterialPipelineCache::createPipeline(
+    std::uint32_t                   pipelineId,
+    mat::MaterialPipelineSettings&& settings
+) {
     auto result = pipelines.try_emplace(pipelineId, renderer, pipelineId, std::move(settings));
     return result.first->second;
 }

@@ -22,8 +22,12 @@ glm::vec2 getSize(as::TypedRef<asi::Animation2DSetPayload> animation) {
 Animation::Animation()
 : Animation2DPlayer(false) {}
 
-Animation::
-    Animation(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop)
+Animation::Animation(
+    engine::World&                           world,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+)
 : Animation() {
     createWithUniquePlayer(world, animation, play, forceLoop);
 }
@@ -92,8 +96,11 @@ void Animation::createWithSharedPlayer(engine::World& world, ecs::Entity existin
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Animation::
-    setAnimationWithUniquePlayer(as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop) {
+void Animation::setAnimationWithUniquePlayer(
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+) {
     Animation2DPlayer::createNewPlayer(animation, play, forceLoop);
     component().create(engine(), Animation2DPlayer::getPlayer());
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());

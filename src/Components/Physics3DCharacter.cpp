@@ -43,8 +43,12 @@ com::Transform3D* getOrCreateTransform(ecs::Entity entity, engine::World3D& worl
 
 } // namespace
 
-Physics3DCharacter::
-    Physics3DCharacter(ecs::Entity entity, engine::World3D& world, JPH::Ref<JPH::Shape> shape, const Settings& s)
+Physics3DCharacter::Physics3DCharacter(
+    ecs::Entity          entity,
+    engine::World3D&     world,
+    JPH::Ref<JPH::Shape> shape,
+    const Settings&      s
+)
 : settings(s)
 , jphSettings(toJph(s, shape))
 , transform(getOrCreateTransform(entity, world))
@@ -136,8 +140,9 @@ void Physics3DCharacter::postUpdate() {
         JPH::Quat  rot;
         character.GetPositionAndRotation(pos, rot);
         transform->setPosition(glm::vec3(pos.GetX(), pos.GetY(), pos.GetZ()));
-        transform->getOrientationForChange()
-            .setRotationQuaternion(glm::quat(rot.GetW(), rot.GetX(), rot.GetY(), rot.GetZ()));
+        transform->getOrientationForChange().setRotationQuaternion(
+            glm::quat(rot.GetW(), rot.GetX(), rot.GetY(), rot.GetZ())
+        );
     }
 }
 

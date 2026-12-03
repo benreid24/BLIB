@@ -29,8 +29,10 @@ namespace refl
 {
 template<>
 struct ReflectedObject<as::bdl::Manifest> {
-    inline static const auto spec = makeSpec<
-        as::bdl::Manifest>("Manifest", memberList(defineMember(1, "assetToBundle", &as::bdl::Manifest::assetToBundle)));
+    inline static const auto spec = makeSpec<as::bdl::Manifest>(
+        "Manifest",
+        memberList(defineMember(1, "assetToBundle", &as::bdl::Manifest::assetToBundle))
+    );
 };
 } // namespace refl
 

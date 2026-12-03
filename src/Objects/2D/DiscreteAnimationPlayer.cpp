@@ -34,10 +34,13 @@ void DiscreteAnimationPlayer::create(
     bool                                     forceLoop
 ) {
     EntityBacked::createEntityOnly(world);
-    player = world.engine()
-                 .ecs()
-                 .emplaceComponent<
-                     com::Animation2DPlayer>(entity(), animation, modeToSlideshow(animation, mode), play, forceLoop);
+    player = world.engine().ecs().emplaceComponent<com::Animation2DPlayer>(
+        entity(),
+        animation,
+        modeToSlideshow(animation, mode),
+        play,
+        forceLoop
+    );
 }
 
 } // namespace o2d

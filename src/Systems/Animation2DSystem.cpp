@@ -39,8 +39,11 @@ void Animation2DSystem::earlyCleanup() {
     vertexAnimationData.clear();
 }
 
-void Animation2DSystem::
-    bindSlideshowSet(VkCommandBuffer commandBuffer, VkPipelineLayout layout, std::uint32_t setIndex) {
+void Animation2DSystem::bindSlideshowSet(
+    VkCommandBuffer  commandBuffer,
+    VkPipelineLayout layout,
+    std::uint32_t    setIndex
+) {
     ensureSlideshowDescriptorsUpdated();
     VkDescriptorSet set = slideshowDescriptorSets.current().getSet();
     vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, setIndex, 1, &set, 0, nullptr);
@@ -180,8 +183,9 @@ void Animation2DSystem::doSlideshowFree(const com::Animation2DPlayer& player) {
             throw std::runtime_error("Failed to find cached frame offset for animation");
         }
 
-        slideshowFrameRangeAllocator
-            .release({offsetIt->second, static_cast<std::uint32_t>(player.animation->frameCount())});
+        slideshowFrameRangeAllocator.release(
+            {offsetIt->second, static_cast<std::uint32_t>(player.animation->frameCount())}
+        );
         slideshowFrameMap.erase(offsetIt);
     }
 }

@@ -100,8 +100,12 @@ void FreeController::update(float dt) {
     camera().setPosition(pos);
 }
 
-bool FreeController::
-    processControl(const input::Actor& actor, unsigned int activatedControl, input::DispatchType eventType, bool) {
+bool FreeController::processControl(
+    const input::Actor& actor,
+    unsigned int        activatedControl,
+    input::DispatchType eventType,
+    bool
+) {
     if (!this->actor || this->actor != &actor) { return false; }
 
     if (activatedControl == controls.movement) {

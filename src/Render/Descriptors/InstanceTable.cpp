@@ -25,8 +25,11 @@ void InstanceTable::init(Scene* s, const vk::PipelineLayout& layout) {
     }
 }
 
-void InstanceTable::
-    reinit(const vk::PipelineLayout& layout, scene::TargetTable& observers, const scene::SceneObject& obj) {
+void InstanceTable::reinit(
+    const vk::PipelineLayout& layout,
+    scene::TargetTable&       observers,
+    const scene::SceneObject& obj
+) {
     // capture prior state and reset
     const auto prevFactories = factories;
     const auto prevSets      = sets;

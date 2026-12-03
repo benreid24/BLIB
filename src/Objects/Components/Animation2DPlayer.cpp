@@ -27,8 +27,9 @@ void Animation2DPlayer::createNewPlayer(as::TypedRef<asi::Animation2DSetPayload>
                  .emplaceComponent<com::Animation2DPlayer>(playerEntity, animation, forSlideshow, play, forceLoop);
     addPlayerDep();
     if (isUpdate) {
-        Textured::setTexture(world->engine().renderer().texturePool().getOrLoadTexture(player->getAnimation()
-                                                                                           ->getSpritesheet()));
+        Textured::setTexture(
+            world->engine().renderer().texturePool().getOrLoadTexture(player->getAnimation()->getSpritesheet())
+        );
     }
 }
 
@@ -38,13 +39,18 @@ void Animation2DPlayer::useExistingPlayer(ecs::Entity pent) {
     player              = world->engine().ecs().getComponent<com::Animation2DPlayer>(pent);
     addPlayerDep();
     if (isUpdate) {
-        Textured::setTexture(world->engine().renderer().texturePool().getOrLoadTexture(player->getAnimation()
-                                                                                           ->getSpritesheet()));
+        Textured::setTexture(
+            world->engine().renderer().texturePool().getOrLoadTexture(player->getAnimation()->getSpritesheet())
+        );
     }
 }
 
-void Animation2DPlayer::
-    create(engine::World& w, ecs::Entity entity, ecs::Entity pent, com::MaterialInstance& material) {
+void Animation2DPlayer::create(
+    engine::World&         w,
+    ecs::Entity            entity,
+    ecs::Entity            pent,
+    com::MaterialInstance& material
+) {
     world = &w;
     me    = entity;
     useExistingPlayer(pent);

@@ -208,8 +208,10 @@ void VulkanLayer::incrementFrame() { currentFrame = (currentFrame + 1) % cfg::Li
 
 void VulkanLayer::createInstance() {
     // app info
-    const std::string appName = engine::Configuration::getOrDefault<
-        std::string>(engine::Settings::AppNameKey, std::string(engine::Settings::DefaultAppName));
+    const std::string appName = engine::Configuration::getOrDefault<std::string>(
+        engine::Settings::AppNameKey,
+        std::string(engine::Settings::DefaultAppName)
+    );
     VkApplicationInfo appInfo{};
     appInfo.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     appInfo.pApplicationName   = appName.c_str();

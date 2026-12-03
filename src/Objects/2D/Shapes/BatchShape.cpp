@@ -30,9 +30,10 @@ void BatchShape::create(engine::Engine& e, BatchedShapes& o) {
 void BatchShape::notifyDirty() {
     dirty = true;
     if (!updateHandle.isQueued() && owner != nullptr) {
-        updateHandle =
-            engine->systems()
-                .addFrameTask(engine::FrameStage::RendererDataSync, std::bind(&BatchShape::ensureUpdated, this));
+        updateHandle = engine->systems().addFrameTask(
+            engine::FrameStage::RendererDataSync,
+            std::bind(&BatchShape::ensureUpdated, this)
+        );
     }
 }
 

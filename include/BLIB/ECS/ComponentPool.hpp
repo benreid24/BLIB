@@ -277,8 +277,11 @@ void ComponentPool<T>::preAdd(Entity ent) {
 }
 
 template<typename T>
-T* ComponentPool<T>::
-    add(Entity ent, const T& c, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
+T* ComponentPool<T>::add(
+    Entity   ent,
+    const T& c,
+    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&
+) {
     preAdd(ent);
     auto it = storage.emplace(ent, c);
     postAdd(ent, it);
@@ -286,8 +289,11 @@ T* ComponentPool<T>::
 }
 
 template<typename T>
-T* ComponentPool<
-    T>::add(Entity ent, T&& c, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
+T* ComponentPool<T>::add(
+    Entity ent,
+    T&&    c,
+    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&
+) {
     preAdd(ent);
     auto it = storage.emplace(ent, std::forward<T>(c));
     postAdd(ent, it);

@@ -13,8 +13,12 @@ Mesh::Mesh()
 : materialIndex(0)
 , isSkinned(false) {}
 
-void Mesh::
-    init(const std::vector<Vertex>& verts, const std::vector<std::uint32_t>& inds, std::uint32_t matIdx, bool skinned) {
+void Mesh::init(
+    const std::vector<Vertex>&        verts,
+    const std::vector<std::uint32_t>& inds,
+    std::uint32_t                     matIdx,
+    bool                              skinned
+) {
     vertices      = verts;
     indices       = inds;
     materialIndex = matIdx;

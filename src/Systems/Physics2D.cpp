@@ -23,10 +23,9 @@ Physics2D::Physics2D()
 , engine(nullptr) {
     worlds.resize(engine::World::MaxWorlds, nullptr);
 
-    ecsRouter.route<ecs::event::ComponentRemoved<
-        com::Physics2D>>([this](const ecs::event::ComponentRemoved<com::Physics2D>& event) {
-        handleComponentRemove(event);
-    });
+    ecsRouter.route<ecs::event::ComponentRemoved<com::Physics2D>>(
+        [this](const ecs::event::ComponentRemoved<com::Physics2D>& event) { handleComponentRemove(event); }
+    );
     engineRouter.route<engine::event::WorldCreated>([this](const engine::event::WorldCreated& event) {
         handleWorldCreate(event);
     });
@@ -44,8 +43,11 @@ com::Physics2D* Physics2D::addPhysicsToEntity(ecs::Entity entity, b2BodyDef body
         .emplaceComponent<com::Physics2D>(entity, *this, entity, *set.get<com::Transform2D>(), bodyId.value());
 }
 
-com::Physics2D*
-Physics2D::findEntityAtPosition(const engine::World2D& world, const glm::vec2& pos, b2QueryFilter filter) const {
+com::Physics2D* Physics2D::findEntityAtPosition(
+    const engine::World2D& world,
+    const glm::vec2&       pos,
+    b2QueryFilter          filter
+) const {
     const float    s = world.getWorldToBoxScale();
     const b2Circle circle{.center = {s, s}, .radius = s};
     b2Transform    transform = b2Transform_identity;

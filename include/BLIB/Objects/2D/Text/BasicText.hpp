@@ -171,8 +171,11 @@ private:
     glm::vec2     cachedPos;
     sf::FloatRect cachedBounds;
 
-    std::uint32_t
-              refreshVertices(as::TypedRef<asi::FontPayload> font, rc::prim::Vertex* vertices, glm::vec2& cornerPos);
+    std::uint32_t refreshVertices(
+        as::TypedRef<asi::FontPayload> font,
+        rc::prim::Vertex*              vertices,
+        glm::vec2&                     cornerPos
+    );
     glm::vec2 advanceCharacterPos(
         as::TypedRef<asi::FontPayload> font,
         glm::vec2                      pos,

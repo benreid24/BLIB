@@ -63,8 +63,12 @@ private:
     mutable std::unordered_map<std::uint32_t, Instance> instances;
 
     virtual void init(rc::ds::InitContext&) override {}
-    virtual void
-    bindForPipeline(rc::scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, rc::UpdateSpeed) const override {}
+    virtual void bindForPipeline(
+        rc::scene::SceneRenderContext&,
+        VkPipelineLayout,
+        std::uint32_t,
+        rc::UpdateSpeed
+    ) const override {}
 
     virtual void bindForObject(
         rc::scene::SceneRenderContext& ctx,

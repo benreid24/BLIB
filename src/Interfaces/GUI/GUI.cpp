@@ -16,12 +16,13 @@ GUI::Ptr GUI::create(
     return Ptr(new GUI(world, player, packer, region, factory));
 }
 
-GUI::
-    GUI(engine::World&          world,
-        engine::Player&         player,
-        const gui::Packer::Ptr& packer,
-        const sf::FloatRect&    region,
-        rdr::FactoryTable*      factory)
+GUI::GUI(
+    engine::World&          world,
+    engine::Player&         player,
+    const gui::Packer::Ptr& packer,
+    const sf::FloatRect&    region,
+    rdr::FactoryTable*      factory
+)
 : Box(packer)
 , engine(world.engine())
 , observer(player.getRenderObserver())

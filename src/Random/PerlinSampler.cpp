@@ -6,20 +6,32 @@ namespace bl
 {
 namespace rand
 {
-PerlinSampler::
-    PerlinSampler(const PerlinParameters& params, const glm::vec1& origin, const bl::rand::Seed& seed, std::uint64_t id)
+PerlinSampler::PerlinSampler(
+    const PerlinParameters& params,
+    const glm::vec1&        origin,
+    const bl::rand::Seed&   seed,
+    std::uint64_t           id
+)
 : perlin(seed.getPerlin(id))
 , origin(origin, 0.f, 0.f)
 , params(params) {}
 
-PerlinSampler::
-    PerlinSampler(const PerlinParameters& params, const glm::vec2& origin, const bl::rand::Seed& seed, std::uint64_t id)
+PerlinSampler::PerlinSampler(
+    const PerlinParameters& params,
+    const glm::vec2&        origin,
+    const bl::rand::Seed&   seed,
+    std::uint64_t           id
+)
 : perlin(seed.getPerlin(id))
 , origin(origin, 0.f)
 , params(params) {}
 
-PerlinSampler::
-    PerlinSampler(const PerlinParameters& params, const glm::vec3& origin, const bl::rand::Seed& seed, std::uint64_t id)
+PerlinSampler::PerlinSampler(
+    const PerlinParameters& params,
+    const glm::vec3&        origin,
+    const bl::rand::Seed&   seed,
+    std::uint64_t           id
+)
 : perlin(seed.getPerlin(id))
 , origin(origin)
 , params(params) {}

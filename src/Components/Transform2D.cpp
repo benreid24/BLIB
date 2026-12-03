@@ -103,8 +103,12 @@ void Transform2D::rotate(float delta) {
 
 void Transform2D::refreshDescriptor(glm::mat4& dest) { dest = getGlobalTransform(); }
 
-glm::mat4 Transform2D::
-    createTransformMatrix(const glm::vec2& origin, const glm::vec3& position, const glm::vec2& scale, float rotation) {
+glm::mat4 Transform2D::createTransformMatrix(
+    const glm::vec2& origin,
+    const glm::vec3& position,
+    const glm::vec2& scale,
+    float            rotation
+) {
     glm::mat4 result = glm::translate(position);
     result           = glm::scale(result, glm::vec3(scale, 1.f));
     result           = glm::rotate(result, glm::radians(rotation), rc::cfg::Constants::Rotate2DAxis);

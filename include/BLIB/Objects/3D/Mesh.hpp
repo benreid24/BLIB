@@ -105,8 +105,11 @@ using SkinnedMesh = Mesh<rc::prim::Vertex3DSkinned, rc::cfg::MaterialPipelineIds
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TVertex, std::uint32_t DefaultMaterialPipelineId>
-void Mesh<TVertex, DefaultMaterialPipelineId>::
-    create(engine::World& world, unsigned int vertexCount, unsigned int indexCount) {
+void Mesh<TVertex, DefaultMaterialPipelineId>::create(
+    engine::World& world,
+    unsigned int   vertexCount,
+    unsigned int   indexCount
+) {
     DrawableObject3D<com::Mesh<TVertex, DefaultMaterialPipelineId>>::create(world);
     this->component().create(world.engine().renderer(), vertexCount, indexCount);
 }
@@ -122,8 +125,9 @@ void Mesh<TVertex, DefaultMaterialPipelineId>::commit() {
 }
 
 template<typename TVertex, std::uint32_t DefaultMaterialPipelineId>
-JPH::Ref<JPH::Shape>
-Mesh<TVertex, DefaultMaterialPipelineId>::createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) {
+JPH::Ref<JPH::Shape> Mesh<TVertex, DefaultMaterialPipelineId>::createPhysicsShape(
+    JPH::Ref<JPH::PhysicsMaterial> material
+) {
     std::vector<JPH::Vec3> points;
     points.reserve(this->component().gpuBuffer.indices().size());
     for (std::uint32_t index : this->component().gpuBuffer.indices()) {

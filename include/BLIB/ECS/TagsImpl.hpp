@@ -24,15 +24,18 @@ ComponentMask Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs
 }
 
 template<typename... TReqComs, typename... TOptComs, typename... TExcComs>
-typename Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>::TView*
-Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>::getView(Registry& registry) {
+typename Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>::TView* Tags<
+    Require<TReqComs...>,
+    Optional<TOptComs...>,
+    Exclude<TExcComs...>>::getView(Registry& registry) {
     return registry.getOrCreateView<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>();
 }
 
 template<typename... TReqComs, typename... TOptComs, typename... TExcComs>
 template<typename... Ts>
-ComponentMask::SimpleMask
-Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>::createHelper(Registry& registry) {
+ComponentMask::SimpleMask Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>::createHelper(
+    Registry& registry
+) {
     if constexpr (sizeof...(Ts) > 0) {
         constexpr ComponentMask::SimpleMask One = 0x1;
         return ((One << registry.getAllComponents<Ts>().ComponentIndex) | ...);

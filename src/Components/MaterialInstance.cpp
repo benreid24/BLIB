@@ -11,14 +11,20 @@ MaterialInstance::MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBas
 , drawable(drawComponent)
 , pipeline(&renderer.materialPipelineCache().getPipeline(drawComponent.getDefaultMaterialPipelineId())) {}
 
-MaterialInstance::
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent, std::uint32_t materialPipelineId)
+MaterialInstance::MaterialInstance(
+    rc::Renderer&           renderer,
+    rc::rcom::DrawableBase& drawComponent,
+    std::uint32_t           materialPipelineId
+)
 : renderer(renderer)
 , drawable(drawComponent)
 , pipeline(&renderer.materialPipelineCache().getPipeline(materialPipelineId)) {}
 
-MaterialInstance::
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent, rc::mat::MaterialPipeline* pipeline)
+MaterialInstance::MaterialInstance(
+    rc::Renderer&              renderer,
+    rc::rcom::DrawableBase&    drawComponent,
+    rc::mat::MaterialPipeline* pipeline
+)
 : renderer(renderer)
 , drawable(drawComponent)
 , pipeline(pipeline) {}

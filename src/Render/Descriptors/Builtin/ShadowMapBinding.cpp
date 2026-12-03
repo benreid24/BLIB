@@ -34,8 +34,12 @@ void ShadowMapBinding::onFrameStart() {
     // Scene3DInstance copies the light cameras into the buffer
 }
 
-std::uint32_t ShadowMapBinding::
-    getDynamicOffsetForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout, std::uint32_t, UpdateSpeed) {
+std::uint32_t ShadowMapBinding::getDynamicOffsetForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout,
+    std::uint32_t,
+    UpdateSpeed
+) {
     scene::ctx::ShadowMapContext* shadowCtx = ctx.getExtraContext<scene::ctx::ShadowMapContext>();
     if (!shadowCtx) {
 #ifdef BLIB_DEBUG

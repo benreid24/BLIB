@@ -84,8 +84,13 @@ void World2D::setGravity(const glm::vec2& g) {
 
 void World2D::setLengthUnitScale(float s) { worldToBoxScale = s; }
 
-void World2D::
-    queryAABB(glm::vec2 lower, glm::vec2 upper, b2QueryFilter filter, WorldQueryCallback cb, void* ctx) const {
+void World2D::queryAABB(
+    glm::vec2          lower,
+    glm::vec2          upper,
+    b2QueryFilter      filter,
+    WorldQueryCallback cb,
+    void*              ctx
+) const {
     QueryContext myCtx{cb, ctx};
     b2World_OverlapAABB(
         boxWorld,

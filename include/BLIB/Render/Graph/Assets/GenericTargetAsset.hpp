@@ -127,8 +127,10 @@ public:
         }
         if constexpr (DepthAttachment == DepthAttachmentType::SharedDepthBuffer) {
             addDependency(rg::AssetTags::DepthBuffer);
-            attachmentSet
-                .setAttachmentAspect(Traits::AttachmentCount, VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
+            attachmentSet.setAttachmentAspect(
+                Traits::AttachmentCount,
+                VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT
+            );
         }
         if constexpr (ResolveAttachmentCount > 0) {
             for (std::uint32_t i = 0; i < Traits::AttachmentCount; ++i) {
@@ -172,9 +174,9 @@ private:
     virtual void doCreate(const rg::InitContext& ctx) override {
         renderer   = &ctx.renderer;
         renderPass = &renderer->renderPassCache().getRenderPass(renderPassId);
-        images =
-            ctx.getShaderResourceStore(StoreKey)
-                .getShaderResourceWithKey(makeShaderResourceKey<TShaderResource>(getTag(), getPurpose(), ctx.index));
+        images     = ctx.getShaderResourceStore(StoreKey).getShaderResourceWithKey(
+            makeShaderResourceKey<TShaderResource>(getTag(), getPurpose(), ctx.index)
+        );
         if constexpr (DepthAttachment == DepthAttachmentType::SharedDepthBuffer) {
             depthBufferAsset = dynamic_cast<DepthBuffer*>(getDependency(0));
             if (!depthBufferAsset) { throw std::runtime_error("GenericTargetAsset requires a DepthBuffer dependency"); }

@@ -211,15 +211,17 @@ private:
 };
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
-Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::
-    Transaction(Registry& registry)
+Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::Transaction(
+    Registry& registry
+)
 : EntityBase(registry)
 , txp::TransactionComponentRead<TReadComs>(registry)...
 , txp::TransactionComponentWrite<TWriteComs>(registry)... {}
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
-Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::
-    Transaction(util::ReadWriteLock& lock)
+Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::Transaction(
+    util::ReadWriteLock& lock
+)
 : EntityBase()
 , txp::TransactionComponentRead<TReadComs>(lock)...
 , txp::TransactionComponentWrite<TWriteComs>(lock)... {

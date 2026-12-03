@@ -28,8 +28,9 @@ void ObjectVsBroadPhaseLayerFilter::update(
 
     for (unsigned int i = 0; i < com::Physics3D::MaxObjectLayers; ++i) {
         for (unsigned int j = 0; j < com::Physics3D::MaxObjectLayers; ++j) {
-            if (objectPairLayerFilter
-                    .ShouldCollide(static_cast<JPH::ObjectLayer>(i), static_cast<JPH::ObjectLayer>(j))) {
+            if (
+                objectPairLayerFilter.ShouldCollide(static_cast<JPH::ObjectLayer>(i), static_cast<JPH::ObjectLayer>(j))
+            ) {
                 objectLayerMasks[i] |=
                     (1 << broadphaseLayerInterface.GetBroadPhaseLayer(static_cast<JPH::ObjectLayer>(j)).GetValue());
             }

@@ -245,8 +245,9 @@ private:
             {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true}
         );
         auto specular = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets()
-                .getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/container2_specular.png"),
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
+                "Resources/Textures/container2_specular.png"
+            ),
             {.genMipmaps = true}
         );
         auto material2 = engine.renderer().materialPool().getOrCreateFromDiffuseAndSpecular(diffuse, specular);
@@ -333,8 +334,9 @@ private:
         light3Handle.get().getAttenuation().linear    = 0.1f;
         light3Handle.get().getAttenuation().quadratic = 0.05f;
         light3Handle.get().getAttenuation().updateRadius();
-        light3Handle.get()
-            .setPosition(light3.getTransform().getPosition() + light3.getTransform().getGlobalForwardDir() * 0.2f);
+        light3Handle.get().setPosition(
+            light3.getTransform().getPosition() + light3.getTransform().getGlobalForwardDir() * 0.2f
+        );
         light3Handle.get().pointAt(light3PointAt);
 
         // light1Handle.removeFromScene();

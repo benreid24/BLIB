@@ -147,8 +147,12 @@ void GenericDescriptorSetInstance<TBindings>::bindForPipeline(
 }
 
 template<typename TBindings>
-void GenericDescriptorSetInstance<
-    TBindings>::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
+void GenericDescriptorSetInstance<TBindings>::bindForObject(
+    scene::SceneRenderContext&,
+    VkPipelineLayout,
+    std::uint32_t,
+    scene::Key
+) const {
     // TODO - descriptor set per object?
 }
 

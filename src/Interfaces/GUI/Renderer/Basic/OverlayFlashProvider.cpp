@@ -39,8 +39,9 @@ void OverlayFlashProvider::flashElement(Element* element) {
         cover.getTransform().setDepth(
             std::min(pos ? pos->getGlobalDepth() - 600.f : cam::OverlayCamera::MinDepth, cam::OverlayCamera::MinDepth)
         );
-        cover.getTransform()
-            .setPosition(glm::vec2(element->getAcquisition().position.x, element->getAcquisition().position.y));
+        cover.getTransform().setPosition(
+            glm::vec2(element->getAcquisition().position.x, element->getAcquisition().position.y)
+        );
         cover.scaleToSize({element->getAcquisition().size.x, element->getAcquisition().size.y});
     }
 }

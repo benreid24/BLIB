@@ -12,8 +12,11 @@ PipelineSpecialization::PipelineSpecialization()
 , attachmentBlendingSpecialized(false)
 , attachmentBlending() {}
 
-PipelineSpecialization& PipelineSpecialization::
-    createShaderSpecializations(VkShaderStageFlags stage, std::uint32_t dataSize, std::uint32_t specializationCount) {
+PipelineSpecialization& PipelineSpecialization::createShaderSpecializations(
+    VkShaderStageFlags stage,
+    std::uint32_t      dataSize,
+    std::uint32_t      specializationCount
+) {
     for (const auto& spec : shaderSpecializations) {
         if (spec.stage == stage) {
             BL_LOG_ERROR << "Shader specialization for stage already exists";
@@ -28,8 +31,11 @@ PipelineSpecialization& PipelineSpecialization::
     return *this;
 }
 
-PipelineSpecialization& PipelineSpecialization::
-    withShaderOverride(const std::string& path, VkShaderStageFlags stage, const std::string& entrypoint) {
+PipelineSpecialization& PipelineSpecialization::withShaderOverride(
+    const std::string& path,
+    VkShaderStageFlags stage,
+    const std::string& entrypoint
+) {
     shaderOverrides.emplace_back(path, stage, entrypoint);
     return *this;
 }
@@ -55,8 +61,12 @@ PipelineSpecialization& PipelineSpecialization::withDepthStencil(const VkPipelin
     return *this;
 }
 
-PipelineSpecialization&
-PipelineSpecialization::withSimpleDepthStencil(bool depthTest, bool depthWrite, bool stencilTest, bool stencilWrite) {
+PipelineSpecialization& PipelineSpecialization::withSimpleDepthStencil(
+    bool depthTest,
+    bool depthWrite,
+    bool stencilTest,
+    bool stencilWrite
+) {
     depthStencilSpecialized = true;
 
     depthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;

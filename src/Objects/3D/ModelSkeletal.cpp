@@ -120,10 +120,9 @@ void ModelSkeletal::processNode(
 
         // mesh material
         const std::uint32_t materialId = mesh.getIsSkinned() ? skinnedMaterialPipelineId : nonSkinnedMaterialPipelineId;
-        auto                mat        = world.engine()
-                                             .renderer()
-                                             .materialPool()
-                                             .getOrCreateFromAsset(model->getMaterialRef(mesh.getMaterialIndex()));
+        auto                mat        = world.engine().renderer().materialPool().getOrCreateFromAsset(
+            model->getMaterialRef(mesh.getMaterialIndex())
+        );
 
         // skinned meshes are direct children of the root node. bone transforms provide the
         // accumulated node transforms

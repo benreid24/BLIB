@@ -44,8 +44,12 @@ public:
     virtual DescriptorSetInstance::EntityBindMode     getBindMode() const override;
     virtual DescriptorSetInstance::SpeedBucketSetting getSpeedMode() const override;
     virtual void                                      init(vk::VulkanLayer& vulkanState, InitContext& ctx) override;
-    virtual void
-    writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) override;
+    virtual void                                      writeSet(
+        SetWriteHelper& writer,
+        VkDescriptorSet set,
+        UpdateSpeed     speed,
+        std::uint32_t   frameIndex
+    ) override;
     virtual bool allocateObject(ecs::Entity entity, scene::Key key) override;
     virtual void releaseObject(ecs::Entity entity, scene::Key key) override;
     virtual void onFrameStart() override;
@@ -65,8 +69,8 @@ template<
     sr::Key<TShaderResource> ResourceKey,
     sr::StoreKey             ResourceStore,
     VkDescriptorType         DescriptorType>
-DescriptorSetInstance::EntityBindMode
-BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::getBindMode() const {
+DescriptorSetInstance::EntityBindMode BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
+    getBindMode() const {
     return DescriptorSetInstance::EntityBindMode::Bindless;
 }
 
@@ -75,8 +79,8 @@ template<
     sr::Key<TShaderResource> ResourceKey,
     sr::StoreKey             ResourceStore,
     VkDescriptorType         DescriptorType>
-DescriptorSetInstance::SpeedBucketSetting
-BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::getSpeedMode() const {
+DescriptorSetInstance::SpeedBucketSetting BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
+    getSpeedMode() const {
     return DescriptorSetInstance::SpeedBucketSetting::SpeedAgnostic;
 }
 
@@ -85,8 +89,10 @@ template<
     sr::Key<TShaderResource> ResourceKey,
     sr::StoreKey             ResourceStore,
     VkDescriptorType         DescriptorType>
-void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
-    init(vk::VulkanLayer& vs, InitContext& ctx) {
+void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::init(
+    vk::VulkanLayer& vs,
+    InitContext&     ctx
+) {
     buffer = ctx.getShaderResourceStore(ResourceStore).getShaderResourceWithKey(ResourceKey);
     boundDynamic.init(vs, [](VkBuffer& b) { b = nullptr; });
     boundStatic.init(vs, [](VkBuffer& b) { b = nullptr; });
@@ -97,8 +103,12 @@ template<
     sr::Key<TShaderResource> ResourceKey,
     sr::StoreKey             ResourceStore,
     VkDescriptorType         DescriptorType>
-void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
-    writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed spd, std::uint32_t frameIndex) {
+void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::writeSet(
+    SetWriteHelper& writer,
+    VkDescriptorSet set,
+    UpdateSpeed     spd,
+    std::uint32_t   frameIndex
+) {
     VkDescriptorBufferInfo& bufferInfo = writer.getNewBufferInfo();
     bufferInfo.buffer                  = buffer->getBuffer().getRawBuffer(frameIndex);
     bufferInfo.offset                  = 0;
@@ -118,8 +128,10 @@ template<
     sr::Key<TShaderResource> ResourceKey,
     sr::StoreKey             ResourceStore,
     VkDescriptorType         DescriptorType>
-bool BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
-    allocateObject(ecs::Entity entity, scene::Key key) {
+bool BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::allocateObject(
+    ecs::Entity entity,
+    scene::Key  key
+) {
     return buffer->allocateObject(entity, key);
 }
 
@@ -128,8 +140,10 @@ template<
     sr::Key<TShaderResource> ResourceKey,
     sr::StoreKey             ResourceStore,
     VkDescriptorType         DescriptorType>
-void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
-    releaseObject(ecs::Entity entity, scene::Key key) {
+void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::releaseObject(
+    ecs::Entity entity,
+    scene::Key  key
+) {
     return buffer->releaseObject(entity, key);
 }
 

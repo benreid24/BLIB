@@ -96,8 +96,11 @@ public:
      * @return A TypedRef to the newly created asset. May be invalid if creation failed
      */
     template<typename T>
-    TypedRef<T>
-    getOrCreateAsset(std::string_view key, const std::string& name, const CreateContext::CreateData& createData = {}) {
+    TypedRef<T> getOrCreateAsset(
+        std::string_view                 key,
+        const std::string&               name,
+        const CreateContext::CreateData& createData = {}
+    ) {
         std::string_view tag = getTagForType<T>();
         if (tag.empty()) { return TypedRef<T>(); }
         return TypedRef<T>(getOrCreateAsset(key, tag, name, createData));

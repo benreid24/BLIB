@@ -116,8 +116,12 @@ private:
     sf::Clock debounce;
     float     debounceTime;
 
-    virtual bool
-    observe(const input::Actor&, unsigned int activatedControl, input::DispatchType, bool eventTriggered) override {
+    virtual bool observe(
+        const input::Actor&,
+        unsigned int activatedControl,
+        input::DispatchType,
+        bool eventTriggered
+    ) override {
         return sendControl(activatedControl, eventTriggered);
     }
 };

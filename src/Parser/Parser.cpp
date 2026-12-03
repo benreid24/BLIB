@@ -143,10 +143,9 @@ Node::Ptr Parser::parse(Stream& input, std::string* res) const {
         terminals.push_back(tokens.front());
         tokens.pop_front();
     };
-    const auto reduce =
-        [this, &terminals, &nonterminals, &state, &stateHist, res](const Grammar::Production& p) -> bool {
-        return doReduction(grammar, nonterminals, terminals, stateHist, state, p, res);
-    };
+    const auto reduce = [this, &terminals, &nonterminals, &state, &stateHist, res](
+                            const Grammar::Production& p
+                        ) -> bool { return doReduction(grammar, nonterminals, terminals, stateHist, state, p, res); };
 
     while (!stateHist.empty()) {
         Node::Ptr lookahead = tokens.front();

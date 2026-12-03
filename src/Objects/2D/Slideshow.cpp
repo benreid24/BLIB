@@ -17,8 +17,12 @@ glm::vec2 getSize(as::TypedRef<asi::Animation2DSetPayload> animation) {
 Slideshow::Slideshow()
 : Animation2DPlayer(true) {}
 
-Slideshow::
-    Slideshow(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop)
+Slideshow::Slideshow(
+    engine::World&                           world,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+)
 : Slideshow() {
     createWithUniquePlayer(world, animation, play, forceLoop);
 }

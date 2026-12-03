@@ -12,8 +12,12 @@ namespace
 inline bool hasStyle(Window::Style style, Window::Style check) { return (style & check) == check; }
 } // namespace
 
-Window::Ptr
-Window::create(const Packer::Ptr& packer, const std::string& titleText, Style style, const sf::Vector2f& position) {
+Window::Ptr Window::create(
+    const Packer::Ptr&  packer,
+    const std::string&  titleText,
+    Style               style,
+    const sf::Vector2f& position
+) {
     return Ptr(new Window(packer, titleText, style, position));
 }
 

@@ -27,9 +27,9 @@ void Swapchain::Frame::init(VulkanLayer& vulkanState) {
         throw std::runtime_error("Failed to create fence");
     }
 
-    commandPool =
-        vulkanState
-            .createCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT);
+    commandPool = vulkanState.createCommandPool(
+        VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT
+    );
 
     // create command buffer
     VkCommandBufferAllocateInfo allocInfo{};

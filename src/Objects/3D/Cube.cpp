@@ -8,8 +8,12 @@ namespace o3d
 {
 Cube::Cube() {}
 
-Cube::
-    Cube(engine::World& world, float size, const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+Cube::Cube(
+    engine::World&                  world,
+    float                           size,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     Cube::create(world, size, material, materialPipelineId);
 }
 

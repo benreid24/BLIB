@@ -15,8 +15,13 @@ namespace rc
 namespace rg
 {
 
-RenderGraph::
-    RenderGraph(engine::Engine& engine, Renderer& renderer, AssetPool& pool, RenderTarget* observer, Scene* scene)
+RenderGraph::RenderGraph(
+    engine::Engine& engine,
+    Renderer&       renderer,
+    AssetPool&      pool,
+    RenderTarget*   observer,
+    Scene*          scene
+)
 : engine(engine)
 , renderer(renderer)
 , observer(observer)

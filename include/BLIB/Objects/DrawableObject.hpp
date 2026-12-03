@@ -342,10 +342,12 @@ void DrawableObject<TCom>::createWithMaterial(engine::World& world, std::uint32_
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
     handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
-    materialInstance = engine()
-                           .ecs()
-                           .template emplaceComponent<
-                               com::MaterialInstance>(entity(), engine().renderer(), component(), materialPipelineId);
+    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
+        entity(),
+        engine().renderer(),
+        component(),
+        materialPipelineId
+    );
     component().init(materialInstance);
 }
 
@@ -359,12 +361,14 @@ void DrawableObject<TCom>::createWithMaterial(
 ) {
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
-    handle = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
-    materialInstance =
-        engine()
-            .ecs()
-            .template emplaceComponent<
-                com::MaterialInstance>(entity(), engine().renderer(), component(), materialPipelineId, material);
+    handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
+    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
+        entity(),
+        engine().renderer(),
+        component(),
+        materialPipelineId,
+        material
+    );
     component().init(materialInstance);
 }
 

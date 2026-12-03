@@ -248,8 +248,11 @@ BatchIndexBufferT<T>::~BatchIndexBufferT() {
 }
 
 template<typename T>
-void BatchIndexBufferT<
-    T>::create(Renderer& renderer, std::uint32_t initialVertexCount, std::uint32_t initialIndexCount) {
+void BatchIndexBufferT<T>::create(
+    Renderer&     renderer,
+    std::uint32_t initialVertexCount,
+    std::uint32_t initialIndexCount
+) {
     deferDestruction();
     storage.create(renderer, initialVertexCount, initialIndexCount);
 }

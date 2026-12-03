@@ -6,8 +6,11 @@ namespace bl
 {
 namespace com
 {
-BatchedSprites::
-    BatchedSprites(rc::Renderer& renderer, const rc::res::TextureRef& texture, unsigned int initialCapacity) {
+BatchedSprites::BatchedSprites(
+    rc::Renderer&              renderer,
+    const rc::res::TextureRef& texture,
+    unsigned int               initialCapacity
+) {
     create(renderer, texture, initialCapacity);
 }
 

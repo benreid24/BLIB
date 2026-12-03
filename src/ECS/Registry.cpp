@@ -348,8 +348,11 @@ void Registry::removeDependencyAndDestroyIfPossible(Entity resource, Entity user
     removeDependencyAndDestroyIfPossible(resource, user, Transaction<tx::EntityRead>(*this));
 }
 
-void Registry::
-    removeDependencyAndDestroyIfPossible(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction) {
+void Registry::removeDependencyAndDestroyIfPossible(
+    Entity                             resource,
+    Entity                             user,
+    const Transaction<tx::EntityRead>& transaction
+) {
     removeDependency(resource, user, transaction);
     if (entityExists(resource, transaction)) {
         if (!isDependedOn(resource, transaction)) { destroyEntity(resource, transaction); }

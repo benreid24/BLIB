@@ -141,12 +141,18 @@ private:
  * @ingroup Reflection
  */
 template<typename ObjectType, typename MemberType, typename... Attributes>
-ReflectedMember<ObjectType, MemberType, Attributes...>
-defineMember(std::uint16_t id, std::string_view name, MemberType ObjectType::* memberPointer, Attributes&&... attrs) {
-    return ReflectedMember<
-        ObjectType,
-        MemberType,
-        Attributes...>(id, name, memberPointer, std::forward<Attributes>(attrs)...);
+ReflectedMember<ObjectType, MemberType, Attributes...> defineMember(
+    std::uint16_t    id,
+    std::string_view name,
+    MemberType ObjectType::* memberPointer,
+    Attributes&&... attrs
+) {
+    return ReflectedMember<ObjectType, MemberType, Attributes...>(
+        id,
+        name,
+        memberPointer,
+        std::forward<Attributes>(attrs)...
+    );
 }
 
 /**

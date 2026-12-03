@@ -64965,8 +64965,9 @@ constexpr std::string_view FontTag  = "blib.gui.font";
 
 as::TypedRef<asi::FontPayload> load(as::Repository& repo) {
     if constexpr (fontSize > 0) {
-        asi::FontDriver::CreateParams
-            params(std::span<const char>(static_cast<const char*>(static_cast<const void*>(font)), fontSize));
+        asi::FontDriver::CreateParams params(
+            std::span<const char>(static_cast<const char*>(static_cast<const void*>(font)), fontSize)
+        );
         return repo.getOrCreateAsset<asi::FontPayload>(FontTag, std::string(FontTag), params);
     }
     return {};

@@ -110,8 +110,10 @@ struct hash<bl::mdl::Texture> {
     std::size_t operator()(const bl::mdl::Texture& tex) const {
         if (tex.isEmbedded()) {
             const sf::Image& img    = tex.getEmbedded();
-            std::size_t      result = bl::util::
-                hashCombine(std::hash<unsigned int>{}(img.getSize().x), std::hash<unsigned int>{}(img.getSize().y));
+            std::size_t      result = bl::util::hashCombine(
+                std::hash<unsigned int>{}(img.getSize().x),
+                std::hash<unsigned int>{}(img.getSize().y)
+            );
             for (unsigned int x = 0; x < std::min(img.getSize().x, 10u); x++) {
                 for (unsigned int y = 0; y < std::min(img.getSize().y, 10u); ++y) {
                     result =

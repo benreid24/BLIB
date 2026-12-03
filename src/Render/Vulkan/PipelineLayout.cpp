@@ -43,8 +43,10 @@ void PipelineLayout::createDescriptorSets(
     initDescriptorSets(cache, descriptors.data());
 }
 
-std::uint32_t
-PipelineLayout::initDescriptorSets(ds::DescriptorSetInstanceCache& cache, ds::DescriptorSetInstance** sets) const {
+std::uint32_t PipelineLayout::initDescriptorSets(
+    ds::DescriptorSetInstanceCache& cache,
+    ds::DescriptorSetInstance**     sets
+) const {
     for (unsigned int i = 0; i < descriptorSets.size(); ++i) { sets[i] = cache.getDescriptorSet(descriptorSets[i]); }
     return descriptorSets.size();
 }

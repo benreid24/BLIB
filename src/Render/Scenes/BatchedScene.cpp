@@ -288,8 +288,11 @@ void BatchedScene::PipelineBatch::initObserversMaybe(TargetTable& targets) {
     }
 }
 
-bool BatchedScene::PipelineBatch::
-    addObject(ecs::Entity entity, SceneObject* sceneObject, std::uint32_t specialization) {
+bool BatchedScene::PipelineBatch::addObject(
+    ecs::Entity   entity,
+    SceneObject*  sceneObject,
+    std::uint32_t specialization
+) {
     for (unsigned int i = 0; i < allDescriptors.size(); ++i) {
         if (!allDescriptors[i]->allocateObject(entity, sceneObject->sceneKey)) {
             BL_LOG_ERROR << "Failed to add entity " << entity << " to scene due to descriptor failure";
@@ -354,8 +357,10 @@ void BatchedScene::PipelineBatch::updateDescriptors(ecs::Entity entity, SceneObj
     }
 }
 
-BatchedScene::PipelineBatch&
-BatchedScene::ObjectBatch::getOrCreateBatch(Scene* scene, mat::MaterialPipeline& pipeline) {
+BatchedScene::PipelineBatch& BatchedScene::ObjectBatch::getOrCreateBatch(
+    Scene*                 scene,
+    mat::MaterialPipeline& pipeline
+) {
     for (PipelineBatch& pb : batches) {
         if (&pb.pipeline == &pipeline) { return pb; }
     }

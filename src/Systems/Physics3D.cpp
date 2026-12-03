@@ -108,8 +108,10 @@ void Physics3D::addBroadphaseLayer(com::Physics3D::BroadphaseLayer layer, const 
     broadphaseLayerInterface.addBroadphaseLayer(layer, name);
 }
 
-void Physics3D::
-    setObjectLayerToBroadphaseMapping(com::Physics3D::ObjectLayer layer, com::Physics3D::BroadphaseLayer broadphase) {
+void Physics3D::setObjectLayerToBroadphaseMapping(
+    com::Physics3D::ObjectLayer     layer,
+    com::Physics3D::BroadphaseLayer broadphase
+) {
     broadphaseLayerInterface.setObjectLayerBroadphase(layer, broadphase);
     objectVsBroadphaseFilter.update(objectLayerFilter, broadphaseLayerInterface);
 }

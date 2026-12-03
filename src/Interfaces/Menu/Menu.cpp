@@ -38,9 +38,10 @@ void Menu::create(engine::World& w, engine::Player& o, const Selector::Ptr& sel)
     background.setOutlineColor({1.f, 1.f, 1.f, 0.f});
     background.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorSelf);
     background.getTransform().setDepth(depth);
-    world->engine()
-        .ecs()
-        .setEntityParentDestructionBehavior(background.entity(), ecs::ParentDestructionBehavior::OrphanedByParent);
+    world->engine().ecs().setEntityParentDestructionBehavior(
+        background.entity(),
+        ecs::ParentDestructionBehavior::OrphanedByParent
+    );
     selector->doCreate(*world, background.entity());
     subscribe(w.engine().renderer().getSignalChannel());
 }
@@ -125,9 +126,10 @@ sf::FloatRect Menu::getBounds() const {
 }
 
 glm::vec2 Menu::visibleSize() const {
-    const glm::vec2
-                s(maxSize.x > 0.f ? std::min(maxSize.x, totalSize.x) : totalSize.x,
-                  maxSize.y > 0.f ? std::min(maxSize.y, totalSize.y) : totalSize.y);
+    const glm::vec2 s(
+        maxSize.x > 0.f ? std::min(maxSize.x, totalSize.x) : totalSize.x,
+        maxSize.y > 0.f ? std::min(maxSize.y, totalSize.y) : totalSize.y
+    );
     const float b = background.getOutlineThickness() * 2.f;
     return s
          + glm::vec2(bgndPadding.position.x + bgndPadding.size.x + b, bgndPadding.position.y + bgndPadding.size.y + b);

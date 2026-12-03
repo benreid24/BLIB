@@ -159,8 +159,12 @@ void Bindings<TBindings...>::onFrameStart() {
 }
 
 template<typename... TBindings>
-void Bindings<
-    TBindings...>::writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) {
+void Bindings<TBindings...>::writeSet(
+    SetWriteHelper& writer,
+    VkDescriptorSet set,
+    UpdateSpeed     speed,
+    std::uint32_t   frameIndex
+) {
     ((std::get<TBindings>(bindings).writeSet(writer, set, speed, frameIndex)), ...);
 }
 

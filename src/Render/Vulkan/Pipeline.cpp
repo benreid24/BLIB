@@ -78,10 +78,9 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     }
     else { createParams.msaa.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT; }
 
-    const auto findShaderSrc = [this,
-                                &specialization,
-                                useSampleShading,
-                                useResolveShaders](const ShaderParameters& src) -> const ShaderParameters& {
+    const auto findShaderSrc = [this, &specialization, useSampleShading, useResolveShaders](
+                                   const ShaderParameters& src
+                               ) -> const ShaderParameters& {
         if (useSampleShading) {
             for (const auto& sampleShader : createParams.sampleShaders) {
                 if (sampleShader.stage == src.stage) { return sampleShader; }

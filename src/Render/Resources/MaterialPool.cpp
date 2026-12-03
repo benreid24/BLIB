@@ -72,8 +72,10 @@ MaterialRef MaterialPool::getOrCreateFromDiffuseAndSpecular(const TextureRef& di
     return MaterialRef(this, newId);
 }
 
-void MaterialPool::
-    init(vk::PerFrame<VkDescriptorSet>& descriptorSets, vk::PerFrame<VkDescriptorSet>& rtDescriptorSets) {
+void MaterialPool::init(
+    vk::PerFrame<VkDescriptorSet>& descriptorSets,
+    vk::PerFrame<VkDescriptorSet>& rtDescriptorSets
+) {
     materials.resize(MaxMaterialCount);
     gpuPool.create(renderer, MaxMaterialCount);
     refCounts.resize(MaxMaterialCount, 0);

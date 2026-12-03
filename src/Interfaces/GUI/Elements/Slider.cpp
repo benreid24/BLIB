@@ -76,20 +76,20 @@ Button::Ptr Slider::getIncreaseButton() { return increaseBut; }
 Button::Ptr Slider::getDecreaseButton() { return decreaseBut; }
 
 sf::Vector2f Slider::minimumRequisition() const {
-    const sf::Vector2f
-        max(std::
-                max(std::max(slider->getAcquisition().size.x, increaseBut->getAcquisition().size.x),
-                    decreaseBut->getAcquisition().size.x),
-            std::
-                max(std::max(slider->getAcquisition().size.y, increaseBut->getAcquisition().size.y),
-                    decreaseBut->getAcquisition().size.y));
-    const sf::Vector2f
-        sum(slider->getAcquisition().size.x
-                + increaseBut->getAcquisition().size.x
-                + decreaseBut->getAcquisition().size.x,
-            slider->getAcquisition().size.y
-                + increaseBut->getAcquisition().size.y
-                + decreaseBut->getAcquisition().size.y);
+    const sf::Vector2f max(
+        std::max(
+            std::max(slider->getAcquisition().size.x, increaseBut->getAcquisition().size.x),
+            decreaseBut->getAcquisition().size.x
+        ),
+        std::max(
+            std::max(slider->getAcquisition().size.y, increaseBut->getAcquisition().size.y),
+            decreaseBut->getAcquisition().size.y
+        )
+    );
+    const sf::Vector2f sum(
+        slider->getAcquisition().size.x + increaseBut->getAcquisition().size.x + decreaseBut->getAcquisition().size.x,
+        slider->getAcquisition().size.y + increaseBut->getAcquisition().size.y + decreaseBut->getAcquisition().size.y
+    );
 
     if (dir == Horizontal) { return {sum.x, max.y}; }
     return {max.x, sum.y};

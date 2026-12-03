@@ -157,8 +157,11 @@ void Animation2DSetPayload::computeDerivedState() {
     }
 }
 
-bool Animation2DSetPayload::
-    addState(std::size_t stateIndex, as::TypedRef<Animation2DPayload> stateAnim, bool enforceSlideshow) {
+bool Animation2DSetPayload::addState(
+    std::size_t                      stateIndex,
+    as::TypedRef<Animation2DPayload> stateAnim,
+    bool                             enforceSlideshow
+) {
     if (stateIndex != animations.getSize()) {
         BL_LOG_ERROR << "State index " << stateIndex << " does not match expected index " << animations.getSize();
         return false;

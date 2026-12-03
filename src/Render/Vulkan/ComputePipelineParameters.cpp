@@ -6,8 +6,10 @@ namespace rc
 {
 namespace vk
 {
-ComputePipelineParameters&
-ComputePipelineParameters::withShader(const std::string& path, const std::string& entrypoint) {
+ComputePipelineParameters& ComputePipelineParameters::withShader(
+    const std::string& path,
+    const std::string& entrypoint
+) {
     shader = ShaderParameters(path, VK_SHADER_STAGE_COMPUTE_BIT, entrypoint);
     return *this;
 }

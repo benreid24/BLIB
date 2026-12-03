@@ -129,8 +129,10 @@ TEST(FileUtil, IsSubpath) {
     EXPECT_TRUE(FileUtil::isSubpath("file.txt", "folder/subfolder"));
     EXPECT_FALSE(FileUtil::isSubpath("file.txt", "other"));
     EXPECT_TRUE(
-        FileUtil::
-            isSubpath(FileUtil::joinPath(std::filesystem::current_path().generic_string(), "folder/file.txt"), "folder")
+        FileUtil::isSubpath(
+            FileUtil::joinPath(std::filesystem::current_path().generic_string(), "folder/file.txt"),
+            "folder"
+        )
     );
     EXPECT_TRUE(FileUtil::isSubpath("folder/file.txt"));
     util::FileUtil::deleteDirectory("folder");

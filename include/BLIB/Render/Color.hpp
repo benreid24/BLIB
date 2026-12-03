@@ -234,8 +234,12 @@ struct Serializer<rc::Color> {
         deserialize(result, val);
     }
 
-    static void
-    serializeStream(stream::OutputStream& stream, const rc::Color& value, unsigned int tab, unsigned int indent) {
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const rc::Color&      value,
+        unsigned int          tab,
+        unsigned int          indent
+    ) {
         VecSerial::serializeStream(stream, value.toVec4(), tab, indent);
     }
 };

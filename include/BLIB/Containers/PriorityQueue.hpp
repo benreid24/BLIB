@@ -310,8 +310,9 @@ std::size_t PriorityQueue<T, TPriority>::size() const {
 }
 
 template<typename T, typename TPriority>
-std::vector<typename PriorityQueue<T, TPriority>::Bucket>::iterator
-PriorityQueue<T, TPriority>::findOrCreateBucket(std::uint64_t priority) {
+std::vector<typename PriorityQueue<T, TPriority>::Bucket>::iterator PriorityQueue<T, TPriority>::findOrCreateBucket(
+    std::uint64_t priority
+) {
     auto bucketIt = std::lower_bound(buckets.begin(), buckets.end(), priority, [](const Bucket& b, std::uint64_t p) {
         return b.priority < p; // TODO - reverse?
     });
@@ -351,8 +352,10 @@ PriorityQueueReference<T, TPriority>::PriorityQueueReference()
 , node(nullptr) {}
 
 template<typename T, typename TPriority>
-PriorityQueueReference<T, TPriority>::
-    PriorityQueueReference(PriorityQueue<T, TPriority>* ctr, IntrusiveLinkedListNode* node)
+PriorityQueueReference<T, TPriority>::PriorityQueueReference(
+    PriorityQueue<T, TPriority>* ctr,
+    IntrusiveLinkedListNode*     node
+)
 : ctr(ctr)
 , node(node) {}
 

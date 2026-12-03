@@ -80,8 +80,10 @@ public:
      * @param overrideBehavior The override behavior for the render phase
      * @return A reference to this object
      */
-    MaterialPipelineSettings&
-    withRenderPhasePipelineOverride(RenderPhase phase, PhasePipelineOverride overrideBehavior);
+    MaterialPipelineSettings& withRenderPhasePipelineOverride(
+        RenderPhase           phase,
+        PhasePipelineOverride overrideBehavior
+    );
 
     /**
      * @brief Sets an override using a specific pipeline for the given render phase
@@ -91,8 +93,11 @@ public:
      * @param specialization The specialization to use during the given phase
      * @return A reference to this object
      */
-    MaterialPipelineSettings&
-    withRenderPhasePipelineOverride(RenderPhase phase, std::uint32_t pipelineId, std::uint32_t specialization = 0);
+    MaterialPipelineSettings& withRenderPhasePipelineOverride(
+        RenderPhase   phase,
+        std::uint32_t pipelineId,
+        std::uint32_t specialization = 0
+    );
 
     /**
      * @brief Sets an override using a specific pipeline from parameters for the given render phase
