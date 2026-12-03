@@ -44,15 +44,15 @@ void Transform3D::scale(const glm::vec3& f) {
 }
 
 glm::vec3 Transform3D::getGlobalForwardDir() const {
-    return getGlobalRotation() * rc::cfg::Constants::ForwardDirection;
+    return glm::normalize(getGlobalRotation() * rc::cfg::Constants::ForwardDirection);
 }
 
 glm::vec3 Transform3D::getGlobalRightDir() const {
-    return getGlobalRotation() * rc::cfg::Constants::RightDirection;
+    return glm::normalize(getGlobalRotation() * rc::cfg::Constants::RightDirection);
 }
 
 glm::vec3 Transform3D::getGlobalUpDir() const {
-    return getGlobalRotation() * rc::cfg::Constants::UpDirection;
+    return glm::normalize(getGlobalRotation() * rc::cfg::Constants::UpDirection);
 }
 
 void Transform3D::refreshDescriptor(rc::dsi::Transform3DPayload& dest) {

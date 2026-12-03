@@ -20,6 +20,9 @@ enum struct DispatchType {
     /// @brief The a trigger control was activated by an event
     TriggerActivated,
 
+    /// @brief The a trigger control was deactivated by an event
+    TriggerDeactivated,
+
     /// @brief The directional control changed values
     DirectionChanged,
 

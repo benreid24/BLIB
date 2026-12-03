@@ -40,10 +40,10 @@ struct Trigger {
         Type type;
         bool toggle = false;
         union {
-            sf::Keyboard::Key key;
-            sf::Mouse::Button mouseButton;
-            sf::Mouse::Wheel mouseWheel;
-            unsigned int joystickButton;
+            sf::Keyboard::Key  key;
+            sf::Mouse::Button  mouseButton;
+            sf::Mouse::Wheel   mouseWheel;
+            unsigned int       joystickButton;
             sf::Joystick::Axis joystickAxis;
         };
     };
@@ -184,11 +184,11 @@ struct Trigger {
 
 private:
     const bool joystickMode;
-    Config config;
-    bool nowActive;
+    Config     config;
+    bool       nowActive;
 
     bool makeOrtoggleActive();
-    void makeInactive(); // no effect if in toggle mode
+    bool makeInactive(); // no effect if in toggle mode
 };
 
 } // namespace input

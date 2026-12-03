@@ -161,9 +161,9 @@ public:
     void setParent(Transform3D& parent);
 
 private:
-    glm::vec3 position;
+    glm::vec3     position;
     Orientation3D orientation;
-    glm::vec3 scaleFactors;
+    glm::vec3     scaleFactors;
 
     void makeDirty();
 
@@ -174,9 +174,7 @@ private:
 
 inline const glm::vec3& Transform3D::getPosition() const { return position; }
 
-inline const glm::quat& Transform3D::getRotation() const {
-    return orientation.getRotationQuaternion();
-}
+inline const glm::quat& Transform3D::getRotation() const { return orientation.getRotationQuaternion(); }
 
 inline const glm::vec3& Transform3D::getScale() const { return scaleFactors; }
 
@@ -186,9 +184,13 @@ namespace refl
 template<>
 struct ReflectedObject<com::Transform3D> {
     inline static const auto spec = makeSpec<com::Transform3D>(
-        "Transform3D", memberList(defineMember(1, "position", &com::Transform3D::position),
-                                  defineMember(2, "orientation", &com::Transform3D::orientation),
-                                  defineMember(3, "scale", &com::Transform3D::scaleFactors)));
+        "Transform3D",
+        memberList(
+            defineMember(1, "position", &com::Transform3D::position),
+            defineMember(2, "orientation", &com::Transform3D::orientation),
+            defineMember(3, "scale", &com::Transform3D::scaleFactors)
+        )
+    );
 };
 
 } // namespace refl

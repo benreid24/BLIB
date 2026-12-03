@@ -62,7 +62,7 @@ public:
      *
      * @param A unit vector to orient towards
      */
-    void setFaceDirection(const glm ::vec3& faceDir);
+    void setFaceDirection(const glm::vec3& faceDir);
 
     /**
      * @brief Sets the forward direction vector with a custom up direction as well
@@ -150,7 +150,7 @@ public:
     /**
      * @brief Returns the underlying quaternion representing this orientation
      */
-    glm::quat getRotationQuaternion() const;
+    const glm::quat& getRotationQuaternion() const;
 
     /**
      * @brief Direct set the rotation quaternion of the orientation
@@ -175,9 +175,9 @@ public:
     glm::vec3 getUpDir() const;
 
 private:
-    float yaw;
-    float roll;
-    float pitch;
+    float     yaw;
+    float     roll;
+    float     pitch;
     glm::quat cachedRotation;
 
     void updateRotation();
@@ -192,9 +192,13 @@ namespace refl
 template<>
 struct ReflectedObject<com::Orientation3D> {
     inline static const auto spec = makeSpec<com::Orientation3D>(
-        "Orientation3D", memberList(defineMember(1, "yaw", &com::Orientation3D::yaw),
-                                    defineMember(2, "pitch", &com::Orientation3D::pitch),
-                                    defineMember(3, "roll", &com::Orientation3D::roll)));
+        "Orientation3D",
+        memberList(
+            defineMember(1, "yaw", &com::Orientation3D::yaw),
+            defineMember(2, "pitch", &com::Orientation3D::pitch),
+            defineMember(3, "roll", &com::Orientation3D::roll)
+        )
+    );
 };
 } // namespace refl
 } // namespace bl

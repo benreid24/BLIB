@@ -86,7 +86,13 @@ struct SerializerChecked {
         try {
             Serializer<T>::serialize(output, value);
             return true;
-        } catch (const stream::StreamError&) { return false; }
+        }
+        catch (const stream::StreamError&) {
+            return false;
+        }
+        catch (const SerializationError&) {
+            return false;
+        }
     }
 
     /**
@@ -100,7 +106,13 @@ struct SerializerChecked {
         try {
             Serializer<T>::deserialize(input, result);
             return true;
-        } catch (const stream::StreamError&) { return false; }
+        }
+        catch (const stream::StreamError&) {
+            return false;
+        }
+        catch (const SerializationError&) {
+            return false;
+        }
     }
 
     /**
@@ -124,7 +136,8 @@ struct Serializer<T, false> {
     static void serialize(stream::OutputStream& output, const T& value) {
         try {
             detail::serializeVisitor(output, value, false);
-        } catch (const SerializationError& e) {
+        }
+        catch (const SerializationError& e) {
             throw SerializationError(
                 e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
         }
@@ -133,7 +146,8 @@ struct Serializer<T, false> {
     static void deserialize(stream::InputStream& input, T& result) {
         try {
             detail::deserializeVisitor(input, result);
-        } catch (const SerializationError& e) {
+        }
+        catch (const SerializationError& e) {
             throw SerializationError(
                 e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
@@ -142,7 +156,8 @@ struct Serializer<T, false> {
     static void serializePacked(stream::OutputStream& output, const T& value) {
         try {
             detail::serializeVisitor(output, value, true);
-        } catch (const SerializationError& e) {
+        }
+        catch (const SerializationError& e) {
             throw SerializationError(
                 e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
         }
@@ -151,7 +166,8 @@ struct Serializer<T, false> {
     static void deserializePacked(stream::InputStream& input, T& result) {
         try {
             detail::deserializePackedVisitor(input, result);
-        } catch (const SerializationError& e) {
+        }
+        catch (const SerializationError& e) {
             throw SerializationError(
                 e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
@@ -235,7 +251,10 @@ struct Serializer<float> {
         wrapper.read(str);
         try {
             result = std::stof(str);
-        } catch (...) { throw SerializationError("Failed to parse float from serialized string"); }
+        }
+        catch (...) {
+            throw SerializationError("Failed to parse float from serialized string");
+        }
     }
 
     static std::uint32_t size(const float& s) {
@@ -256,7 +275,10 @@ struct Serializer<double> {
         wrapper.read(str);
         try {
             result = std::stod(str);
-        } catch (...) { throw SerializationError("Failed to parse double from serialized string"); }
+        }
+        catch (...) {
+            throw SerializationError("Failed to parse double from serialized string");
+        }
     }
 
     static std::uint32_t size(const double& s) {
@@ -735,7 +757,8 @@ struct Serializer<script::Value, false> {
                 Serializer<std::string>::serialize(output, prop.first);
                 Serializer<script::Value>::serialize(output, prop.second.deref());
             }
-        } catch (const SerializationError& e) {
+        }
+        catch (const SerializationError& e) {
             throw SerializationError(e, "Failed to serialize script::Value");
         }
     }
@@ -798,7 +821,8 @@ struct Serializer<script::Value, false> {
                 Serializer<script::Value>::deserialize(input, pv);
                 v.setProperty(key, {std::move(pv)});
             }
-        } catch (const SerializationError& e) {
+        }
+        catch (const SerializationError& e) {
             throw SerializationError(e, "Failed to deserialize script::Value");
         }
     }

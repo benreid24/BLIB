@@ -12,12 +12,12 @@ namespace bcom
 Physics3DCharacter::Physics3DCharacter()
 : character(nullptr) {}
 
-void Physics3DCharacter::createPhysicsCharacter(const JPH::CharacterSettings& settings, bool add,
-                                                JPH::Ref<JPH::PhysicsMaterial> material) {
+void Physics3DCharacter::createPhysicsCharacter(const com::Physics3DCharacter::Settings& settings,
+                                                bool add, JPH::Ref<JPH::PhysicsMaterial> material) {
     createPhysicsCharacter(settings, createPhysicsShape(material), add);
 }
 
-void Physics3DCharacter::createPhysicsCharacter(const JPH::CharacterSettings& settings,
+void Physics3DCharacter::createPhysicsCharacter(const com::Physics3DCharacter::Settings& settings,
                                                 JPH::Ref<JPH::Shape> shape, bool add) {
     if (character) {
         BL_LOG_WARN << "Physics character already created for entity " << entity()
@@ -34,8 +34,7 @@ void Physics3DCharacter::createPhysicsCharacter(const JPH::CharacterSettings& se
     }
 
     character = engine().ecs().emplaceComponent<com::Physics3DCharacter>(
-        entity(), entity(), *world3d, settings);
-    character->setShape(shape);
+        entity(), entity(), *world3d, shape, settings);
     if (add) { character->addToSimulation(); }
 }
 

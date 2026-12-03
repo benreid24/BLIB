@@ -48,17 +48,11 @@ void Orientation3D::setForwardDirection(const glm::vec3& forwardDir, const glm::
     setRotationQuaternion(glm::quat_cast(rotationMatrix));
 }
 
-glm::vec3 Orientation3D::getForwardDir() const {
-    return cachedRotation * rc::cfg::Constants::ForwardDirection;
-}
+glm::vec3 Orientation3D::getForwardDir() const { return cachedRotation * rc::cfg::Constants::ForwardDirection; }
 
-glm::vec3 Orientation3D::getRightDir() const {
-    return cachedRotation * rc::cfg::Constants::RightDirection;
-}
+glm::vec3 Orientation3D::getRightDir() const { return cachedRotation * rc::cfg::Constants::RightDirection; }
 
-glm::vec3 Orientation3D::getUpDir() const {
-    return cachedRotation * rc::cfg::Constants::UpDirection;
-}
+glm::vec3 Orientation3D::getUpDir() const { return cachedRotation * rc::cfg::Constants::UpDirection; }
 
 void Orientation3D::setYawAndPitch(float yaw, float pitch) {
     this->yaw   = yaw;
@@ -103,7 +97,7 @@ void Orientation3D::setEulerAngles(float yaw, float pitch, float roll) {
     updateRotation();
 }
 
-glm::quat Orientation3D::getRotationQuaternion() const { return cachedRotation; }
+const glm::quat& Orientation3D::getRotationQuaternion() const { return cachedRotation; }
 
 void Orientation3D::setRotationQuaternion(const glm::quat& quat) {
     const glm::quat normalized = glm::normalize(quat);
@@ -126,12 +120,9 @@ void Orientation3D::setRotationQuaternion(const glm::quat& quat) {
 }
 
 void Orientation3D::updateRotation() {
-    const glm::quat yawRotation =
-        glm::angleAxis(glm::radians(-yaw), rc::cfg::Constants::UpDirection);
-    const glm::quat pitchRotation =
-        glm::angleAxis(glm::radians(pitch), rc::cfg::Constants::RightDirection);
-    const glm::quat rollRotation =
-        glm::angleAxis(glm::radians(roll), rc::cfg::Constants::ForwardDirection);
+    const glm::quat yawRotation   = glm::angleAxis(glm::radians(-yaw), rc::cfg::Constants::UpDirection);
+    const glm::quat pitchRotation = glm::angleAxis(glm::radians(pitch), rc::cfg::Constants::RightDirection);
+    const glm::quat rollRotation  = glm::angleAxis(glm::radians(roll), rc::cfg::Constants::ForwardDirection);
 
     cachedRotation = yawRotation * pitchRotation * rollRotation;
 }

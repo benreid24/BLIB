@@ -96,119 +96,122 @@ bool Trigger::active() const { return nowActive; }
 
 bool Trigger::process(const sf::Event& event) {
     bool result = false;
-    event.visit(util::Visitor{
-        [this, &result](const sf::Event::KeyPressed& keyEvent) {
-            if (config.type == Type::Key && keyEvent.code == config.key) {
-                result = makeOrtoggleActive();
-            }
-        },
-        [this](const sf::Event::KeyReleased& keyEvent) {
-            if (config.type == Type::Key && keyEvent.code == config.key) { makeInactive(); }
-        },
-        [this, &result](const sf::Event::MouseButtonPressed& mbEvent) {
-            if (config.type == Type::MouseButton && mbEvent.button == config.mouseButton) {
-                result = makeOrtoggleActive();
-            }
-        },
-        [this](const sf::Event::MouseButtonReleased& mbEvent) {
-            if (config.type == Type::MouseButton && mbEvent.button == config.mouseButton) {
-                makeInactive();
-            }
-        },
-        [this, &result](const sf::Event::MouseWheelScrolled& mwEvent) {
-            if (mwEvent.wheel == config.mouseWheel) {
-                if (config.type == Type::MouseWheelUp && mwEvent.delta > 0.f) {
-                    if (config.toggle) {
-                        nowActive = !nowActive;
-                        result    = nowActive;
-                    }
-                    else { result = true; }
-                }
-                else if (config.type == Type::MouseWheelDown && mwEvent.delta < 0.f) {
-                    if (config.toggle) {
-                        nowActive = !nowActive;
-                        result    = nowActive;
-                    }
-                    else { result = true; }
-                }
-            }
-        },
-        [this, &result](const sf::Event::JoystickButtonPressed& jbEvent) {
-            if (config.type == Type::JoystickButton && jbEvent.button == config.joystickButton) {
-                result = makeOrtoggleActive();
-            }
-        },
-        [this](const sf::Event::JoystickButtonReleased& jbEvent) {
-            if (config.type == Type::JoystickButton && jbEvent.button == config.joystickButton) {
-                makeInactive();
-            }
-        },
-        [this, &result](const sf::Event::JoystickMoved& jmEvent) {
-            if (jmEvent.axis == config.joystickAxis) {
-                if (config.type == Type::JoystickPositive && jmEvent.position >= StickThreshold) {
+    event.visit(
+        util::Visitor{
+            [this, &result](const sf::Event::KeyPressed& keyEvent) {
+                if (config.type == Type::Key && keyEvent.code == config.key) { result = makeOrtoggleActive(); }
+            },
+            [this, &result](const sf::Event::KeyReleased& keyEvent) {
+                if (config.type == Type::Key && keyEvent.code == config.key) { result = makeInactive(); }
+            },
+            [this, &result](const sf::Event::MouseButtonPressed& mbEvent) {
+                if (config.type == Type::MouseButton && mbEvent.button == config.mouseButton) {
                     result = makeOrtoggleActive();
                 }
-                else if (config.type == Type::JoystickNegative &&
-                         jmEvent.position <= -StickThreshold) {
+            },
+            [this, &result](const sf::Event::MouseButtonReleased& mbEvent) {
+                if (config.type == Type::MouseButton && mbEvent.button == config.mouseButton) {
+                    result = makeInactive();
+                }
+            },
+            [this, &result](const sf::Event::MouseWheelScrolled& mwEvent) {
+                if (mwEvent.wheel == config.mouseWheel) {
+                    if (config.type == Type::MouseWheelUp && mwEvent.delta > 0.f) {
+                        if (config.toggle) {
+                            nowActive = !nowActive;
+                            result    = nowActive;
+                        }
+                        else { result = true; }
+                    }
+                    else if (config.type == Type::MouseWheelDown && mwEvent.delta < 0.f) {
+                        if (config.toggle) {
+                            nowActive = !nowActive;
+                            result    = nowActive;
+                        }
+                        else { result = true; }
+                    }
+                }
+            },
+            [this, &result](const sf::Event::JoystickButtonPressed& jbEvent) {
+                if (config.type == Type::JoystickButton && jbEvent.button == config.joystickButton) {
                     result = makeOrtoggleActive();
                 }
-                else { makeInactive(); }
+            },
+            [this, &result](const sf::Event::JoystickButtonReleased& jbEvent) {
+                if (config.type == Type::JoystickButton && jbEvent.button == config.joystickButton) {
+                    result = makeInactive();
+                }
+            },
+            [this, &result](const sf::Event::JoystickMoved& jmEvent) {
+                if (jmEvent.axis == config.joystickAxis) {
+                    if (config.type == Type::JoystickPositive && jmEvent.position >= StickThreshold) {
+                        result = makeOrtoggleActive();
+                    }
+                    else if (config.type == Type::JoystickNegative && jmEvent.position <= -StickThreshold) {
+                        result = makeOrtoggleActive();
+                    }
+                    else { result = makeInactive(); }
+                }
+            },
+            [](const auto&) {
+                // Handle any other event types
             }
-        },
-        [](const auto&) {
-            // Handle any other event types
-        }});
+        }
+    );
     return result;
 }
 
 bool Trigger::configureFromEvent(const sf::Event& event) {
     bool result = false;
-    event.visit(util::Visitor{[this, &result](const sf::Event::KeyPressed& keyEvent) {
-                                  if (!joystickMode) {
-                                      config.type = Type::Key;
-                                      config.key  = keyEvent.code;
-                                      result      = true;
-                                  }
-                              },
-                              [this, &result](const sf::Event::MouseButtonPressed& mbEvent) {
-                                  if (!joystickMode) {
-                                      config.type        = Type::MouseButton;
-                                      config.mouseButton = mbEvent.button;
-                                      result             = true;
-                                  }
-                              },
-                              [this, &result](const sf::Event::MouseWheelScrolled& mwEvent) {
-                                  if (!joystickMode) {
-                                      config.type       = mwEvent.delta > 0.f ? Type::MouseWheelUp :
-                                                                                Type::MouseWheelDown;
-                                      config.mouseWheel = mwEvent.wheel;
-                                      result            = true;
-                                  }
-                              },
-                              [this, &result](const sf::Event::JoystickButtonPressed& jbEvent) {
-                                  if (joystickMode) {
-                                      config.type           = Type::JoystickButton;
-                                      config.joystickButton = jbEvent.button;
-                                      result                = true;
-                                  }
-                              },
-                              [this, &result](const sf::Event::JoystickMoved& jmEvent) {
-                                  if (joystickMode) {
-                                      if (jmEvent.position >= StickThreshold) {
-                                          config.type         = Type::JoystickPositive;
-                                          config.joystickAxis = jmEvent.axis;
-                                          result              = true;
-                                      }
-                                      else if (jmEvent.position <= -StickThreshold) {
-                                          config.type         = Type::JoystickNegative;
-                                          config.joystickAxis = jmEvent.axis;
-                                          result              = true;
-                                      }
-                                  }
-                              },
-                              [](const auto&) {
-                                  // Handle any other event types
-                              }});
+    event.visit(
+        util::Visitor{
+            [this, &result](const sf::Event::KeyPressed& keyEvent) {
+                if (!joystickMode) {
+                    config.type = Type::Key;
+                    config.key  = keyEvent.code;
+                    result      = true;
+                }
+            },
+            [this, &result](const sf::Event::MouseButtonPressed& mbEvent) {
+                if (!joystickMode) {
+                    config.type        = Type::MouseButton;
+                    config.mouseButton = mbEvent.button;
+                    result             = true;
+                }
+            },
+            [this, &result](const sf::Event::MouseWheelScrolled& mwEvent) {
+                if (!joystickMode) {
+                    config.type       = mwEvent.delta > 0.f ? Type::MouseWheelUp : Type::MouseWheelDown;
+                    config.mouseWheel = mwEvent.wheel;
+                    result            = true;
+                }
+            },
+            [this, &result](const sf::Event::JoystickButtonPressed& jbEvent) {
+                if (joystickMode) {
+                    config.type           = Type::JoystickButton;
+                    config.joystickButton = jbEvent.button;
+                    result                = true;
+                }
+            },
+            [this, &result](const sf::Event::JoystickMoved& jmEvent) {
+                if (joystickMode) {
+                    if (jmEvent.position >= StickThreshold) {
+                        config.type         = Type::JoystickPositive;
+                        config.joystickAxis = jmEvent.axis;
+                        result              = true;
+                    }
+                    else if (jmEvent.position <= -StickThreshold) {
+                        config.type         = Type::JoystickNegative;
+                        config.joystickAxis = jmEvent.axis;
+                        result              = true;
+                    }
+                }
+            },
+            [](const auto&) {
+                // Handle any other event types
+            }
+        }
+    );
     return result;
 }
 
@@ -224,11 +227,12 @@ void Trigger::saveToConfig(const std::string& prefix) const {
 void Trigger::loadFromConfig(const std::string& prefix) {
     using T = Encoder::ControlInfo::Type;
 
-    const std::string str =
-        bl::engine::Configuration::getOrDefault<std::string>(inputKey(prefix), "");
-    if (str.empty()) return; // don't clobber default state if no config
+    const std::string str = bl::engine::Configuration::getOrDefault<std::string>(inputKey(prefix), "");
+    if (str.empty()) {
+        return; // don't clobber default state if no config
+    }
     const Encoder::ControlInfo ctrl = Encoder::fromString(str);
-    config.toggle = bl::engine::Configuration::getOrDefault<bool>(toggleKey(prefix));
+    config.toggle                   = bl::engine::Configuration::getOrDefault<bool>(toggleKey(prefix));
 
     switch (ctrl.type) {
     case T::Key:
@@ -328,8 +332,13 @@ bool Trigger::makeOrtoggleActive() {
     return nowActive && !wasActive;
 }
 
-void Trigger::makeInactive() {
-    if (!config.toggle) { nowActive = false; }
+bool Trigger::makeInactive() {
+    if (!config.toggle) {
+        const bool wasActive = nowActive;
+        nowActive            = false;
+        return wasActive;
+    }
+    return false;
 }
 
 } // namespace input
