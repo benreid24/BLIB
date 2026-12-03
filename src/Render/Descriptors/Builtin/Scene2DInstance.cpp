@@ -20,20 +20,25 @@ Scene2DInstance::Scene2DInstance(vk::VulkanLayer& vulkanState, VkDescriptorSetLa
 
 Scene2DInstance::~Scene2DInstance() { allocHandle.release(descriptorSets.rawData()); }
 
-void Scene2DInstance::bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                      std::uint32_t setIndex, UpdateSpeed) const {
-    vkCmdBindDescriptorSets(ctx.getCommandBuffer(),
-                            ctx.getPipelineBindPoint(),
-                            layout,
-                            setIndex,
-                            1,
-                            &descriptorSets.current(),
-                            0,
-                            nullptr);
+void Scene2DInstance::bindForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout           layout,
+    std::uint32_t              setIndex,
+    UpdateSpeed
+) const {
+    vkCmdBindDescriptorSets(
+        ctx.getCommandBuffer(),
+        ctx.getPipelineBindPoint(),
+        layout,
+        setIndex,
+        1,
+        &descriptorSets.current(),
+        0,
+        nullptr
+    );
 }
 
-void Scene2DInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t,
-                                    scene::Key) const {
+void Scene2DInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
     // n/a
 }
 
@@ -45,18 +50,14 @@ void Scene2DInstance::init(ds::InitContext& ctx) {
     lightingBuffer = ctx.sceneShaderResources.getShaderResourceWithKey(sri::Scene2DLightingKey);
 
     Overlay* overlay = dynamic_cast<Overlay*>(&ctx.scene);
-    if (!overlay) {
-        cameraBuffer = ctx.observerShaderResources.getShaderResourceWithKey(sri::CameraBufferKey);
-    }
+    if (!overlay) { cameraBuffer = ctx.observerShaderResources.getShaderResourceWithKey(sri::CameraBufferKey); }
     else {
-        cameraBuffer = ctx.sceneShaderResources.getShaderResourceWithKey(
-            sri::CameraBufferKey, ctx.owner, *overlay);
+        cameraBuffer = ctx.sceneShaderResources.getShaderResourceWithKey(sri::CameraBufferKey, ctx.owner, *overlay);
     }
 
     // allocate descriptors
     descriptorSets.emptyInit(vulkanState);
-    allocHandle = ctx.renderer.getDescriptorPool().allocate(
-        setLayout, descriptorSets.rawData(), descriptorSets.size());
+    allocHandle = ctx.renderer.getDescriptorPool().allocate(setLayout, descriptorSets.rawData(), descriptorSets.size());
 
     // create and configureWrite descriptors
     ds::SetWriteHelper setWriter;
@@ -79,9 +80,9 @@ void Scene2DInstance::init(ds::InitContext& ctx) {
         cameraWrite.descriptorType        = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
         VkDescriptorBufferInfo& lightingBufferWrite = setWriter.getNewBufferInfo();
-        lightingBufferWrite.buffer = lightingBuffer->getBuffer().getCurrentFrameRawBuffer();
-        lightingBufferWrite.offset = 0;
-        lightingBufferWrite.range  = lightingBuffer->getBuffer().getTotalAlignedSize();
+        lightingBufferWrite.buffer                  = lightingBuffer->getBuffer().getCurrentFrameRawBuffer();
+        lightingBufferWrite.offset                  = 0;
+        lightingBufferWrite.range                   = lightingBuffer->getBuffer().getTotalAlignedSize();
 
         VkWriteDescriptorSet& setWrite = setWriter.getNewSetWrite(set);
         setWrite.sType                 = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;

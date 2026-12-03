@@ -30,9 +30,12 @@ public:
      * @param batch True to batch the addition to the simulation on the next frame
      */
     void createPhysicsBody(
-        JPH::EMotionType motionType, com::Physics3D::ObjectLayer layer,
+        JPH::EMotionType                    motionType,
+        com::Physics3D::ObjectLayer         layer,
         const com::Physics3D::BodySettings& bodySettings = com::Physics3D::BodySettings(),
-        JPH::EActivation activation = JPH::EActivation::Activate, bool batch = true);
+        JPH::EActivation                    activation   = JPH::EActivation::Activate,
+        bool                                batch        = true
+    );
 
     /**
      * @brief Creates the physics component and body for this object
@@ -45,9 +48,13 @@ public:
      * @param batch True to batch the addition to the simulation on the next frame
      */
     void createPhysicsBody(
-        JPH::Ref<JPH::Shape> shape, JPH::EMotionType motionType, com::Physics3D::ObjectLayer layer,
+        JPH::Ref<JPH::Shape>                shape,
+        JPH::EMotionType                    motionType,
+        com::Physics3D::ObjectLayer         layer,
         const com::Physics3D::BodySettings& bodySettings = com::Physics3D::BodySettings(),
-        JPH::EActivation activation = JPH::EActivation::Activate, bool batch = true);
+        JPH::EActivation                    activation   = JPH::EActivation::Activate,
+        bool                                batch        = true
+    );
 
     /**
      * @brief Returns a direct handle to the physics component

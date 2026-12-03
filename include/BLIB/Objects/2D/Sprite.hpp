@@ -49,8 +49,12 @@ public:
      * @param texture The texture for the sprite
      * @param region The region to render from the texture
      */
-    Sprite(engine::World& world, ecs::Entity existingEntity, rc::res::TextureRef texture,
-           const sf::FloatRect& region = {});
+    Sprite(
+        engine::World&       world,
+        ecs::Entity          existingEntity,
+        rc::res::TextureRef  texture,
+        const sf::FloatRect& region = {}
+    );
 
     /**
      * @brief Creates the ECS backing for the sprite
@@ -59,8 +63,7 @@ public:
      * @param texture The texture for the sprite
      * @param region The region to render from the texture
      */
-    void create(engine::World& world, rc::res::TextureRef texture,
-                const sf::FloatRect& region = {});
+    void create(engine::World& world, rc::res::TextureRef texture, const sf::FloatRect& region = {});
 
     /**
      * @brief Creates the ECS backing for the sprite on an existing entity
@@ -70,8 +73,12 @@ public:
      * @param texture The texture for the sprite
      * @param region The region to render from the texture
      */
-    void create(engine::World& world, ecs::Entity existingEntity, rc::res::TextureRef texture,
-                const sf::FloatRect& region = {});
+    void create(
+        engine::World&       world,
+        ecs::Entity          existingEntity,
+        rc::res::TextureRef  texture,
+        const sf::FloatRect& region = {}
+    );
 
     /**
      * @brief Sets the texture for this sprite. Use on already created sprites

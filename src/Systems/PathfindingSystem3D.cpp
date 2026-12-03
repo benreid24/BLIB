@@ -23,8 +23,10 @@ void PathfindingSystem3D::process(const ecs::event::ComponentAdded<com::Navmesh>
     if (world >= navmeshes.size()) { navmeshes.resize(world + 1); }
 
     if (navmeshes[world].navmesh != nullptr) {
-        BL_LOG_WARN << "World " << world
-                    << " already has a navmesh, multiple navmeshes per world are not yet supported";
+        BL_LOG_WARN
+            << "World "
+            << world
+            << " already has a navmesh, multiple navmeshes per world are not yet supported";
         return;
     }
 

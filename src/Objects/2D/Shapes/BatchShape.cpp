@@ -30,8 +30,9 @@ void BatchShape::create(engine::Engine& e, BatchedShapes& o) {
 void BatchShape::notifyDirty() {
     dirty = true;
     if (!updateHandle.isQueued() && owner != nullptr) {
-        updateHandle = engine->systems().addFrameTask(engine::FrameStage::RendererDataSync,
-                                                      std::bind(&BatchShape::ensureUpdated, this));
+        updateHandle =
+            engine->systems()
+                .addFrameTask(engine::FrameStage::RendererDataSync, std::bind(&BatchShape::ensureUpdated, this));
     }
 }
 
@@ -70,8 +71,7 @@ void BatchShape::updateVertices() {
     const std::uint32_t indexCount  = calculateRequiredIndices();
 
     // (re)alloc if necessary
-    if (!alloc.isValid() || alloc.getInfo().indexSize != indexCount ||
-        alloc.getInfo().vertexSize != vertexCount) {
+    if (!alloc.isValid() || alloc.getInfo().indexSize != indexCount || alloc.getInfo().vertexSize != vertexCount) {
         alloc = owner->component().indexBuffer.allocate(vertexCount, indexCount);
     }
 
@@ -79,9 +79,7 @@ void BatchShape::updateVertices() {
     update(alloc.getVertices(), alloc.getIndices());
 
     // offset indices
-    for (std::uint32_t i = 0; i < indexCount; ++i) {
-        alloc.getIndices()[i] += alloc.getInfo().vertexStart;
-    }
+    for (std::uint32_t i = 0; i < indexCount; ++i) { alloc.getIndices()[i] += alloc.getInfo().vertexStart; }
 
     // apply transform to vertices
     for (std::uint32_t i = 0; i < vertexCount; ++i) {

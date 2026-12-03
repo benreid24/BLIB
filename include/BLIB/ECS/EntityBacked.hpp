@@ -127,8 +127,8 @@ protected:
 
 private:
     engine::Engine* enginePtr;
-    ecs::Entity ecsId;
-    bool isDestroyed;
+    ecs::Entity     ecsId;
+    bool            isDestroyed;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

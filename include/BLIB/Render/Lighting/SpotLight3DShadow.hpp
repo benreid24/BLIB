@@ -28,8 +28,7 @@ public:
      * @brief Computes the new view projection matrix for the light
      */
     void updateLightMatrix() {
-        glm::mat4 projection =
-            glm::perspective(outerCutoff * 2.f, 1.f, 0.1f, computeFalloffRadius());
+        glm::mat4 projection = glm::perspective(outerCutoff * 2.f, 1.f, 0.1f, computeFalloffRadius());
         glm::mat4 view       = glm::lookAt(pos, pos + dir, cfg::Constants::UpDirection);
         viewProjectionMatrix = projection * view;
     }

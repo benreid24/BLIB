@@ -31,7 +31,7 @@ const std::string& GhostWriter::getContent() const { return content; }
 std::string_view GhostWriter::getVisible() const { return {content.c_str(), showing}; }
 
 bool GhostWriter::update(float dt) {
-    if (finished()) return false;
+    if (finished()) { return false; }
 
     residual += dt;
     const unsigned int a = static_cast<int>(std::floor(residual * speed));
@@ -39,7 +39,7 @@ bool GhostWriter::update(float dt) {
 
     for (unsigned int i = 0; i < a; ++i) {
         do { ++showing; } while (showing < content.size() && std::isspace(content[showing]));
-        if (finished()) break;
+        if (finished()) { break; }
     }
 
     if (a > 0) {

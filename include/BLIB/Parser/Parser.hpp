@@ -57,7 +57,10 @@ public:
 
 private:
     struct Action {
-        enum Type { Shift, Reduce } type;
+        enum Type {
+            Shift,
+            Reduce
+        } type;
         std::optional<parser::Grammar::Production> reduction;
 
         static Action shift();
@@ -65,21 +68,21 @@ private:
     };
 
     struct Row {
-        parser::Grammar::ItemSet state;
+        parser::Grammar::ItemSet                             state;
         std::unordered_map<parser::Node::Type, unsigned int> gotos;
-        std::unordered_map<parser::Node::Type, Action> actions;
+        std::unordered_map<parser::Node::Type, Action>       actions;
     };
 
-    bool generateTables();
-    bool stateExists(unsigned int s) const;
+    bool         generateTables();
+    bool         stateExists(unsigned int s) const;
     unsigned int getState(const parser::Grammar::ItemSet& state, bool create = false);
 
 private:
-    const parser::Grammar grammar;
-    const parser::Tokenizer tokenizer;
+    const parser::Grammar    grammar;
+    const parser::Tokenizer  tokenizer;
     const parser::Node::Type Start;
-    std::vector<Row> table;
-    bool isValid;
+    std::vector<Row>         table;
+    bool                     isValid;
 
     friend class parser::unittest::TableReader;
 };

@@ -13,8 +13,7 @@ Label::Label(const std::string& text)
 : Element()
 , text(text)
 , wrapBehavior(WrapDisabled) {
-    getSignal(Event::RenderSettingsChanged)
-        .willAlwaysCall(std::bind(&Label::settingsChanged, this));
+    getSignal(Event::RenderSettingsChanged).willAlwaysCall(std::bind(&Label::settingsChanged, this));
 }
 
 void Label::setText(const std::string& t) {
@@ -42,9 +41,7 @@ Label::TextWrapBehavior Label::getTextWrapBehavior() const { return wrapBehavior
 
 float Label::getTextWrapWidth() const { return wrapWidth; }
 
-rdr::Component* Label::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Label>(*this);
-}
+rdr::Component* Label::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Label>(*this); }
 
 sf::Vector2f Label::minimumRequisition() const {
     if (getComponent()) { return getComponent()->getRequisition(); }
@@ -52,17 +49,16 @@ sf::Vector2f Label::minimumRequisition() const {
 }
 
 void Label::settingsChanged() {
-const sf::Vector2f req   = getRequisition();
-const sf::FloatRect& acq = getAcquisition();
-if (req.x != acq.size.x || req.y != acq.size.y) { makeDirty(); }
+    const sf::Vector2f   req = getRequisition();
+    const sf::FloatRect& acq = getAcquisition();
+    if (req.x != acq.size.x || req.y != acq.size.y) { makeDirty(); }
 }
 
 void Label::update(float dt) {
     Element::update(dt);
 
     if (wrapBehavior == TextWrapBehavior::WrapToAcquisition && getComponent()) {
-        if (getAcquisition().size.x > 0.f &&
-            getComponent()->getRequisition().x != getAcquisition().size.x) {
+        if (getAcquisition().size.x > 0.f && getComponent()->getRequisition().x != getAcquisition().size.x) {
             makeDirty();
         }
     }

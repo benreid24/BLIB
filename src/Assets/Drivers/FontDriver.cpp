@@ -13,9 +13,13 @@ FontDriver::CreateParams::CreateParams(std::span<const char> data)
 , data(data) {}
 
 FontDriver::FontDriver()
-: Driver(as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Type,
-                                    .selection = as::bdl::AssetBundleConfig::Selection::Root,
-                                    .onMount   = as::bdl::AssetBundleConfig::OnMount::AutoLoad}) {}
+: Driver(
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Type,
+          .selection = as::bdl::AssetBundleConfig::Selection::Root,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::AutoLoad
+      }
+  ) {}
 
 bool FontDriver::doCreate(as::CreateContext& ctx, FontPayload& payload) {
     if (const CreateParams* params = ctx.getCustomDataAsMaybe<CreateParams>()) {

@@ -55,9 +55,11 @@ public:
      * @param purpose The purpose of the asset, used to disambiguate assets with the same tag
      * @return A pointer to the contained asset, or nullptr if none
      */
-    GraphAsset* getAssetForSharedOutput(std::string_view tag,
-                                        const decltype(TaskOutput::sharedWith)& sharedWith,
-                                        std::string_view purpose);
+    GraphAsset* getAssetForSharedOutput(
+        std::string_view                        tag,
+        const decltype(TaskOutput::sharedWith)& sharedWith,
+        std::string_view                        purpose
+    );
 
     /**
      * @brief Fetch an existing asset from the pool to be used as an input. Only use for external
@@ -98,11 +100,11 @@ public:
     void reset();
 
 private:
-    RenderTarget* owner;
-    Scene* scene;
-    AssetPool& pool;
+    RenderTarget*                                               owner;
+    Scene*                                                      scene;
+    AssetPool&                                                  pool;
     std::unordered_map<std::string_view, std::list<GraphAsset>> assets;
-    sig::Emitter<event::SceneGraphAssetCreated> emitter;
+    sig::Emitter<event::SceneGraphAssetCreated>                 emitter;
 
     static void setPurpose(GraphAsset& asset, std::string_view purpose);
 };

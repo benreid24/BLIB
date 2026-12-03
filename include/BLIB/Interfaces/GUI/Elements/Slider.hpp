@@ -22,7 +22,10 @@ public:
      * @brief Which direction the slider should move
      *
      */
-    enum Direction { Vertical, Horizontal };
+    enum Direction {
+        Vertical,
+        Horizontal
+    };
 
     /**
      * @brief Create a new slider
@@ -133,14 +136,14 @@ protected:
 
 private:
     const Direction dir;
-    float sliderSizeRatio;
-    float value;
-    float increment;
-    float sliderSize;
-    float freeSpace;
-    Button::Ptr increaseBut;
-    Button::Ptr decreaseBut;
-    Button::Ptr slider;
+    float           sliderSizeRatio;
+    float           value;
+    float           increment;
+    float           sliderSize;
+    float           freeSpace;
+    Button::Ptr     increaseBut;
+    Button::Ptr     decreaseBut;
+    Button::Ptr     slider;
 
     int calculateFreeSize() const;
 

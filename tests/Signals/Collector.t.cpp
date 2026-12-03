@@ -14,8 +14,8 @@ using IntCollector = Collector<int>;
 } // namespace
 
 TEST(Collector, CollectAndDrain) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel      channel;
+    IntEmitter   emitter;
     IntCollector collector;
 
     emitter.connect(channel);
@@ -34,8 +34,8 @@ TEST(Collector, CollectAndDrain) {
 }
 
 TEST(Collector, DeferSubscribe) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel      channel;
+    IntEmitter   emitter;
     IntCollector collector;
 
     emitter.connect(channel);
@@ -53,8 +53,8 @@ TEST(Collector, DeferSubscribe) {
 }
 
 TEST(Collector, Unsubscribe) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel      channel;
+    IntEmitter   emitter;
     IntCollector collector;
 
     emitter.connect(channel);

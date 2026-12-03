@@ -28,10 +28,10 @@ namespace ds
  * @ingroup Renderer
  */
 struct InitContext {
-    engine::Engine& engine;
-    Renderer& renderer;
-    RenderTarget& owner;
-    Scene& scene;
+    engine::Engine&          engine;
+    Renderer&                renderer;
+    RenderTarget&            owner;
+    Scene&                   scene;
     sr::ShaderResourceStore& globalShaderResources;
     sr::ShaderResourceStore& observerShaderResources;
     sr::ShaderResourceStore& sceneShaderResources;
@@ -47,10 +47,15 @@ struct InitContext {
      * @param observerShaderResources Shader resources of the owner
      * @param sceneShaderResources Shader resources of the scene
      */
-    InitContext(engine::Engine& engine, Renderer& renderer, RenderTarget& owner, Scene& scene,
-                sr::ShaderResourceStore& globalShaderResources,
-                sr::ShaderResourceStore& observerShaderResources,
-                sr::ShaderResourceStore& sceneShaderResources)
+    InitContext(
+        engine::Engine&          engine,
+        Renderer&                renderer,
+        RenderTarget&            owner,
+        Scene&                   scene,
+        sr::ShaderResourceStore& globalShaderResources,
+        sr::ShaderResourceStore& observerShaderResources,
+        sr::ShaderResourceStore& sceneShaderResources
+    )
     : engine(engine)
     , renderer(renderer)
     , owner(owner)

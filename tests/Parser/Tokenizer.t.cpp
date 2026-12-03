@@ -9,12 +9,12 @@ namespace parser
 namespace unittest
 {
 TEST(Tokenizer, SingleWord) {
-    const Node::Type id    = 1;
+    const Node::Type  id   = 1;
     const std::string data = "hello";
-    Stream stream(data);
+    Stream            stream(data);
 
     const std::string regex = "hello";
-    Tokenizer tokenizer(WhitespaceSkipper::create());
+    Tokenizer         tokenizer(WhitespaceSkipper::create());
     tokenizer.addTokenType(id, regex);
     const std::vector<Node::Ptr> nodes = tokenizer.tokenize(stream);
 
@@ -24,12 +24,12 @@ TEST(Tokenizer, SingleWord) {
 }
 
 TEST(Tokenizer, BasicRegex) {
-    const Node::Type id    = 1;
+    const Node::Type  id   = 1;
     const std::string data = "alpha5";
-    Stream stream(data);
+    Stream            stream(data);
 
     const std::string regex = "[a-z]*[0-9]";
-    Tokenizer tokenizer(WhitespaceSkipper::create());
+    Tokenizer         tokenizer(WhitespaceSkipper::create());
     tokenizer.addTokenType(id, regex);
     const std::vector<Node::Ptr> nodes = tokenizer.tokenize(stream);
 
@@ -39,12 +39,12 @@ TEST(Tokenizer, BasicRegex) {
 }
 
 TEST(Tokenizer, RegexSubgroup) {
-    const Node::Type id    = 1;
+    const Node::Type  id   = 1;
     const std::string data = "\"string lit\"";
-    Stream stream(data);
+    Stream            stream(data);
 
     const std::string regex = "\"(.*)\"";
-    Tokenizer tokenizer(WhitespaceSkipper::create());
+    Tokenizer         tokenizer(WhitespaceSkipper::create());
     tokenizer.addTokenType(id, regex, Tokenizer::Group1);
     tokenizer.addSkipperToggleChar('"');
     const std::vector<Node::Ptr> nodes = tokenizer.tokenize(stream);
@@ -55,12 +55,12 @@ TEST(Tokenizer, RegexSubgroup) {
 }
 
 TEST(Tokenizer, EscapeSequence) {
-    const Node::Type id    = 1;
+    const Node::Type  id   = 1;
     const std::string data = "hello\\n";
-    Stream stream(data);
+    Stream            stream(data);
 
     const std::string regex = "hello\\n";
-    Tokenizer tokenizer(nullptr);
+    Tokenizer         tokenizer(nullptr);
     tokenizer.addTokenType(id, regex);
 
     std::vector<Node::Ptr> nodes = tokenizer.tokenize(stream);
@@ -76,17 +76,17 @@ TEST(Tokenizer, EscapeSequence) {
 
 TEST(Tokenizer, MultipleTokens) {
     const std::string data = "5.5 + variable";
-    Stream stream(data);
-    Tokenizer tokenizer(WhitespaceSkipper::create());
+    Stream            stream(data);
+    Tokenizer         tokenizer(WhitespaceSkipper::create());
 
     const std::string numRegex = "[0-9]+(\\.[0-9]*)?";
-    const Node::Type numId     = 1;
+    const Node::Type  numId    = 1;
     EXPECT_NO_THROW(tokenizer.addTokenType(numId, numRegex));
 
     const Node::Type opId = 2;
     EXPECT_NO_THROW(tokenizer.addTokenType(opId, "\\+"));
 
-    const Node::Type varId     = 3;
+    const Node::Type  varId    = 3;
     const std::string varRegex = "[a-zA-Z]+[a-zA-Z0-9]*";
     EXPECT_NO_THROW(tokenizer.addTokenType(varId, varRegex));
 
@@ -103,8 +103,8 @@ TEST(Tokenizer, MultipleTokens) {
 
 TEST(Tokenizer, Ambiguous) {
     const std::string data = "== var =";
-    Stream stream(data);
-    Tokenizer tokenizer(WhitespaceSkipper::create());
+    Stream            stream(data);
+    Tokenizer         tokenizer(WhitespaceSkipper::create());
 
     const Node::Type Eq = 1;
     tokenizer.addTokenType(Eq, "==");

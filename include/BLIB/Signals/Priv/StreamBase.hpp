@@ -19,7 +19,7 @@ public:
     virtual void syncDeferred() = 0;
 
 private:
-    std::mutex emitterMutex;
+    std::mutex                         emitterMutex;
     ctr::FastEraseVector<EmitterBase*> emitters;
 
     friend class EmitterBase;

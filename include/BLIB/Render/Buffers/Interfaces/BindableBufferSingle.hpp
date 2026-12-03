@@ -23,9 +23,13 @@ namespace base
  * @tparam FallbackMemoryPool Memory pool to use if primary allocation fails
  * @ingroup Renderer
  */
-template<typename T, Alignment Align, VkBufferUsageFlags Usage, VkMemoryPropertyFlags MemoryPool,
-         VmaAllocationCreateFlags AllocFlags      = 0,
-         VkMemoryPropertyFlags FallbackMemoryPool = MemoryPool>
+template<
+    typename T,
+    Alignment                Align,
+    VkBufferUsageFlags       Usage,
+    VkMemoryPropertyFlags    MemoryPool,
+    VmaAllocationCreateFlags AllocFlags         = 0,
+    VkMemoryPropertyFlags    FallbackMemoryPool = MemoryPool>
 class BindableBufferSingle : public BindableBuffer<T, Align> {
 public:
     /// Represents whether the buffer is persistently mapped or not
@@ -87,9 +91,7 @@ public:
      */
     template<typename U>
     void fillDirect(const U& value) {
-        if (!isDirectWritable()) {
-            BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer";
-        }
+        if (!isDirectWritable()) { BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer"; }
 
         char* dst = static_cast<char*>(buffer.getMappedMemory());
         char* end = dst + buffer.getSize();
@@ -111,13 +113,10 @@ public:
      */
     template<typename U>
     void writeDirect(U* base, std::size_t len, std::uint32_t start = 0) {
-        if (!isDirectWritable()) {
-            BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer";
-        }
+        if (!isDirectWritable()) { BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer"; }
 
-        U* end = base + len;
-        char* dst =
-            static_cast<char*>(buffer.getMappedMemory()) + start * this->getAlignedElementSize();
+        U*    end = base + len;
+        char* dst = static_cast<char*>(buffer.getMappedMemory()) + start * this->getAlignedElementSize();
         while (base != end) {
             T* slot = static_cast<T*>(static_cast<void*>(dst));
             *slot   = *base;
@@ -134,12 +133,9 @@ public:
      * @return The address of the data at the given index
      */
     T* getWriteAddress(std::uint32_t i) {
-        if (!isDirectWritable()) {
-            BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer";
-        }
+        if (!isDirectWritable()) { BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer"; }
 
-        char* raw =
-            static_cast<char*>(buffer.getMappedMemory()) + i * this->getAlignedElementSize();
+        char* raw = static_cast<char*>(buffer.getMappedMemory()) + i * this->getAlignedElementSize();
         return static_cast<T*>(static_cast<void*>(raw));
     }
 
@@ -161,12 +157,14 @@ protected:
      */
     virtual void doCreate(Renderer& renderer, std::uint32_t n) override {
         numElements = n;
-        buffer.createWithFallback(renderer,
-                                  this->getTotalAlignedSize(),
-                                  MemoryPool,
-                                  FallbackMemoryPool,
-                                  Usage,
-                                  AllocFlags);
+        buffer.createWithFallback(
+            renderer,
+            this->getTotalAlignedSize(),
+            MemoryPool,
+            FallbackMemoryPool,
+            Usage,
+            AllocFlags
+        );
     }
 
 private:

@@ -55,13 +55,12 @@ public:
         const ParticleManager<T>& getManager() const { return manager; }
 
     private:
-        ParticleManager<T>& manager;
-        std::vector<T>& storage;
+        ParticleManager<T>&       manager;
+        std::vector<T>&           storage;
         std::vector<std::size_t>& freeList;
-        bool erased;
+        bool                      erased;
 
-        Proxy(ParticleManager<T>& manager, std::vector<T>& storage,
-              std::vector<std::size_t>& freeList)
+        Proxy(ParticleManager<T>& manager, std::vector<T>& storage, std::vector<std::size_t>& freeList)
         : manager(manager)
         , storage(storage)
         , freeList(freeList)

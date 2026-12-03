@@ -12,8 +12,13 @@ namespace rc
 {
 namespace vk
 {
-RenderTexture::RenderTexture(engine::Engine& engine, Renderer& renderer, rg::AssetFactory& factory,
-                             const glm::u32vec2& size, SamplerOptions::Type sampler)
+RenderTexture::RenderTexture(
+    engine::Engine&      engine,
+    Renderer&            renderer,
+    rg::AssetFactory&    factory,
+    const glm::u32vec2&  size,
+    SamplerOptions::Type sampler
+)
 : RenderTarget(engine, renderer, factory, true) {
     commandBuffers.create(renderer.vulkanState());
 
@@ -31,11 +36,13 @@ RenderTexture::RenderTexture(engine::Engine& engine, Renderer& renderer, rg::Ass
     texture = renderer.texturePool().createRenderTexture(
         size,
         renderer.getTextureFormatManager().getFormat(vk::SemanticTextureFormat::Color),
-        sampler);
+        sampler
+    );
     resize(size);
 
-    renderingTo = graphAssets.putAsset<rgi::FinalRenderTextureAsset>(
-        texture, viewport, scissor, clearColors, std::size(clearColors));
+    renderingTo =
+        graphAssets
+            .putAsset<rgi::FinalRenderTextureAsset>(texture, viewport, scissor, clearColors, std::size(clearColors));
 }
 
 RenderTexture::~RenderTexture() {

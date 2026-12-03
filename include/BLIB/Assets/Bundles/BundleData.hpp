@@ -2,8 +2,8 @@
 #define BLIB_ASSETS_BUNDLES_BUNDLADATA_HPP
 
 #include <BLIB/Assets/Bundles/FileMetadata.hpp>
-#include <BLIB/Reflection/ReflectedObject.hpp>
 #include <BLIB/Random/UUID.hpp>
+#include <BLIB/Reflection/ReflectedObject.hpp>
 #include <unordered_map>
 #include <vector>
 
@@ -19,11 +19,11 @@ namespace bdl
  * @ingroup Assets
  */
 struct BundleData {
-    std::uint32_t headerSize;
-    rand::UUID uuid;
+    std::uint32_t                                                                 headerSize;
+    rand::UUID                                                                    uuid;
     std::unordered_map<rand::UUID, std::unordered_map<std::string, FileMetadata>> assetFileManifest;
-    std::vector<rand::UUID> autoLoadAssets;
-    std::vector<char> data;
+    std::vector<rand::UUID>                                                       autoLoadAssets;
+    std::vector<char>                                                             data;
 
     /**
      * @brief Creates an empty bundle data
@@ -53,11 +53,14 @@ template<>
 struct ReflectedObject<as::bdl::BundleData> {
     inline static const auto spec = makeSpec<as::bdl::BundleData>(
         "BundleData",
-        memberList(defineMember(1, "headerSize", &as::bdl::BundleData::headerSize),
-                   defineMember(2, "uuid", &as::bdl::BundleData::uuid),
-                   defineMember(3, "assetFileManifest", &as::bdl::BundleData::assetFileManifest),
-                   defineMember(4, "autoLoadAssets", &as::bdl::BundleData::autoLoadAssets),
-                   defineMember(5, "data", &as::bdl::BundleData::data)));
+        memberList(
+            defineMember(1, "headerSize", &as::bdl::BundleData::headerSize),
+            defineMember(2, "uuid", &as::bdl::BundleData::uuid),
+            defineMember(3, "assetFileManifest", &as::bdl::BundleData::assetFileManifest),
+            defineMember(4, "autoLoadAssets", &as::bdl::BundleData::autoLoadAssets),
+            defineMember(5, "data", &as::bdl::BundleData::data)
+        )
+    );
 };
 } // namespace refl
 

@@ -6,8 +6,7 @@
 
 class DemoState
 : public bl::engine::State
-, public bl::sig::Listener<bl::sys::Physics2D::EntityCollisionBeginEvent,
-                           bl::sys::Physics2D::EntityCollisionEndEvent> {
+, public bl::sig::Listener<bl::sys::Physics2D::EntityCollisionBeginEvent, bl::sys::Physics2D::EntityCollisionEndEvent> {
 public:
     DemoState()
     : State(bl::engine::StateMask::All) {}
@@ -17,8 +16,7 @@ public:
     virtual void activate(bl::engine::Engine& engine) override {
         auto world = engine.getPlayer().enterWorld<bl::engine::World2D>();
         auto scene = world->scene();
-        engine.renderer().getObserver().setCamera<bl::cam::Camera2D>(glm::vec2{400.f, 300.f},
-                                                                     glm::vec2{800.f, 600.f});
+        engine.renderer().getObserver().setCamera<bl::cam::Camera2D>(glm::vec2{400.f, 300.f}, glm::vec2{800.f, 600.f});
         engine.renderer().getObserver().setClearColor({0.f, 0.4f, 1.f, 1.f});
 
         floor.create(*world, {600.f, 100.f});
@@ -43,15 +41,14 @@ public:
         // add physics for our floor
         bodyDef.type      = b2_staticBody;
         shapeDef.friction = 0.45f;
-        engine.ecs().emplaceComponent<bl::com::Hitbox2D>(
-            floor.entity(), &floor.getTransform(), floor.getSize());
+        engine.ecs().emplaceComponent<bl::com::Hitbox2D>(floor.entity(), &floor.getTransform(), floor.getSize());
         physics.addPhysicsToEntity(floor.entity(), bodyDef, shapeDef);
 
         // add physics to the player box
         bodyDef.type      = b2_dynamicBody;
         shapeDef.friction = 1.f;
-        engine.ecs().emplaceComponent<bl::com::Hitbox2D>(
-            playerBox.entity(), &playerBox.getTransform(), playerBox.getSize());
+        engine.ecs()
+            .emplaceComponent<bl::com::Hitbox2D>(playerBox.entity(), &playerBox.getTransform(), playerBox.getSize());
         physics.addPhysicsToEntity(playerBox.entity(), bodyDef, shapeDef);
         playerPhysics = engine.ecs().getComponent<bl::com::Physics2D>(playerBox.entity());
 
@@ -81,15 +78,9 @@ public:
     virtual void update(bl::engine::Engine&, float dt, float) override {
         teleportCooldown += dt;
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) {
-            playerPhysics->applyForceToCenter({-5.f, 0.f});
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
-            playerPhysics->applyForceToCenter({5.f, 0.f});
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) {
-            playerPhysics->applyForceToCenter({0.f, -5.f});
-        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) { playerPhysics->applyForceToCenter({-5.f, 0.f}); }
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) { playerPhysics->applyForceToCenter({5.f, 0.f}); }
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) { playerPhysics->applyForceToCenter({0.f, -5.f}); }
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)) {
             if (onGround) {
@@ -106,18 +97,14 @@ public:
 private:
     bl::obj::o2d::Rectangle floor;
     bl::obj::o2d::Rectangle playerBox;
-    bl::obj::o2d::Circle ball;
-    bl::com::Physics2D* playerPhysics;
-    bool onGround;
-    float teleportCooldown;
+    bl::obj::o2d::Circle    ball;
+    bl::com::Physics2D*     playerPhysics;
+    bool                    onGround;
+    float                   teleportCooldown;
 
-    virtual void process(const bl::sys::Physics2D::EntityCollisionBeginEvent&) override {
-        onGround = true;
-    }
+    virtual void process(const bl::sys::Physics2D::EntityCollisionBeginEvent&) override { onGround = true; }
 
-    virtual void process(const bl::sys::Physics2D::EntityCollisionEndEvent&) override {
-        onGround = false;
-    }
+    virtual void process(const bl::sys::Physics2D::EntityCollisionEndEvent&) override { onGround = false; }
 };
 
 class Physics2DExample : public bl::game::Game {
@@ -128,12 +115,15 @@ private:
     }
 
     bl::engine::Settings createStartupParameters() override {
-        return bl::engine::Settings().withRenderer(bl::rc::CreationSettings().withWindowSettings(
-            bl::rc::WindowSettings()
-                .withVideoMode(sf::VideoMode({800, 600}, 32))
-                .withStyle(sf::Style::Close | sf::Style::Titlebar | sf::Style::Resize)
-                .withTitle("Physics2D Demo")
-                .withLetterBoxOnResize(true)));
+        return bl::engine::Settings().withRenderer(
+            bl::rc::CreationSettings().withWindowSettings(
+                bl::rc::WindowSettings()
+                    .withVideoMode(sf::VideoMode({800, 600}, 32))
+                    .withStyle(sf::Style::Close | sf::Style::Titlebar | sf::Style::Resize)
+                    .withTitle("Physics2D Demo")
+                    .withLetterBoxOnResize(true)
+            )
+        );
     }
 
     bool completeStartup(bl::engine::Engine&) override {
@@ -141,9 +131,7 @@ private:
         return true;
     }
 
-    bl::engine::State::Ptr createInitialEngineState() override {
-        return std::make_shared<DemoState>();
-    }
+    bl::engine::State::Ptr createInitialEngineState() override { return std::make_shared<DemoState>(); }
 
     void startShutdown() override {
         // noop

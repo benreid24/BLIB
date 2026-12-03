@@ -17,16 +17,28 @@ JPH::RVec3 jvec(const glm::vec3& v) { return JPH::RVec3(v.x, v.y, v.z); }
 JPH::Quat jquat(const glm::quat& q) { return JPH::Quat(q.x, q.y, q.z, q.w); }
 } // namespace
 
-Physics3D::Physics3D(engine::Engine& engine, ecs::Entity entity, JPH::Ref<JPH::Shape> shape,
-                     JPH::EMotionType motionType, ObjectLayer layer, JPH::EActivation activation,
-                     const BodySettings& bodySettings, bool batch)
+Physics3D::Physics3D(
+    engine::Engine&      engine,
+    ecs::Entity          entity,
+    JPH::Ref<JPH::Shape> shape,
+    JPH::EMotionType     motionType,
+    ObjectLayer          layer,
+    JPH::EActivation     activation,
+    const BodySettings&  bodySettings,
+    bool                 batch
+)
 : Physics3D(engine, entity, std::move(shape), motionType, layer, bodySettings) {
     addToSimulation(activation, batch);
 }
 
-Physics3D::Physics3D(engine::Engine& engine, ecs::Entity entity, JPH::Ref<JPH::Shape> shape,
-                     JPH::EMotionType motionType, ObjectLayer layer,
-                     const BodySettings& bodySettings)
+Physics3D::Physics3D(
+    engine::Engine&      engine,
+    ecs::Entity          entity,
+    JPH::Ref<JPH::Shape> shape,
+    JPH::EMotionType     motionType,
+    ObjectLayer          layer,
+    const BodySettings&  bodySettings
+)
 : entity(entity)
 , world(nullptr)
 , shape(std::move(shape))
@@ -34,19 +46,23 @@ Physics3D::Physics3D(engine::Engine& engine, ecs::Entity entity, JPH::Ref<JPH::S
 , body(nullptr)
 , isAdded(false) {
     if (!transform) {
-        BL_LOG_WARN << "Physics3D component created for entity " << entity
-                    << " that does not have a Transform3D component. Adding one.";
+        BL_LOG_WARN
+            << "Physics3D component created for entity "
+            << entity
+            << " that does not have a Transform3D component. Adding one.";
         transform = engine.ecs().emplaceComponent<com::Transform3D>(entity);
     }
 
     auto w = engine.getWorld(entity.getWorldIndex());
     world  = dynamic_cast<engine::World3D*>(w.get());
     if (world) {
-        JPH::BodyCreationSettings settings(this->shape,
-                                           jvec(transform->getPosition()),
-                                           jquat(transform->getRotation()),
-                                           motionType,
-                                           static_cast<JPH::ObjectLayer>(layer));
+        JPH::BodyCreationSettings settings(
+            this->shape,
+            jvec(transform->getPosition()),
+            jquat(transform->getRotation()),
+            motionType,
+            static_cast<JPH::ObjectLayer>(layer)
+        );
         settings.mUserData           = entity.id;
         settings.mAllowedDOFs        = bodySettings.allowedDOFs;
         settings.mIsSensor           = bodySettings.isSensor;
@@ -61,13 +77,10 @@ Physics3D::Physics3D(engine::Engine& engine, ecs::Entity entity, JPH::Ref<JPH::S
         settings.mGravityFactor      = bodySettings.gravityFactor;
 
         body = world->getPhysicsSystem().GetBodyInterface().CreateBody(settings);
-        if (body == nullptr) {
-            BL_LOG_ERROR << "Failed to create physics body for entity" << entity;
-        }
+        if (body == nullptr) { BL_LOG_ERROR << "Failed to create physics body for entity" << entity; }
     }
     else {
-        BL_LOG_ERROR << "Physics3D component created for entity (" << entity
-                     << ") in world that is not a 3D world";
+        BL_LOG_ERROR << "Physics3D component created for entity (" << entity << ") in world that is not a 3D world";
     }
 }
 
@@ -93,8 +106,7 @@ void Physics3D::addToSimulation(JPH::EActivation activation, bool batch) {
 void Physics3D::removeFromSimulation(bool batch) {
     if (!isAdded) { return; }
     if (!world || !body) {
-        BL_LOG_WARN << "Cannot remove entity " << entity
-                    << " from simulation as body creation failed";
+        BL_LOG_WARN << "Cannot remove entity " << entity << " from simulation as body creation failed";
         return;
     }
 
@@ -120,22 +132,21 @@ void Physics3D::setPosition(const glm::vec3& position, JPH::EActivation activati
         return;
     }
 
-    world->getPhysicsSystem().GetBodyInterface().SetPosition(
-        body->GetID(), jvec(position), activation);
+    world->getPhysicsSystem().GetBodyInterface().SetPosition(body->GetID(), jvec(position), activation);
 }
 
 void Physics3D::writebackTransform(float dt) {
     if (!isAdded || !body) { return; }
 
     JPH::RVec3 pos;
-    JPH::Quat rot;
+    JPH::Quat  rot;
     world->getPhysicsSystem().GetBodyInterface().GetPositionAndRotation(body->GetID(), pos, rot);
 
     switch (body->GetMotionType()) {
     case JPH::EMotionType::Dynamic:
         transform->setPosition(glm::vec3(pos.GetX(), pos.GetY(), pos.GetZ()));
-        transform->getOrientationForChange().setRotationQuaternion(
-            glm::quat(rot.GetW(), rot.GetX(), rot.GetY(), rot.GetZ()));
+        transform->getOrientationForChange()
+            .setRotationQuaternion(glm::quat(rot.GetW(), rot.GetX(), rot.GetY(), rot.GetZ()));
         break;
 
     case JPH::EMotionType::Kinematic:

@@ -8,10 +8,14 @@ struct Particle {
     glm::vec2 pos;
     glm::vec2 vel;
     glm::vec4 color;
-    float radius;
-    int variant;
+    float     radius;
+    int       variant;
 
-    enum Variant : std::int32_t { Regular, BlackHole, Emitter };
+    enum Variant : std::int32_t {
+        Regular,
+        BlackHole,
+        Emitter
+    };
 
     Particle() = default;
 
@@ -23,18 +27,20 @@ struct Particle {
     , variant(variant) {}
 
     static glm::vec4 makeColor() {
-        return glm::vec4(bl::rand::Random::get<float>(0.1f, 1.f),
-                         bl::rand::Random::get<float>(0.1f, 1.f),
-                         bl::rand::Random::get<float>(0.1f, 1.f),
-                         1.f);
+        return glm::vec4(
+            bl::rand::Random::get<float>(0.1f, 1.f),
+            bl::rand::Random::get<float>(0.1f, 1.f),
+            bl::rand::Random::get<float>(0.1f, 1.f),
+            1.f
+        );
     }
 };
 
 struct GpuParticle {
-    glm::vec2 pos;
-    float radius;
+    glm::vec2    pos;
+    float        radius;
     std::int32_t variant;
-    glm::vec4 color;
+    glm::vec4    color;
 
     GpuParticle& operator=(const Particle& p) {
         pos    = p.pos;

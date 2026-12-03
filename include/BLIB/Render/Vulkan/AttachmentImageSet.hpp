@@ -44,10 +44,15 @@ public:
      * @param sampleCount The sample count to use for the non-resolve attachments
      * @param firstResolveAttachment The index of the first resolve attachment in the set
      */
-    void create(Renderer& renderer, unsigned int count, const VkExtent2D& size,
-                const vk::SemanticTextureFormat* bufferFormats, const VkImageUsageFlags* usages,
-                VkSampleCountFlagBits sampleCount    = VK_SAMPLE_COUNT_1_BIT,
-                std::uint32_t firstResolveAttachment = 0);
+    void create(
+        Renderer&                        renderer,
+        unsigned int                     count,
+        const VkExtent2D&                size,
+        const vk::SemanticTextureFormat* bufferFormats,
+        const VkImageUsageFlags*         usages,
+        VkSampleCountFlagBits            sampleCount            = VK_SAMPLE_COUNT_1_BIT,
+        std::uint32_t                    firstResolveAttachment = 0
+    );
 
     /**
      * @brief Access the attachment buffer at the given index
@@ -85,12 +90,12 @@ public:
     bool recreateForFormatChange();
 
 private:
-    Renderer* owner;
+    Renderer*                                         owner;
     std::array<SemanticTextureFormat, MaxBufferCount> formats;
-    std::array<VkImage, MaxBufferCount> images;
-    std::array<VkImageView, MaxBufferCount> views;
-    AttachmentSet attachments;
-    std::array<Image, MaxBufferCount> buffers;
+    std::array<VkImage, MaxBufferCount>               images;
+    std::array<VkImageView, MaxBufferCount>           views;
+    AttachmentSet                                     attachments;
+    std::array<Image, MaxBufferCount>                 buffers;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -99,9 +104,7 @@ inline Image& AttachmentImageSet::getBuffer(std::uint32_t i) { return buffers[i]
 
 inline const AttachmentSet& AttachmentImageSet::attachmentSet() const { return attachments; }
 
-inline const VkExtent2D& AttachmentImageSet::bufferSize() const {
-    return attachments.getRenderExtent();
-}
+inline const VkExtent2D& AttachmentImageSet::bufferSize() const { return attachments.getRenderExtent(); }
 
 } // namespace vk
 } // namespace rc

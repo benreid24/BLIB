@@ -1,8 +1,8 @@
 #ifndef BLIB_GUI_RENDERER_BASIC_OVERLAYHIGHLIGHTPROVIDER_HPP
 #define BLIB_GUI_RENDERER_BASIC_OVERLAYHIGHLIGHTPROVIDER_HPP
 
-#include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/HighlightProvider.hpp>
+#include <BLIB/Objects/2D/Rectangle.hpp>
 
 namespace bl
 {
@@ -69,9 +69,9 @@ public:
     virtual void notifyDestroyed(const Element* element) override;
 
 private:
-    engine::Engine* enginePtr;
-    obj::o2d::Rectangle cover;
-    Element* currentElement;
+    engine::Engine*         enginePtr;
+    obj::o2d::Rectangle     cover;
+    Element*                currentElement;
     rdr::Component::UIState currentState;
 };
 

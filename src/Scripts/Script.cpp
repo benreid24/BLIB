@@ -57,34 +57,37 @@ void Script::resetContext(const Context& ctx, bool clear) {
 }
 
 std::optional<script::Value> Script::run(Manager* manager) const {
-    if (!valid()) return {};
+    if (!valid()) { return {}; }
     ExecutionContext::Ptr ctx(new ExecutionContext(root, defaultTable, source));
-    if (manager) ctx->table.registerManager(manager);
+    if (manager) { ctx->table.registerManager(manager); }
     return execute(ctx);
 }
 
 void Script::runBackground(Manager* manager) const {
-    if (!valid()) return;
+    if (!valid()) { return; }
     ExecutionContext::Ptr ctx(new ExecutionContext(root, defaultTable, source));
-    if (manager) ctx->table.registerManager(manager);
+    if (manager) { ctx->table.registerManager(manager); }
     ctx->thread.reset(new std::thread(&Script::execute, ctx));
     ctx->thread->detach();
-    if (manager) manager->watch(ctx);
+    if (manager) { manager->watch(ctx); }
 }
 
 std::optional<script::Value> Script::execute(ExecutionContext::Ptr context) {
     try {
-        std::optional<script::Value> r =
-            ScriptImpl::runStatementList(context->root->children[0], context->table);
-        context->running = false;
+        std::optional<script::Value> r = ScriptImpl::runStatementList(context->root->children[0], context->table);
+        context->running               = false;
         context.reset();
         return r.value_or(Value());
-    } catch (const Error& err) {
+    }
+    catch (const Error& err) {
         context->running = false;
         BL_LOG_ERROR << "Error in script '" << context->source << "':\n" << err.stacktrace();
         context.reset();
         return {};
-    } catch (const Exit&) { return {}; }
+    }
+    catch (const Exit&) {
+        return {};
+    }
 }
 
 } // namespace script

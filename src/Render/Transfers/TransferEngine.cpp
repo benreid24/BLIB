@@ -41,14 +41,11 @@ void TransferEngine::Bucket::init(VkCommandPool pool) {
 void TransferEngine::Bucket::cleanup(VkCommandPool pool) {
     for (unsigned int j = 0; j < cfg::Limits::MaxConcurrentFrames; ++j) {
         for (unsigned int i = 0; i < stagingBuffers.getRaw(j).size(); ++i) {
-            vmaDestroyBuffer(vulkanState.getVmaAllocator(),
-                             stagingBuffers.getRaw(j)[i],
-                             stagingAllocs.getRaw(j)[i]);
+            vmaDestroyBuffer(vulkanState.getVmaAllocator(), stagingBuffers.getRaw(j)[i], stagingAllocs.getRaw(j)[i]);
         }
     }
     fence.cleanup([this](VkFence f) { vkDestroyFence(vulkanState.getDevice(), f, nullptr); });
-    vkFreeCommandBuffers(
-        vulkanState.getDevice(), pool, cfg::Limits::MaxConcurrentFrames, commandBuffer.rawData());
+    vkFreeCommandBuffers(vulkanState.getDevice(), pool, cfg::Limits::MaxConcurrentFrames, commandBuffer.rawData());
 }
 
 TransferEngine::TransferEngine(vk::VulkanLayer& vs)
@@ -109,16 +106,16 @@ void TransferEngine::Bucket::executeTransfers() {
     vkCheck(vkBeginCommandBuffer(commandBuffer.current(), &begin));
 
     // queue transfer commands
-    TransferContext context(mutex,
-                            vulkanState,
-                            stagingBuffers.current(),
-                            stagingAllocs.current(),
-                            memoryBarriers,
-                            bufferBarriers,
-                            imageBarriers);
-    for (Transferable* item : everyFrameItems) {
-        item->executeTransfer(commandBuffer.current(), context);
-    }
+    TransferContext context(
+        mutex,
+        vulkanState,
+        stagingBuffers.current(),
+        stagingAllocs.current(),
+        memoryBarriers,
+        bufferBarriers,
+        imageBarriers
+    );
+    for (Transferable* item : everyFrameItems) { item->executeTransfer(commandBuffer.current(), context); }
     for (Transferable* item : oneTimeItems) {
         item->executeTransfer(commandBuffer.current(), context);
         item->queued = false;
@@ -126,16 +123,18 @@ void TransferEngine::Bucket::executeTransfers() {
     oneTimeItems.clear();
 
     // one unified sync
-    vkCmdPipelineBarrier(commandBuffer.current(),
-                         VK_PIPELINE_STAGE_TRANSFER_BIT,
-                         VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT,
-                         VK_DEPENDENCY_BY_REGION_BIT,
-                         memoryBarriers.size(),
-                         memoryBarriers.data(),
-                         bufferBarriers.size(),
-                         bufferBarriers.data(),
-                         imageBarriers.size(),
-                         imageBarriers.data());
+    vkCmdPipelineBarrier(
+        commandBuffer.current(),
+        VK_PIPELINE_STAGE_TRANSFER_BIT,
+        VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT,
+        VK_DEPENDENCY_BY_REGION_BIT,
+        memoryBarriers.size(),
+        memoryBarriers.data(),
+        bufferBarriers.size(),
+        bufferBarriers.data(),
+        imageBarriers.size(),
+        imageBarriers.data()
+    );
 
     // submit transfer commands
     vkCheck(vkEndCommandBuffer(commandBuffer.current()));
@@ -157,15 +156,13 @@ void TransferEngine::Bucket::resetResourcesWithSync() {
     vkCheck(vkResetCommandBuffer(commandBuffer.current(), 0));
 
     for (unsigned int i = 0; i < stagingBuffers.current().size(); ++i) {
-        vmaDestroyBuffer(
-            vulkanState.getVmaAllocator(), stagingBuffers.current()[i], stagingAllocs.current()[i]);
+        vmaDestroyBuffer(vulkanState.getVmaAllocator(), stagingBuffers.current()[i], stagingAllocs.current()[i]);
     }
     stagingBuffers.current().clear();
     stagingAllocs.current().clear();
 }
 
-void TransferEngine::queueOneTimeTransfer(Transferable* item,
-                                          Transferable::SyncRequirement syncReq) {
+void TransferEngine::queueOneTimeTransfer(Transferable* item, Transferable::SyncRequirement syncReq) {
     std::unique_lock lock(mutex);
     switch (syncReq) {
     case Transferable::SyncRequirement::DeviceIdle:
@@ -184,8 +181,7 @@ void TransferEngine::cancelTransfer(Transferable* item) {
     std::erase(immediateBucket.oneTimeItems, item);
 }
 
-void TransferEngine::registerPerFrameTransfer(Transferable* item,
-                                              Transferable::SyncRequirement syncReq) {
+void TransferEngine::registerPerFrameTransfer(Transferable* item, Transferable::SyncRequirement syncReq) {
     std::unique_lock lock(mutex);
     switch (syncReq) {
     case Transferable::SyncRequirement::DeviceIdle:
@@ -197,11 +193,9 @@ void TransferEngine::registerPerFrameTransfer(Transferable* item,
     }
 }
 
-void TransferEngine::unregisterPerFrameTransfer(Transferable* item,
-                                                Transferable::SyncRequirement syncReq) {
+void TransferEngine::unregisterPerFrameTransfer(Transferable* item, Transferable::SyncRequirement syncReq) {
     std::unique_lock lock(mutex);
-    Bucket& bucket =
-        syncReq == Transferable::SyncRequirement::Immediate ? immediateBucket : frameBucket;
+    Bucket&          bucket = syncReq == Transferable::SyncRequirement::Immediate ? immediateBucket : frameBucket;
     for (int i = 0; i < static_cast<int>(bucket.everyFrameItems.size()); ++i) {
         if (bucket.everyFrameItems[i] == item) {
             bucket.everyFrameItems.erase(bucket.everyFrameItems.begin() + i);

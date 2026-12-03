@@ -13,12 +13,12 @@ namespace unittest
 {
 TEST_F(RepositoryTest, ImageDriver) {
     rand::UUID uuid;
-    sf::Image sourceImage;
+    sf::Image  sourceImage;
     sourceImage.resize({10, 10}, sf::Color::Red);
     sourceImage.setPixel({5, 5}, sf::Color::Green);
 
     {
-        Repository repo(Mode::Editor, AssetDirectory);
+        Repository                    repo(Mode::Editor, AssetDirectory);
         asi::ImagePayload::CreateData createParams;
         createParams.sourceImage = &sourceImage;
         auto asset               = repo.createAsset<asi::ImagePayload>("TestImage", createParams);

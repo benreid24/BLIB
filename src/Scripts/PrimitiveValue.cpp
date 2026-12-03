@@ -106,9 +106,7 @@ PrimitiveValue& PrimitiveValue::operator=(const Function& f) {
     return *this;
 }
 
-const PrimitiveValue& PrimitiveValue::deref() const {
-    return type == TRef ? getAsRef().deref().value() : *this;
-}
+const PrimitiveValue& PrimitiveValue::deref() const { return type == TRef ? getAsRef().deref().value() : *this; }
 
 PrimitiveValue::Type PrimitiveValue::getType() const { return type; }
 
@@ -135,65 +133,65 @@ bool PrimitiveValue::getAsBool() const {
 
 long PrimitiveValue::getAsInt() const {
     const long* l = std::get_if<long>(&value);
-    if (!l) throw Error("Accessing non-integer value as integer");
+    if (!l) { throw Error("Accessing non-integer value as integer"); }
     return *l;
 }
 
 long PrimitiveValue::getNumAsInt() const {
     const long* l = std::get_if<long>(&value);
-    if (l) return *l;
+    if (l) { return *l; }
     const float* f = std::get_if<float>(&value);
-    if (f) return static_cast<long>(*f);
+    if (f) { return static_cast<long>(*f); }
     throw Error("Accessing non-numeric value as numeric");
 }
 
 float PrimitiveValue::getAsFloat() const {
     const float* f = std::get_if<float>(&value);
-    if (!f) throw Error("Accessing non-float value as float");
+    if (!f) { throw Error("Accessing non-float value as float"); }
     return *f;
 }
 
 float PrimitiveValue::getNumAsFloat() const {
     const float* f = std::get_if<float>(&value);
-    if (f) return *f;
+    if (f) { return *f; }
     const long* l = std::get_if<long>(&value);
-    if (l) return static_cast<float>(*l);
+    if (l) { return static_cast<float>(*l); }
     throw Error("Accessing non-numeric value as numeric");
 }
 
 const ArrayValue& PrimitiveValue::getAsArray() const {
     const ArrayValue* a = std::get_if<ArrayValue>(&value);
-    if (!a) throw Error("Accessing non-array value as array");
+    if (!a) { throw Error("Accessing non-array value as array"); }
     return *a;
 }
 
 ArrayValue& PrimitiveValue::getAsArray() {
     ArrayValue* a = std::get_if<ArrayValue>(&value);
-    if (!a) throw Error("Accessing non-array value as array");
+    if (!a) { throw Error("Accessing non-array value as array"); }
     return *a;
 }
 
 const std::string& PrimitiveValue::getAsString() const {
     const std::string* s = std::get_if<std::string>(&value);
-    if (!s) throw Error("Accessing non-string value as string");
+    if (!s) { throw Error("Accessing non-string value as string"); }
     return *s;
 }
 
 const Function& PrimitiveValue::getAsFunction() const {
     const Function* f = std::get_if<Function>(&value);
-    if (!f) throw Error("Accessing non-function value as function");
+    if (!f) { throw Error("Accessing non-function value as function"); }
     return *f;
 }
 
 const ReferenceValue& PrimitiveValue::getAsRef() const {
     const ReferenceValue* r = std::get_if<ReferenceValue>(&value);
-    if (!r) throw Error("Accessing non-reference value as reference");
+    if (!r) { throw Error("Accessing non-reference value as reference"); }
     return *r;
 }
 
 ReferenceValue& PrimitiveValue::getAsRef() {
     ReferenceValue* r = std::get_if<ReferenceValue>(&value);
-    if (!r) throw Error("Accessing non-reference value as reference");
+    if (!r) { throw Error("Accessing non-reference value as reference"); }
     return *r;
 }
 

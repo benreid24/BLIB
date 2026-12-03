@@ -9,7 +9,7 @@ namespace unittest
 {
 TEST(Stream, Invalidate) {
     const std::string data = "hello i don't matter";
-    Stream stream(data);
+    Stream            stream(data);
     EXPECT_TRUE(stream.valid());
     stream.invalidate();
     EXPECT_FALSE(stream.valid());
@@ -17,25 +17,25 @@ TEST(Stream, Invalidate) {
 
 TEST(Stream, InvalidateEOF) {
     const std::string data = "uh oh don't read too far";
-    Stream stream(data);
+    Stream            stream(data);
     EXPECT_TRUE(stream.valid());
-    for (unsigned int i = 0; i < data.size() + 1; ++i) stream.get();
+    for (unsigned int i = 0; i < data.size() + 1; ++i) { stream.get(); }
     EXPECT_FALSE(stream.valid());
 }
 
 TEST(Stream, Content) {
     const std::string data = "is the data valid?";
-    Stream stream(data);
+    Stream            stream(data);
     EXPECT_TRUE(stream.valid());
     for (unsigned int i = 0; i < data.size(); ++i) { EXPECT_EQ(data[i], stream.get()); }
     EXPECT_TRUE(stream.valid());
 }
 
 TEST(Stream, Location) {
-    const std::string data = "123\n123\n123";
-    const int lines[]      = {1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3};
-    const int cols[]       = {0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2};
-    Stream stream(data);
+    const std::string data    = "123\n123\n123";
+    const int         lines[] = {1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3};
+    const int         cols[]  = {0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2};
+    Stream            stream(data);
     EXPECT_TRUE(stream.valid());
     for (unsigned int i = 0; i < data.size(); ++i) {
         EXPECT_EQ(stream.currentLine(), lines[i]);
@@ -46,7 +46,7 @@ TEST(Stream, Location) {
 
 TEST(Stream, PeekN) {
     const std::string data = "12345";
-    Stream stream(data);
+    Stream            stream(data);
     EXPECT_TRUE(stream.valid());
     EXPECT_EQ(stream.peekN(3), "123");
     EXPECT_EQ(stream.peekN(1), "1");
@@ -56,7 +56,7 @@ TEST(Stream, PeekN) {
 
 TEST(Stream, GetN) {
     const std::string data = "12345";
-    Stream stream(data);
+    Stream            stream(data);
     EXPECT_TRUE(stream.valid());
     EXPECT_EQ(stream.getN(3), "123");
     EXPECT_EQ(stream.peek(), '4');

@@ -70,10 +70,10 @@ public:
 
 private:
     engine::Engine* engine;
-    RenderTarget* owner;
-    SizeMode mode;
-    vk::Image buffer;
-    unsigned int dirtyFrames;
+    RenderTarget*   owner;
+    SizeMode        mode;
+    vk::Image       buffer;
+    unsigned int    dirtyFrames;
 
     virtual void init(engine::Engine& engine, RenderTarget& owner) override;
     virtual void cleanup() override;
@@ -84,7 +84,7 @@ private:
     virtual void process(const event::SettingsChanged& event) override;
 
     glm::u32vec2 getSize(const glm::u32vec2& targetSize) const;
-    void createAttachment(const glm::u32vec2& size);
+    void         createAttachment(const glm::u32vec2& size);
 };
 
 /**

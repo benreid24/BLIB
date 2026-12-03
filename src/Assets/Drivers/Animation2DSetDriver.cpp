@@ -6,21 +6,22 @@ namespace asi
 {
 Animation2DSetDriver::Animation2DSetDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool Animation2DSetDriver::doCreate(as::CreateContext& ctx, Animation2DSetPayload& payload) {
-    const Animation2DSetPayload::CreateData* data =
-        ctx.getCustomDataAsMaybe<Animation2DSetPayload::CreateData>();
-    as::TypedRef<Animation2DPayload> baseAnim;
+    const Animation2DSetPayload::CreateData* data = ctx.getCustomDataAsMaybe<Animation2DSetPayload::CreateData>();
+    as::TypedRef<Animation2DPayload>         baseAnim;
     if (!data) {
         if (ctx.getCustomData().getPath().empty()) {
             BL_LOG_ERROR << "No create data or path provided for animation set asset creation";
             return false;
         }
-        baseAnim = ctx.getRepository().getAssetFromSourcePath<Animation2DPayload>(
-            ctx.getCustomData().getPath());
+        baseAnim = ctx.getRepository().getAssetFromSourcePath<Animation2DPayload>(ctx.getCustomData().getPath());
         if (!baseAnim) {
             BL_LOG_ERROR
                 << "Failed to find base animation from path for animation set asset creation: "
@@ -32,8 +33,8 @@ bool Animation2DSetDriver::doCreate(as::CreateContext& ctx, Animation2DSetPayloa
 
     if (!baseAnim) {
         if (data->debugCreateData.has_value()) {
-            const std::string name = ctx.getAsset().getMetadata().getDisplayName() + "_baseAnim";
-            auto animation = ctx.getRepository().createAsset<Animation2DPayload>(name, *data);
+            const std::string name      = ctx.getAsset().getMetadata().getDisplayName() + "_baseAnim";
+            auto              animation = ctx.getRepository().createAsset<Animation2DPayload>(name, *data);
             if (!animation) {
                 BL_LOG_ERROR << "Failed to create base animation from debug data for animation set "
                                 "asset creation";

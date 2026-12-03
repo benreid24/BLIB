@@ -8,7 +8,7 @@ namespace bl
 namespace util
 {
 struct TemplateString {
-    char data[256];
+    char         data[256];
     unsigned int size;
 
     constexpr TemplateString()

@@ -16,7 +16,10 @@ public:
     : parser(parser) {}
 
     struct Action {
-        enum Type { Shift, Reduce } type;
+        enum Type {
+            Shift,
+            Reduce
+        } type;
         std::optional<parser::Grammar::Production> reduction;
 
         Action(const Parser::Action& a)
@@ -24,17 +27,16 @@ public:
         , reduction(a.reduction) {}
     };
 
-    Node::Type getStart() const { return parser.Start; }
-    unsigned int stateCount() const { return parser.table.size(); }
+    Node::Type                      getStart() const { return parser.Start; }
+    unsigned int                    stateCount() const { return parser.table.size(); }
     std::optional<Grammar::ItemSet> getState(unsigned int s) const {
         std::optional<Grammar::ItemSet> r;
-        if (s < parser.table.size()) r = parser.table[s].state;
+        if (s < parser.table.size()) { r = parser.table[s].state; }
         return r;
     }
-    std::optional<std::unordered_map<parser::Node::Type, unsigned int>> stateGoto(
-        unsigned int s) const {
+    std::optional<std::unordered_map<parser::Node::Type, unsigned int>> stateGoto(unsigned int s) const {
         std::optional<std::unordered_map<parser::Node::Type, unsigned int>> r;
-        if (s < parser.table.size()) r = parser.table[s].gotos;
+        if (s < parser.table.size()) { r = parser.table[s].gotos; }
         return r;
     }
     std::optional<Action> getAction(unsigned int state, Node::Type la) const {
@@ -74,16 +76,16 @@ TEST(Parser, Table) {
     ASSERT_TRUE(grammar.addRule(B, y));
     grammar.setStart(S);
 
-    Parser parser(grammar, Tokenizer(WhitespaceSkipper::create()));
+    Parser      parser(grammar, Tokenizer(WhitespaceSkipper::create()));
     TableReader table(parser);
     ASSERT_TRUE(parser.valid());
 
     std::optional<std::unordered_map<parser::Node::Type, unsigned int>> gotos;
-    std::optional<TableReader::Action> action;
-    Production r0 = {table.getStart(), {S}};
-    Production r1 = {S, {A, B}};
-    Production r2 = {A, {x}};
-    Production r3 = {B, {y}};
+    std::optional<TableReader::Action>                                  action;
+    Production                                                          r0 = {table.getStart(), {S}};
+    Production                                                          r1 = {S, {A, B}};
+    Production                                                          r2 = {A, {x}};
+    Production                                                          r3 = {B, {y}};
     ASSERT_EQ(table.stateCount(), 6u);
 
     // State 0
@@ -257,7 +259,7 @@ public:
     }
 
     Tokenizer tokenizer;
-    Grammar grammar;
+    Grammar   grammar;
 
 protected:
     virtual void SetUp() override {}
@@ -268,7 +270,7 @@ TEST_F(ParserFixture, BasicParse) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 + 5;";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_NE(root.get(), nullptr);
 }
 
@@ -276,7 +278,7 @@ TEST_F(ParserFixture, LongParse) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 + 5; var2= 7+ 5 ;\n\twogh = 6-5;";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_NE(root.get(), nullptr);
 }
 
@@ -284,7 +286,7 @@ TEST_F(ParserFixture, ProperTree) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 + 5;";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_NE(root.get(), nullptr);
 
     EXPECT_EQ(root->type, S);
@@ -323,7 +325,7 @@ TEST_F(ParserFixture, SyntaxFail1) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 + + 5;";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_EQ(root.get(), nullptr);
 }
 
@@ -331,7 +333,7 @@ TEST_F(ParserFixture, SyntaxFail2) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 = 5;";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_EQ(root.get(), nullptr);
 }
 
@@ -339,7 +341,7 @@ TEST_F(ParserFixture, SyntaxFail3) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var  3 + 5;";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_EQ(root.get(), nullptr);
 }
 
@@ -347,7 +349,7 @@ TEST_F(ParserFixture, SyntaxFail4) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 + 5; 5";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_EQ(root.get(), nullptr);
 }
 
@@ -355,7 +357,7 @@ TEST_F(ParserFixture, SyntaxFail5) {
     Parser parser(grammar, tokenizer);
     ASSERT_TRUE(parser.valid());
     const std::string data = "var = 3 + 5; var";
-    Node::Ptr root         = parser.parse(data);
+    Node::Ptr         root = parser.parse(data);
     ASSERT_EQ(root.get(), nullptr);
 }
 

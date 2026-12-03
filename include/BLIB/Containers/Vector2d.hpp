@@ -158,7 +158,7 @@ public:
 
 private:
     std::vector<T> data;
-    unsigned int W, H;
+    unsigned int   W, H;
 };
 
 } // namespace ctr

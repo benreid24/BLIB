@@ -11,14 +11,12 @@ namespace rc
 namespace sri
 {
 void ShadowMapShaderResource::createImages() {
-    vk::RenderPass& renderPass =
-        renderer->renderPassCache().getRenderPass(cfg::RenderPassIds::ShadowMapPass);
+    vk::RenderPass& renderPass = renderer->renderPassCache().getRenderPass(cfg::RenderPassIds::ShadowMapPass);
 
-    const VkFormat depthFormat = renderer->vulkanState().findShadowMapFormat();
-    const VkImageAspectFlags depthAspect =
-        (depthFormat == VK_FORMAT_D32_SFLOAT || depthFormat == VK_FORMAT_D16_UNORM) ?
-            VK_IMAGE_ASPECT_DEPTH_BIT :
-            (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
+    const VkFormat           depthFormat = renderer->vulkanState().findShadowMapFormat();
+    const VkImageAspectFlags depthAspect = (depthFormat == VK_FORMAT_D32_SFLOAT || depthFormat == VK_FORMAT_D16_UNORM) ?
+                                               VK_IMAGE_ASPECT_DEPTH_BIT :
+                                               (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
 
     auto commandBuffer = renderer->getSharedCommandPool().createBuffer();
     for (auto& map : spotShadowMaps) {
@@ -29,9 +27,10 @@ void ShadowMapShaderResource::createImages() {
              .usage      = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
              .extent     = renderer->getSettings().getShadowMapResolution(),
              .aspect     = depthAspect,
-             .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT});
-        map.image.clearAndTransition(
-            commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
+             .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT}
+        );
+        map.image
+            .clearAndTransition(commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
         map.attachmentSet.emplace(map.image);
         map.framebuffer.create(*renderer, &renderPass, map.attachmentSet.value());
     }
@@ -43,9 +42,10 @@ void ShadowMapShaderResource::createImages() {
              .usage      = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
              .extent     = renderer->getSettings().getShadowMapResolution(),
              .aspect     = depthAspect,
-             .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT});
-        map.image.clearAndTransition(
-            commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
+             .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT}
+        );
+        map.image
+            .clearAndTransition(commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
         map.attachmentSet.emplace(map.image);
         map.framebuffer.create(*renderer, &renderPass, map.attachmentSet.value());
     }

@@ -37,9 +37,7 @@ void IconComponent::doCreate(engine::World& world, rdr::Renderer&) {
     icon.value().create(world);
 }
 
-void IconComponent::doSceneAdd(rc::Overlay* overlay) {
-    icon.value().addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void IconComponent::doSceneAdd(rc::Overlay* overlay) { icon.value().addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void IconComponent::doSceneRemove() { icon.value().removeFromScene(); }
 
@@ -48,15 +46,17 @@ void IconComponent::handleAcquisition() { setPosition(); }
 void IconComponent::handleMove() { setPosition(); }
 
 void IconComponent::setPosition() {
-    Icon& owner                    = getOwnerAs<Icon>();
+    Icon&                 owner    = getOwnerAs<Icon>();
     const RenderSettings& settings = owner.getRenderSettings();
 
     const sf::Vector2f pos = RenderSettings::calculatePosition(
                                  settings.horizontalAlignment.value_or(RenderSettings::Center),
                                  settings.verticalAlignment.value_or(RenderSettings::Center),
                                  owner.getAcquisition(),
-                                 owner.getIconSize()) +
-                             owner.getLocalPosition() + owner.getIconSize() * 0.5f;
+                                 owner.getIconSize()
+                             )
+                           + owner.getLocalPosition()
+                           + owner.getIconSize() * 0.5f;
 
     icon.value().getTransform().setPosition({pos.x, pos.y});
 }

@@ -24,8 +24,7 @@ std::string EditorPaths::getAssetFolderName(rand::UUID uuid, const std::string& 
     return displayName + "_" + uuid.toString();
 }
 
-std::optional<std::pair<rand::UUID, std::string>> EditorPaths::parseAssetFolderName(
-    const std::string& folderName) {
+std::optional<std::pair<rand::UUID, std::string>> EditorPaths::parseAssetFolderName(const std::string& folderName) {
     const std::size_t i = folderName.find_last_of('_');
     if (i == std::string::npos) { return std::nullopt; }
 
@@ -39,17 +38,17 @@ std::optional<std::pair<rand::UUID, std::string>> EditorPaths::parseAssetFolderN
 }
 
 std::string EditorPaths::getAssetPath(const std::string& repoRoot, const Asset& asset) {
-    return getAssetPath(repoRoot,
-                        asset.getMetadata().getPath(),
-                        asset.getUUID(),
-                        asset.getMetadata().getDisplayName());
+    return getAssetPath(repoRoot, asset.getMetadata().getPath(), asset.getUUID(), asset.getMetadata().getDisplayName());
 }
 
-std::string EditorPaths::getAssetPath(const std::string& repoRoot, const std::string& assetFolder,
-                                      rand::UUID uuid, const std::string& assetName) {
+std::string EditorPaths::getAssetPath(
+    const std::string& repoRoot,
+    const std::string& assetFolder,
+    rand::UUID         uuid,
+    const std::string& assetName
+) {
     const std::string assetPath = util::FileUtil::joinPath(repoRoot, assetFolder);
-    return util::FileUtil::joinPath(assetPath,
-                                    getAssetFolderName(uuid, filterAssetName(assetName)));
+    return util::FileUtil::joinPath(assetPath, getAssetFolderName(uuid, filterAssetName(assetName)));
 }
 
 std::string EditorPaths::getAssetFilesPath(const std::string& repoRoot, const Asset& asset) {
@@ -63,8 +62,7 @@ std::string EditorPaths::getAssetFilesPath(const std::string& assetPath) {
 
 std::string EditorPaths::getAssetMetadataFilePath(const std::string& repoRoot, const Asset& asset) {
     const std::string assetPath = getAssetPath(repoRoot, asset);
-    return util::FileUtil::joinPath(assetPath,
-                                    asset.getUUID().toString() + std::string(MetadataExtension));
+    return util::FileUtil::joinPath(assetPath, asset.getUUID().toString() + std::string(MetadataExtension));
 }
 
 } // namespace as

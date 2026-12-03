@@ -153,18 +153,23 @@ protected:
     }
 
 private:
-    enum struct InputMode { Unset, Input, OutputStart, OutputEnd };
+    enum struct InputMode {
+        Unset,
+        Input,
+        OutputStart,
+        OutputEnd
+    };
 
-    std::string_view tag;
-    std::string_view purpose;
+    std::string_view              tag;
+    std::string_view              purpose;
     std::vector<std::string_view> depTags;
-    std::vector<AssetRef> dependencies;
-    bool created;
-    unsigned int refCount;
-    std::vector<GraphAssetPool*> owners;
-    InputMode mode;
-    bool external;
-    bool terminal;
+    std::vector<AssetRef>         dependencies;
+    bool                          created;
+    unsigned int                  refCount;
+    std::vector<GraphAssetPool*>  owners;
+    InputMode                     mode;
+    bool                          external;
+    bool                          terminal;
 
     bool create(const InitContext& ctx, GraphAssetPool* pool);
     void prepareForInput(const ExecutionContext& ctx);
@@ -194,7 +199,7 @@ inline AssetRef::AssetRef(Asset* asset)
 }
 
 inline AssetRef::~AssetRef() {
-    if (valid()) --asset->refCount;
+    if (valid()) { --asset->refCount; }
 }
 
 inline AssetRef::AssetRef(const AssetRef& copy)
@@ -204,7 +209,7 @@ inline AssetRef::AssetRef(const AssetRef& copy)
 
 inline AssetRef& AssetRef::operator=(const AssetRef& copy) {
     asset = copy.asset;
-    if (valid()) ++asset->refCount;
+    if (valid()) { ++asset->refCount; }
     return *this;
 }
 

@@ -31,8 +31,12 @@ public:
      * @param seed The seed to use
      * @param id The perlin noise id to use
      */
-    PerlinSampler(const PerlinParameters& params, const glm::vec1& origin,
-                  const bl::rand::Seed& seed, std::uint64_t id = 0);
+    PerlinSampler(
+        const PerlinParameters& params,
+        const glm::vec1&        origin,
+        const bl::rand::Seed&   seed,
+        std::uint64_t           id = 0
+    );
 
     /**
      * @brief Creates a sampler with the given parameters and origin
@@ -42,8 +46,12 @@ public:
      * @param seed The seed to use
      * @param id The perlin noise id to use
      */
-    PerlinSampler(const PerlinParameters& params, const glm::vec2& origin,
-                  const bl::rand::Seed& seed, std::uint64_t id = 0);
+    PerlinSampler(
+        const PerlinParameters& params,
+        const glm::vec2&        origin,
+        const bl::rand::Seed&   seed,
+        std::uint64_t           id = 0
+    );
 
     /**
      * @brief Creates a sampler with the given parameters and origin
@@ -53,8 +61,12 @@ public:
      * @param seed The seed to use
      * @param id The perlin noise id to use
      */
-    PerlinSampler(const PerlinParameters& params, const glm::vec3& origin,
-                  const bl::rand::Seed& seed, std::uint64_t id = 0);
+    PerlinSampler(
+        const PerlinParameters& params,
+        const glm::vec3&        origin,
+        const bl::rand::Seed&   seed,
+        std::uint64_t           id = 0
+    );
 
     /**
      * @brief Copies the sampler
@@ -89,8 +101,8 @@ public:
 
 private:
     bl::rand::Perlin<float> perlin;
-    glm::vec3 origin;
-    PerlinParameters params;
+    glm::vec3               origin;
+    PerlinParameters        params;
 };
 
 } // namespace rand

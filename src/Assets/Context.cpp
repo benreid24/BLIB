@@ -24,16 +24,12 @@ Context::Context(Repository& repo, Asset& asset)
 Mode Context::getMode() const { return repo.getMode(); }
 
 std::string Context::getFilesDirectory() const {
-    if (getMode() == Mode::Game) {
-        BL_LOG_WARN << "Asset repo paths are not valid while in game mode";
-    }
+    if (getMode() == Mode::Game) { BL_LOG_WARN << "Asset repo paths are not valid while in game mode"; }
     return EditorPaths::getAssetFilesPath(repo.getAssetDirectory(), asset);
 }
 
 std::string Context::getFilePath(std::string_view filename) const {
-    if (getMode() == Mode::Game) {
-        BL_LOG_WARN << "Asset repo paths are not valid while in game mode";
-    }
+    if (getMode() == Mode::Game) { BL_LOG_WARN << "Asset repo paths are not valid while in game mode"; }
 
     return util::FileUtil::joinPath(getFilesDirectory(), std::string(filename));
 }
@@ -124,14 +120,18 @@ bool WriteContext::setupWriteStream(std::string_view filename, stream::OutputStr
 
 void WriteContext::flushBundleWrite() {
     if (!priorFile.empty() && bundle) {
-        const std::size_t end  = bundle->data.size();
-        const std::size_t size = end > priorFileOffset ? end - priorFileOffset : 0;
-        auto& fileMap          = bundle->assetFileManifest[asset.getUUID()];
-        std::string path(priorFile);
-        auto result = fileMap.try_emplace(path, path, priorFileOffset, size);
+        const std::size_t end     = bundle->data.size();
+        const std::size_t size    = end > priorFileOffset ? end - priorFileOffset : 0;
+        auto&             fileMap = bundle->assetFileManifest[asset.getUUID()];
+        std::string       path(priorFile);
+        auto              result = fileMap.try_emplace(path, path, priorFileOffset, size);
         if (!result.second) {
-            BL_LOG_ERROR << "Failed to save duplicate file '" << path << "' for asset "
-                         << asset.getUUID() << " to bundle";
+            BL_LOG_ERROR
+                << "Failed to save duplicate file '"
+                << path
+                << "' for asset "
+                << asset.getUUID()
+                << " to bundle";
         }
 
         // clear so we do not double write in destructor

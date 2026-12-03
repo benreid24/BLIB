@@ -12,21 +12,25 @@ Observer::Observer(engine::Engine& e, Renderer& r, rg::AssetFactory& f, bool c, 
 : RenderTarget(e, r, f, false)
 , isCommon(c)
 , isVirtual(v) {
-    renderingTo = graphAssets.putAsset<rgi::FinalSwapframeAsset>(
-        viewport, scissor, clearColors, std::size(clearColors));
+    renderingTo =
+        graphAssets.putAsset<rgi::FinalSwapframeAsset>(viewport, scissor, clearColors, std::size(clearColors));
 }
 
-void Observer::assignRegion(const sf::Vector2u& windowSize,
-                            const sf::Rect<std::uint32_t>& renderRegion, unsigned int count,
-                            unsigned int i, bool topBottomFirst) {
+void Observer::assignRegion(
+    const sf::Vector2u&            windowSize,
+    const sf::Rect<std::uint32_t>& renderRegion,
+    unsigned int                   count,
+    unsigned int                   i,
+    bool                           topBottomFirst
+) {
     const std::uint32_t offsetX = (windowSize.x - renderRegion.size.x) / 2;
     const std::uint32_t offsetY = (windowSize.y - renderRegion.size.y) / 2;
-    const sf::Vector2u uSize(renderRegion.size.x, renderRegion.size.y);
-    const sf::Vector2f fSize(uSize);
-    const sf::Vector2f fHalf(fSize * 0.5f);
-    const sf::Vector2u uHalf(fHalf);
-    const sf::Vector2i iHalf(uHalf);
-    const VkExtent2D oldSize = scissor.extent;
+    const sf::Vector2u  uSize(renderRegion.size.x, renderRegion.size.y);
+    const sf::Vector2f  fSize(uSize);
+    const sf::Vector2f  fHalf(fSize * 0.5f);
+    const sf::Vector2u  uHalf(fHalf);
+    const sf::Vector2i  iHalf(uHalf);
+    const VkExtent2D    oldSize = scissor.extent;
 
     switch (count) {
     case 1:
@@ -114,9 +118,7 @@ void Observer::assignRegion(const sf::Vector2u& windowSize,
 }
 
 void Observer::assignRegion(const VkRect2D& region) {
-    if (!isVirtual) {
-        throw std::runtime_error("Only virtual Observers may have manually assigned regions");
-    }
+    if (!isVirtual) { throw std::runtime_error("Only virtual Observers may have manually assigned regions"); }
 
     scissor           = region;
     viewport.x        = static_cast<float>(region.offset.x);

@@ -104,13 +104,13 @@ public:
     Channel& getParent() const;
 
 private:
-    std::mutex mutex;
-    std::atomic_bool needDeferSync;
+    std::mutex                                             mutex;
+    std::atomic_bool                                       needDeferSync;
     std::unordered_map<std::type_index, priv::StreamBase*> streams;
 
-    Channel* parent;
+    Channel*              parent;
     std::vector<Channel*> children;
-    std::atomic_bool closed;
+    std::atomic_bool      closed;
 
     void reparent(Channel* original);
     void shutdownFromParent();
@@ -124,10 +124,9 @@ template<typename TSignal>
 Stream<TSignal>* Channel::getStream() {
     needDeferSync = true;
     const std::type_index key(typeid(TSignal));
-    std::unique_lock lock(mutex);
+    std::unique_lock      lock(mutex);
     if (closed) {
-        BL_LOG_ERROR << "Cannot get stream for signal type " << key.name()
-                     << " from a shutdown channel";
+        BL_LOG_ERROR << "Cannot get stream for signal type " << key.name() << " from a shutdown channel";
         return nullptr;
     }
     auto it = streams.find(key);

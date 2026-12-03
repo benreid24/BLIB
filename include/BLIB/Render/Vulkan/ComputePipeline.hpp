@@ -59,8 +59,12 @@ public:
      * @param groupCountY The number of work groups to dispatch in the Y dimension
      * @param groupCountZ The number of work groups to dispatch in the Z dimension
      */
-    void exec(VkCommandBuffer commandBuffer, std::uint32_t groupCountX,
-              std::uint32_t groupCountY = 1, std::uint32_t groupCountZ = 1);
+    void exec(
+        VkCommandBuffer commandBuffer,
+        std::uint32_t   groupCountX,
+        std::uint32_t   groupCountY = 1,
+        std::uint32_t   groupCountZ = 1
+    );
 
     /**
      * @brief Returns the id of this pipeline
@@ -68,10 +72,10 @@ public:
     std::uint32_t getId() const { return id; }
 
 private:
-    std::uint32_t id;
-    Renderer& renderer;
-    PipelineLayout* layout;
-    VkPipeline pipeline;
+    std::uint32_t             id;
+    Renderer&                 renderer;
+    PipelineLayout*           layout;
+    VkPipeline                pipeline;
     ComputePipelineParameters createParams;
 };
 

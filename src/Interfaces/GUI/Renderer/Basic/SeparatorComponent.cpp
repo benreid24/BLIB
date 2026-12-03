@@ -24,13 +24,9 @@ void SeparatorComponent::onRenderSettingChange() {
 
 ecs::Entity SeparatorComponent::getEntity() const { return sep.entity(); }
 
-void SeparatorComponent::doCreate(engine::World& world, rdr::Renderer&) {
-    sep.create(world, computeSize());
-}
+void SeparatorComponent::doCreate(engine::World& world, rdr::Renderer&) { sep.create(world, computeSize()); }
 
-void SeparatorComponent::doSceneAdd(rc::Overlay* overlay) {
-    sep.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void SeparatorComponent::doSceneAdd(rc::Overlay* overlay) { sep.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void SeparatorComponent::doSceneRemove() { sep.removeFromScene(); }
 
@@ -43,22 +39,23 @@ void SeparatorComponent::handleMove() { sep.getTransform().setPosition(computePo
 
 glm::vec2 SeparatorComponent::computeSize() {
     Separator& owner = getOwnerAs<Separator>();
-    return {owner.getDirection() == Separator::Horizontal ? owner.getAcquisition().size.x :
-                                                            owner.getThickness(),
-            owner.getDirection() == Separator::Vertical ? owner.getAcquisition().size.y :
-                                                          owner.getThickness()};
+    return {
+        owner.getDirection() == Separator::Horizontal ? owner.getAcquisition().size.x : owner.getThickness(),
+        owner.getDirection() == Separator::Vertical ? owner.getAcquisition().size.y : owner.getThickness()
+    };
 }
 
 glm::vec2 SeparatorComponent::computePos() {
-    Separator& owner               = getOwnerAs<Separator>();
+    Separator&            owner    = getOwnerAs<Separator>();
     const RenderSettings& settings = owner.getRenderSettings();
-    const glm::vec2 size           = computeSize();
-    const sf::Vector2f pos         = owner.getLocalPosition() +
-                             RenderSettings::calculatePosition(
-                                 settings.horizontalAlignment.value_or(RenderSettings::Center),
-                                 settings.verticalAlignment.value_or(RenderSettings::Center),
-                                 owner.getAcquisition(),
-                                 {size.x, size.y});
+    const glm::vec2       size     = computeSize();
+    const sf::Vector2f    pos      = owner.getLocalPosition()
+                                   + RenderSettings::calculatePosition(
+                                         settings.horizontalAlignment.value_or(RenderSettings::Center),
+                                         settings.verticalAlignment.value_or(RenderSettings::Center),
+                                         owner.getAcquisition(),
+                                         {size.x, size.y}
+                                   );
     return {pos.x, pos.y};
 }
 

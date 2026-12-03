@@ -10,8 +10,7 @@ namespace o2d
 {
 namespace
 {
-bool modeToSlideshow(as::TypedRef<asi::Animation2DSetPayload> animation,
-                     DiscreteAnimationPlayer::Mode mode) {
+bool modeToSlideshow(as::TypedRef<asi::Animation2DSetPayload> animation, DiscreteAnimationPlayer::Mode mode) {
     switch (mode) {
     case DiscreteAnimationPlayer::Slideshow:
         return true;
@@ -27,12 +26,18 @@ bool modeToSlideshow(as::TypedRef<asi::Animation2DSetPayload> animation,
 DiscreteAnimationPlayer::DiscreteAnimationPlayer()
 : player(nullptr) {}
 
-void DiscreteAnimationPlayer::create(engine::World& world,
-                                     as::TypedRef<asi::Animation2DSetPayload> animation, Mode mode,
-                                     bool play, bool forceLoop) {
+void DiscreteAnimationPlayer::create(
+    engine::World&                           world,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    Mode                                     mode,
+    bool                                     play,
+    bool                                     forceLoop
+) {
     EntityBacked::createEntityOnly(world);
-    player = world.engine().ecs().emplaceComponent<com::Animation2DPlayer>(
-        entity(), animation, modeToSlideshow(animation, mode), play, forceLoop);
+    player = world.engine()
+                 .ecs()
+                 .emplaceComponent<
+                     com::Animation2DPlayer>(entity(), animation, modeToSlideshow(animation, mode), play, forceLoop);
 }
 
 } // namespace o2d

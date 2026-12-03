@@ -100,12 +100,12 @@ protected:
     virtual rdr::Component* doPrepareRender(rdr::Renderer& renderer) override;
 
 private:
-    const Type type;
+    const Type   type;
     sf::Vector2f ogSize;
     sf::Vector2f size;
-    float rotation;
-    bool fillAcq;
-    bool maintainAR;
+    float        rotation;
+    bool         fillAcq;
+    bool         maintainAR;
 
     void onAcquisition();
 };

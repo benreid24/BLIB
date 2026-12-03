@@ -83,12 +83,12 @@ protected:
     void init(ecs::Registry& registry, ecs::Entity entity, rc::rcom::DrawableBase* drawable);
 
 private:
-    ecs::Entity entityId;
-    ecs::Registry* registry;
-    com::Outline* outline;
+    ecs::Entity             entityId;
+    ecs::Registry*          registry;
+    com::Outline*           outline;
     rc::rcom::DrawableBase* drawable;
-    std::uint32_t returnSpecialization;
-    std::uint32_t outlineSpecialization;
+    std::uint32_t           returnSpecialization;
+    std::uint32_t           outlineSpecialization;
 };
 
 } // namespace bcom

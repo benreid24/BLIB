@@ -69,7 +69,7 @@ public:
     template<typename T = float>
     T getFloat(T min, T max) {
         static_assert(std::is_floating_point_v<T>, "getFloat requires a floating point type");
-        if (min > max) std::swap(min, max);
+        if (min > max) { std::swap(min, max); }
         std::uniform_real_distribution<T> rgen(min, max);
         return rgen(rng);
     }
@@ -85,7 +85,7 @@ public:
     T getInt(T min, T max) {
         using U = typename ResolveChar<T>::T;
         static_assert(std::is_integral_v<U>, "getInt requires an integral type");
-        if (min > max) std::swap(min, max);
+        if (min > max) { std::swap(min, max); }
         std::uniform_int_distribution<U> rgen(static_cast<U>(min), static_cast<U>(max));
         return static_cast<T>(rgen(rng));
     }
@@ -133,7 +133,7 @@ public:
     std::mt19937_64& getRNG() { return rng; }
 
 private:
-    std::uint64_t seed;
+    std::uint64_t   seed;
     std::mt19937_64 rng;
 
     struct Shuffler {

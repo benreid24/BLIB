@@ -67,16 +67,12 @@ public:
     /**
      * @brief Access the vertices for this sprite
      */
-    std::span<rc::prim::Vertex> getVertices() {
-        return {alloc.getVertices(), alloc.getInfo().vertexSize};
-    }
+    std::span<rc::prim::Vertex> getVertices() { return {alloc.getVertices(), alloc.getInfo().vertexSize}; }
 
     /**
      * @brief Access the indices for this sprite. Manual manipulation should not be required
      */
-    std::span<std::uint32_t> getIndices() {
-        return {alloc.getIndices(), alloc.getInfo().indexSize};
-    }
+    std::span<std::uint32_t> getIndices() { return {alloc.getIndices(), alloc.getInfo().indexSize}; }
 
     /**
      * @brief Calls commit on the owning batch
@@ -84,7 +80,7 @@ public:
     void commit();
 
 private:
-    BatchedSprites* owner;
+    BatchedSprites*                        owner;
     rc::buf::BatchIndexBuffer::AllocHandle alloc;
 };
 

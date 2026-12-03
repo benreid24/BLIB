@@ -14,8 +14,8 @@ namespace input
  * @ingroup Input
  */
 struct InputControlConfig {
-    unsigned int control;
-    Control::Type type;
+    unsigned int    control;
+    Control::Type   type;
     Control::Config kbmConfig;
     Control::Config joystickConfig;
 };

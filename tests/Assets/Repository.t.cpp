@@ -21,9 +21,9 @@ struct TestCreateContext : public CreateContext::CreateData {
     : data(data)
     , dep(dep) {}
 
-    std::string data;
-    rand::UUID dep;
-    rand::UUID depLazy;
+    std::string             data;
+    rand::UUID              dep;
+    rand::UUID              depLazy;
     std::vector<rand::UUID> depList;
     std::vector<rand::UUID> lazyList;
 };
@@ -68,7 +68,10 @@ struct TestDriver : public Driver<TestPayload> {
         if (!ctx.setupWriteStream("payload.txt", output)) { return false; }
         try {
             output.write(payload.data.data(), payload.data.size());
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
         return true;
     }
 };
@@ -96,19 +99,17 @@ struct TestPayloadWithDependency : public Payload {
         return false;
     }
 
-    std::string localData;
-    Dependency<TestPayload> dependency;
-    Dependency<TestPayload, LoadPolicy::Lazy, DependencyPolicy::Optional> dependencyLazy;
-    DependencyList<TestPayload> dependencyList;
+    std::string                                                               localData;
+    Dependency<TestPayload>                                                   dependency;
+    Dependency<TestPayload, LoadPolicy::Lazy, DependencyPolicy::Optional>     dependencyLazy;
+    DependencyList<TestPayload>                                               dependencyList;
     DependencyList<TestPayload, LoadPolicy::Lazy, DependencyPolicy::Optional> dependencyListLazy;
 };
 
 struct TestDriverWithDep : public Driver<TestPayloadWithDependency> {
     virtual ~TestDriverWithDep() = default;
 
-    virtual bool doCreate(CreateContext& ctx, TestPayloadWithDependency& payload) override {
-        return payload.init(ctx);
-    }
+    virtual bool doCreate(CreateContext& ctx, TestPayloadWithDependency& payload) override { return payload.init(ctx); }
 
     virtual bool doRead(ReadContext& ctx, TestPayloadWithDependency& payload) override {
         stream::InputStream input;
@@ -128,8 +129,8 @@ struct TestDriverWithDep : public Driver<TestPayloadWithDependency> {
     }
 };
 
-constexpr std::string_view TestTypeTag    = "test_type";
-const std::string_view TestTypeWithDepTag = "test_type_with_dep";
+constexpr std::string_view TestTypeTag        = "test_type";
+const std::string_view     TestTypeWithDepTag = "test_type_with_dep";
 } // namespace
 
 TEST_F(RepositoryTest, CreateAsset) {
@@ -151,13 +152,12 @@ TEST_F(RepositoryTest, Dependencies) {
     repo.registerDriver<TestDriver>(TestTypeTag);
     repo.registerDriver<TestDriverWithDep>(TestTypeWithDepTag);
 
-    auto child = repo.createAsset<TestPayload>("ChildName", TestCreateContext("child_data"));
-    auto lazyChild =
-        repo.createAsset<TestPayload>("LazyChildName", TestCreateContext("lazy_child_data"));
-    auto asset = repo.createAsset<TestPayloadWithDependency>(
-        "TestName", TestCreateContext("test_data", child.getAsset().getUUID()));
-    auto badAsset = repo.createAsset<TestPayloadWithDependency>(
-        "BadTestName", TestCreateContext("test_data", rand::UUID::generate()));
+    auto child     = repo.createAsset<TestPayload>("ChildName", TestCreateContext("child_data"));
+    auto lazyChild = repo.createAsset<TestPayload>("LazyChildName", TestCreateContext("lazy_child_data"));
+    auto asset     = repo.createAsset<
+        TestPayloadWithDependency>("TestName", TestCreateContext("test_data", child.getAsset().getUUID()));
+    auto badAsset = repo.createAsset<
+        TestPayloadWithDependency>("BadTestName", TestCreateContext("test_data", rand::UUID::generate()));
 
     ASSERT_TRUE(asset.isValid());
     EXPECT_EQ(asset.getState(), State::Loaded);
@@ -175,9 +175,8 @@ TEST_F(RepositoryTest, LazyDependencies) {
         repo.registerDriver<TestDriver>(TestTypeTag);
         repo.registerDriver<TestDriverWithDep>(TestTypeWithDepTag);
 
-        auto child = repo.createAsset<TestPayload>("ChildName", TestCreateContext("child_data"));
-        auto lazyChild =
-            repo.createAsset<TestPayload>("LazyChildName", TestCreateContext("lazy_child_data"));
+        auto child     = repo.createAsset<TestPayload>("ChildName", TestCreateContext("child_data"));
+        auto lazyChild = repo.createAsset<TestPayload>("LazyChildName", TestCreateContext("lazy_child_data"));
         TestCreateContext createData("test_data", child.getAsset().getUUID());
         createData.depLazy = lazyChild.getAsset().getUUID();
         auto asset         = repo.createAsset<TestPayloadWithDependency>("TestName", createData);
@@ -214,7 +213,7 @@ TEST_F(RepositoryTest, DependencyLists) {
 
         TestCreateContext createParams("test_data", child.getAsset().getUUID());
         createParams.depList = {child1.getAsset().getUUID(), child2.getAsset().getUUID()};
-        auto asset = repo.createAsset<TestPayloadWithDependency>("TestName", createParams);
+        auto asset           = repo.createAsset<TestPayloadWithDependency>("TestName", createParams);
 
         assetUUID = asset.getAsset().getUUID();
     }
@@ -250,7 +249,7 @@ TEST_F(RepositoryTest, DependencyLazyLists) {
 
         TestCreateContext createParams("test_data", child.getAsset().getUUID());
         createParams.lazyList = {child1.getAsset().getUUID(), child2.getAsset().getUUID()};
-        auto asset = repo.createAsset<TestPayloadWithDependency>("TestName", createParams);
+        auto asset            = repo.createAsset<TestPayloadWithDependency>("TestName", createParams);
 
         assetUUID = asset.getAsset().getUUID();
     }
@@ -328,7 +327,7 @@ TEST_F(RepositoryTest, EditorSaveLoad) {
 }
 
 TEST_F(RepositoryTest, EditorLoadMissingDependency) {
-    rand::UUID uuid;
+    rand::UUID  uuid;
     std::string assetFolder;
     {
         Repository repo(Mode::Editor, AssetDirectory);
@@ -342,7 +341,8 @@ TEST_F(RepositoryTest, EditorLoadMissingDependency) {
 
     std::filesystem::rename(
         EditorPaths::getAssetPath(AssetDirectory, assetFolder, uuid, "TestName"),
-        EditorPaths::getAssetPath(AssetDirectory, assetFolder, uuid, "renamed"));
+        EditorPaths::getAssetPath(AssetDirectory, assetFolder, uuid, "renamed")
+    );
 
     Repository repo(Mode::Editor, AssetDirectory);
     repo.registerDriver<TestDriver>(TestTypeTag);
@@ -365,8 +365,7 @@ TEST_F(RepositoryTest, AutoLoad) {
         auto asset = repo.createAsset<TestPayload>("TestName", TestCreateContext("test_data"));
         uuid       = asset.getAsset().getUUID();
 
-        auto autoLoadAsset =
-            repo.createAsset<TestPayload>("AutoLoadName", TestCreateContext("auto_load_data"));
+        auto autoLoadAsset = repo.createAsset<TestPayload>("AutoLoadName", TestCreateContext("auto_load_data"));
         autoLoadAsset.getAsset().getMetadata().setIsAutoLoaded(true);
         autoLoadUUID = autoLoadAsset.getAsset().getUUID();
     }
@@ -389,7 +388,7 @@ TEST_F(RepositoryTest, ReleaseUnused) {
     Repository repo(Mode::Editor, AssetDirectory);
     repo.registerDriver<TestDriver>(TestTypeTag);
 
-    auto asset    = repo.createAsset<TestPayload>("TestName", TestCreateContext("test_data"));
+    auto   asset  = repo.createAsset<TestPayload>("TestName", TestCreateContext("test_data"));
     Asset* sneaky = &asset.getAsset();
     asset.release();
 
@@ -406,8 +405,8 @@ TEST_F(RepositoryTest, ReleaseUnused) {
 }
 
 TEST_F(RepositoryTest, FindMissing) {
-    rand::UUID uuid1;
-    rand::UUID uuid2;
+    rand::UUID  uuid1;
+    rand::UUID  uuid2;
     std::string assetFolder1;
     std::string assetFolder2;
     {
@@ -424,13 +423,13 @@ TEST_F(RepositoryTest, FindMissing) {
     }
 
     // delete asset1
-    util::FileUtil::deleteDirectory(
-        EditorPaths::getAssetPath(AssetDirectory, assetFolder1, uuid1, "TestName"));
+    util::FileUtil::deleteDirectory(EditorPaths::getAssetPath(AssetDirectory, assetFolder1, uuid1, "TestName"));
 
     // move asset2
     util::FileUtil::moveDirectory(
         EditorPaths::getAssetPath(AssetDirectory, assetFolder2, uuid2, "TestName2"),
-        EditorPaths::getAssetPath(AssetDirectory, "TestFolder", uuid2, "TestName2Renamed"));
+        EditorPaths::getAssetPath(AssetDirectory, "TestFolder", uuid2, "TestName2Renamed")
+    );
 
     Repository repo(Mode::Editor, AssetDirectory);
     repo.registerDriver<TestDriver>(TestTypeTag);
@@ -485,13 +484,11 @@ TEST_F(RepositoryTest, SourceFileInfo) {
     ASSERT_TRUE(util::FileUtil::queryFileInfo("test_assets_source/test_image.png", info));
 
     Repository repo(Mode::Editor, AssetDirectory);
-    auto asset =
-        repo.getAssetFromSourcePath<asi::ImagePayload>("test_assets_source/test_image.png");
+    auto       asset = repo.getAssetFromSourcePath<asi::ImagePayload>("test_assets_source/test_image.png");
 
     EXPECT_TRUE(asset.isValid());
     EXPECT_EQ(asset.getAsset().getMetadata().getSourceFileInfo()->lastModified, info.modifiedTime);
-    EXPECT_EQ(asset.getAsset().getMetadata().getSourceFileInfo()->path,
-              "test_assets_source/test_image.png");
+    EXPECT_EQ(asset.getAsset().getMetadata().getSourceFileInfo()->path, "test_assets_source/test_image.png");
     EXPECT_EQ(asset->get().getSize().x, 10);
     EXPECT_EQ(asset->get().getSize().y, 10);
     EXPECT_EQ(asset->get().getPixel({0, 0}), sf::Color::Red);

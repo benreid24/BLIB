@@ -82,9 +82,9 @@ public:
 
 private:
     struct Page {
-        TAlloc<T>& alloc;
-        const std::size_t elementCount;
-        void* pool;
+        TAlloc<T>&                        alloc;
+        const std::size_t                 elementCount;
+        void*                             pool;
         util::RangeAllocator<std::size_t> freeSlots;
 
         Page(TAlloc<T>& alloc, std::size_t count)
@@ -99,13 +99,10 @@ private:
         T* allocate(std::size_t count) {
             const auto range = freeSlots.alloc(count);
             if (range.size != count) { return nullptr; }
-            return static_cast<T*>(
-                static_cast<void*>(static_cast<char*>(pool) + range.start * AlignedSize));
+            return static_cast<T*>(static_cast<void*>(static_cast<char*>(pool) + range.start * AlignedSize));
         }
 
-        bool contains(T* const ptr) const {
-            return (ptr - static_cast<const T*>(pool)) < elementCount;
-        }
+        bool contains(T* const ptr) const { return (ptr - static_cast<const T*>(pool)) < elementCount; }
 
         void release(T* const ptr, std::size_t count) {
             const std::size_t diff = static_cast<char*>(static_cast<void*>(ptr)) - pool;
@@ -114,7 +111,7 @@ private:
         }
     };
 
-    TAlloc<T> alloc;
+    TAlloc<T>                     alloc;
     std::list<Page, TAlloc<Page>> pages;
 };
 

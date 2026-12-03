@@ -49,8 +49,7 @@ public:
 
 template<typename T, typename TPayload>
 struct ReadSigChecker {
-    static constexpr bool Conforms =
-        std::is_invocable_r_v<bool, decltype(&T::read), TPayload&, stream::InputStream&>;
+    static constexpr bool Conforms = std::is_invocable_r_v<bool, decltype(&T::read), TPayload&, stream::InputStream&>;
 };
 
 template<typename T, typename TPayload>
@@ -76,22 +75,27 @@ template<typename Payload, typename DefaultLoader, typename... Versions>
 class VersionedSerializer : private util::NonCopyable {
     static_assert(sizeof...(Versions) >= 1, "Please provide at least one version");
 
-    using LatestVersion                         = typename util::LastVariadic<Versions...>::Last;
-    static constexpr std::uint32_t VersionCount = sizeof...(Versions);
+    using LatestVersion                                 = typename util::LastVariadic<Versions...>::Last;
+    static constexpr std::uint32_t VersionCount         = sizeof...(Versions);
     static constexpr std::uint32_t CurrentVersionNumber = VersionCount - 1;
 
     static_assert(
         priv::ReadWriteExistChecker<DefaultLoader>::HasRead,
-        "Each version must have a read() method of the form: bool read(Payload&, InputStream&)");
+        "Each version must have a read() method of the form: bool read(Payload&, InputStream&)"
+    );
     static_assert(
         (priv::ReadWriteExistChecker<Versions>::HasRead && ...),
-        "Each version must have a read() method of the form: bool read(Payload&, InputStream&)");
+        "Each version must have a read() method of the form: bool read(Payload&, InputStream&)"
+    );
     static_assert(
         (priv::ReadSigChecker<Versions, Payload>::Conforms && ...),
-        "Each version must have a read() method of the form: bool read(Payload&, InputStream&)");
-    static_assert(priv::WriteSigChecker<LatestVersion, Payload>::Conforms,
-                  "Last version must have a write() method of the form: bool write(const Payload&, "
-                  "OutputStream&)");
+        "Each version must have a read() method of the form: bool read(Payload&, InputStream&)"
+    );
+    static_assert(
+        priv::WriteSigChecker<LatestVersion, Payload>::Conforms,
+        "Last version must have a write() method of the form: bool write(const Payload&, "
+        "OutputStream&)"
+    );
 
 public:
     /**
@@ -119,32 +123,39 @@ private:
 ///////////////////////////// INLINE FUNCTIONS ////////////////////////////////////
 
 template<typename Payload, typename DefaultLoader, typename... Versions>
-bool VersionedSerializer<Payload, DefaultLoader, Versions...>::write(stream::OutputStream& output,
-                                                                     const Payload& value) {
+bool VersionedSerializer<Payload, DefaultLoader, Versions...>::
+    write(stream::OutputStream& output, const Payload& value) {
     detail::OutputStreamWrapper wrapper(output);
     try {
         wrapper.write<std::uint32_t>(Header);
         wrapper.write<std::uint32_t>(CurrentVersionNumber);
         return LatestVersion::write(value, output);
-    } catch (const stream::StreamError& e) {
-        BL_LOG_ERROR << "Failed to write versioned binary file for payload "
-                     << typeid(Payload).name() << ": " << e.what();
+    }
+    catch (const stream::StreamError& e) {
+        BL_LOG_ERROR
+            << "Failed to write versioned binary file for payload "
+            << typeid(Payload).name()
+            << ": "
+            << e.what();
         return false;
-    } catch (const SerializationError& e) {
-        BL_LOG_ERROR << "Failed to write versioned binary file for payload "
-                     << typeid(Payload).name() << ": " << e.what();
+    }
+    catch (const SerializationError& e) {
+        BL_LOG_ERROR
+            << "Failed to write versioned binary file for payload "
+            << typeid(Payload).name()
+            << ": "
+            << e.what();
         return false;
     }
 }
 
 template<typename Payload, typename DefaultLoader, typename... Versions>
-bool VersionedSerializer<Payload, DefaultLoader, Versions...>::read(stream::InputStream& input,
-                                                                    Payload& value) {
+bool VersionedSerializer<Payload, DefaultLoader, Versions...>::read(stream::InputStream& input, Payload& value) {
     constexpr bool (*loaders[])(Payload&, stream::InputStream&) = {&Versions::read...};
 
     try {
         detail::InputStreamWrapper wrapper(input);
-        std::uint32_t header = 0;
+        std::uint32_t              header = 0;
         wrapper.peek<uint32_t>(header);
 
         if (header == Header) {
@@ -153,20 +164,34 @@ bool VersionedSerializer<Payload, DefaultLoader, Versions...>::read(stream::Inpu
             std::uint32_t version;
             wrapper.read<std::uint32_t>(version);
             if (version >= VersionCount) {
-                BL_LOG_ERROR << "Invalid file version for payload" << typeid(Payload).name() << ": "
-                             << " version=" << version << " max version=" << CurrentVersionNumber;
+                BL_LOG_ERROR
+                    << "Invalid file version for payload"
+                    << typeid(Payload).name()
+                    << ": "
+                    << " version="
+                    << version
+                    << " max version="
+                    << CurrentVersionNumber;
                 return false;
             }
             return loaders[version](value, input);
         }
         return DefaultLoader::read(value, input);
-    } catch (const stream::StreamError& e) {
-        BL_LOG_ERROR << "Failed to read versioned binary file for payload "
-                     << typeid(Payload).name() << ": " << e.what();
+    }
+    catch (const stream::StreamError& e) {
+        BL_LOG_ERROR
+            << "Failed to read versioned binary file for payload "
+            << typeid(Payload).name()
+            << ": "
+            << e.what();
         return false;
-    } catch (const SerializationError& e) {
-        BL_LOG_ERROR << "Failed to write versioned binary file for payload "
-                     << typeid(Payload).name() << ": " << e.what();
+    }
+    catch (const SerializationError& e) {
+        BL_LOG_ERROR
+            << "Failed to write versioned binary file for payload "
+            << typeid(Payload).name()
+            << ": "
+            << e.what();
         return false;
     }
 }

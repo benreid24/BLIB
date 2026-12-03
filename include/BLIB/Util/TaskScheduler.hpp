@@ -75,18 +75,18 @@ public:
 
 private:
     struct ScheduledTask {
-        TaskId id;
+        TaskId           id;
         ThreadPool::Task task;
-        float timeUntil;
-        float interval;
+        float            timeUntil;
+        float            interval;
 
         ScheduledTask(TaskId id, ThreadPool::Task&& task, float timeUntil, float interval = -1.f);
     };
 
-    std::mutex mutex;
-    ThreadPool* threadPool;
+    std::mutex               mutex;
+    ThreadPool*              threadPool;
     std::list<ScheduledTask> tasks;
-    std::size_t nextTaskId;
+    std::size_t              nextTaskId;
 
     void dispatch(ScheduledTask& task);
 };

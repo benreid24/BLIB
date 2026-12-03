@@ -28,10 +28,10 @@ public:
      */
     struct CreateParams : public as::CreateContext::CreateData {
         /// Raw 16-bit audio samples. Takes priority over path
-        const std::int16_t* samples = nullptr;
-        std::uint64_t sampleCount   = 0;
-        unsigned int channelCount   = 1;
-        unsigned int sampleRate     = 44100;
+        const std::int16_t*           samples      = nullptr;
+        std::uint64_t                 sampleCount  = 0;
+        unsigned int                  channelCount = 1;
+        unsigned int                  sampleRate   = 44100;
         std::vector<sf::SoundChannel> channelMap;
     };
 

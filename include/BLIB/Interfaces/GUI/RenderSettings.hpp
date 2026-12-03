@@ -36,15 +36,15 @@ struct RenderSettings {
 
     std::optional<sf::Color> fillColor;
     std::optional<sf::Color> outlineColor;
-    std::optional<float> outlineThickness;
+    std::optional<float>     outlineThickness;
 
     std::optional<sf::Color> secondaryFillColor;
     std::optional<sf::Color> secondaryOutlineColor;
-    std::optional<float> secondaryOutlineThickness;
+    std::optional<float>     secondaryOutlineThickness;
 
     std::optional<as::TypedRef<asi::FontPayload>> font;
-    std::optional<std::uint32_t> style;
-    std::optional<unsigned int> characterSize;
+    std::optional<std::uint32_t>                  style;
+    std::optional<unsigned int>                   characterSize;
 
     /**
      * @brief Merges a higher priority set of settings into this one, ignoring unset fields
@@ -68,9 +68,12 @@ struct RenderSettings {
      * @param elementSize The size of the element
      * @return The position the element should be at, in local space
      */
-    static sf::Vector2f calculatePosition(Alignment horizontalAlign, Alignment verticalAlign,
-                                          const sf::FloatRect& acquisition,
-                                          const sf::Vector2f& elementSize);
+    static sf::Vector2f calculatePosition(
+        Alignment            horizontalAlign,
+        Alignment            verticalAlign,
+        const sf::FloatRect& acquisition,
+        const sf::Vector2f&  elementSize
+    );
 };
 
 } // namespace gui

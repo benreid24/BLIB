@@ -20,8 +20,10 @@ namespace dsi
  * @tparam ShaderStages The shader stages that will access the attachments
  * @ingroup Renderer
  */
-template<std::uint32_t AttachmentCount, std::uint32_t StartIndex = 0,
-         VkShaderStageFlags ShaderStages = VK_SHADER_STAGE_FRAGMENT_BIT>
+template<
+    std::uint32_t      AttachmentCount,
+    std::uint32_t      StartIndex   = 0,
+    VkShaderStageFlags ShaderStages = VK_SHADER_STAGE_FRAGMENT_BIT>
 class InputAttachmentFactory : public ds::DescriptorSetFactory {
 public:
     /**
@@ -38,8 +40,7 @@ public:
      * @brief Creates a descriptor set instance
      */
     virtual std::unique_ptr<ds::DescriptorSetInstance> createDescriptorSet() const override {
-        return std::make_unique<InputAttachmentInstance>(
-            *renderer, descriptorSetLayout, AttachmentCount, StartIndex);
+        return std::make_unique<InputAttachmentInstance>(*renderer, descriptorSetLayout, AttachmentCount, StartIndex);
     }
 
 private:

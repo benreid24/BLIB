@@ -33,24 +33,24 @@ BlendParameters& BlendParameters::operator=(const BlendParameters& copy) {
     return *this;
 }
 
-BlendParameters& BlendParameters::withSimpleColorBlendState(ColorBlendBehavior blend,
-                                                            std::uint32_t ac) {
+BlendParameters& BlendParameters::withSimpleColorBlendState(ColorBlendBehavior blend, std::uint32_t ac) {
     colorBlendBehavior              = blend;
     simpleColorBlendAttachmentCount = ac;
     return *this;
 }
 
-BlendParameters& BlendParameters::addColorAttachmentBlendState(
-    const VkPipelineColorBlendAttachmentState& ca) {
+BlendParameters& BlendParameters::addColorAttachmentBlendState(const VkPipelineColorBlendAttachmentState& ca) {
     colorAttachmentBlendStates.emplace_back(ca);
     return *this;
 }
 
-BlendParameters& BlendParameters::withColorBlendStateConfig(VkLogicOp operation,
-                                                            float blendConstant0,
-                                                            float blendConstant1,
-                                                            float blendConstant2,
-                                                            float blendConstant3) {
+BlendParameters& BlendParameters::withColorBlendStateConfig(
+    VkLogicOp operation,
+    float     blendConstant0,
+    float     blendConstant1,
+    float     blendConstant2,
+    float     blendConstant3
+) {
     colorBlending.logicOpEnable     = VK_TRUE;
     colorBlending.logicOp           = operation;
     colorBlending.blendConstants[0] = blendConstant0;
@@ -65,9 +65,11 @@ void BlendParameters::build() {
         for (std::uint32_t i = 0; i < simpleColorBlendAttachmentCount; ++i) {
             colorAttachmentBlendStates.emplace_back();
             auto& ca          = colorAttachmentBlendStates.back();
-            ca.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
-                                VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-            ca.blendEnable = VK_TRUE;
+            ca.colorWriteMask = VK_COLOR_COMPONENT_R_BIT
+                              | VK_COLOR_COMPONENT_G_BIT
+                              | VK_COLOR_COMPONENT_B_BIT
+                              | VK_COLOR_COMPONENT_A_BIT;
+            ca.blendEnable    = VK_TRUE;
 
             switch (colorBlendBehavior) {
             case ColorBlendBehavior::Overwrite:
@@ -100,40 +102,34 @@ void BlendParameters::build() {
 }
 
 bool BlendParameters::operator==(const BlendParameters& right) const {
-    if (colorAttachmentBlendStates.size() != right.colorAttachmentBlendStates.size()) {
-        return false;
-    }
+    if (colorAttachmentBlendStates.size() != right.colorAttachmentBlendStates.size()) { return false; }
     for (unsigned int i = 0; i < colorAttachmentBlendStates.size(); ++i) {
-        if (colorAttachmentBlendStates[i].blendEnable !=
-            right.colorAttachmentBlendStates[i].blendEnable) {
+        if (colorAttachmentBlendStates[i].blendEnable != right.colorAttachmentBlendStates[i].blendEnable) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].srcColorBlendFactor !=
-            right.colorAttachmentBlendStates[i].srcColorBlendFactor) {
+        if (colorAttachmentBlendStates[i].srcColorBlendFactor
+            != right.colorAttachmentBlendStates[i].srcColorBlendFactor) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].dstColorBlendFactor !=
-            right.colorAttachmentBlendStates[i].dstColorBlendFactor) {
+        if (colorAttachmentBlendStates[i].dstColorBlendFactor
+            != right.colorAttachmentBlendStates[i].dstColorBlendFactor) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].colorBlendOp !=
-            right.colorAttachmentBlendStates[i].colorBlendOp) {
+        if (colorAttachmentBlendStates[i].colorBlendOp != right.colorAttachmentBlendStates[i].colorBlendOp) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].srcAlphaBlendFactor !=
-            right.colorAttachmentBlendStates[i].srcAlphaBlendFactor) {
+        if (colorAttachmentBlendStates[i].srcAlphaBlendFactor
+            != right.colorAttachmentBlendStates[i].srcAlphaBlendFactor) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].dstAlphaBlendFactor !=
-            right.colorAttachmentBlendStates[i].dstAlphaBlendFactor) {
+        if (colorAttachmentBlendStates[i].dstAlphaBlendFactor
+            != right.colorAttachmentBlendStates[i].dstAlphaBlendFactor) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].alphaBlendOp !=
-            right.colorAttachmentBlendStates[i].alphaBlendOp) {
+        if (colorAttachmentBlendStates[i].alphaBlendOp != right.colorAttachmentBlendStates[i].alphaBlendOp) {
             return false;
         }
-        if (colorAttachmentBlendStates[i].colorWriteMask !=
-            right.colorAttachmentBlendStates[i].colorWriteMask) {
+        if (colorAttachmentBlendStates[i].colorWriteMask != right.colorAttachmentBlendStates[i].colorWriteMask) {
             return false;
         }
     }
@@ -142,9 +138,7 @@ bool BlendParameters::operator==(const BlendParameters& right) const {
     if (colorBlending.logicOpEnable != right.colorBlending.logicOpEnable) { return false; }
     if (colorBlending.logicOp != right.colorBlending.logicOp) { return false; }
     for (unsigned int i = 0; i < 4; ++i) {
-        if (colorBlending.blendConstants[i] != right.colorBlending.blendConstants[i]) {
-            return false;
-        }
+        if (colorBlending.blendConstants[i] != right.colorBlending.blendConstants[i]) { return false; }
     }
 
     return true;

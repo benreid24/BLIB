@@ -24,8 +24,7 @@ using BloomColorAttachmentProvider = GenericTargetProvider<BloomColorAttachmentA
  *
  * @ingroup Renderer
  */
-using BloomColorAttachmentPairProvider =
-    MultiAssetProvider<BloomColorAttachmentProvider, BloomColorAttachmentAsset, 2>;
+using BloomColorAttachmentPairProvider = MultiAssetProvider<BloomColorAttachmentProvider, BloomColorAttachmentAsset, 2>;
 
 } // namespace rgi
 } // namespace rc

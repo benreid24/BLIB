@@ -30,10 +30,16 @@ namespace ds
 class DescriptorSetInstance {
 public:
     /// Bind mode of the descriptor set
-    enum EntityBindMode { Bindless, Bindful };
+    enum EntityBindMode {
+        Bindless,
+        Bindful
+    };
 
     /// Whether or not the descriptor set needs to be re-bound for different update speeds
-    enum SpeedBucketSetting { RebindForNewSpeed, SpeedAgnostic };
+    enum SpeedBucketSetting {
+        RebindForNewSpeed,
+        SpeedAgnostic
+    };
 
     /**
      * @brief Destroys the descriptor set instance
@@ -65,8 +71,12 @@ public:
      * @param setIndex The index of the descriptor set in the owning scene
      * @param updateFreq The update frequency of the descriptors to bind
      */
-    virtual void bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                 std::uint32_t setIndex, UpdateSpeed updateFreq) const = 0;
+    virtual void bindForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        UpdateSpeed                updateFreq
+    ) const = 0;
 
     /**
      * @brief Called per-object by the scene if this instance has per-object logic
@@ -76,8 +86,12 @@ public:
      * @param setIndex The index of the descriptor set in the owning scene
      * @param objectKey The key of the current object
      */
-    virtual void bindForObject(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                               std::uint32_t setIndex, scene::Key objectKey) const = 0;
+    virtual void bindForObject(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        scene::Key                 objectKey
+    ) const = 0;
 
     /**
      * @brief Called by the scene when new objects are created that require this set

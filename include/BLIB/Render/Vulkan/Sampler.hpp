@@ -75,7 +75,7 @@ public:
 private:
     Renderer* renderer;
     VkSampler sampler;
-    bool owner;
+    bool      owner;
 
     Sampler(const Sampler&)            = delete;
     Sampler& operator=(const Sampler&) = delete;

@@ -1,8 +1,8 @@
 #ifndef BLIB_INTERFACES_MENU_ITEMS_TOGGLETEXTITEM_HPP
 #define BLIB_INTERFACES_MENU_ITEMS_TOGGLETEXTITEM_HPP
 
-#include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Interfaces/Menu/Items/TextItem.hpp>
+#include <BLIB/Objects/2D/Rectangle.hpp>
 
 namespace bl
 {
@@ -27,8 +27,12 @@ public:
      * @param fontSize The size of the text
      * @return Ptr The new menu item
      */
-    static Ptr create(const std::string& text, as::TypedRef<asi::FontPayload> font,
-                      const sf::Color& color = sf::Color::Black, unsigned int fontSize = 30);
+    static Ptr create(
+        const std::string&             text,
+        as::TypedRef<asi::FontPayload> font,
+        const sf::Color&               color    = sf::Color::Black,
+        unsigned int                   fontSize = 30
+    );
 
     /**
      * @brief Destroy the Toggle Text Item object
@@ -60,8 +64,14 @@ public:
      * @param padding Space between text and box. Defaults to fontSize / 2.f
      * @param showOnLeft True for box on left of the text, false for right. Default is right side
      */
-    void setBoxProperties(sf::Color fillColor, sf::Color borderColor, float width,
-                          float borderThickness, float padding, bool showOnLeft);
+    void setBoxProperties(
+        sf::Color fillColor,
+        sf::Color borderColor,
+        float     width,
+        float     borderThickness,
+        float     padding,
+        bool      showOnLeft
+    );
 
     /**
      * @brief Returns the size of the text plus the box and padding
@@ -77,8 +87,12 @@ protected:
      * @param color The color to make the text
      * @param fontSize The size of the text
      */
-    ToggleTextItem(const std::string& text, as::TypedRef<asi::FontPayload> font,
-                   const sf::Color& color, unsigned int fontSize);
+    ToggleTextItem(
+        const std::string&             text,
+        as::TypedRef<asi::FontPayload> font,
+        const sf::Color&               color,
+        unsigned int                   fontSize
+    );
 
     /**
      * @brief Called at least once when the item is added to a menu. Should create required graphics
@@ -113,17 +127,17 @@ protected:
     virtual void draw(rc::scene::CodeScene::RenderContext& ctx) override;
 
 private:
-    bool checked;
-    bool leftSide;
-    float padding;
+    bool                checked;
+    bool                leftSide;
+    float               padding;
     obj::o2d::Rectangle box;
     obj::o2d::Rectangle innerBox;
 
     // box props
     sf::Color fillColor;
     sf::Color borderColor;
-    float width;
-    float borderThickness;
+    float     width;
+    float     borderThickness;
 
     void update();
 };

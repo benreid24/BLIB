@@ -33,10 +33,18 @@ public:
 private:
     res::GlobalDescriptors& globals;
 
-    virtual void bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                 std::uint32_t setIndex, UpdateSpeed updateFreq) const override;
-    virtual void bindForObject(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                               std::uint32_t setIndex, scene::Key objectKey) const override;
+    virtual void bindForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        UpdateSpeed                updateFreq
+    ) const override;
+    virtual void bindForObject(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        scene::Key                 objectKey
+    ) const override;
     virtual void releaseObject(ecs::Entity entity, scene::Key objectKey) override;
     virtual void init(ds::InitContext& ctx) override;
     virtual bool allocateObject(ecs::Entity entity, scene::Key key) override;

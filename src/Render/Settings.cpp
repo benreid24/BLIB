@@ -38,10 +38,10 @@ Settings& Settings::setExposureFactor(float e) {
 Settings& Settings::setHDREnabled(bool e) {
     if (graphicsSettings.hdrEnabled != e) {
         graphicsSettings.hdrEnabled = e;
-        owner.getTextureFormatManager().setFormat(vk::SemanticTextureFormat::Color,
-                                                  graphicsSettings.hdrEnabled ?
-                                                      vk::CommonTextureFormats::HDRColor :
-                                                      vk::CommonTextureFormats::SRGBA32Bit);
+        owner.getTextureFormatManager().setFormat(
+            vk::SemanticTextureFormat::Color,
+            graphicsSettings.hdrEnabled ? vk::CommonTextureFormats::HDRColor : vk::CommonTextureFormats::SRGBA32Bit
+        );
         dirty = true;
         emitter.emit<Changed>({owner, *this, Setting::HDR});
     }
@@ -80,9 +80,7 @@ Settings& Settings::setBloomHighlightThreshold(float h) {
 }
 
 Settings& Settings::setBloomFilters(std::initializer_list<float> filters) {
-    if (filters.size() > graphicsSettings.bloomFilters.size()) {
-        throw std::runtime_error("Too many bloom filters");
-    }
+    if (filters.size() > graphicsSettings.bloomFilters.size()) { throw std::runtime_error("Too many bloom filters"); }
     std::copy(filters.begin(), filters.end(), graphicsSettings.bloomFilters.begin());
     dirty = true;
     emitter.emit<Changed>({owner, *this, Setting::BloomFilters});

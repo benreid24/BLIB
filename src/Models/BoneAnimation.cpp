@@ -10,9 +10,13 @@ namespace mdl
 {
 namespace
 {
-glm::vec3 interpolate(BoneAnimation::Behavior preBehavior, BoneAnimation::Behavior postBehavior,
-                      const glm::vec3& bindPose, const std::vector<KeyframeVector>& keys,
-                      double time) {
+glm::vec3 interpolate(
+    BoneAnimation::Behavior            preBehavior,
+    BoneAnimation::Behavior            postBehavior,
+    const glm::vec3&                   bindPose,
+    const std::vector<KeyframeVector>& keys,
+    double                             time
+) {
     if (keys.empty()) { return bindPose; }
     if (keys.size() == 1) { return keys.front().value; }
 
@@ -22,9 +26,9 @@ glm::vec3 interpolate(BoneAnimation::Behavior preBehavior, BoneAnimation::Behavi
             return keys.front().value;
         case BoneAnimation::Linear: {
             // TODO - unsure if this is correct
-            const auto& first  = keys.front();
-            const auto& second = keys[1];
-            const double dt    = second.time - first.time;
+            const auto&  first  = keys.front();
+            const auto&  second = keys[1];
+            const double dt     = second.time - first.time;
             if (std::abs(dt) < 1e-8) { return first.value; }
             const float t = static_cast<float>((time - first.time) / dt);
             return glm::mix(first.value, second.value, t);
@@ -46,9 +50,9 @@ glm::vec3 interpolate(BoneAnimation::Behavior preBehavior, BoneAnimation::Behavi
         case BoneAnimation::Constant:
             return keys.back().value;
         case BoneAnimation::Linear: {
-            const auto& last       = keys.back();
-            const auto& secondLast = keys[keys.size() - 2];
-            const double dt        = last.time - secondLast.time;
+            const auto&  last       = keys.back();
+            const auto&  secondLast = keys[keys.size() - 2];
+            const double dt         = last.time - secondLast.time;
             if (std::abs(dt) < 1e-8) { return last.value; }
             const float t = static_cast<float>((time - secondLast.time) / dt);
             return glm::mix(secondLast.value, last.value, t);
@@ -70,8 +74,8 @@ glm::vec3 interpolate(BoneAnimation::Behavior preBehavior, BoneAnimation::Behavi
     if (next == keys.end()) { return keys.back().value; }
     if (next == keys.begin()) { return next->value; }
 
-    const auto current = next - 1;
-    const double dt    = next->time - current->time;
+    const auto   current = next - 1;
+    const double dt      = next->time - current->time;
     if (std::abs(dt) < 1e-8) { return current->value; }
     const float t = (time - current->time) / dt;
 
@@ -106,32 +110,31 @@ BoneAnimation::BoneAnimation()
 void BoneAnimation::populate(const aiNodeAnim& src, const NodeSet& nodes) {
     boneName = std::string(src.mNodeName.C_Str());
     positionKeys.resize(src.mNumPositionKeys);
-    for (unsigned int i = 0; i < src.mNumPositionKeys; ++i) {
-        positionKeys[i].populate(src.mPositionKeys[i]);
-    }
+    for (unsigned int i = 0; i < src.mNumPositionKeys; ++i) { positionKeys[i].populate(src.mPositionKeys[i]); }
     rotationKeys.resize(src.mNumRotationKeys);
-    for (unsigned int i = 0; i < src.mNumRotationKeys; ++i) {
-        rotationKeys[i].populate(src.mRotationKeys[i]);
-    }
+    for (unsigned int i = 0; i < src.mNumRotationKeys; ++i) { rotationKeys[i].populate(src.mRotationKeys[i]); }
     scaleKeys.resize(src.mNumScalingKeys);
-    for (unsigned int i = 0; i < src.mNumScalingKeys; ++i) {
-        scaleKeys[i].populate(src.mScalingKeys[i]);
-    }
+    for (unsigned int i = 0; i < src.mNumScalingKeys; ++i) { scaleKeys[i].populate(src.mScalingKeys[i]); }
     preBehavior  = static_cast<Behavior>(src.mPreState);
     postBehavior = static_cast<Behavior>(src.mPostState);
 
     const Node* boneNode = nodes.getNode(boneName);
     if (boneNode) {
         const glm::mat4& localTransform = boneNode->getTransform();
-        glm::vec3 skew;
-        glm::vec4 perspective;
-        glm::decompose(
-            localTransform, bindPoseScale, bindPoseRotation, bindPosePosition, skew, perspective);
+        glm::vec3        skew;
+        glm::vec4        perspective;
+        glm::decompose(localTransform, bindPoseScale, bindPoseRotation, bindPosePosition, skew, perspective);
     }
 }
 
-void BoneAnimation::init(const std::string& bone, Behavior pre, Behavior post,
-                         glm::vec3 bindPos, glm::vec3 bindScale, glm::quat bindRot) {
+void BoneAnimation::init(
+    const std::string& bone,
+    Behavior           pre,
+    Behavior           post,
+    glm::vec3          bindPos,
+    glm::vec3          bindScale,
+    glm::quat          bindRot
+) {
     boneName         = bone;
     preBehavior      = pre;
     postBehavior     = post;
@@ -156,9 +159,9 @@ glm::quat BoneAnimation::interpolateRotation(double time) const {
             return rotationKeys.front().value;
         case BoneAnimation::Linear: {
             // TODO - unsure if this is correct
-            const auto& first  = rotationKeys.front();
-            const auto& second = rotationKeys[1];
-            const double dt    = second.time - first.time;
+            const auto&  first  = rotationKeys.front();
+            const auto&  second = rotationKeys[1];
+            const double dt     = second.time - first.time;
             if (std::abs(dt) < 1e-8) { return first.value; }
             const float t = static_cast<float>((time - first.time) / dt);
             return slerp(first.value, second.value, t);
@@ -180,9 +183,9 @@ glm::quat BoneAnimation::interpolateRotation(double time) const {
         case BoneAnimation::Constant:
             return rotationKeys.back().value;
         case BoneAnimation::Linear: {
-            const auto& last       = rotationKeys.back();
-            const auto& secondLast = rotationKeys[rotationKeys.size() - 2];
-            const double dt        = last.time - secondLast.time;
+            const auto&  last       = rotationKeys.back();
+            const auto&  secondLast = rotationKeys[rotationKeys.size() - 2];
+            const double dt         = last.time - secondLast.time;
             if (std::abs(dt) < 1e-8) { return last.value; }
             const float t = static_cast<float>((time - secondLast.time) / dt);
             return slerp(secondLast.value, last.value, t);
@@ -204,8 +207,8 @@ glm::quat BoneAnimation::interpolateRotation(double time) const {
     if (next == rotationKeys.end()) { return rotationKeys.back().value; }
     if (next == rotationKeys.begin()) { return next->value; }
 
-    const auto current = next - 1;
-    const double dt    = next->time - current->time;
+    const auto   current = next - 1;
+    const double dt      = next->time - current->time;
     if (std::abs(dt) < 1e-8) { return current->value; }
     const float t = (time - current->time) / dt;
 

@@ -25,8 +25,8 @@ void InstanceTable::init(Scene* s, const vk::PipelineLayout& layout) {
     }
 }
 
-void InstanceTable::reinit(const vk::PipelineLayout& layout, scene::TargetTable& observers,
-                           const scene::SceneObject& obj) {
+void InstanceTable::
+    reinit(const vk::PipelineLayout& layout, scene::TargetTable& observers, const scene::SceneObject& obj) {
     // capture prior state and reset
     const auto prevFactories = factories;
     const auto prevSets      = sets;
@@ -38,9 +38,7 @@ void InstanceTable::reinit(const vk::PipelineLayout& layout, scene::TargetTable&
 
     // populate new sets per observer
     checkedBindless = false;
-    for (unsigned int i = 0; i < observers.nextId(); ++i) {
-        addObserver(i, *observers.getTarget(i));
-    }
+    for (unsigned int i = 0; i < observers.nextId(); ++i) { addObserver(i, *observers.getTarget(i)); }
 
     // remove from sets no longer in
     for (unsigned int i = 0; i < prevFactories.size(); ++i) {
@@ -110,15 +108,13 @@ void InstanceTable::checkBindless() {
 
 bool InstanceTable::allocateObject(ecs::Entity entity, scene::Key key) {
     bool success = true;
-    for (unsigned int i = 0; i < sets.size(); ++i) {
-        success = success && allocateObject(i, entity, key);
-    }
+    for (unsigned int i = 0; i < sets.size(); ++i) { success = success && allocateObject(i, entity, key); }
     return success;
 }
 
 bool InstanceTable::allocateObject(unsigned int instanceIndex, ecs::Entity entity, scene::Key key) {
     auto& layoutSet = sets[instanceIndex];
-    bool success    = true;
+    bool  success   = true;
     for (unsigned int i = 0; i < factories.size(); ++i) {
         if (layoutSet[i] && !layoutSet[i]->allocateObject(entity, key)) { success = false; }
     }
@@ -127,9 +123,7 @@ bool InstanceTable::allocateObject(unsigned int instanceIndex, ecs::Entity entit
 
 void InstanceTable::releaseObject(ecs::Entity entity, scene::Key key) {
     for (auto& layoutSet : sets) {
-        for (unsigned int i = 0; i < factories.size(); ++i) {
-            layoutSet[i]->releaseObject(entity, key);
-        }
+        for (unsigned int i = 0; i < factories.size(); ++i) { layoutSet[i]->releaseObject(entity, key); }
     }
 }
 

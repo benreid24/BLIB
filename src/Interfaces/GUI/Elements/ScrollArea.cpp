@@ -14,10 +14,8 @@ constexpr float PixelsPerClick = 10;
 
 float computeButtonSize(float totalSize, float availableSize) {
     float s = availableSize / totalSize;
-    if (s > 1.f)
-        s = 1.f;
-    else if (s < 0.14f)
-        s = 0.14f;
+    if (s > 1.f) { s = 1.f; }
+    else if (s < 0.14f) { s = 0.14f; }
     return s;
 }
 
@@ -28,9 +26,7 @@ float computeIncrement(float totalSize, float availableSize) {
 
 } // namespace
 
-ScrollArea::Ptr ScrollArea::create(const Packer::Ptr& packer) {
-    return Ptr(new ScrollArea(packer));
-}
+ScrollArea::Ptr ScrollArea::create(const Packer::Ptr& packer) { return Ptr(new ScrollArea(packer)); }
 
 ScrollArea::ScrollArea(const Packer::Ptr& packer)
 : CompositeElement<3>()
@@ -43,10 +39,8 @@ ScrollArea::ScrollArea(const Packer::Ptr& packer)
 , neverShowH(false)
 , neverShowV(false)
 , includeBars(false) {
-    horScrollbar->getSignal(Event::ValueChanged)
-        .willAlwaysCall(std::bind(&ScrollArea::scrolled, this));
-    vertScrollbar->getSignal(Event::ValueChanged)
-        .willAlwaysCall(std::bind(&ScrollArea::scrolled, this));
+    horScrollbar->getSignal(Event::ValueChanged).willAlwaysCall(std::bind(&ScrollArea::scrolled, this));
+    vertScrollbar->getSignal(Event::ValueChanged).willAlwaysCall(std::bind(&ScrollArea::scrolled, this));
 
     horScrollbar->skipPacking(true);
     horScrollbar->setExpandsHeight(true);
@@ -81,24 +75,22 @@ void ScrollArea::setNeverShowVerticalScrollbar(bool s) { neverShowV = s; }
 void ScrollArea::includeScrollbarsInRequisition(bool i) { includeBars = i; }
 
 void ScrollArea::setScroll(const sf::Vector2f& scroll) {
-    if (dirty()) refreshSize();
+    if (dirty()) { refreshSize(); }
     const sf::Vector2f freeSpace = totalSize - availableSize;
     offset.x                     = freeSpace.x * scroll.x;
     offset.y                     = freeSpace.y * scroll.y;
 
-    if (offset.x > freeSpace.x) offset.x = freeSpace.x;
-    if (offset.x < 0.f) offset.x = 0.f;
-    if (offset.y > freeSpace.y) offset.y = freeSpace.y;
-    if (offset.y < 0.f) offset.y = 0.f;
+    if (offset.x > freeSpace.x) { offset.x = freeSpace.x; }
+    if (offset.x < 0.f) { offset.x = 0.f; }
+    if (offset.y > freeSpace.y) { offset.y = freeSpace.y; }
+    if (offset.y < 0.f) { offset.y = 0.f; }
 
     updateContentPos();
 }
 
 void ScrollArea::setMaxSize(const sf::Vector2f& s) {
-    if (s.x <= 0.f || s.y <= 0.f)
-        maxSize.reset();
-    else
-        maxSize = s;
+    if (s.x <= 0.f || s.y <= 0.f) { maxSize.reset(); }
+    else { maxSize = s; }
 
     makeDirty();
 }
@@ -132,46 +124,42 @@ void ScrollArea::onAcquisition() {
 
     if (showV) {
         availableSize.x = getAcquisition().size.x - BarSize;
-        if (!neverShowH) showH = showH || availableSize.x < totalSize.x;
+        if (!neverShowH) { showH = showH || availableSize.x < totalSize.x; }
     }
     if (showH) {
         availableSize.y = getAcquisition().size.y - BarSize;
-        if (!!neverShowV) showV = showV || availableSize.y < totalSize.y;
+        if (!!neverShowV) { showV = showV || availableSize.y < totalSize.y; }
     }
     // one more time in case V is now visible
     if (showV) {
         availableSize.x = getAcquisition().size.x - BarSize;
-        if (!neverShowH) showH = showH || availableSize.x < totalSize.x;
+        if (!neverShowH) { showH = showH || availableSize.x < totalSize.x; }
     }
 
     if (showH) {
         const sf::Vector2f barSize(getAcquisition().size.x - BarSize, BarSize);
-        const sf::Vector2f barPos(getAcquisition().position.x,
-                                  getAcquisition().position.y + getAcquisition().size.y -
-                                      barSize.y);
+        const sf::Vector2f
+            barPos(getAcquisition().position.x, getAcquisition().position.y + getAcquisition().size.y - barSize.y);
         horScrollbar->setVisible(true);
         horScrollbar->setSliderSize(computeButtonSize(totalSize.x, availableSize.x));
         horScrollbar->setSliderIncrement(computeIncrement(totalSize.x, availableSize.x));
         Packer::manuallyPackElement(horScrollbar, sf::FloatRect(barPos, barSize), true);
     }
-    else
-        horScrollbar->setVisible(false);
+    else { horScrollbar->setVisible(false); }
 
     if (showV) {
         const sf::Vector2f barSize(BarSize, getAcquisition().size.y - BarSize);
-        const sf::Vector2f barPos(getAcquisition().position.x + getAcquisition().size.x - barSize.x,
-                                  getAcquisition().position.y);
+        const sf::Vector2f
+            barPos(getAcquisition().position.x + getAcquisition().size.x - barSize.x, getAcquisition().position.y);
         vertScrollbar->setVisible(true);
         vertScrollbar->setSliderSize(computeButtonSize(totalSize.y, availableSize.y));
         vertScrollbar->setSliderIncrement(computeIncrement(totalSize.y, availableSize.y));
         Packer::manuallyPackElement(vertScrollbar, sf::FloatRect(barPos, barSize), true);
     }
-    else
-        vertScrollbar->setVisible(false);
+    else { vertScrollbar->setVisible(false); }
 
     Packer::manuallyPackElement(contentWrapper, sf::FloatRect(getPosition(), availableSize), true);
-    const sf::Vector2f contentArea(std::max(totalSize.x, availableSize.x),
-                                   std::max(totalSize.y, availableSize.y));
+    const sf::Vector2f contentArea(std::max(totalSize.x, availableSize.x), std::max(totalSize.y, availableSize.y));
     Packer::manuallyPackElement(content, sf::FloatRect(getPosition(), contentArea), true);
 }
 
@@ -194,11 +182,11 @@ void ScrollArea::scrolled() {
 
 bool ScrollArea::handleScroll(const Event& scroll) {
     if (getAcquisition().contains(scroll.mousePosition())) {
-        if (content->handleScroll(scroll)) return true;
+        if (content->handleScroll(scroll)) { return true; }
 
         if (totalSize.x > availableSize.x || totalSize.y > availableSize.y) {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl) ||
-                sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RControl)) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl)
+                || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RControl)) {
                 horScrollbar->incrementValue(-scroll.scrollDelta());
             }
             else { vertScrollbar->incrementValue(-scroll.scrollDelta()); }
@@ -211,13 +199,14 @@ bool ScrollArea::handleScroll(const Event& scroll) {
 bool ScrollArea::propagateEvent(const Event& event) {
     if (event.type() == Event::MouseMoved) { boxMousePos = event.mousePosition(); }
 
-    if (horScrollbar->processEvent(event)) return true;
-    if (vertScrollbar->processEvent(event)) return true;
+    if (horScrollbar->processEvent(event)) { return true; }
+    if (vertScrollbar->processEvent(event)) { return true; }
 
-    const bool in =
-        getAcquisition().contains(event.mousePosition()) || content->receivesOutOfBoundsEvents();
-    if (in || event.type() == Event::MouseMoved || event.type() == Event::LeftMouseReleased ||
-        event.type() == Event::RightMouseReleased) {
+    const bool in = getAcquisition().contains(event.mousePosition()) || content->receivesOutOfBoundsEvents();
+    if (in
+        || event.type() == Event::MouseMoved
+        || event.type() == Event::LeftMouseReleased
+        || event.type() == Event::RightMouseReleased) {
         return content->processEvent(event);
     }
     return false;

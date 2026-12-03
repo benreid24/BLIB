@@ -41,8 +41,7 @@ public:
      * @param texture The texture to render
      * @param region The region of the texture to render
      */
-    Sprite(rc::Renderer& renderer, const rc::res::TextureRef& texture,
-           const sf::FloatRect& region = {});
+    Sprite(rc::Renderer& renderer, const rc::res::TextureRef& texture, const sf::FloatRect& region = {});
 
     /**
      * @brief Creates the sprite so that it may be added to a scene
@@ -51,8 +50,7 @@ public:
      * @param texture The texture to render
      * @param region The region of the texture to render
      */
-    void create(rc::Renderer* renderer, const rc::res::TextureRef& texture,
-                sf::FloatRect region = {});
+    void create(rc::Renderer* renderer, const rc::res::TextureRef& texture, sf::FloatRect region = {});
 
     /**
      * @brief Swap out the texture to use. Does not reset texture region. Call create() to reset
@@ -101,8 +99,8 @@ public:
 
 private:
     rc::buf::IndexBuffer buffer;
-    rc::res::TextureRef texture;
-    glm::vec2 size;
+    rc::res::TextureRef  texture;
+    glm::vec2            size;
 
     void refreshTrans();
 };

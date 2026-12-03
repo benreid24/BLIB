@@ -23,7 +23,7 @@ void Payload::registerDependency(detail::DependencyChain* chain) {
 }
 
 bool Payload::loadDependencies(bool isForSourceReload) {
-    bool success            = true;
+    bool       success      = true;
     const auto dependencies = repo.getDependencies(owner.getUUID());
 
     detail::DependencyChain* current = dependencyChain;

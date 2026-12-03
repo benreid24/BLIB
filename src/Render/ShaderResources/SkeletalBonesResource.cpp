@@ -24,9 +24,7 @@ void SkeletalBonesResource::init(engine::Engine& engine, RenderTarget& owner) {
 }
 
 bool SkeletalBonesResource::allocateObject(ecs::Entity entity, scene::Key) {
-    ecs::Transaction<ecs::tx::EntityRead,
-                     ecs::tx::ComponentRead<com::Skeleton, com::SkeletonIndexLink>>
-        tx(*registry);
+    ecs::Transaction<ecs::tx::EntityRead, ecs::tx::ComponentRead<com::Skeleton, com::SkeletonIndexLink>> tx(*registry);
 
     com::Skeleton* skeleton = registry->getComponent<com::Skeleton>(entity, tx);
     if (!skeleton) {
@@ -49,9 +47,7 @@ bool SkeletalBonesResource::allocateObject(ecs::Entity entity, scene::Key) {
         dirtyFrames = 0x1 << cfg::Limits::MaxConcurrentFrames;
     }
 
-    for (unsigned int i = 0; i < skeleton->bones.size(); ++i) {
-        buffer[alloc.range.start + i] = glm::mat4(1.f);
-    }
+    for (unsigned int i = 0; i < skeleton->bones.size(); ++i) { buffer[alloc.range.start + i] = glm::mat4(1.f); }
 
     skeleton->resourceLink.resource = this;
     skeleton->resourceLink.offset   = alloc.range.start;
@@ -74,9 +70,9 @@ void SkeletalBonesResource::performTransfer() {
     for (com::Skeleton* skeleton : toTransfer) {
         glm::mat4 globalInverse = glm::inverse(skeleton->worldTransform->getGlobalTransform());
         for (unsigned int i = 0; i < skeleton->bones.size(); ++i) {
-            buffer[skeleton->resourceLink.offset + i] =
-                globalInverse * skeleton->bones[i].transform->getGlobalTransform() *
-                skeleton->bones[i].bone->boneOffset;
+            buffer[skeleton->resourceLink.offset + i] = globalInverse
+                                                      * skeleton->bones[i].transform->getGlobalTransform()
+                                                      * skeleton->bones[i].bone->boneOffset;
         }
         buffer.markDirty(skeleton->resourceLink.offset, skeleton->bones.size());
     }

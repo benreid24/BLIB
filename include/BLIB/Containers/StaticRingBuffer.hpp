@@ -155,9 +155,9 @@ public:
 
 private:
     std::array<ObjectWrapper<T>, Capacity> buffer;
-    std::size_t head;
-    std::size_t tail;
-    std::size_t sz;
+    std::size_t                            head;
+    std::size_t                            tail;
+    std::size_t                            sz;
 
     void increaseSize();
     void increaseSizeFront();

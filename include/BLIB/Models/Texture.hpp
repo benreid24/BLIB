@@ -79,7 +79,7 @@ public:
      * @return True if the textures are the same, false otherwise
      */
     bool operator==(const Texture& other) const {
-        if (isEmbedded() != other.isEmbedded()) return false;
+        if (isEmbedded() != other.isEmbedded()) { return false; }
         if (isEmbedded()) { return false; }
         return getFilePath() == other.getFilePath();
     }
@@ -96,8 +96,8 @@ namespace refl
 {
 template<>
 struct ReflectedObject<mdl::Texture> {
-    inline static const auto spec = makeSpec<mdl::Texture>(
-        "Texture", memberList(defineMember(1, "texture", &mdl::Texture::texture)));
+    inline static const auto spec =
+        makeSpec<mdl::Texture>("Texture", memberList(defineMember(1, "texture", &mdl::Texture::texture)));
 };
 } // namespace refl
 
@@ -109,13 +109,13 @@ template<>
 struct hash<bl::mdl::Texture> {
     std::size_t operator()(const bl::mdl::Texture& tex) const {
         if (tex.isEmbedded()) {
-            const sf::Image& img = tex.getEmbedded();
-            std::size_t result   = bl::util::hashCombine(std::hash<unsigned int>{}(img.getSize().x),
-                                                       std::hash<unsigned int>{}(img.getSize().y));
+            const sf::Image& img    = tex.getEmbedded();
+            std::size_t      result = bl::util::
+                hashCombine(std::hash<unsigned int>{}(img.getSize().x), std::hash<unsigned int>{}(img.getSize().y));
             for (unsigned int x = 0; x < std::min(img.getSize().x, 10u); x++) {
                 for (unsigned int y = 0; y < std::min(img.getSize().y, 10u); ++y) {
-                    result = bl::util::hashCombine(
-                        result, std::hash<std::uint32_t>{}(img.getPixel({x, y}).toInteger()));
+                    result =
+                        bl::util::hashCombine(result, std::hash<std::uint32_t>{}(img.getPixel({x, y}).toInteger()));
                 }
             }
             return result;

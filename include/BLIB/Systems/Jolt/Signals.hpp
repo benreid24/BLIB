@@ -18,9 +18,9 @@ namespace jolt
  * @ingroup Systems
  */
 struct CollisionStartedEvent {
-    ecs::Entity entityA;
+    ecs::Entity      entityA;
     const JPH::Body& entityABody;
-    ecs::Entity entityB;
+    ecs::Entity      entityB;
     const JPH::Body& entityBBody;
 };
 
@@ -30,9 +30,9 @@ struct CollisionStartedEvent {
  * @ingroup Systems
  */
 struct CollisionPersistedEvent {
-    ecs::Entity entityA;
+    ecs::Entity      entityA;
     const JPH::Body& entityABody;
-    ecs::Entity entityB;
+    ecs::Entity      entityB;
     const JPH::Body& entityBBody;
 };
 

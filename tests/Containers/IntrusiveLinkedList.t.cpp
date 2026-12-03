@@ -336,13 +336,13 @@ TEST(IntrusiveLinkedList, FrontBackSingleElement) {
 
 TEST(IntrusiveLinkedList, IteratorReturnedByPushBack) {
     IntrusiveLinkedList<Node> list;
-    auto it = list.push_back(Node(5));
+    auto                      it = list.push_back(Node(5));
     EXPECT_EQ((*it).value, 5);
 }
 
 TEST(IntrusiveLinkedList, IteratorReturnedByPushFront) {
     IntrusiveLinkedList<Node> list;
-    auto it = list.push_front(Node(5));
+    auto                      it = list.push_front(Node(5));
     EXPECT_EQ((*it).value, 5);
 }
 

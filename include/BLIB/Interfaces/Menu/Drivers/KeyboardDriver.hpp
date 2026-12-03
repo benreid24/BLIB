@@ -28,11 +28,14 @@ public:
      * @param leftCtrl Control to generate move left events
      * @param activateCtrl Control to generate activate events
      */
-    KeyboardDriver(Menu& menu, sf::Keyboard::Key upCtrl = sf::Keyboard::Key::Up,
-                   sf::Keyboard::Key rightCtrl    = sf::Keyboard::Key::Right,
-                   sf::Keyboard::Key downCtrl     = sf::Keyboard::Key::Down,
-                   sf::Keyboard::Key leftCtrl     = sf::Keyboard::Key::Left,
-                   sf::Keyboard::Key activateCtrl = sf::Keyboard::Key::Space);
+    KeyboardDriver(
+        Menu&             menu,
+        sf::Keyboard::Key upCtrl       = sf::Keyboard::Key::Up,
+        sf::Keyboard::Key rightCtrl    = sf::Keyboard::Key::Right,
+        sf::Keyboard::Key downCtrl     = sf::Keyboard::Key::Down,
+        sf::Keyboard::Key leftCtrl     = sf::Keyboard::Key::Left,
+        sf::Keyboard::Key activateCtrl = sf::Keyboard::Key::Space
+    );
 
     /**
      * @brief Set the key bound to the given direction. Defaults are the arrow keys
@@ -63,7 +66,7 @@ public:
     virtual void process(const sf::Event& event) override;
 
 private:
-    Menu& menu;
+    Menu&             menu;
     sf::Keyboard::Key moveControls[Item::AttachPoint::_NUM_ATTACHPOINTS];
     sf::Keyboard::Key activateControl;
 };

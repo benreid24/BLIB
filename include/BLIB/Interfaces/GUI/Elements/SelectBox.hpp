@@ -121,17 +121,17 @@ public:
     void setMaxSize(const sf::Vector2f& size);
 
 private:
-    ScrollArea::Ptr content;
+    ScrollArea::Ptr                              content;
     std::vector<std::pair<Box::Ptr, Label::Ptr>> values;
-    unsigned int selected;
+    unsigned int                                 selected;
 
     SelectBox();
 
-    virtual bool propagateEvent(const Event& e) override;
-    virtual void onAcquisition() override;
-    virtual sf::Vector2f minimumRequisition() const override;
+    virtual bool            propagateEvent(const Event& e) override;
+    virtual void            onAcquisition() override;
+    virtual sf::Vector2f    minimumRequisition() const override;
     virtual rdr::Component* doPrepareRender(rdr::Renderer& renderer) override;
-    void onLabelClick(const Event&, Element* label);
+    void                    onLabelClick(const Event&, Element* label);
 };
 
 } // namespace gui

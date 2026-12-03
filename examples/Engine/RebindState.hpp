@@ -4,8 +4,8 @@
 #include <BLIB/Assets/Builtin/FontPayload.hpp>
 #include <BLIB/Assets/TypedRef.hpp>
 #include <BLIB/Engine.hpp>
-#include <BLIB/Objects.hpp>
 #include <BLIB/Input.hpp>
+#include <BLIB/Objects.hpp>
 
 class RebindState : public bl::engine::State {
 public:
@@ -23,9 +23,9 @@ private:
     bl::input::Configurator configurator;
 
     bl::as::TypedRef<bl::asi::FontPayload> font;
-    bl::obj::o2d::Text text;
-    const unsigned int ctrl;
-    bool inited;
+    bl::obj::o2d::Text                     text;
+    const unsigned int                     ctrl;
+    bool                                   inited;
 
     RebindState(unsigned int ctrl);
 };

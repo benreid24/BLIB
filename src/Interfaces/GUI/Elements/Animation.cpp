@@ -7,9 +7,7 @@ namespace bl
 namespace gui
 {
 
-Animation::Ptr Animation::create(as::TypedRef<asi::Animation2DSetPayload> anim) {
-    return Ptr(new Animation(anim));
-}
+Animation::Ptr Animation::create(as::TypedRef<asi::Animation2DSetPayload> anim) { return Ptr(new Animation(anim)); }
 
 Animation::Animation(as::TypedRef<asi::Animation2DSetPayload> anim)
 : Element()

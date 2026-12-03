@@ -56,13 +56,9 @@ void EntityBacked::createFromExistingEntity(engine::World& world, ecs::Entity en
 
 void EntityBacked::deleteEntityOnDestroy(bool d) { isDestroyed = d; }
 
-void EntityBacked::setParent(const EntityBacked& parent) {
-    enginePtr->ecs().setEntityParent(ecsId, parent.ecsId);
-}
+void EntityBacked::setParent(const EntityBacked& parent) { enginePtr->ecs().setEntityParent(ecsId, parent.ecsId); }
 
-void EntityBacked::setParent(ecs::Entity parent) {
-    enginePtr->ecs().setEntityParent(ecsId, parent);
-}
+void EntityBacked::setParent(ecs::Entity parent) { enginePtr->ecs().setEntityParent(ecsId, parent); }
 
 void EntityBacked::removeParent() { enginePtr->ecs().removeEntityParent(ecsId); }
 

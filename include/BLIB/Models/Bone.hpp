@@ -16,7 +16,7 @@ namespace mdl
  */
 struct Bone {
     std::string name;
-    glm::mat4 transform;
+    glm::mat4   transform;
 
     /**
      * @brief Creates a default bone
@@ -42,8 +42,9 @@ namespace refl
 template<>
 struct ReflectedObject<mdl::Bone> {
     inline static const auto spec = makeSpec<mdl::Bone>(
-        "Bone", memberList(defineMember(1, "name", &mdl::Bone::name),
-                           defineMember(2, "transform", &mdl::Bone::transform)));
+        "Bone",
+        memberList(defineMember(1, "name", &mdl::Bone::name), defineMember(2, "transform", &mdl::Bone::transform))
+    );
 };
 } // namespace refl
 

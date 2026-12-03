@@ -25,8 +25,7 @@ public:
      * @param allowClickActivate True to allow the mouse button click to send an activate event
      * @param activateButton The mouse button that sends activate events
      */
-    MouseDriver(Menu& menu, bool allowClickActivate = true,
-                sf::Mouse::Button activateButton = sf::Mouse::Button::Left);
+    MouseDriver(Menu& menu, bool allowClickActivate = true, sf::Mouse::Button activateButton = sf::Mouse::Button::Left);
 
     /**
      * @brief Set the mouse button bound to activate events
@@ -54,8 +53,8 @@ public:
     virtual void process(const sf::Event& event) override;
 
 private:
-    Menu& menu;
-    bool clickActivates;
+    Menu&             menu;
+    bool              clickActivates;
     sf::Mouse::Button activateButton;
 };
 

@@ -11,9 +11,9 @@ namespace rand
  * @ingroup Random
  */
 struct PerlinParameters {
-    float frequency;
+    float        frequency;
     unsigned int octaves;
-    float persistence;
+    float        persistence;
 
     /**
      * @brief Sets sane defaults

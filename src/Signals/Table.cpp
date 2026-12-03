@@ -26,10 +26,10 @@ private:
 using ChannelPtr = std::unique_ptr<Channel, Deleter>;
 
 struct TableData {
-    std::mutex mutex;
+    std::mutex                                  mutex;
     std::unordered_map<std::string, ChannelPtr> channelsByString;
-    std::unordered_map<void*, ChannelPtr> channelsByPointer;
-    Channel globalChannel;
+    std::unordered_map<void*, ChannelPtr>       channelsByPointer;
+    Channel                                     globalChannel;
 } data;
 } // namespace
 
@@ -38,8 +38,7 @@ Channel& sig::Table::createChannel(const std::string& key) {
 
     auto it = data.channelsByString.find(key);
     if (it != data.channelsByString.end()) {
-        BL_LOG_WARN << "Channel with key '" << key
-                    << "' already exists, returning existing channel";
+        BL_LOG_WARN << "Channel with key '" << key << "' already exists, returning existing channel";
         return *it->second;
     }
 
@@ -52,8 +51,7 @@ Channel& Table::createChannel(void* key) {
 
     auto it = data.channelsByPointer.find(key);
     if (it != data.channelsByPointer.end()) {
-        BL_LOG_WARN << "Channel with key '" << key
-                    << "' already exists, returning existing channel";
+        BL_LOG_WARN << "Channel with key '" << key << "' already exists, returning existing channel";
         return *it->second;
     }
 
@@ -66,8 +64,7 @@ void Table::registerChannel(const std::string& key, Channel& channel) {
 
     const auto it = data.channelsByString.find(key);
     if (it != data.channelsByString.end()) {
-        BL_LOG_WARN << "Channel with key '" << key
-                    << "' already exists, replacing registered value";
+        BL_LOG_WARN << "Channel with key '" << key << "' already exists, replacing registered value";
         it->second = ChannelPtr(&channel, Deleter(false));
     }
     else { data.channelsByString.try_emplace(key, ChannelPtr(&channel, Deleter(false))); }
@@ -78,8 +75,7 @@ void Table::registerChannel(void* key, Channel& channel) {
 
     const auto it = data.channelsByPointer.find(key);
     if (it != data.channelsByPointer.end()) {
-        BL_LOG_WARN << "Channel with key '" << key
-                    << "' already exists, returning existing channel";
+        BL_LOG_WARN << "Channel with key '" << key << "' already exists, returning existing channel";
         it->second = ChannelPtr(&channel, Deleter(false));
     }
     else { data.channelsByPointer.try_emplace(key, ChannelPtr(&channel, Deleter(false))); }

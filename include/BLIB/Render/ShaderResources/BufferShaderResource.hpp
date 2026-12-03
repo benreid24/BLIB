@@ -81,7 +81,7 @@ public:
 
 protected:
     Renderer* renderer;
-    TBuffer buffer;
+    TBuffer   buffer;
 };
 
 } // namespace sr

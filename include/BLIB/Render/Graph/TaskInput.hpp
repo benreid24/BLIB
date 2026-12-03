@@ -28,7 +28,7 @@ struct TaskInput {
     };
 
     std::vector<std::string_view> options;
-    ShareMode shareMode;
+    ShareMode                     shareMode;
 
     /**
      * @brief Creates an empty input

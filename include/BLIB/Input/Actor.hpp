@@ -210,11 +210,11 @@ public:
     void loadFromConfig(const std::string& prefix);
 
 private:
-    InputSystem& owner;
-    unsigned int joystick;
-    std::vector<Control> kbmControls;
-    std::vector<Control> joystickControls;
-    std::vector<Control>* activeControls;
+    InputSystem&           owner;
+    unsigned int           joystick;
+    std::vector<Control>   kbmControls;
+    std::vector<Control>   joystickControls;
+    std::vector<Control>*  activeControls;
     std::vector<Listener*> listeners;
 
     void dispatch(unsigned int ctrl, DispatchType dtype, bool onEvent);

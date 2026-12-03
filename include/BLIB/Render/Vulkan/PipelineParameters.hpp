@@ -39,8 +39,7 @@ public:
      * @brief Signature of a function to modify the pipeline parameters dynamically on settings
      *        events. Should return true if the settings were modified
      */
-    using DynamicModifier =
-        std::function<bool(Renderer&, PipelineParameters&, const event::SettingsChanged&)>;
+    using DynamicModifier = std::function<bool(Renderer&, PipelineParameters&, const event::SettingsChanged&)>;
 
     /**
      * @brief Creates the parameters using sane defaults
@@ -71,8 +70,8 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return PipelineParameters& A reference to this object
      */
-    PipelineParameters& withShader(const std::string& path, VkShaderStageFlagBits stage,
-                                   const std::string& entrypoint = "main");
+    PipelineParameters&
+    withShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint = "main");
 
     /**
      * @brief Adds a single shader to this pipeline that is only used if sample shading is enabled
@@ -82,8 +81,8 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return PipelineParameters& A reference to this object
      */
-    PipelineParameters& withSampleShader(const std::string& path, VkShaderStageFlagBits stage,
-                                         const std::string& entrypoint = "main");
+    PipelineParameters&
+    withSampleShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint = "main");
 
     /**
      * @brief Adds a single shader to this pipeline that is only used if msaa is enabled, msaa
@@ -94,8 +93,8 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return PipelineParameters& A reference to this object
      */
-    PipelineParameters& withResolveShader(const std::string& path, VkShaderStageFlagBits stage,
-                                          const std::string& entrypoint = "main");
+    PipelineParameters&
+    withResolveShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint = "main");
 
     /**
      * @brief Clears the given shader stage and replaces it with a noop
@@ -132,8 +131,9 @@ public:
      */
     template<std::size_t N>
     PipelineParameters& withVertexFormat(
-        const VkVertexInputBindingDescription& binding,
-        const std::array<VkVertexInputAttributeDescription, N>& attributes);
+        const VkVertexInputBindingDescription&                  binding,
+        const std::array<VkVertexInputAttributeDescription, N>& attributes
+    );
 
     /**
      * @brief Sets the primitive type that the vertices within this pipeline represent. Defaults to
@@ -220,8 +220,10 @@ public:
      * @return PipelineParameters& A reference to this object
      */
     PipelineParameters& addPushConstantRange(
-        std::uint32_t offset, std::uint32_t size,
-        VkShaderStageFlags shaderStages = VK_SHADER_STAGE_ALL_GRAPHICS);
+        std::uint32_t      offset,
+        std::uint32_t      size,
+        VkShaderStageFlags shaderStages = VK_SHADER_STAGE_ALL_GRAPHICS
+    );
 
     /**
      * @brief Configures the attachment blending of the pipeline
@@ -248,8 +250,8 @@ public:
      * @param stencilWrite Whether stencil writing is enabled
      * @return A reference to this object
      */
-    PipelineParameters& withSimpleDepthStencil(bool depthTest, bool depthWrite = true,
-                                               bool stencilTest = false, bool stencilWrite = false);
+    PipelineParameters&
+    withSimpleDepthStencil(bool depthTest, bool depthWrite = true, bool stencilTest = false, bool stencilWrite = false);
 
     /**
      * @brief Declares the number of specializations that will be used in this pipeline
@@ -267,8 +269,8 @@ public:
      * @param specialization The specialization parameters
      * @return A reference to this object
      */
-    PipelineParameters& withSpecialization(std::uint32_t specializationId,
-                                           const PipelineSpecialization& specialization);
+    PipelineParameters&
+    withSpecialization(std::uint32_t specializationId, const PipelineSpecialization& specialization);
 
     /**
      * @brief Adds a modifier hook that will be called on settings changed events
@@ -315,25 +317,25 @@ public:
     bool operator!=(const PipelineParameters& right) const;
 
 private:
-    PipelineLayout::LayoutParams layoutParams;
-    ctr::StaticVector<ShaderParameters, 5> shaders;
-    ctr::StaticVector<ShaderParameters, 5> resolveShaders;
-    ctr::StaticVector<ShaderParameters, 5> sampleShaders;
-    ctr::StaticVector<VkDynamicState, 8> dynamicStates;
-    VkVertexInputBindingDescription vertexBinding;
+    PipelineLayout::LayoutParams                            layoutParams;
+    ctr::StaticVector<ShaderParameters, 5>                  shaders;
+    ctr::StaticVector<ShaderParameters, 5>                  resolveShaders;
+    ctr::StaticVector<ShaderParameters, 5>                  sampleShaders;
+    ctr::StaticVector<VkDynamicState, 8>                    dynamicStates;
+    VkVertexInputBindingDescription                         vertexBinding;
     ctr::StaticVector<VkVertexInputAttributeDescription, 8> vertexAttributes;
-    VkPrimitiveTopology primitiveType;
-    VkPipelineRasterizationStateCreateInfo rasterizer;
-    BlendParameters colorBlending;
-    VkPipelineDepthStencilStateCreateInfo* depthStencil;
-    VkPipelineMultisampleStateCreateInfo msaa;
-    PipelineSpecialization mainSpecialization;
-    std::vector<PipelineSpecialization> specializations;
-    std::vector<DynamicModifier> dynamicModifiers;
-    bool doesOwnResolve;
+    VkPrimitiveTopology                                     primitiveType;
+    VkPipelineRasterizationStateCreateInfo                  rasterizer;
+    BlendParameters                                         colorBlending;
+    VkPipelineDepthStencilStateCreateInfo*                  depthStencil;
+    VkPipelineMultisampleStateCreateInfo                    msaa;
+    PipelineSpecialization                                  mainSpecialization;
+    std::vector<PipelineSpecialization>                     specializations;
+    std::vector<DynamicModifier>                            dynamicModifiers;
+    bool                                                    doesOwnResolve;
 
     VkPipelineRasterizationDepthClipStateCreateInfoEXT localDepthClipping;
-    VkPipelineDepthStencilStateCreateInfo localDepthStencil;
+    VkPipelineDepthStencilStateCreateInfo              localDepthStencil;
 
     bool handleChange(Renderer& renderer, const event::SettingsChanged& changeEvent);
 
@@ -345,8 +347,9 @@ private:
 
 template<std::size_t N>
 PipelineParameters& PipelineParameters::withVertexFormat(
-    const VkVertexInputBindingDescription& binding,
-    const std::array<VkVertexInputAttributeDescription, N>& attributes) {
+    const VkVertexInputBindingDescription&                  binding,
+    const std::array<VkVertexInputAttributeDescription, N>& attributes
+) {
     vertexBinding = binding;
     vertexAttributes.resize(N);
     std::copy(attributes.begin(), attributes.end(), vertexAttributes.begin());
@@ -373,8 +376,10 @@ PipelineParameters& PipelineParameters::withDynamicModifier(TModifier&& modifier
 
 template<typename TVisitor>
 void PipelineParameters::visitSpecializations(TVisitor&& visitor) {
-    static_assert(std::is_invocable_v<TVisitor, PipelineSpecialization&>,
-                  "Visitor must be invocable with PipelineSpecialization&");
+    static_assert(
+        std::is_invocable_v<TVisitor, PipelineSpecialization&>,
+        "Visitor must be invocable with PipelineSpecialization&"
+    );
     visitor(mainSpecialization);
     for (PipelineSpecialization& spec : specializations) { visitor(spec); }
 }

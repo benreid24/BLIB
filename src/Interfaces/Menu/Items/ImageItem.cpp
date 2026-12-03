@@ -4,9 +4,7 @@ namespace bl
 {
 namespace menu
 {
-ImageItem::Ptr ImageItem::create(const rc::res::TextureRef& texture) {
-    return Ptr(new ImageItem(texture));
-}
+ImageItem::Ptr ImageItem::create(const rc::res::TextureRef& texture) { return Ptr(new ImageItem(texture)); }
 
 ImageItem::ImageItem(const rc::res::TextureRef& texture)
 : texture(texture) {}

@@ -33,9 +33,9 @@ class Element
 : public bl::util::NonCopyable
 , public std::enable_shared_from_this<Element> {
 public:
-    typedef std::shared_ptr<Element> Ptr;
+    typedef std::shared_ptr<Element>       Ptr;
     typedef std::shared_ptr<const Element> CPtr;
-    typedef std::weak_ptr<Element> WPtr;
+    typedef std::weak_ptr<Element>         WPtr;
 
     using QueuedAction = std::function<void()>;
 
@@ -572,37 +572,37 @@ protected:
     rdr::Renderer* getRenderer() { return renderer; }
 
 private:
-    rdr::Renderer* renderer;
-    std::shared_ptr<bool> rendererAlive;
-    rdr::Component* component;
-    RenderSettings settings;
-    std::optional<sf::Vector2f> requisition;
-    sf::Vector2f position;    // relative to parent
-    sf::FloatRect cachedArea; // absolute. Stores acquisition
-    Element* parent;
-    Signal signals[Event::NUM_ACTIONS];
-    std::string tooltip;
+    rdr::Renderer*                                renderer;
+    std::shared_ptr<bool>                         rendererAlive;
+    rdr::Component*                               component;
+    RenderSettings                                settings;
+    std::optional<sf::Vector2f>                   requisition;
+    sf::Vector2f                                  position;   // relative to parent
+    sf::FloatRect                                 cachedArea; // absolute. Stores acquisition
+    Element*                                      parent;
+    Signal                                        signals[Event::NUM_ACTIONS];
+    std::string                                   tooltip;
     std::optional<rdr::Component::HighlightState> highlightBehvaiorOverride;
-    bool showingTooltip;
+    bool                                          showingTooltip;
 
-    bool _dirty;
-    bool _active;
-    bool _visible;
-    bool skipPack;
-    bool fillX;
-    bool fillY;
-    bool isFocused;
-    bool focusForced;
-    bool isMouseOver;
-    bool isLeftPressed;
-    bool isRightPressed;
+    bool         _dirty;
+    bool         _active;
+    bool         _visible;
+    bool         skipPack;
+    bool         fillX;
+    bool         fillY;
+    bool         isFocused;
+    bool         focusForced;
+    bool         isMouseOver;
+    bool         isLeftPressed;
+    bool         isRightPressed;
     sf::Vector2f dragStart;
-    float hoverTime;
+    float        hoverTime;
 
-    bool processAction(const Event& action);
+    bool       processAction(const Event& action);
     const GUI* getGUI() const;
-    void updateUiState();
-    void onRenderChange();
+    void       updateUiState();
+    void       onRenderChange();
 
     friend class Packer;
     friend class Renderer;

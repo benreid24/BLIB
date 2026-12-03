@@ -28,7 +28,7 @@ typedef std::vector<Value> List;
  */
 struct SourceInfo {
     std::string filename;
-    int lineNumber;
+    int         lineNumber;
 };
 
 /**
@@ -38,7 +38,7 @@ struct SourceInfo {
  */
 class Base {
 public:
-    void setSource(const SourceInfo& source);
+    void              setSource(const SourceInfo& source);
     const SourceInfo& source() const;
 
 private:
@@ -197,7 +197,7 @@ public:
     void clear();
 
 private:
-    std::set<std::string> fieldNames;
+    std::set<std::string>        fieldNames;
     std::map<std::string, Value> fields;
 };
 
@@ -212,7 +212,14 @@ public:
      * @brief Represents the currently stored type
      *
      */
-    enum struct Type { Bool, String, Integer, Float, Group, List };
+    enum struct Type {
+        Bool,
+        String,
+        Integer,
+        Float,
+        Group,
+        List
+    };
 
     /**
      * @brief Copies from another Value
@@ -389,7 +396,7 @@ public:
     void print(std::ostream& stream, int indentLevel) const;
 
 private:
-    Type type;
+    Type                                                      type;
     std::variant<bool, long, std::string, float, Group, List> data;
 };
 

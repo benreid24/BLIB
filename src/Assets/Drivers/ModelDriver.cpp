@@ -10,12 +10,15 @@ namespace asi
 {
 namespace
 {
-std::pair<glm::vec3, glm::vec3> computeNodeBox(const mdl::Node& node, const mdl::NodeSet& nodes,
-                                               const mdl::MeshSet& meshes,
-                                               const glm::mat4& globalTransform,
-                                               const std::pair<glm::vec3, glm::vec3>& parentBox) {
-    std::pair<glm::vec3, glm::vec3> box = parentBox;
-    const glm::mat4 nodeTransform       = globalTransform * node.getTransform();
+std::pair<glm::vec3, glm::vec3> computeNodeBox(
+    const mdl::Node&                       node,
+    const mdl::NodeSet&                    nodes,
+    const mdl::MeshSet&                    meshes,
+    const glm::mat4&                       globalTransform,
+    const std::pair<glm::vec3, glm::vec3>& parentBox
+) {
+    std::pair<glm::vec3, glm::vec3> box           = parentBox;
+    const glm::mat4                 nodeTransform = globalTransform * node.getTransform();
 
     for (unsigned int meshIndex : node.getMeshes()) {
         const mdl::Mesh& mesh = meshes.getMesh(meshIndex);
@@ -37,17 +40,21 @@ std::pair<glm::vec3, glm::vec3> computeNodeBox(const mdl::Node& node, const mdl:
 
 ModelDriver::ModelDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
     const CreateParams* params = ctx.getCustomDataAsMaybe<CreateParams>();
     if (params) {
-        std::pair<glm::vec3, glm::vec3> box = {glm::vec3(std::numeric_limits<float>::max()),
-                                               glm::vec3(std::numeric_limits<float>::lowest())};
-        box                                 = computeNodeBox(
-            params->nodes.getNode(0), params->nodes, params->meshes, glm::mat4(1.0f), box);
+        std::pair<glm::vec3, glm::vec3> box = {
+            glm::vec3(std::numeric_limits<float>::max()),
+            glm::vec3(std::numeric_limits<float>::lowest())
+        };
+        box = computeNodeBox(params->nodes.getNode(0), params->nodes, params->meshes, glm::mat4(1.0f), box);
 
         payload.bounds = box;
         payload.nodes  = params->nodes;
@@ -73,7 +80,7 @@ bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
     if (ctx.getCustomData().getPath().empty()) { return false; }
 
     mdl::Importer importer;
-    mdl::Model data;
+    mdl::Model    data;
     if (!importer.import(ctx.getCustomData().getPath(), data)) {
         BL_LOG_ERROR << "Failed to import model from path " << ctx.getCustomData().getPath();
         return false;
@@ -86,12 +93,10 @@ bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
 
     for (unsigned int i = 0; i < data.getMaterials().numMaterials(); ++i) {
         MaterialPayload::CreateData matCreateData{data.getMaterials().getMaterial(i)};
-        const std::string name =
-            ctx.getAsset().getMetadata().getDisplayName() + "_material_" + std::to_string(i);
+        const std::string name = ctx.getAsset().getMetadata().getDisplayName() + "_material_" + std::to_string(i);
 
         if (!ctx.getCustomData().getIsSourceReload() || i >= payload.materials.getSize()) {
-            auto materialAsset =
-                ctx.getRepository().createAsset<MaterialPayload>(name, matCreateData);
+            auto materialAsset = ctx.getRepository().createAsset<MaterialPayload>(name, matCreateData);
             if (!materialAsset) {
                 BL_LOG_ERROR << "Failed to create material asset for model " << ctx.getAsset();
                 return false;
@@ -102,16 +107,14 @@ bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
         else {
             auto& mat = payload.materials.getAsset(i);
             if (!mat.forceRecreatePayload(matCreateData)) {
-                BL_LOG_ERROR << "Failed to force recreate material asset for model "
-                             << ctx.getAsset();
+                BL_LOG_ERROR << "Failed to force recreate material asset for model " << ctx.getAsset();
                 return false;
             }
         }
     }
 
     // remove extra materials not needed after recreate
-    if (ctx.getCustomData().getIsSourceReload() &&
-        payload.materials.getSize() > data.getMaterials().numMaterials()) {
+    if (ctx.getCustomData().getIsSourceReload() && payload.materials.getSize() > data.getMaterials().numMaterials()) {
         while (payload.materials.getSize() > data.getMaterials().numMaterials()) {
             payload.materials.removeDependency(data.getMaterials().numMaterials());
         }
@@ -120,12 +123,10 @@ bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
     unsigned int i = 0;
     for (const mdl::Animation& anim : data.getAnimations().getAnimations()) {
         Animation3DDriver::CreateParams animCreateData{anim};
-        const std::string name =
-            ctx.getAsset().getMetadata().getDisplayName() + "_animation_" + std::to_string(i);
+        const std::string name = ctx.getAsset().getMetadata().getDisplayName() + "_animation_" + std::to_string(i);
 
         if (!ctx.getCustomData().getIsSourceReload() || i >= payload.animations.getSize()) {
-            auto animationAsset =
-                ctx.getRepository().createAsset<Animation3DPayload>(name, animCreateData);
+            auto animationAsset = ctx.getRepository().createAsset<Animation3DPayload>(name, animCreateData);
             if (!animationAsset) {
                 BL_LOG_ERROR << "Failed to create animation asset for model " << ctx.getAsset();
                 return false;
@@ -136,8 +137,7 @@ bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
             // TODO - how did we get two animations?
             auto& anim = payload.animations.getAsset(i);
             if (!anim.forceRecreatePayload(animCreateData)) {
-                BL_LOG_ERROR << "Failed to force recreate animation asset for model "
-                             << ctx.getAsset();
+                BL_LOG_ERROR << "Failed to force recreate animation asset for model " << ctx.getAsset();
                 return false;
             }
         }
@@ -146,8 +146,8 @@ bool ModelDriver::doCreate(as::CreateContext& ctx, ModelPayload& payload) {
     }
 
     // remove extra animations not needed after recreate
-    if (ctx.getCustomData().getIsSourceReload() &&
-        payload.animations.getSize() > data.getAnimations().getAnimations().size()) {
+    if (ctx.getCustomData().getIsSourceReload()
+        && payload.animations.getSize() > data.getAnimations().getAnimations().size()) {
         while (payload.animations.getSize() > data.getAnimations().getAnimations().size()) {
             payload.animations.removeDependency(data.getAnimations().getAnimations().size());
         }

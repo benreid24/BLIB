@@ -25,8 +25,7 @@ void PipelineInstance::init(ComputePipeline* p, ds::DescriptorSetInstanceCache& 
     initDescriptors(cache, p->pipelineLayout());
 }
 
-void PipelineInstance::initDescriptors(ds::DescriptorSetInstanceCache& cache,
-                                       const PipelineLayout& layout) {
+void PipelineInstance::initDescriptors(ds::DescriptorSetInstanceCache& cache, const PipelineLayout& layout) {
     ownedSets.clear();
     descriptorSets.resize(layout.getDescriptorSetCount());
     layout.initDescriptorSets(cache, descriptorSets.data());
@@ -42,8 +41,7 @@ void PipelineInstance::initDescriptors(ds::DescriptorSetInstanceCache& cache,
     }
 }
 
-void PipelineInstance::bind(scene::SceneRenderContext& ctx, std::uint32_t specialization,
-                            UpdateSpeed updateFreq) {
+void PipelineInstance::bind(scene::SceneRenderContext& ctx, std::uint32_t specialization, UpdateSpeed updateFreq) {
     switch (state) {
     case Uninitialized:
         BL_LOG_ERROR << "Attempted to bind uninitialized pipeline instance";
@@ -62,15 +60,22 @@ void PipelineInstance::bind(scene::SceneRenderContext& ctx, std::uint32_t specia
     }
 }
 
-void PipelineInstance::bind(const rg::ExecutionContext& ctx, RenderPhase renderPhase,
-                            std::uint32_t renderPassId, const VkViewport& viewport,
-                            std::uint32_t specialization, UpdateSpeed updateFreq) {
-    scene::SceneRenderContext sceneCtx(ctx.commandBuffer,
-                                       ctx.observerIndex,
-                                       viewport,
-                                       renderPhase,
-                                       renderPassId,
-                                       ctx.renderingToRenderTexture);
+void PipelineInstance::bind(
+    const rg::ExecutionContext& ctx,
+    RenderPhase                 renderPhase,
+    std::uint32_t               renderPassId,
+    const VkViewport&           viewport,
+    std::uint32_t               specialization,
+    UpdateSpeed                 updateFreq
+) {
+    scene::SceneRenderContext sceneCtx(
+        ctx.commandBuffer,
+        ctx.observerIndex,
+        viewport,
+        renderPhase,
+        renderPassId,
+        ctx.renderingToRenderTexture
+    );
     bind(sceneCtx, specialization, updateFreq);
 }
 

@@ -44,7 +44,7 @@ public:
      */
     struct alignas(16) Lighting {
         std::uint32_t lightCount;
-        glm::vec3 ambient;
+        glm::vec3     ambient;
         alignas(16) Light lights[MaxLightCount];
     };
 
@@ -75,8 +75,7 @@ public:
      * @param color The color of the light
      * @return A handle to manage the newly created light
      */
-    Light2D addLight(const glm::vec2& position, float radius,
-                     const glm::vec3& color = glm::vec3(1.f));
+    Light2D addLight(const glm::vec2& position, float radius, const glm::vec3& color = glm::vec3(1.f));
 
     /**
      * @brief Removes the given light from the scene
@@ -99,8 +98,8 @@ public:
     Light2D getLight(std::uint32_t id) { return Light2D(*this, id); }
 
 private:
-    Lighting& lighting;
-    util::IdAllocator<std::uint32_t> indexAllocator;
+    Lighting&                                lighting;
+    util::IdAllocator<std::uint32_t>         indexAllocator;
     std::array<std::uint32_t, MaxLightCount> allocations;
 
     friend class scene::Scene2D;
@@ -117,8 +116,7 @@ namespace sri
  * @ingroup Renderer
  */
 using LightingBuffer2D =
-    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::Scene2DLighting::Lighting>,
-                             1>;
+    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::Scene2DLighting::Lighting>, 1>;
 
 constexpr sr::Key<LightingBuffer2D> Scene2DLightingKey("__builtin_Scene2DLighting");
 } // namespace sri

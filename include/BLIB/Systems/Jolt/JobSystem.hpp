@@ -37,13 +37,17 @@ public:
     virtual ~JobSystem() = default;
 
 private:
-    std::mutex poolMutex;
+    std::mutex           poolMutex;
     ctr::ObjectPool<Job> jobs;
-    util::ThreadPool& threadPool;
+    util::ThreadPool&    threadPool;
 
-    int GetMaxConcurrency() const override;
-    JobHandle CreateJob(const char* inName, JPH::ColorArg inColor, const JobFunction& inJobFunction,
-                        std::uint32_t inNumDependencies) override;
+    int       GetMaxConcurrency() const override;
+    JobHandle CreateJob(
+        const char*        inName,
+        JPH::ColorArg      inColor,
+        const JobFunction& inJobFunction,
+        std::uint32_t      inNumDependencies
+    ) override;
     void QueueJob(Job* inJob) override;
     void QueueJobs(Job** inJobs, std::uint32_t inNumJobs) override;
     void FreeJob(Job* inJob) override;

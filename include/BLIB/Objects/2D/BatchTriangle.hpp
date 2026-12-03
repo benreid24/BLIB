@@ -31,8 +31,13 @@ public:
      * @param p1 The second point
      * @param p2 The third point
      */
-    void create(engine::Engine& engine, BatchedShapes& owner, const glm::vec2& p0,
-                const glm::vec2& p1, const glm::vec2& p2);
+    void create(
+        engine::Engine&  engine,
+        BatchedShapes&   owner,
+        const glm::vec2& p0,
+        const glm::vec2& p1,
+        const glm::vec2& p2
+    );
 
     /**
      * @brief Creates the triangle shape from 3 points (should not be co-linear)
@@ -41,8 +46,7 @@ public:
      * @param owner The set of batched shapes to be a part of
      * @param points The 3 points to create the triangle from
      */
-    void create(engine::Engine& engine, BatchedShapes& owner,
-                const std::array<glm::vec2, 3>& points);
+    void create(engine::Engine& engine, BatchedShapes& owner, const std::array<glm::vec2, 3>& points);
 };
 
 } // namespace o2d

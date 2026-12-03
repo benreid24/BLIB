@@ -51,15 +51,19 @@ public:
         const ParticleManager<T>& getManager() const { return manager; }
 
     private:
-        std::mutex& mutex;
-        ParticleManager<T>& manager;
-        T* base;
+        std::mutex&               mutex;
+        ParticleManager<T>&       manager;
+        T*                        base;
         std::vector<std::size_t>& freeList;
-        std::vector<bool>& freed;
-        bool erased;
+        std::vector<bool>&        freed;
+        bool                      erased;
 
-        Proxy(std::mutex& mutex, ParticleManager<T>& manager, std::vector<std::size_t>& freeList,
-              std::vector<bool>& freed)
+        Proxy(
+            std::mutex&               mutex,
+            ParticleManager<T>&       manager,
+            std::vector<std::size_t>& freeList,
+            std::vector<bool>&        freed
+        )
         : mutex(mutex)
         , manager(manager)
         , base(nullptr)

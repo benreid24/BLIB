@@ -27,10 +27,10 @@ public:
     virtual ~MarkedForDeath() = default;
 
 private:
-    engine::Engine* engine;
-    ecs::Registry* registry;
+    engine::Engine*                          engine;
+    ecs::Registry*                           registry;
     ecs::ComponentPool<com::MarkedForDeath>* pool;
-    std::vector<ecs::Entity> toDelete;
+    std::vector<ecs::Entity>                 toDelete;
 
     virtual void update(std::mutex&, float dt, float, float, float) override;
     virtual void init(engine::Engine& engine) override;

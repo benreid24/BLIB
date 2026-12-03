@@ -21,12 +21,16 @@ public:
 
 private:
     bl::as::TypedRef<bl::asi::FontPayload> font;
-    bl::obj::o2d::Text text;
-    bool rebindExample;
-    bool rebindMovement;
+    bl::obj::o2d::Text                     text;
+    bool                                   rebindExample;
+    bool                                   rebindMovement;
 
-    virtual bool processControl(const bl::input::Actor&, unsigned int activatedControl,
-                                bl::input::DispatchType eventType, bool eventTriggered) override;
+    virtual bool processControl(
+        const bl::input::Actor&,
+        unsigned int            activatedControl,
+        bl::input::DispatchType eventType,
+        bool                    eventTriggered
+    ) override;
 };
 
 #endif

@@ -85,7 +85,7 @@ public:
     bool isSubscribed() const;
 
 private:
-    std::mutex mutex;
+    std::mutex           mutex;
     std::vector<TSignal> collected;
 
     virtual void process(const TSignal& signal) override;
@@ -116,7 +116,7 @@ void Collector<TSignal>::drainSync(TCb&& cb) {
 template<typename TSignal>
 template<typename TCb>
 void Collector<TSignal>::drainSyncFast(TCb&& cb) {
-    std::unique_lock lock(mutex);
+    std::unique_lock     lock(mutex);
     std::vector<TSignal> toProcess = std::move(collected);
     lock.unlock();
     for (const TSignal& signal : toProcess) { cb(signal); }

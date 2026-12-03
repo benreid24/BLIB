@@ -39,9 +39,13 @@ public:
      * @param material The material to assign to the sphere
      * @param materialPipelineId The id of the material pipeline to render with
      */
-    Sphere(engine::World& world, float radius, int detailLevel,
-           const bl::rc::res::MaterialRef& material = {},
-           std::uint32_t materialPipelineId         = rc::cfg::MaterialPipelineIds::Mesh3D);
+    Sphere(
+        engine::World&                  world,
+        float                           radius,
+        int                             detailLevel,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Creates the sphere with a given size and material
@@ -52,9 +56,13 @@ public:
      * @param material The material to assign to the sphere
      * @param materialPipelineId The id of the material pipeline to render with
      */
-    void create(engine::World& world, float radius, int detailLevel,
-                const bl::rc::res::MaterialRef& material = {},
-                std::uint32_t materialPipelineId         = rc::cfg::MaterialPipelineIds::Mesh3D);
+    void create(
+        engine::World&                  world,
+        float                           radius,
+        int                             detailLevel,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Populates the given vectors with vertices and indices to make a sphere
@@ -64,9 +72,12 @@ public:
      * @param outVertices The output vertices container
      * @param outIndices The output indices container
      */
-    static void makeSphere(float radius, int detailLevel,
-                           std::vector<rc::prim::Vertex3D>& outVertices,
-                           std::vector<std::uint32_t>& outIndices);
+    static void makeSphere(
+        float                            radius,
+        int                              detailLevel,
+        std::vector<rc::prim::Vertex3D>& outVertices,
+        std::vector<std::uint32_t>&      outIndices
+    );
 
     /**
      * @brief Sets the color of the sphere
@@ -81,8 +92,7 @@ protected:
      *
      * @param material The physics material to use for the shape
      */
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(
-        JPH::Ref<JPH::PhysicsMaterial> material) override;
+    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
 
 private:
     JPH::SphereShapeSettings physicsShapeSettings;

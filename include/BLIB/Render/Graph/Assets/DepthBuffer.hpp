@@ -56,7 +56,7 @@ public:
 
 private:
     sri::DepthBufferShaderResource* buffer;
-    bool cleared;
+    bool                            cleared;
 
     virtual void doCreate(const rg::InitContext& ctx) override;
     virtual void doPrepareForInput(const rg::ExecutionContext&) override {}

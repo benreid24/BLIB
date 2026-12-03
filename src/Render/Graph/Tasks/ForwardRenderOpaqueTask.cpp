@@ -15,10 +15,13 @@ namespace rgi
 ForwardRenderOpaqueTask::ForwardRenderOpaqueTask()
 : Task(rg::TaskIds::ForwardRenderOpaqueTask) {
     assetTags.outputs.emplace_back(
-        rg::TaskOutput({rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
-                       {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
-                       {rg::TaskOutput::Shared},
-                       rg::TaskOutput::First));
+        rg::TaskOutput(
+            {rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
+            {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
+            {rg::TaskOutput::Shared},
+            rg::TaskOutput::First
+        )
+    );
 
     assetTags.requiredInputs.emplace_back(rg::AssetTags::SceneInput);
     assetTags.optionalInputs.emplace_back(rg::AssetTags::ShadowMaps);
@@ -37,12 +40,14 @@ void ForwardRenderOpaqueTask::execute(const rg::ExecutionContext& ctx, rg::Asset
     FramebufferAsset* fb = dynamic_cast<FramebufferAsset*>(output);
     if (!fb) { throw std::runtime_error("Got invalid output for forward renderer"); }
 
-    scene::SceneRenderContext sceneCtx(ctx.commandBuffer,
-                                       ctx.observerIndex,
-                                       fb->getViewport(),
-                                       cfg::RenderPhases::Forward,
-                                       fb->getRenderPassId(),
-                                       ctx.renderingToRenderTexture);
+    scene::SceneRenderContext sceneCtx(
+        ctx.commandBuffer,
+        ctx.observerIndex,
+        fb->getViewport(),
+        cfg::RenderPhases::Forward,
+        fb->getRenderPassId(),
+        ctx.renderingToRenderTexture
+    );
     scene->scene->renderOpaqueObjects(sceneCtx);
 }
 

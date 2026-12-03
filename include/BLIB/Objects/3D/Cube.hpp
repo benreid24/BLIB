@@ -38,8 +38,12 @@ public:
      * @param material The material to assign to the cube
      * @param materialPipelineId The id of the material pipeline to render with
      */
-    Cube(engine::World& world, float size, const bl::rc::res::MaterialRef& material = {},
-         std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D);
+    Cube(
+        engine::World&                  world,
+        float                           size,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Creates the cube with a given size and material
@@ -49,14 +53,17 @@ public:
      * @param material The material to assign to the cube
      * @param materialPipelineId The id of the material pipeline to render with
      */
-    void create(engine::World& world, float size, const bl::rc::res::MaterialRef& material = {},
-                std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D);
+    void create(
+        engine::World&                  world,
+        float                           size,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
 private:
     JPH::BoxShapeSettings physicsShapeSettings;
 
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(
-        JPH::Ref<JPH::PhysicsMaterial> material) override;
+    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
 };
 
 } // namespace o3d

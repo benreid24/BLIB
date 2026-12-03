@@ -48,7 +48,7 @@ public:
     vk::RenderPass* getRenderPassMaybe(std::uint32_t renderPassId);
 
 private:
-    Renderer& renderer;
+    Renderer&                                         renderer;
     std::unordered_map<std::uint32_t, vk::RenderPass> cache;
 
     RenderPassCache(Renderer& renderer);

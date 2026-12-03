@@ -33,11 +33,10 @@ void OverlayHighlightProvider::notifyUIState(Element* element, rdr::Component::U
                 return;
             }
 
-            ecs::Entity parent    = element->getComponent()->getEntity();
-            com::Transform2D* pos = enginePtr->ecs().getComponent<com::Transform2D>(parent);
+            ecs::Entity       parent = element->getComponent()->getEntity();
+            com::Transform2D* pos    = enginePtr->ecs().getComponent<com::Transform2D>(parent);
             if (pos) {
-                cover.getTransform().setDepth(
-                    std::max(-10.f, cam::OverlayCamera::MinDepth - pos->getGlobalDepth()));
+                cover.getTransform().setDepth(std::max(-10.f, cam::OverlayCamera::MinDepth - pos->getGlobalDepth()));
             }
             else { cover.getTransform().setDepth(cam::OverlayCamera::MinDepth); }
             cover.scaleToSize({element->getAcquisition().size.x, element->getAcquisition().size.y});
@@ -50,12 +49,12 @@ void OverlayHighlightProvider::notifyUIState(Element* element, rdr::Component::U
 void OverlayHighlightProvider::doCreate(engine::World& world) {
     enginePtr = &world.engine();
     cover.create(world, {100.f, 100.f});
-    world.engine().ecs().setEntityParentDestructionBehavior(
-        cover.entity(), ecs::ParentDestructionBehavior::OrphanedByParent);
+    world.engine()
+        .ecs()
+        .setEntityParentDestructionBehavior(cover.entity(), ecs::ParentDestructionBehavior::OrphanedByParent);
     cover.getTransform().setDepth(cam::OverlayCamera::MinDepth);
-    cover.material().setPipeline(
-        rc::mat::MaterialPipelineSettings(rc::cfg::PipelineIds::Unlit2DGeometryNoDepthWrite)
-            .build());
+    cover.material()
+        .setPipeline(rc::mat::MaterialPipelineSettings(rc::cfg::PipelineIds::Unlit2DGeometryNoDepthWrite).build());
 }
 
 void OverlayHighlightProvider::doSceneAdd(rc::Overlay* scene) {
@@ -66,8 +65,7 @@ void OverlayHighlightProvider::doSceneAdd(rc::Overlay* scene) {
 void OverlayHighlightProvider::doSceneRemove() { cover.removeFromScene(); }
 
 void OverlayHighlightProvider::notifyDestroyed(const Element* destroyed) {
-    if (currentElement == destroyed ||
-        (currentElement && currentElement->isInParentTree(destroyed))) {
+    if (currentElement == destroyed || (currentElement && currentElement->isInParentTree(destroyed))) {
         cover.removeParent();
         cover.setHidden(true);
         currentElement = nullptr;

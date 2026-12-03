@@ -18,13 +18,12 @@ const Value* getNestedValue(const Group& group, std::string path) {
         const auto n = path.find_first_of('/');
         if (n != std::string::npos) {
             const std::string subname = path.substr(0, n);
-            const Value* val          = nestedGroup->getField(subname);
-            if (!val || !val->getAsGroup()) return nullptr;
+            const Value*      val     = nestedGroup->getField(subname);
+            if (!val || !val->getAsGroup()) { return nullptr; }
             nestedGroup = val->getAsGroup();
             path.erase(0, n + 1);
         }
-        else
-            return nestedGroup->getField(path);
+        else { return nestedGroup->getField(path); }
     }
 
     return nullptr;
@@ -46,73 +45,73 @@ bool Group::hasField(const std::string& name) const { return fields.find(name) !
 
 const Value* Group::getField(const std::string& name) const {
     const auto i = fields.find(name);
-    if (i != fields.end()) return &i->second;
+    if (i != fields.end()) { return &i->second; }
     return nullptr;
 }
 
 const bool* Group::getBool(const std::string& name) const {
     const Value* val = getNestedValue(*this, name);
-    if (val) return val->getAsBool();
+    if (val) { return val->getAsBool(); }
     return nullptr;
 }
 
 long Group::getInteger(const std::string& name) const {
     const Value* val = getNestedValue(*this, name);
-    if (val) return val->getNumericAsInteger();
+    if (val) { return val->getNumericAsInteger(); }
     return 0;
 }
 
 float Group::getFloat(const std::string& name) const {
     const Value* val = getNestedValue(*this, name);
-    if (val) return val->getNumericAsFloat();
+    if (val) { return val->getNumericAsFloat(); }
     return 0.f;
 }
 
 const std::string* Group::getString(const std::string& name) const {
     const Value* val = getNestedValue(*this, name);
-    if (val) return val->getAsString();
+    if (val) { return val->getAsString(); }
     return nullptr;
 }
 
 const Group* Group::getGroup(const std::string& name) const {
     const Value* val = getNestedValue(*this, name);
-    if (val) return val->getAsGroup();
+    if (val) { return val->getAsGroup(); }
     return nullptr;
 }
 
 const List* Group::getList(const std::string& name) const {
     const Value* val = getNestedValue(*this, name);
-    if (val) return val->getAsList();
+    if (val) { return val->getAsList(); }
     return nullptr;
 }
 
 Value* Group::getField(const std::string& name) {
     const auto i = fields.find(name);
-    if (i != fields.end()) return &i->second;
+    if (i != fields.end()) { return &i->second; }
     return nullptr;
 }
 
 bool* Group::getBool(const std::string& name) {
     Value* val = const_cast<Value*>(getNestedValue(*this, name));
-    if (val) return val->getAsBool();
+    if (val) { return val->getAsBool(); }
     return nullptr;
 }
 
 std::string* Group::getString(const std::string& name) {
     Value* val = const_cast<Value*>(getNestedValue(*this, name));
-    if (val) return val->getAsString();
+    if (val) { return val->getAsString(); }
     return nullptr;
 }
 
 Group* Group::getGroup(const std::string& name) {
     Value* val = const_cast<Value*>(getNestedValue(*this, name));
-    if (val) return val->getAsGroup();
+    if (val) { return val->getAsGroup(); }
     return nullptr;
 }
 
 List* Group::getList(const std::string& name) {
     Value* val = const_cast<Value*>(getNestedValue(*this, name));
-    if (val) return val->getAsList();
+    if (val) { return val->getAsList(); }
     return nullptr;
 }
 
@@ -215,12 +214,12 @@ long Value::getNumericAsInteger() const {
 
 void Group::print(std::ostream& stream, int ilvl) const {
     stream << "{";
-    if (!fields.empty()) stream << "\n";
+    if (!fields.empty()) { stream << "\n"; }
     for (auto i = fields.begin(); i != fields.end();) {
         stream << std::string(ilvl + 4, ' ');
         stream << '"' << i->first << "\": ";
         i->second.print(stream, ilvl + 4);
-        if (++i != fields.end()) stream << ",\n";
+        if (++i != fields.end()) { stream << ",\n"; }
     }
     stream << "\n" << std::string(ilvl, ' ') << "}";
 }
@@ -241,7 +240,7 @@ void Value::print(std::ostream& stream, int ilvl) const {
     case Type::String:
         stream << '"';
         for (char c : *getAsString()) {
-            if (c == '"') stream << '\\';
+            if (c == '"') { stream << '\\'; }
             stream << c;
         }
         stream << '"';
@@ -252,11 +251,11 @@ void Value::print(std::ostream& stream, int ilvl) const {
     case Type::List: {
         const List& list = *getAsList();
         stream << "[";
-        if (!list.empty()) stream << "\n";
+        if (!list.empty()) { stream << "\n"; }
         for (unsigned int i = 0; i < list.size(); ++i) {
             stream << std::string(ilvl + 4, ' ');
             list[i].print(stream, ilvl + 4);
-            if (i < list.size() - 1) stream << ",";
+            if (i < list.size() - 1) { stream << ","; }
             stream << "\n";
         }
         stream << (list.empty() ? " " : std::string(ilvl, ' '));
@@ -334,10 +333,10 @@ std::ostream& operator<<(std::ostream& stream, const Group& group) {
 
 std::ostream& operator<<(std::ostream& stream, const List& list) {
     stream << "[";
-    if (!list.empty()) stream << "\n";
+    if (!list.empty()) { stream << "\n"; }
     for (unsigned int i = 0; i < list.size(); ++i) {
         list[i].print(stream, 4);
-        if (i < list.size() - 1) stream << ",";
+        if (i < list.size() - 1) { stream << ","; }
         stream << "\n";
     }
     stream << "]";

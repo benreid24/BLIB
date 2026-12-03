@@ -1,13 +1,13 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_COMBOBOXCOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_COMBOBOXCOMPONENT_HPP
 
+#include <BLIB/Interfaces/GUI/RenderSettings.hpp>
+#include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
 #include <BLIB/Objects/2D/BatchRectangle.hpp>
 #include <BLIB/Objects/2D/BatchedShapes.hpp>
 #include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Objects/2D/Text.hpp>
 #include <BLIB/Objects/2D/Triangle.hpp>
-#include <BLIB/Interfaces/GUI/RenderSettings.hpp>
-#include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
 #include <list>
 
 namespace bl
@@ -95,26 +95,26 @@ protected:
 private:
     struct Option {
         obj::o2d::BatchRectangle background;
-        obj::o2d::Text text;
-        bool created;
+        obj::o2d::Text           text;
+        bool                     created;
 
         Option()
         : created(false) {}
     };
 
-    engine::World* worldPtr;
-    rc::Overlay* currentOverlay;
+    engine::World*      worldPtr;
+    rc::Overlay*        currentOverlay;
     obj::o2d::Rectangle box;
     obj::o2d::Rectangle arrowBox;
-    obj::o2d::Triangle arrow;
+    obj::o2d::Triangle  arrow;
 
     // closed elements
     obj::o2d::Text selectedOption;
 
     // open elements
-    obj::o2d::Rectangle openBackground;
+    obj::o2d::Rectangle     openBackground;
     obj::o2d::BatchedShapes openOptionBoxes;
-    std::list<Option> openOptions;
+    std::list<Option>       openOptions;
 
     void configureText(obj::o2d::Text& text, const RenderSettings& settings);
     void updateOptions();

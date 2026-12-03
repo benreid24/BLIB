@@ -21,32 +21,32 @@ public:
      * @brief Parameters used to build the navmesh
      */
     struct BuildParams {
-        float cellSize   = 0.3f;
-        float cellHeight = 0.2f;
+        float     cellSize   = 0.3f;
+        float     cellHeight = 0.2f;
         glm::vec3 topLeftBound;
         glm::vec3 bottomRightBound;
-        float borderSize           = 0.f;
-        float maxSlopeAngleDegrees = 45.f;
-        float agentHeight;
-        float agentRadius;
-        float agentMaxClimb;
-        float maxEdgeLength        = 12.f;
-        float maxEdgeError         = 1.3f;
-        float minIslandArea        = 1.f;
-        float mergeIslandArea      = 3.f;
-        float detailSampleDistance = 6.f;
-        float detailSampleMaxError = 1.f;
+        float     borderSize           = 0.f;
+        float     maxSlopeAngleDegrees = 45.f;
+        float     agentHeight;
+        float     agentRadius;
+        float     agentMaxClimb;
+        float     maxEdgeLength        = 12.f;
+        float     maxEdgeError         = 1.3f;
+        float     minIslandArea        = 1.f;
+        float     mergeIslandArea      = 3.f;
+        float     detailSampleDistance = 6.f;
+        float     detailSampleMaxError = 1.f;
     };
 
     /**
      * @brief The input terrain geometry
      */
     struct GeometryInput {
-        glm::vec3* vertices;
-        unsigned int vertexStride = sizeof(glm::vec3);
-        unsigned int vertexCount;
+        glm::vec3*     vertices;
+        unsigned int   vertexStride = sizeof(glm::vec3);
+        unsigned int   vertexCount;
         std::uint32_t* indices;
-        unsigned int indexCount;
+        unsigned int   indexCount;
     };
 
     /**
@@ -76,14 +76,17 @@ public:
      * @param flags The postprocessing flags to apply
      * @return True if the navmesh was able to be built, false otherwise
      */
-    bool build(const BuildParams& params, const GeometryInput& geometry,
-               const PostprocessingFlags& flags = PostprocessingFlags());
+    bool build(
+        const BuildParams&         params,
+        const GeometryInput&       geometry,
+        const PostprocessingFlags& flags = PostprocessingFlags()
+    );
 
 private:
-    dtNavMesh* navmesh;
-    rcPolyMesh* polyMesh;
+    dtNavMesh*        navmesh;
+    rcPolyMesh*       polyMesh;
     rcPolyMeshDetail* polyMeshDetail;
-    dtNavMeshQuery* navQuery;
+    dtNavMeshQuery*   navQuery;
 
     void cleanup();
 };

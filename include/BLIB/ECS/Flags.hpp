@@ -41,8 +41,7 @@ inline std::uint64_t operator&(bl::ecs::Flags left, bl::ecs::Flags right) {
 }
 
 inline bl::ecs::Flags operator|(bl::ecs::Flags left, bl::ecs::Flags right) {
-    return static_cast<bl::ecs::Flags>(static_cast<std::uint64_t>(left) |
-                                       static_cast<std::uint64_t>(right));
+    return static_cast<bl::ecs::Flags>(static_cast<std::uint64_t>(left) | static_cast<std::uint64_t>(right));
 }
 
 #endif

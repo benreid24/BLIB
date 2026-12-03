@@ -5,10 +5,10 @@
 #include <BLIB/Logging.hpp>
 #include <BLIB/Signals/Handler.hpp>
 #include <BLIB/Signals/Priv/StreamBase.hpp>
+#include <atomic>
 #include <mutex>
 #include <unordered_set>
 #include <vector>
-#include <atomic>
 
 namespace bl
 {
@@ -87,13 +87,13 @@ public:
 
 private:
     ctr::FastEraseVector<Handler<T>*> listeners;
-    std::vector<Handler<T>*> toAdd;
-    std::vector<Handler<T>*> toRemove;
-    std::unordered_set<Handler<T>*> allHandlers;
-    std::mutex mutex;
-    std::mutex deferMutex;
-    std::atomic_bool needDeferSync;
-    std::atomic_bool emitting;
+    std::vector<Handler<T>*>          toAdd;
+    std::vector<Handler<T>*>          toRemove;
+    std::unordered_set<Handler<T>*>   allHandlers;
+    std::mutex                        mutex;
+    std::mutex                        deferMutex;
+    std::atomic_bool                  needDeferSync;
+    std::atomic_bool                  emitting;
 
     void doAdd(Handler<T>* handler);
     void doRemove(Handler<T>* handler);
@@ -143,9 +143,8 @@ void Stream<T>::unsubscribe(Handler<T>* handler) {
 
     if (!emitting) { doRemove(handler); }
     else {
-        BL_LOG_WARN
-            << "Use unsubscribeDeferred when unsubscribing from a signal handler. Deferring "
-               "unsubscribe";
+        BL_LOG_WARN << "Use unsubscribeDeferred when unsubscribing from a signal handler. Deferring "
+                       "unsubscribe";
         std::unique_lock deferLock(deferMutex);
         toRemove.emplace_back(handler);
         needDeferSync = true;
@@ -176,7 +175,7 @@ void Stream<T>::signalSynchronized(const T& signal) {
 
 template<typename T>
 void Stream<T>::syncDeferred() {
-    if (!needDeferSync) return;
+    if (!needDeferSync) { return; }
 
     std::unique_lock mainLock(mutex);
     std::unique_lock deferLock(deferMutex);

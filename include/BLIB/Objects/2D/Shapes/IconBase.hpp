@@ -61,7 +61,7 @@ private:
     glm::vec2 size;
 
     virtual unsigned int getVertexCount() const override;
-    virtual void populateVertex(unsigned int index, rc::prim::Vertex& vertex) override;
+    virtual void         populateVertex(unsigned int index, rc::prim::Vertex& vertex) override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

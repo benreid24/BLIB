@@ -14,14 +14,14 @@ namespace unittest
 TEST(BinarySerializer, Integers) {
     stream::OutputStream stream(1024);
 
-    const std::uint8_t u8   = 123;
+    const std::uint8_t  u8  = 123;
     const std::uint16_t u16 = 8734;
     const std::uint32_t u32 = 342432;
     const std::uint64_t u64 = 874657842353ULL;
-    const std::int8_t i8    = -23;
-    const std::int16_t i16  = -2342;
-    const std::int32_t i32  = -2423232;
-    const std::int64_t i64  = -2342323221LL;
+    const std::int8_t   i8  = -23;
+    const std::int16_t  i16 = -2342;
+    const std::int32_t  i32 = -2423232;
+    const std::int64_t  i64 = -2342323221LL;
 
     ASSERT_NO_THROW(Serializer<std::uint8_t>::serialize(stream, u8));
     ASSERT_NO_THROW(Serializer<std::uint16_t>::serialize(stream, u16));
@@ -34,14 +34,14 @@ TEST(BinarySerializer, Integers) {
 
     stream::InputStream in(stream.getBuffer());
 
-    std::uint8_t u8a   = 123;
+    std::uint8_t  u8a  = 123;
     std::uint16_t u16a = 8734;
     std::uint32_t u32a = 342432;
     std::uint64_t u64a = 874657842353ULL;
-    std::int8_t i8a    = -23;
-    std::int16_t i16a  = -2342;
-    std::int32_t i32a  = -2423232;
-    std::int64_t i64a  = -2342323221LL;
+    std::int8_t   i8a  = -23;
+    std::int16_t  i16a = -2342;
+    std::int32_t  i32a = -2423232;
+    std::int64_t  i64a = -2342323221LL;
 
     ASSERT_NO_THROW(Serializer<std::uint8_t>::deserialize(in, u8a));
     ASSERT_NO_THROW(Serializer<std::uint16_t>::deserialize(in, u16a));
@@ -171,7 +171,7 @@ TEST(BinarySerializer, SFML) {
 
     const sf::Vector2i v2i(54, -108);
     const sf::Vector2u v2u(343, 234234);
-    const sf::IntRect rect({32, 56}, {9, -12});
+    const sf::IntRect  rect({32, 56}, {9, -12});
     ASSERT_NO_THROW(Serializer<sf::Vector2i>::serialize(stream, v2i));
     ASSERT_NO_THROW(Serializer<sf::Vector2u>::serialize(stream, v2u));
     ASSERT_NO_THROW(Serializer<sf::IntRect>::serialize(stream, rect));
@@ -180,7 +180,7 @@ TEST(BinarySerializer, SFML) {
 
     sf::Vector2i r2i;
     sf::Vector2u r2u;
-    sf::IntRect rrect;
+    sf::IntRect  rrect;
     ASSERT_NO_THROW(Serializer<sf::Vector2i>::deserialize(in, r2i));
     ASSERT_NO_THROW(Serializer<sf::Vector2u>::deserialize(in, r2u));
     ASSERT_NO_THROW(Serializer<sf::IntRect>::deserialize(in, rrect));
@@ -271,7 +271,11 @@ TEST(BinarySerializer, StdArray) {
 }
 
 TEST(BinarySerializer, Enum) {
-    enum class Color : std::uint8_t { Red = 1, Green = 2, Blue = 3 };
+    enum class Color : std::uint8_t {
+        Red   = 1,
+        Green = 2,
+        Blue  = 3
+    };
 
     stream::OutputStream stream(1024);
 

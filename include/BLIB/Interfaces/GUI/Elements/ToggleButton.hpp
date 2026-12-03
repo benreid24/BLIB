@@ -74,8 +74,8 @@ protected:
     virtual void onAcquisition() override;
 
 private:
-    Element::Ptr child;
-    bool value;
+    Element::Ptr  child;
+    bool          value;
     mutable float toggleSize;
 };
 

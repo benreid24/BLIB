@@ -2,10 +2,10 @@
 #define BLIB_MENU_MENU_HPP
 
 #include <BLIB/Audio/AudioSystem.hpp>
-#include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Interfaces/Menu/Event.hpp>
 #include <BLIB/Interfaces/Menu/Item.hpp>
 #include <BLIB/Interfaces/Menu/Selector.hpp>
+#include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Render/Events/SceneDestroyed.hpp>
 #include <BLIB/Render/Observer.hpp>
 #include <BLIB/Render/Overlays/Overlay.hpp>
@@ -105,8 +105,7 @@ public:
      * @param attachPoint The part of the parent item to attach to
      * @param reverse True to attach item back to parent, false for a one way connection
      */
-    void addItem(const Item::Ptr& item, Item* parent, Item::AttachPoint attachPoint,
-                 bool reverse = true);
+    void addItem(const Item::Ptr& item, Item* parent, Item::AttachPoint attachPoint, bool reverse = true);
 
     /**
      * @brief Attach two items that are already in the menu. Allows for items to have multiple
@@ -117,8 +116,7 @@ public:
      * @param attachPoint The part of the parent item to attach to
      * @param reverse True to attach item back to parent, false for a one way connection
      */
-    void attachExisting(Item* item, Item* parent, Item::AttachPoint attachPoint,
-                        bool reverse = true);
+    void attachExisting(Item* item, Item* parent, Item::AttachPoint attachPoint, bool reverse = true);
 
     /**
      * @brief Removes the given item from the menu. Optionally connects surrounding items to each
@@ -159,8 +157,12 @@ public:
      * @param outlineThickness The thickness of the outline
      * @param padding The padding between menu elements and the edge of the background on each side
      */
-    void configureBackground(sf::Color fill, sf::Color outline, float outlineThickness,
-                             const sf::FloatRect& padding = sf::FloatRect(sf::Vector2f(-1.f, -1.f), sf::Vector2f(-1.f, -1.f)));
+    void configureBackground(
+        sf::Color            fill,
+        sf::Color            outline,
+        float                outlineThickness,
+        const sf::FloatRect& padding = sf::FloatRect(sf::Vector2f(-1.f, -1.f), sf::Vector2f(-1.f, -1.f))
+    );
 
     /**
      * @brief Constrains the rendering to the bounds of the background
@@ -278,30 +280,29 @@ public:
     void draw(rc::scene::CodeScene::RenderContext& ctx);
 
 private:
-    engine::World* world;
-    rc::Observer* observer;
-    rc::Scene* scene;
-    glm::vec2 maxSize;
-    glm::vec2 offset;
-    std::vector<Item::Ptr> items;
-    Selector::Ptr selector;
-    Item* selectedItem;
-    glm::vec2 position;
-    glm::vec2 padding;
-    glm::vec2 minSize;
-    obj::o2d::Rectangle background;
-    glm::vec2 totalSize;
-    sf::FloatRect bgndPadding;
+    engine::World*             world;
+    rc::Observer*              observer;
+    rc::Scene*                 scene;
+    glm::vec2                  maxSize;
+    glm::vec2                  offset;
+    std::vector<Item::Ptr>     items;
+    Selector::Ptr              selector;
+    Item*                      selectedItem;
+    glm::vec2                  position;
+    glm::vec2                  padding;
+    glm::vec2                  minSize;
+    obj::o2d::Rectangle        background;
+    glm::vec2                  totalSize;
+    sf::FloatRect              bgndPadding;
     audio::AudioSystem::Handle moveSound;
     audio::AudioSystem::Handle failSound;
     audio::AudioSystem::Handle selectSound;
-    float depth;
+    float                      depth;
 
-    glm::vec2 move(const glm::vec2& pos, const glm::vec2& psize, const glm::vec2& esize,
-                   Item::AttachPoint ap);
-    void refreshScroll();
-    void refreshBackground();
-    void playSound(audio::AudioSystem::Handle sound) const;
+    glm::vec2    move(const glm::vec2& pos, const glm::vec2& psize, const glm::vec2& esize, Item::AttachPoint ap);
+    void         refreshScroll();
+    void         refreshBackground();
+    void         playSound(audio::AudioSystem::Handle sound) const;
     virtual void process(const rc::event::SceneDestroyed& event) override;
 
     static audio::AudioSystem::Handle defaultMoveSound;

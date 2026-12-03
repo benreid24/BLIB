@@ -33,9 +33,9 @@ public:
      *        constructible from this struct
      */
     struct ConstructContext {
-        Mode mode;
+        Mode        mode;
         Repository& repo;
-        Asset& asset;
+        Asset&      asset;
     };
 
     /**
@@ -64,8 +64,7 @@ public:
         static_assert(std::is_base_of_v<Payload, T>, "T must be a subclass of Payload");
         T* casted = dynamic_cast<T*>(this);
         if (!casted) {
-            BL_LOG_ERROR << "Invalid Asset payload cast from " << typeid(*this).name() << " to "
-                         << typeid(T).name();
+            BL_LOG_ERROR << "Invalid Asset payload cast from " << typeid(*this).name() << " to " << typeid(T).name();
             throw std::bad_cast();
         }
         return *casted;
@@ -82,8 +81,7 @@ public:
         static_assert(std::is_base_of_v<Payload, T>, "T must be a subclass of Payload");
         const T* casted = dynamic_cast<const T*>(this);
         if (!casted) {
-            BL_LOG_ERROR << "Invalid Asset payload cast from " << typeid(*this).name() << " to "
-                         << typeid(T).name();
+            BL_LOG_ERROR << "Invalid Asset payload cast from " << typeid(*this).name() << " to " << typeid(T).name();
             throw std::bad_cast();
         }
         return *casted;
@@ -116,8 +114,8 @@ protected:
     Payload(const ConstructContext& ctx);
 
 private:
-    Repository& repo;
-    Asset& owner;
+    Repository&              repo;
+    Asset&                   owner;
     detail::DependencyChain* dependencyChain;
 
     void registerDependency(detail::DependencyChain* chain);

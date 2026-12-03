@@ -14,8 +14,7 @@ TEST(Util, VariadicHelpers) {
     EXPECT_FALSE(valueNotContained);
 
     const bool setContained =
-        VariadicSetsContained<Variadic<int, char>,
-                              Variadic<short, float, int, unsigned, char>>::value;
+        VariadicSetsContained<Variadic<int, char>, Variadic<short, float, int, unsigned, char>>::value;
     const bool setNotContained =
         VariadicSetsContained<Variadic<int, char>, Variadic<short, float, unsigned, char>>::value;
     EXPECT_TRUE(setContained);

@@ -13,8 +13,8 @@ namespace
 constexpr const char* WidthKey  = "blib.overlay.width";
 constexpr const char* HeightKey = "blib.overlay.height";
 
-glm::vec2 overlaySpace(1.f, 1.f);
-bool configLoaded          = false;
+glm::vec2    overlaySpace(1.f, 1.f);
+bool         configLoaded  = false;
 unsigned int configVersion = 0;
 
 void ensureConfigLoaded() {

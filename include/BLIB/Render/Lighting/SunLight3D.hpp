@@ -17,7 +17,7 @@ namespace lgt
  */
 struct alignas(16) SunLight3D {
     glm::vec3 dir;
-    Color3D color;
+    Color3D   color;
     glm::mat4 viewProjectionMatrix;
 
     /**

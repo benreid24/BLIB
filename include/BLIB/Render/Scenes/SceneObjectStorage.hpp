@@ -26,17 +26,19 @@ namespace scene
  */
 template<typename T>
 class SceneObjectStorage {
-    static_assert(std::is_same_v<T, SceneObject> || std::is_base_of_v<SceneObject, T>,
-                  "T must be SceneObject or derived from SceneObject");
+    static_assert(
+        std::is_same_v<T, SceneObject> || std::is_base_of_v<SceneObject, T>,
+        "T must be SceneObject or derived from SceneObject"
+    );
 
 public:
     /**
      * @brief Represents the result of an allocation of an object
      */
     struct AllocateResult {
-        T* newObject;
-        bool addressesChanged;
-        T* originalBaseAddress;
+        T*            newObject;
+        bool          addressesChanged;
+        T*            originalBaseAddress;
         std::uint32_t newCapacity;
     };
 
@@ -97,7 +99,7 @@ public:
 
 private:
     struct Bucket {
-        std::vector<T> objects;
+        std::vector<T>                            objects;
         util::IdAllocatorUnbounded<std::uint32_t> idAllocator;
 
         Bucket() { objects.reserve(cfg::Constants::DefaultSceneObjectCapacity); }
@@ -110,8 +112,8 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename T>
-typename SceneObjectStorage<T>::AllocateResult SceneObjectStorage<T>::allocate(
-    UpdateSpeed updateFreq, ecs::Entity entity) {
+typename SceneObjectStorage<T>::AllocateResult
+SceneObjectStorage<T>::allocate(UpdateSpeed updateFreq, ecs::Entity entity) {
     AllocateResult result{};
 
     Bucket& bucket             = updateFreq == UpdateSpeed::Static ? staticBucket : dynamicBucket;

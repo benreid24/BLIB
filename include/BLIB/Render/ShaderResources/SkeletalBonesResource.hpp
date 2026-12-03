@@ -25,8 +25,7 @@ namespace sri
  *
  * @ingroup Renderer
  */
-class SkeletalBonesResource
-: public sr::BufferShaderResource<buf::BufferDoubleHostVisibleSourced<glm::mat4>, 512> {
+class SkeletalBonesResource : public sr::BufferShaderResource<buf::BufferDoubleHostVisibleSourced<glm::mat4>, 512> {
 public:
     /**
      * @brief Creates the shader resource
@@ -77,8 +76,8 @@ public:
 
     private:
         SkeletalBonesResource* resource;
-        std::uint32_t offset;
-        std::uint32_t len;
+        std::uint32_t          offset;
+        std::uint32_t          len;
 
         friend class SkeletalBonesResource;
     };
@@ -101,10 +100,10 @@ public:
     virtual void releaseObject(ecs::Entity entity, scene::Key key) override;
 
 private:
-    ecs::Registry* registry;
+    ecs::Registry*                               registry;
     util::RangeAllocatorUnbounded<std::uint32_t> allocator;
-    std::uint32_t dirtyFrames;
-    std::vector<com::Skeleton*> toTransfer;
+    std::uint32_t                                dirtyFrames;
+    std::vector<com::Skeleton*>                  toTransfer;
 
     virtual void init(engine::Engine& engine, RenderTarget&) override;
     virtual bool dynamicDescriptorUpdateRequired() const override;

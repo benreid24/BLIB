@@ -3,9 +3,9 @@
 #include <BLIB/Containers/FastEraseVector.hpp>
 #include <BLIB/Engine/Configuration.hpp>
 #include <BLIB/Logging.hpp>
+#include <BLIB/Random/Random.hpp>
 #include <BLIB/Serialization.hpp>
 #include <BLIB/Util/FileUtil.hpp>
-#include <BLIB/Random/Random.hpp>
 
 namespace bl
 {
@@ -77,10 +77,10 @@ void Playlist::update() {
     if (playing) {
         if (current->get().getStatus() == sf::Music::Status::Stopped) {
             unsigned int newI = (currentIndex + 1) % playOrder.size();
-            if (newI == startIndex && shuffleOnLoop) shuffle();
+            if (newI == startIndex && shuffleOnLoop) { shuffle(); }
             while (!openMusic(newI)) {
                 newI = (newI + 1) % playOrder.size();
-                if (newI == currentIndex) break;
+                if (newI == currentIndex) { break; }
             }
             currentIndex = newI;
             current->get().play();

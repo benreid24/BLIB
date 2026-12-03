@@ -60,7 +60,7 @@ public:
 
 private:
     rc::Color color;
-    float thickness;
+    float     thickness;
 };
 
 } // namespace com

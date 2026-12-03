@@ -40,9 +40,8 @@ public:
      *
      * @return A reference to this object
      */
-    PipelineSpecialization& createShaderSpecializations(VkShaderStageFlags stage,
-                                                        std::uint32_t dataSize,
-                                                        std::uint32_t specializationCount);
+    PipelineSpecialization&
+    createShaderSpecializations(VkShaderStageFlags stage, std::uint32_t dataSize, std::uint32_t specializationCount);
 
     /**
      * @brief Sets the value of a shader constant
@@ -55,9 +54,8 @@ public:
      * @return A reference to this object
      */
     template<typename T>
-    PipelineSpecialization& setShaderSpecializationValue(VkShaderStageFlags stage,
-                                                         std::uint32_t entry, std::uint32_t offset,
-                                                         T value);
+    PipelineSpecialization&
+    setShaderSpecializationValue(VkShaderStageFlags stage, std::uint32_t entry, std::uint32_t offset, T value);
 
     /**
      * @brief Overrides a shader in the underlying pipeline. The pipeline layout must be compatible
@@ -67,8 +65,8 @@ public:
      * @param entrypoint The entrypoint inside the shader to run
      * @return A reference to this object
      */
-    PipelineSpecialization& withShaderOverride(const std::string& path, VkShaderStageFlags stage,
-                                               const std::string& entrypoint = "main");
+    PipelineSpecialization&
+    withShaderOverride(const std::string& path, VkShaderStageFlags stage, const std::string& entrypoint = "main");
 
     /**
      * @brief Removes the shader specialization for the given stage
@@ -91,8 +89,7 @@ public:
      * @param depthStencil The depth stencil override
      * @return A reference to this object
      */
-    PipelineSpecialization& withDepthStencil(
-        const VkPipelineDepthStencilStateCreateInfo& depthStencil);
+    PipelineSpecialization& withDepthStencil(const VkPipelineDepthStencilStateCreateInfo& depthStencil);
 
     /**
      * @brief Sets the depth stencil override state
@@ -103,9 +100,8 @@ public:
      * @param stencilWrite Whether stencil writing is enabled
      * @return A reference to this object
      */
-    PipelineSpecialization& withSimpleDepthStencil(bool depthTest, bool depthWrite = true,
-                                                   bool stencilTest  = false,
-                                                   bool stencilWrite = false);
+    PipelineSpecialization&
+    withSimpleDepthStencil(bool depthTest, bool depthWrite = true, bool stencilTest = false, bool stencilWrite = false);
 
     /**
      * @brief Removes the depth stencil override
@@ -129,17 +125,17 @@ public:
 
 private:
     struct ShaderSpecialization {
-        VkShaderStageFlags stage;
-        std::vector<char> storage;
+        VkShaderStageFlags                    stage;
+        std::vector<char>                     storage;
         std::vector<VkSpecializationMapEntry> entries;
     };
 
-    std::vector<ShaderParameters> shaderOverrides;
-    std::vector<ShaderSpecialization> shaderSpecializations;
-    bool depthStencilSpecialized;
+    std::vector<ShaderParameters>         shaderOverrides;
+    std::vector<ShaderSpecialization>     shaderSpecializations;
+    bool                                  depthStencilSpecialized;
     VkPipelineDepthStencilStateCreateInfo depthStencil;
-    bool attachmentBlendingSpecialized;
-    BlendParameters attachmentBlending;
+    bool                                  attachmentBlendingSpecialized;
+    BlendParameters                       attachmentBlending;
 
     friend class Pipeline;
     friend class PipelineParameters;
@@ -148,8 +144,8 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename T>
-PipelineSpecialization& PipelineSpecialization::setShaderSpecializationValue(
-    VkShaderStageFlags stage, std::uint32_t entry, std::uint32_t offset, T value) {
+PipelineSpecialization& PipelineSpecialization::
+    setShaderSpecializationValue(VkShaderStageFlags stage, std::uint32_t entry, std::uint32_t offset, T value) {
     for (auto& spec : shaderSpecializations) {
         if (spec.stage == stage) {
             if (offset + sizeof(T) > spec.storage.size()) {

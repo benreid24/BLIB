@@ -25,8 +25,11 @@ struct ComponentSetMember {
     T* component;
 
     ComponentSetMember();
-    bool populate(Registry& registry, Entity owner,
-                  const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
+    bool populate(
+        Registry&                                                    registry,
+        Entity                                                       owner,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction
+    );
     void nullout(void* com);
 };
 } // namespace priv
@@ -41,9 +44,11 @@ struct ComponentSetMember {
  */
 template<typename TRequire, typename TOptional = Optional<>>
 class ComponentSet {
-    static_assert(std::is_same_v<TRequire, void>,
-                  "ComponentSet requires tagged types: ComponentSet<Require<int, char>, "
-                  "Optional<std::string>>");
+    static_assert(
+        std::is_same_v<TRequire, void>,
+        "ComponentSet requires tagged types: ComponentSet<Require<int, char>, "
+        "Optional<std::string>>"
+    );
 };
 
 } // namespace ecs

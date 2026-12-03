@@ -88,17 +88,20 @@ public:
      * @param meshIndices The indices of the meshes attached to this node
      * @param boneIndex The index of the bone for this node, if any
      */
-    void init(const std::string& name, const glm::mat4& transform,
-              const std::vector<std::uint32_t>& meshIndices = {},
-              std::optional<std::uint32_t> boneIndex        = std::nullopt);
+    void init(
+        const std::string&                name,
+        const glm::mat4&                  transform,
+        const std::vector<std::uint32_t>& meshIndices = {},
+        std::optional<std::uint32_t>      boneIndex   = std::nullopt
+    );
 
 private:
-    std::uint32_t parent;
-    std::uint32_t ownIndex;
-    std::string name;
-    std::vector<std::uint32_t> children;
-    std::vector<std::uint32_t> meshes;
-    glm::mat4 transform;
+    std::uint32_t                parent;
+    std::uint32_t                ownIndex;
+    std::string                  name;
+    std::vector<std::uint32_t>   children;
+    std::vector<std::uint32_t>   meshes;
+    glm::mat4                    transform;
     std::optional<std::uint32_t> boneIndex;
 
     friend struct refl::ReflectedObject<Node>;
@@ -111,13 +114,17 @@ namespace refl
 template<>
 struct ReflectedObject<mdl::Node> {
     inline static const auto spec = makeSpec<mdl::Node>(
-        "Node", memberList(defineMember(1, "parent", &mdl::Node::parent),
-                           defineMember(2, "ownIndex", &mdl::Node::ownIndex),
-                           defineMember(3, "name", &mdl::Node::name),
-                           defineMember(4, "children", &mdl::Node::children),
-                           defineMember(5, "meshes", &mdl::Node::meshes),
-                           defineMember(6, "transform", &mdl::Node::transform),
-                           defineMember(7, "boneIndex", &mdl::Node::boneIndex)));
+        "Node",
+        memberList(
+            defineMember(1, "parent", &mdl::Node::parent),
+            defineMember(2, "ownIndex", &mdl::Node::ownIndex),
+            defineMember(3, "name", &mdl::Node::name),
+            defineMember(4, "children", &mdl::Node::children),
+            defineMember(5, "meshes", &mdl::Node::meshes),
+            defineMember(6, "transform", &mdl::Node::transform),
+            defineMember(7, "boneIndex", &mdl::Node::boneIndex)
+        )
+    );
 };
 } // namespace refl
 

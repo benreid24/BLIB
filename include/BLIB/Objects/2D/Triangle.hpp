@@ -30,8 +30,7 @@ public:
      * @param p1 The second point
      * @param p2 The third point
      */
-    void create(engine::World& world, const glm::vec2& p0, const glm::vec2& p1,
-                const glm::vec2& p2);
+    void create(engine::World& world, const glm::vec2& p0, const glm::vec2& p1, const glm::vec2& p2);
 
     /**
      * @brief Creates the triangle shape from 3 points (should not be co-linear)

@@ -31,9 +31,7 @@ void SliderComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.create(world, {owner.getAcquisition().size.x, owner.getAcquisition().size.y});
 }
 
-void SliderComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void SliderComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void SliderComponent::doSceneRemove() { box.removeFromScene(); }
 

@@ -19,8 +19,7 @@ struct VariadicListContains : public std::false_type {};
 
 template<typename T, typename First, typename... List>
 struct VariadicListContains<T, First, List...>
-: public std::conditional_t<std::is_same_v<T, First>, std::true_type,
-                            VariadicListContains<T, List...>> {};
+: public std::conditional_t<std::is_same_v<T, First>, std::true_type, VariadicListContains<T, List...>> {};
 
 /**
  * @brief Helper to capture a list of types into a single type
@@ -46,9 +45,10 @@ struct VariadicSetsContained<Variadic<>, Variadic<Outers...>> : public std::true
 
 template<typename First, typename... Rest, typename... Outers>
 struct VariadicSetsContained<Variadic<First, Rest...>, Variadic<Outers...>>
-: public std::conditional_t<VariadicListContains<First, Outers...>::value,
-                            VariadicSetsContained<Variadic<Rest...>, Variadic<Outers...>>,
-                            std::false_type> {};
+: public std::conditional_t<
+      VariadicListContains<First, Outers...>::value,
+      VariadicSetsContained<Variadic<Rest...>, Variadic<Outers...>>,
+      std::false_type> {};
 
 } // namespace util
 } // namespace bl

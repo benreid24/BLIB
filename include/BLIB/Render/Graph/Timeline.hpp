@@ -43,7 +43,7 @@ public:
      */
     struct TaskGroup {
         std::vector<std::pair<Task*, TaskOutput::Order>> tasks;
-        GraphAsset* output;
+        GraphAsset*                                      output;
 
         /**
          * @brief Creates an empty task group
@@ -116,8 +116,7 @@ public:
      * @param scene The scene the timeline belongs to
      * @param pool The asset pool of the graph that owns this timeline
      */
-    Timeline(engine::Engine& engine, Renderer& renderer, RenderTarget* target, Scene* scene,
-             GraphAssetPool* pool);
+    Timeline(engine::Engine& engine, Renderer& renderer, RenderTarget* target, Scene* scene, GraphAssetPool* pool);
 
     /**
      * @brief Builds the timeline from the given final asset. Assets must have already been
@@ -136,12 +135,12 @@ public:
     void execute(const ExecutionContext& ctx);
 
 private:
-    engine::Engine& engine;
-    Renderer& renderer;
-    RenderTarget* observer;
-    Scene* scene;
-    GraphAssetPool* pool;
-    std::vector<TimelineStage> timeline;
+    engine::Engine&                                 engine;
+    Renderer&                                       renderer;
+    RenderTarget*                                   observer;
+    Scene*                                          scene;
+    GraphAssetPool*                                 pool;
+    std::vector<TimelineStage>                      timeline;
     sig::Emitter<event::SceneGraphAssetInitialized> emitter;
 };
 

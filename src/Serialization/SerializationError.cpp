@@ -23,8 +23,7 @@ SerializationError::SerializationError(const SerializationError& nested, std::st
 SerializationError::SerializationError(const stream::StreamError& streamError)
 : runtime_error(std::string("Stream error: ") + streamError.what()) {}
 
-SerializationError::SerializationError(const stream::StreamError& streamError,
-                                       const std::string& error)
+SerializationError::SerializationError(const stream::StreamError& streamError, const std::string& error)
 : runtime_error(error + ": Stream error: " + streamError.what()) {}
 
 SerializationError::SerializationError(const stream::StreamError& streamError, const char* error)

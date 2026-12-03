@@ -28,8 +28,7 @@ public:
      * @param pitch The pitch angle of the camera in degrees
      * @param fov The field of view of the camera
      */
-    Camera3D(const glm::vec3& pos = {}, float yaw = 0.f, float pitch = 0.f, float fov = 75.f,
-             float roll = 0.f);
+    Camera3D(const glm::vec3& pos = {}, float yaw = 0.f, float pitch = 0.f, float fov = 75.f, float roll = 0.f);
 
     /**
      * @brief Creates a new camera
@@ -206,13 +205,13 @@ public:
     virtual glm::vec3 getObserverPosition() const override;
 
 private:
-    glm::vec3 position;
+    glm::vec3          position;
     com::Orientation3D orientation;
-    float fov;
-    glm::vec2 cachedViewportSize;
+    float              fov;
+    glm::vec2          cachedViewportSize;
 
     std::vector<std::unique_ptr<CameraController3D>> controllers;
-    std::vector<std::unique_ptr<CameraAffector3D>> affectors;
+    std::vector<std::unique_ptr<CameraAffector3D>>   affectors;
 
     virtual void refreshProjMatrix(glm::mat4& proj, const VkViewport& viewport) override;
     virtual void refreshViewMatrix(glm::mat4& view) override;
@@ -227,30 +226,36 @@ inline float Camera3D::getFov() const { return fov; }
 
 template<typename TController, typename... TArgs>
 TController* Camera3D::pushController(TArgs&&... args) {
-    static_assert(std::is_base_of<CameraController3D, TController>::value,
-                  "Controller must inherit from CameraController3D");
+    static_assert(
+        std::is_base_of<CameraController3D, TController>::value,
+        "Controller must inherit from CameraController3D"
+    );
 
     TController* ptr = new TController(std::forward<TArgs>(args)...);
-    auto& c          = controllers.emplace_back(ptr);
+    auto&        c   = controllers.emplace_back(ptr);
     c->setCam(*this);
     return ptr;
 }
 
 template<typename TController>
 TController* Camera3D::pushController(std::unique_ptr<TController>&& c) {
-    static_assert(std::is_base_of<CameraController3D, TController>::value,
-                  "Controller must inherit from CameraController3D");
+    static_assert(
+        std::is_base_of<CameraController3D, TController>::value,
+        "Controller must inherit from CameraController3D"
+    );
 
     TController* ptr = c.get();
-    auto& ca         = controllers.emplace_back(std::move(c));
+    auto&        ca  = controllers.emplace_back(std::move(c));
     ca->setCam(*this);
     return ptr;
 }
 
 template<typename TController>
 TController* Camera3D::getCurrentController() const {
-    static_assert(std::is_base_of<CameraController3D, TController>::value,
-                  "Controller must inherit from CameraController3D");
+    static_assert(
+        std::is_base_of<CameraController3D, TController>::value,
+        "Controller must inherit from CameraController3D"
+    );
     if (controllers.empty()) { return nullptr; }
     return dynamic_cast<TController*>(controllers.back().get());
 }
@@ -277,8 +282,7 @@ void Camera3D::removeController() {
 
 template<typename TAffector, typename... TArgs>
 TAffector* Camera3D::addAffector(TArgs&&... args) {
-    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value,
-                  "Affector must inherit from CameraAffector3D");
+    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value, "Affector must inherit from CameraAffector3D");
 
     TAffector* a = new TAffector(std::forward<TArgs>(args)...);
     affectors.emplace_back(a);
@@ -287,8 +291,7 @@ TAffector* Camera3D::addAffector(TArgs&&... args) {
 
 template<typename TAffector>
 TAffector* Camera3D::getAffector() const {
-    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value,
-                  "Affector must inherit from CameraAffector3D");
+    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value, "Affector must inherit from CameraAffector3D");
 
     for (auto& a : affectors) {
         TAffector* af = dynamic_cast<TAffector*>(a.get());
@@ -299,8 +302,7 @@ TAffector* Camera3D::getAffector() const {
 
 template<typename TAffector>
 void Camera3D::removeAffector() {
-    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value,
-                  "Affector must inherit from CameraAffector3D");
+    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value, "Affector must inherit from CameraAffector3D");
 
     for (auto it = affectors.begin(); it != affectors.end(); ++it) {
         TAffector* a = dynamic_cast<TAffector*>(it->get());
@@ -313,8 +315,7 @@ void Camera3D::removeAffector() {
 
 template<typename TAffector>
 void Camera3D::removeAffectors() {
-    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value,
-                  "Affector must inherit from CameraAffector3D");
+    static_assert(std::is_base_of<CameraAffector3D, TAffector>::value, "Affector must inherit from CameraAffector3D");
 
     for (int i = affectors.size(); i >= 0; --i) {
         TAffector* a = dynamic_cast<TAffector*>(affectors[i].get());

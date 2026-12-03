@@ -8,16 +8,12 @@ namespace
 {
 std::uint32_t countNodesRecursive(const aiNode* node) {
     std::uint32_t count = 1;
-    for (std::uint32_t i = 0; i < node->mNumChildren; ++i) {
-        count += countNodesRecursive(node->mChildren[i]);
-    }
+    for (std::uint32_t i = 0; i < node->mNumChildren; ++i) { count += countNodesRecursive(node->mChildren[i]); }
     return count;
 }
 } // namespace
 
-void NodeSet::reserveSpace(const aiScene* scene) {
-    nodes.reserve(countNodesRecursive(scene->mRootNode));
-}
+void NodeSet::reserveSpace(const aiScene* scene) { nodes.reserve(countNodesRecursive(scene->mRootNode)); }
 
 Node& NodeSet::addNode(std::uint32_t parent) { return nodes.emplace_back(parent, nodes.size()); }
 

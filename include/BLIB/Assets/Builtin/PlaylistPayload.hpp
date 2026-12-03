@@ -83,8 +83,8 @@ public:
 
 private:
     as::DependencyList<MusicPayload> songs;
-    bool shuffle;
-    bool reshuffleOnLoop;
+    bool                             shuffle;
+    bool                             reshuffleOnLoop;
 
     friend struct refl::ReflectedObject<PlaylistPayload>;
 };
@@ -97,8 +97,11 @@ template<>
 struct ReflectedObject<asi::PlaylistPayload> {
     inline static const auto spec = makeSpec<asi::PlaylistPayload>(
         "Playlist",
-        memberList(defineMember(1, "shuffle", &asi::PlaylistPayload::shuffle),
-                   defineMember(2, "reshuffleOnLoop", &asi::PlaylistPayload::reshuffleOnLoop)));
+        memberList(
+            defineMember(1, "shuffle", &asi::PlaylistPayload::shuffle),
+            defineMember(2, "reshuffleOnLoop", &asi::PlaylistPayload::reshuffleOnLoop)
+        )
+    );
 };
 } // namespace refl
 

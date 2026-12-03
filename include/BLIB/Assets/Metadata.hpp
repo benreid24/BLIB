@@ -119,9 +119,7 @@ public:
     /**
      * @brief Returns a pointer to the source file info. Nullptr if none is present
      */
-    const SourceFileInfo* getSourceFileInfo() const {
-        return sourceFileInfo ? &*sourceFileInfo : nullptr;
-    }
+    const SourceFileInfo* getSourceFileInfo() const { return sourceFileInfo ? &*sourceFileInfo : nullptr; }
 
     /**
      * @brief Returns whether this metadata has source file info
@@ -129,13 +127,13 @@ public:
     bool hasSourceFileInfo() const { return sourceFileInfo.has_value(); }
 
 private:
-    std::string displayName;
-    std::string description;
-    std::string path;
-    std::uint64_t creationTime;
-    bool isAutoLoaded;
+    std::string                   displayName;
+    std::string                   description;
+    std::string                   path;
+    std::uint64_t                 creationTime;
+    bool                          isAutoLoaded;
     std::optional<SourceFileInfo> sourceFileInfo;
-    Asset* owner;
+    Asset*                        owner;
 
     friend class Asset;
     friend struct refl::ReflectedObject<as::Metadata>;
@@ -149,20 +147,26 @@ template<>
 struct ReflectedObject<as::Metadata::SourceFileInfo> {
     inline static const auto spec = makeSpec<as::Metadata::SourceFileInfo>(
         "SourceFileInfo",
-        memberList(defineMember(1, "path", &as::Metadata::SourceFileInfo::path),
-                   defineMember(2, "lastModified", &as::Metadata::SourceFileInfo::lastModified)));
+        memberList(
+            defineMember(1, "path", &as::Metadata::SourceFileInfo::path),
+            defineMember(2, "lastModified", &as::Metadata::SourceFileInfo::lastModified)
+        )
+    );
 };
 
 template<>
 struct ReflectedObject<as::Metadata> {
     inline static const auto spec = makeSpec<as::Metadata>(
         "AssetMetadata",
-        memberList(defineMember(1, "displayName", &as::Metadata::displayName),
-                   defineMember(2, "description", &as::Metadata::description),
-                   defineMember(3, "path", &as::Metadata::path),
-                   defineMember(4, "creationTime", &as::Metadata::creationTime),
-                   defineMember(5, "isAutoLoaded", &as::Metadata::isAutoLoaded),
-                   defineMember(6, "sourceFileInfo", &as::Metadata::sourceFileInfo)));
+        memberList(
+            defineMember(1, "displayName", &as::Metadata::displayName),
+            defineMember(2, "description", &as::Metadata::description),
+            defineMember(3, "path", &as::Metadata::path),
+            defineMember(4, "creationTime", &as::Metadata::creationTime),
+            defineMember(5, "isAutoLoaded", &as::Metadata::isAutoLoaded),
+            defineMember(6, "sourceFileInfo", &as::Metadata::sourceFileInfo)
+        )
+    );
 };
 } // namespace refl
 

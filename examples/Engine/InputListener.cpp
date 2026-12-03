@@ -13,9 +13,7 @@ void InputListener::init(bl::engine::World& world) {
     text.getTransform().setPosition({10.f, 50.f});
 }
 
-void InputListener::addToScene(bl::rc::Scene* scene) {
-    text.addToScene(scene, bl::rc::UpdateSpeed::Static);
-}
+void InputListener::addToScene(bl::rc::Scene* scene) { text.addToScene(scene, bl::rc::UpdateSpeed::Static); }
 
 bool InputListener::shouldRebindExample() {
     const bool r  = rebindExample;
@@ -29,8 +27,12 @@ bool InputListener::shouldRebindMovement() {
     return r;
 }
 
-bool InputListener::processControl(const bl::input::Actor& actor, unsigned int activatedControl,
-                                   bl::input::DispatchType eventType, bool fromEvent) {
+bool InputListener::processControl(
+    const bl::input::Actor& actor,
+    unsigned int            activatedControl,
+    bl::input::DispatchType eventType,
+    bool                    fromEvent
+) {
     BL_LOG_DEBUG << "Received control: " << activatedControl;
 
     std::string ctrl;

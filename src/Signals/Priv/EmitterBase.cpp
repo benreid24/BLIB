@@ -15,8 +15,7 @@ void EmitterBase::registerWithStreams(StreamBase** streams, std::size_t n) {
     }
 }
 
-void EmitterBase::replaceStreamRegistrations(StreamBase** streams, std::size_t n,
-                                             EmitterBase* old) {
+void EmitterBase::replaceStreamRegistrations(StreamBase** streams, std::size_t n, EmitterBase* old) {
     for (std::size_t i = 0; i < n; ++i) {
         std::unique_lock lock(streams[i]->emitterMutex);
         for (auto it = streams[i]->emitters.begin(); it != streams[i]->emitters.end(); ++it) {

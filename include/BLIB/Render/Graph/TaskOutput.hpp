@@ -61,8 +61,8 @@ struct TaskOutput {
      */
     struct OutputOption {
         std::string_view tag;
-        ShareMode shareMode;
-        CreateMode createMode;
+        ShareMode        shareMode;
+        CreateMode       createMode;
 
         /**
          * @brief Does nothing
@@ -82,10 +82,10 @@ struct TaskOutput {
         , createMode(createMode) {}
     };
 
-    ctr::StaticVector<OutputOption, 8> options;
-    Order order;
+    ctr::StaticVector<OutputOption, 8>     options;
+    Order                                  order;
     ctr::StaticVector<std::string_view, 4> sharedWith;
-    std::string_view purpose;
+    std::string_view                       purpose;
 
     /**
      * @brief Creates an empty task output
@@ -101,8 +101,13 @@ struct TaskOutput {
      * @param order The order the task should output in
      * @param sharedWith The tags of the possible tasks that this output must be shared with
      */
-    TaskOutput(std::string_view tag, CreateMode createMode, ShareMode shareMode = Shared,
-               Order order = Middle, std::initializer_list<std::string_view> sharedWith = {})
+    TaskOutput(
+        std::string_view                        tag,
+        CreateMode                              createMode,
+        ShareMode                               shareMode  = Shared,
+        Order                                   order      = Middle,
+        std::initializer_list<std::string_view> sharedWith = {}
+    )
     : order(order) {
         options.emplace_back(tag, shareMode, createMode);
         for (const auto& tag : sharedWith) { this->sharedWith.emplace_back(tag); }
@@ -117,21 +122,21 @@ struct TaskOutput {
      * @param order The order the task should output in
      * @param sharedWith The tags of the possible tasks that this output must be shared with
      */
-    TaskOutput(std::initializer_list<std::string_view> tags,
-               std::initializer_list<CreateMode> createModes,
-               std::initializer_list<ShareMode> shareModes = {Shared}, Order order = Middle,
-               std::initializer_list<std::string_view> sharedWith = {})
+    TaskOutput(
+        std::initializer_list<std::string_view> tags,
+        std::initializer_list<CreateMode>       createModes,
+        std::initializer_list<ShareMode>        shareModes = {Shared},
+        Order                                   order      = Middle,
+        std::initializer_list<std::string_view> sharedWith = {}
+    )
     : order(order) {
-        if (tags.size() != createModes.size()) {
-            throw std::runtime_error("Mismatched tag and create mode count");
-        }
+        if (tags.size() != createModes.size()) { throw std::runtime_error("Mismatched tag and create mode count"); }
         if (shareModes.size() != 1 && shareModes.size() != tags.size()) {
             throw std::runtime_error("Mismatched share mode and tag count");
         }
 
         for (unsigned int i = 0; i < tags.size(); ++i) {
-            const ShareMode shareMode =
-                shareModes.size() > 1 ? *(shareModes.begin() + i) : *shareModes.begin();
+            const ShareMode shareMode = shareModes.size() > 1 ? *(shareModes.begin() + i) : *shareModes.begin();
             options.emplace_back(*(tags.begin() + i), shareMode, *(createModes.begin() + i));
         }
 

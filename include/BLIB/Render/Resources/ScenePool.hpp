@@ -63,9 +63,9 @@ public:
 
 private:
     struct Entry {
-        ScenePool* owner;
+        ScenePool*             owner;
         std::unique_ptr<Scene> scene;
-        std::atomic_uint refCount;
+        std::atomic_uint       refCount;
 
         Entry(ScenePool* owner, Scene* s)
         : owner(owner)
@@ -73,9 +73,9 @@ private:
         , refCount(0) {}
     };
 
-    engine::Engine& engine;
-    std::list<Entry> scenes;
-    std::mutex mutex;
+    engine::Engine&                         engine;
+    std::list<Entry>                        scenes;
+    std::mutex                              mutex;
     sig::Emitter<rc::event::SceneDestroyed> emitter;
 
     void release(Entry* entry);
@@ -90,8 +90,10 @@ private:
 template<typename TScene, typename... TArgs>
 SceneRef ScenePool::allocateScene(TArgs&&... args) {
     static_assert(std::is_base_of_v<Scene, TScene>, "TScene must derive from Scene");
-    static_assert(std::is_constructible_v<TScene, engine::Engine&, TArgs...>,
-                  "TScene constructor must accept an Engine& as the first parameter");
+    static_assert(
+        std::is_constructible_v<TScene, engine::Engine&, TArgs...>,
+        "TScene constructor must accept an Engine& as the first parameter"
+    );
 
     std::unique_lock lock(mutex);
 

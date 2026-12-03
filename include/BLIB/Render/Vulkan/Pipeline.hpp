@@ -69,8 +69,7 @@ public:
      * @param renderPassId The current render pass
      * @param specializationId The specialization id to use for the pipeline
      */
-    void bind(VkCommandBuffer commandBuffer, std::uint32_t renderPassId,
-              std::uint32_t specializationId);
+    void bind(VkCommandBuffer commandBuffer, std::uint32_t renderPassId, std::uint32_t specializationId);
 
     /**
      * @brief Returns a new copy of PipelineParameters identical to the ones used to create this
@@ -84,12 +83,10 @@ public:
     std::uint32_t getId() const { return id; }
 
 private:
-    std::uint32_t id;
-    Renderer& renderer;
-    PipelineLayout* layout;
-    std::array<std::array<VkPipeline, cfg::Limits::MaxRenderPasses>,
-               cfg::Limits::MaxPipelineSpecializations>
-        pipelines;
+    std::uint32_t                                                                                             id;
+    Renderer&                                                                                                 renderer;
+    PipelineLayout*                                                                                           layout;
+    std::array<std::array<VkPipeline, cfg::Limits::MaxRenderPasses>, cfg::Limits::MaxPipelineSpecializations> pipelines;
     PipelineParameters createParams;
 
     void recreateForRenderPass(std::uint32_t rpid);

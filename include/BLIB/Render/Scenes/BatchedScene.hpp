@@ -58,8 +58,7 @@ protected:
      * @param updateFreq Whether the object is static or dynamic
      * @return A pointer to the new scene object
      */
-    virtual scene::SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object,
-                                      UpdateSpeed updateFreq) override;
+    virtual scene::SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object, UpdateSpeed updateFreq) override;
 
     /**
      * @brief Removes the object from the scene. Also removes all children
@@ -67,8 +66,7 @@ protected:
      * @param object The object to be removed
      * @param pipeline The pipeline used to render the object being removed
      */
-    virtual void doObjectRemoval(scene::SceneObject* object,
-                                 mat::MaterialPipeline* pipeline) override;
+    virtual void doObjectRemoval(scene::SceneObject* object, mat::MaterialPipeline* pipeline) override;
 
     /**
      * @brief Called by Scene in updateDescriptorsAndQueueTransfers for objects that need to be
@@ -77,8 +75,7 @@ protected:
      * @param change Details of the change
      * @param ogPipeline The original pipeline of the object being changed
      */
-    virtual void doBatchChange(const BatchChange& change,
-                               mat::MaterialPipeline* ogPipeline) override;
+    virtual void doBatchChange(const BatchChange& change, mat::MaterialPipeline* ogPipeline) override;
 
     /**
      * @brief Called when a new observer is going to render the scene
@@ -98,7 +95,7 @@ protected:
 
 private:
     struct SpecializationBatch {
-        const std::uint32_t specializationId;
+        const std::uint32_t       specializationId;
         std::vector<SceneObject*> objectsStatic;
         std::vector<SceneObject*> objectsDynamic;
 
@@ -120,41 +117,44 @@ private:
         bool removeForRebatch(SceneObject* object, std::uint32_t specialization);
         void updateDescriptors(ecs::Entity entity, SceneObject* object, PipelineBatch& prevBatch);
 
-        bool needsObserverInit;
-        mat::MaterialPipeline& pipeline;
-        std::array<ds::InstanceTable, cfg::Limits::MaxRenderPhases> perPhaseDescriptors;
+        bool                                                                            needsObserverInit;
+        mat::MaterialPipeline&                                                          pipeline;
+        std::array<ds::InstanceTable, cfg::Limits::MaxRenderPhases>                     perPhaseDescriptors;
         ctr::StaticVector<SpecializationBatch, cfg::Limits::MaxPipelineSpecializations> specBatches;
-        ctr::StaticVector<ds::DescriptorSetInstance*,
-                          cfg::Limits::MaxDescriptorSets * cfg::Limits::MaxRenderPhases>
+        ctr::StaticVector<ds::DescriptorSetInstance*, cfg::Limits::MaxDescriptorSets * cfg::Limits::MaxRenderPhases>
             allDescriptors;
     };
 
     struct ObjectBatch {
         ObjectBatch() { batches.reserve(8); }
-        void registerObserver(unsigned int index, RenderTarget& observer);
+        void           registerObserver(unsigned int index, RenderTarget& observer);
         PipelineBatch& getOrCreateBatch(Scene* scene, mat::MaterialPipeline& pipeline);
         PipelineBatch* getBatch(mat::MaterialPipeline* pipeline);
         PipelineBatch& getBatch(const PipelineBatch& src);
-        void removeObject(ecs::Entity entity, SceneObject* object, mat::MaterialPipeline* pipeline,
-                          std::uint32_t specialization);
+        void           removeObject(
+            ecs::Entity            entity,
+            SceneObject*           object,
+            mat::MaterialPipeline* pipeline,
+            std::uint32_t          specialization
+        );
 
         std::vector<PipelineBatch> batches;
     };
 
     struct ObjectSettingsCache {
-        std::vector<bool> transparency;
+        std::vector<bool>          transparency;
         std::vector<std::uint32_t> specializations;
 
         ObjectSettingsCache();
         void ensureSize(std::uint32_t size);
     };
 
-    engine::Engine& engine;
-    SceneObjectStorage<SceneObject> objects;
-    ObjectBatch opaqueObjects;
-    ObjectBatch transparentObjects;
-    ObjectSettingsCache staticCache;
-    ObjectSettingsCache dynamicCache;
+    engine::Engine&                         engine;
+    SceneObjectStorage<SceneObject>         objects;
+    ObjectBatch                             opaqueObjects;
+    ObjectBatch                             transparentObjects;
+    ObjectSettingsCache                     staticCache;
+    ObjectSettingsCache                     dynamicCache;
     sig::Emitter<event::SceneObjectRemoved> emitter;
 
     void handleAddressChange(UpdateSpeed speed, SceneObject* oldBase);

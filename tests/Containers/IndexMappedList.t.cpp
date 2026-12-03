@@ -52,7 +52,7 @@ TEST(IndexMappedList, SingleKeyMultiValue) {
 }
 
 TEST(IndexMappedList, RandomKeysAndValues) {
-    constexpr std::size_t KeyCount = std::numeric_limits<std::uint16_t>::max() / 2;
+    constexpr std::size_t               KeyCount = std::numeric_limits<std::uint16_t>::max() / 2;
     IndexMappedList<std::uint32_t, int> map;
 
     // generate random key -> value set
@@ -61,9 +61,7 @@ TEST(IndexMappedList, RandomKeysAndValues) {
     for (auto& set : expected) {
         const std::uint32_t count = rand::Random::get<std::uint32_t>(0, 50);
         set.reserve(count);
-        for (std::uint32_t i = 0; i < count; ++i) {
-            set.push_back(rand::Random::get<int>(0, KeyCount));
-        }
+        for (std::uint32_t i = 0; i < count; ++i) { set.push_back(rand::Random::get<int>(0, KeyCount)); }
     }
 
     // add all values to set
@@ -72,17 +70,20 @@ TEST(IndexMappedList, RandomKeysAndValues) {
     }
 
     std::vector<bool> removed(KeyCount, false);
-    const auto verify = [&map, &expected, &removed](std::string_view ctx) {
+    const auto        verify = [&map, &expected, &removed](std::string_view ctx) {
         for (unsigned int key = 0; key < expected.size(); ++key) {
             if (expected[key].empty() || removed[key]) {
                 ASSERT_FALSE(map.hasValues(key)) << ctx << " | Contains unexpected key: " << key;
             }
             else {
-                ASSERT_TRUE(map.hasValues(key))
-                    << ctx << " | Does not contain expected key: " << key;
+                ASSERT_TRUE(map.hasValues(key)) << ctx << " | Does not contain expected key: " << key;
                 for (int val : expected[key]) {
                     ASSERT_TRUE(map.hasValue(key, val))
-                        << ctx << " | key " << key << " Does not contain expected value: " << val;
+                        << ctx
+                        << " | key "
+                        << key
+                        << " Does not contain expected value: "
+                        << val;
                 }
             }
         }

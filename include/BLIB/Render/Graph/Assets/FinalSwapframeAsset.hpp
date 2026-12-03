@@ -39,8 +39,12 @@ public:
      * @param clearColors Pointer to array of clear colors for attachments
      * @param clearColorCount The number of clear colors
      */
-    FinalSwapframeAsset(const VkViewport& viewport, const VkRect2D& scissor,
-                        const VkClearValue* clearColors, const std::uint32_t clearColorCount);
+    FinalSwapframeAsset(
+        const VkViewport&   viewport,
+        const VkRect2D&     scissor,
+        const VkClearValue* clearColors,
+        const std::uint32_t clearColorCount
+    );
 
     /**
      * @brief Does nothing
@@ -61,13 +65,13 @@ public:
     virtual vk::Framebuffer& getFramebuffer(std::uint32_t i) override;
 
 private:
-    engine::Engine* engine;
-    RenderWindow* window;
-    vk::Swapchain* swapchain;
-    DepthBuffer* depthBufferAsset;
+    engine::Engine*                     engine;
+    RenderWindow*                       window;
+    vk::Swapchain*                      swapchain;
+    DepthBuffer*                        depthBufferAsset;
     vk::PerSwapFrame<vk::AttachmentSet> attachmentSets;
-    vk::PerSwapFrame<vk::Framebuffer> framebuffers;
-    vk::Image sampledImage;
+    vk::PerSwapFrame<vk::Framebuffer>   framebuffers;
+    vk::Image                           sampledImage;
 
     virtual void doCreate(const rg::InitContext& ctx) override;
     virtual void doPrepareForInput(const rg::ExecutionContext& context) override;

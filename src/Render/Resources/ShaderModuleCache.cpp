@@ -20,8 +20,8 @@ VkShaderModule ShaderModuleCache::loadShader(const std::string& path) {
     const auto it = cache.find(path);
     if (it != cache.end()) { return it->second; }
 
-    char* data      = nullptr;
-    std::size_t len = 0;
+    char*                          data = nullptr;
+    std::size_t                    len  = 0;
     as::TypedRef<asi::FilePayload> asset;
 
     if (path[1] == '\0') {

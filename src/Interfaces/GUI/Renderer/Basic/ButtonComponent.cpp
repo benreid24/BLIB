@@ -31,9 +31,7 @@ void ButtonComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.create(world, {owner.getAcquisition().size.x, owner.getAcquisition().size.y});
 }
 
-void ButtonComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void ButtonComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void ButtonComponent::doSceneRemove() { box.removeFromScene(); }
 

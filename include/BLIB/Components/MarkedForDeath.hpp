@@ -30,7 +30,7 @@ struct MarkedForDeath {
     : lifeLeft(lifetime)
     , mask(mask) {}
 
-    float lifeLeft;
+    float                lifeLeft;
     engine::StateMask::V mask;
 };
 

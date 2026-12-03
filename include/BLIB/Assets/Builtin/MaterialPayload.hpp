@@ -19,8 +19,8 @@ struct MaterialPayload : public as::Payload {
     as::Dependency<TexturePayload, as::LoadPolicy::Eager, as::DependencyPolicy::Optional> normal;
     as::Dependency<TexturePayload, as::LoadPolicy::Eager, as::DependencyPolicy::Optional> specular;
     as::Dependency<TexturePayload, as::LoadPolicy::Eager, as::DependencyPolicy::Optional> parallax;
-    float shininess;
-    float heightScale;
+    float                                                                                 shininess;
+    float                                                                                 heightScale;
 
     /**
      * @brief Custom create params for material payloads
@@ -59,8 +59,11 @@ template<>
 struct ReflectedObject<asi::MaterialPayload> {
     inline static const auto spec = makeSpec<asi::MaterialPayload>(
         "MaterialPayload",
-        memberList(defineMember(1, "shininess", &asi::MaterialPayload::shininess),
-                   defineMember(2, "heightScale", &asi::MaterialPayload::heightScale)));
+        memberList(
+            defineMember(1, "shininess", &asi::MaterialPayload::shininess),
+            defineMember(2, "heightScale", &asi::MaterialPayload::heightScale)
+        )
+    );
 };
 } // namespace refl
 

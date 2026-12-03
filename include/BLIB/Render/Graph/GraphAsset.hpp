@@ -19,9 +19,9 @@ class Task;
  * @ingroup Renderer
  */
 struct GraphAsset {
-    AssetRef asset;
+    AssetRef           asset;
     std::vector<Task*> outputtedBy;
-    unsigned int firstAvailableStep;
+    unsigned int       firstAvailableStep;
 
     /**
      * @brief Creates a new graph asset

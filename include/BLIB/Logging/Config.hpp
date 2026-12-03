@@ -83,8 +83,7 @@ public:
      * @param name The base filename of the log files to roll, excluding extension
      * @param keepCount How many logs to keep, including the current log file
      */
-    static void rollLogs(const std::string& dir, const std::string& name,
-                         unsigned int keepCount = 3);
+    static void rollLogs(const std::string& dir, const std::string& name, unsigned int keepCount = 3);
 
     /**
      * @brief Set whether to log times in UTC or local time. Default is local time
@@ -96,33 +95,33 @@ public:
 private:
     struct Line {
         std::string content;
-        int level;
+        int         level;
         std::time_t time;
 
         void assign(std::string&& content, int level, std::time_t time);
     };
 
     struct Buffer {
-        std::mutex flushMutex;
-        std::vector<Line> lines;
+        std::mutex                flushMutex;
+        std::vector<Line>         lines;
         std::atomic<unsigned int> head;
 
         Buffer();
     };
 
-    std::mutex outputMutex;
-    bool utc;
+    std::mutex                                 outputMutex;
+    bool                                       utc;
     std::vector<std::pair<std::ostream*, int>> outputs;
-    std::list<std::fstream> files;
+    std::list<std::fstream>                    files;
 
-    std::atomic_flag buffering;
-    Buffer buffers[2];
+    std::atomic_flag          buffering;
+    Buffer                    buffers[2];
     std::atomic<unsigned int> bufferIndex;
 
-    void doWrite(std::time_t time, std::string&& content, int level);
+    void        doWrite(std::time_t time, std::string&& content, int level);
     static void configureOutputLocked(std::ostream& output, int logLevel);
-    void flushBuffer(unsigned int i);
-    void outputLineLocked(std::string_view content, int level, std::time_t time, bool flush);
+    void        flushBuffer(unsigned int i);
+    void        outputLineLocked(std::string_view content, int level, std::time_t time, bool flush);
 
     Config();
     static Config& get();

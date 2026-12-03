@@ -21,8 +21,13 @@ Buffer::Buffer()
 
 Buffer::~Buffer() { deferDestruction(); }
 
-bool Buffer::create(Renderer& r, VkDeviceSize bsize, VkMemoryPropertyFlags memProps,
-                    VkBufferUsageFlags use, VmaAllocationCreateFlags flags) {
+bool Buffer::create(
+    Renderer&                r,
+    VkDeviceSize             bsize,
+    VkMemoryPropertyFlags    memProps,
+    VkBufferUsageFlags       use,
+    VmaAllocationCreateFlags flags
+) {
     doDefer();
     renderer   = &r;
     memPool    = memProps;
@@ -46,8 +51,7 @@ bool Buffer::doCreate() {
     allocInfo.flags         = allocFlags;
 
     VmaAllocationInfo resultInfo{};
-    const VkResult result =
-        renderer->vulkanState().createBuffer(bufferInfo, allocInfo, buffer, alloc, &resultInfo);
+    const VkResult    result = renderer->vulkanState().createBuffer(bufferInfo, allocInfo, buffer, alloc, &resultInfo);
     if (result != VK_SUCCESS) {
         renderer = nullptr;
         size     = 0;
@@ -57,12 +61,15 @@ bool Buffer::doCreate() {
     return true;
 }
 
-bool Buffer::createWithFallback(Renderer& r, VkDeviceSize bsize, VkMemoryPropertyFlags memProps,
-                                VkMemoryPropertyFlags fallbackPool, VkBufferUsageFlags use,
-                                VmaAllocationCreateFlags flags) {
-    if (!create(r, bsize, memProps, use, flags)) {
-        return create(r, bsize, fallbackPool, use, flags);
-    }
+bool Buffer::createWithFallback(
+    Renderer&                r,
+    VkDeviceSize             bsize,
+    VkMemoryPropertyFlags    memProps,
+    VkMemoryPropertyFlags    fallbackPool,
+    VkBufferUsageFlags       use,
+    VmaAllocationCreateFlags flags
+) {
+    if (!create(r, bsize, memProps, use, flags)) { return create(r, bsize, fallbackPool, use, flags); }
     return true;
 }
 
@@ -82,10 +89,9 @@ void Buffer::deferDestruction() {
 
 void Buffer::doDefer() {
     if (created()) {
-        renderer->getCleanupManager().add(
-            [vs = &renderer->vulkanState(), buffer = buffer, alloc = alloc]() {
-                vmaDestroyBuffer(vs->getVmaAllocator(), buffer, alloc);
-            });
+        renderer->getCleanupManager().add([vs = &renderer->vulkanState(), buffer = buffer, alloc = alloc]() {
+            vmaDestroyBuffer(vs->getVmaAllocator(), buffer, alloc);
+        });
     }
 }
 
@@ -93,9 +99,9 @@ bool Buffer::ensureSize(VkDeviceSize newSize, bool skipCopy) {
     if (newSize > size) {
         doDefer();
 
-        const VkDeviceSize oldSize = size;
-        const VkBuffer oldBuffer   = buffer;
-        size                       = newSize;
+        const VkDeviceSize oldSize   = size;
+        const VkBuffer     oldBuffer = buffer;
+        size                         = newSize;
         if (!doCreate()) { throw std::runtime_error("Failed to resize buffer"); }
 
         if (!skipCopy) {
@@ -109,16 +115,18 @@ bool Buffer::ensureSize(VkDeviceSize newSize, bool skipCopy) {
             barrier.size          = oldSize;
             barrier.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
             barrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT;
-            vkCmdPipelineBarrier(commandBuffer,
-                                 VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                 VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                 VK_DEPENDENCY_BY_REGION_BIT,
-                                 0,
-                                 nullptr,
-                                 1,
-                                 &barrier,
-                                 0,
-                                 nullptr);
+            vkCmdPipelineBarrier(
+                commandBuffer,
+                VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_DEPENDENCY_BY_REGION_BIT,
+                0,
+                nullptr,
+                1,
+                &barrier,
+                0,
+                nullptr
+            );
 
             // copy old buffer into new
             VkBufferCopy copyCmd{};
@@ -135,16 +143,18 @@ bool Buffer::ensureSize(VkDeviceSize newSize, bool skipCopy) {
             bufBarrier.buffer        = buffer;
             bufBarrier.offset        = 0;
             bufBarrier.size          = oldSize;
-            vkCmdPipelineBarrier(commandBuffer,
-                                 VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                 VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
-                                 VK_DEPENDENCY_BY_REGION_BIT,
-                                 0,
-                                 nullptr,
-                                 1,
-                                 &bufBarrier,
-                                 0,
-                                 nullptr);
+            vkCmdPipelineBarrier(
+                commandBuffer,
+                VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+                VK_DEPENDENCY_BY_REGION_BIT,
+                0,
+                nullptr,
+                1,
+                &bufBarrier,
+                0,
+                nullptr
+            );
 
             commandBuffer.submit();
 
@@ -171,23 +181,29 @@ void Buffer::insertPipelineBarrierBeforeChange() {
     barrier.size          = size;
     barrier.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT;
     barrier.dstAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
-    vkCmdPipelineBarrier(cb,
-                         VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                         VK_PIPELINE_STAGE_TRANSFER_BIT,
-                         VK_DEPENDENCY_BY_REGION_BIT,
-                         0,
-                         nullptr,
-                         1,
-                         &barrier,
-                         0,
-                         nullptr);
+    vkCmdPipelineBarrier(
+        cb,
+        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+        VK_PIPELINE_STAGE_TRANSFER_BIT,
+        VK_DEPENDENCY_BY_REGION_BIT,
+        0,
+        nullptr,
+        1,
+        &barrier,
+        0,
+        nullptr
+    );
 
     cb.submit();
 }
 
-void Buffer::recordBarrier(VkCommandBuffer commandBuffer, VkPipelineStageFlags srcStages,
-                           VkAccessFlags srcAccess, VkPipelineStageFlags dstStages,
-                           VkAccessFlags dstAccess) {
+void Buffer::recordBarrier(
+    VkCommandBuffer      commandBuffer,
+    VkPipelineStageFlags srcStages,
+    VkAccessFlags        srcAccess,
+    VkPipelineStageFlags dstStages,
+    VkAccessFlags        dstAccess
+) {
     VkBufferMemoryBarrier barrier{};
     barrier.sType         = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
     barrier.srcAccessMask = srcAccess;
@@ -195,8 +211,7 @@ void Buffer::recordBarrier(VkCommandBuffer commandBuffer, VkPipelineStageFlags s
     barrier.buffer        = buffer;
     barrier.offset        = 0;
     barrier.size          = size;
-    vkCmdPipelineBarrier(
-        commandBuffer, srcStages, dstStages, 0, 0, nullptr, 1, &barrier, 0, nullptr);
+    vkCmdPipelineBarrier(commandBuffer, srcStages, dstStages, 0, 0, nullptr, 1, &barrier, 0, nullptr);
 }
 
 } // namespace vk

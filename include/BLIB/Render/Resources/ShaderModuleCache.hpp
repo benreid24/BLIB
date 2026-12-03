@@ -39,8 +39,8 @@ public:
     VkShaderModule loadShader(const std::string& path);
 
 private:
-    as::Repository* repo;
-    VkDevice device;
+    as::Repository*                                 repo;
+    VkDevice                                        device;
     std::unordered_map<std::string, VkShaderModule> cache;
 
     ShaderModuleCache() = default;

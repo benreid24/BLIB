@@ -128,12 +128,12 @@ protected:
 
 private:
     as::TypedRef<asi::ImagePayload> textureHandle;
-    const sf::Image* texture;
-    std::optional<sf::Vector2f> size;
-    sf::Vector2f offset;
-    sf::Vector2f scale;
-    bool fillAcq;
-    bool maintainAR;
+    const sf::Image*                texture;
+    std::optional<sf::Vector2f>     size;
+    sf::Vector2f                    offset;
+    sf::Vector2f                    scale;
+    bool                            fillAcq;
+    bool                            maintainAR;
 
     void setScale();
 };

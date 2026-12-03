@@ -8,8 +8,7 @@ namespace obj
 {
 namespace bcom
 {
-void Textured::create(rc::Renderer& r, com::MaterialInstance* material,
-                      const rc::res::TextureRef& texture) {
+void Textured::create(rc::Renderer& r, com::MaterialInstance* material, const rc::res::TextureRef& texture) {
     renderer = &r;
     handle   = material;
     handle->setMaterial(r.materialPool().getOrCreateFromTexture(texture));

@@ -1,9 +1,9 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_CANVASCOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_CANVASCOMPONENT_HPP
 
-#include <BLIB/Objects/2D/Sprite.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/CanvasComponentBase.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
+#include <BLIB/Objects/2D/Sprite.hpp>
 #include <BLIB/Render/Vulkan/RenderTexture.hpp>
 
 namespace bl
@@ -89,10 +89,10 @@ protected:
     virtual void handleMove() override;
 
 private:
-    engine::Engine* enginePtr;
+    engine::Engine*               enginePtr;
     rc::vk::RenderTexture::Handle texture;
-    obj::o2d::Sprite img;
-    sf::Vector2f pos;
+    obj::o2d::Sprite              img;
+    sf::Vector2f                  pos;
 };
 
 } // namespace defcoms

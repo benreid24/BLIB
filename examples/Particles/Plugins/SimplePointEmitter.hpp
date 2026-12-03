@@ -3,20 +3,20 @@
 
 #include "../Constants.hpp"
 #include "../Particle.hpp"
-#include <BLIB/Objects/2D/Circle.hpp>
 #include <BLIB/Math.hpp>
+#include <BLIB/Objects/2D/Circle.hpp>
 #include <BLIB/Particles/Emitter.hpp>
 #include <BLIB/Random/Random.hpp>
 
 class SimplePointEmitter : public bl::pcl::Emitter<Particle> {
 public:
-    static constexpr float MinRotRate        = bl::math::degreesToRadians(20.f);
-    static constexpr float MaxRotRate        = bl::math::degreesToRadians(200.f);
-    static constexpr float MinVel            = 20.f;
-    static constexpr float MaxVel            = 150.f;
-    static constexpr float MinSpawnRate      = 2.f;
-    static constexpr float MaxSpawnRate      = 30.f;
-    static constexpr unsigned int SpawnCount = 100;
+    static constexpr float        MinRotRate   = bl::math::degreesToRadians(20.f);
+    static constexpr float        MaxRotRate   = bl::math::degreesToRadians(200.f);
+    static constexpr float        MinVel       = 20.f;
+    static constexpr float        MaxVel       = 150.f;
+    static constexpr float        MinSpawnRate = 2.f;
+    static constexpr float        MaxSpawnRate = 30.f;
+    static constexpr unsigned int SpawnCount   = 100;
 
     SimplePointEmitter(const glm::vec2& pos, bl::engine::World& world, bl::rc::Scene* scene)
     : pos(pos)
@@ -61,12 +61,12 @@ public:
 
 private:
     bl::obj::o2d::Circle circle;
-    const glm::vec2 pos;
-    float angle;
-    const float angularVel;
-    const float spawnRate;
-    float spawnResidual;
-    unsigned int spawned;
+    const glm::vec2      pos;
+    float                angle;
+    const float          angularVel;
+    const float          spawnRate;
+    float                spawnResidual;
+    unsigned int         spawned;
 
     static float makeAngularVel() {
         const float rate = bl::rand::Random::get<float>(MinRotRate, MaxRotRate);

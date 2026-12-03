@@ -20,10 +20,12 @@ void OutputStreamWrapper::write(std::string_view data) {
     try {
         write<std::uint32_t>(static_cast<std::uint32_t>(data.size()));
         buffer.write(data.data(), data.size());
-    } catch (const stream::StreamError& e) {
+    }
+    catch (const stream::StreamError& e) {
         const std::string msg = "Failed to write string to stream";
         throw SerializationError(e, msg);
-    } catch (const SerializationError& e) {
+    }
+    catch (const SerializationError& e) {
         throw SerializationError(e, "Failed to write string to stream");
     }
 }

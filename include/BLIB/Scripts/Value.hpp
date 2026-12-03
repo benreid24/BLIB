@@ -160,38 +160,38 @@ public:
     const std::unordered_map<std::string, ReferenceValue>& allProperties() const;
 
 private:
-    PrimitiveValue _value;
+    PrimitiveValue                                                   _value;
     std::unique_ptr<std::unordered_map<std::string, ReferenceValue>> properties;
-    static const std::unordered_map<std::string, ReferenceValue> EmptyProps;
+    static const std::unordered_map<std::string, ReferenceValue>     EmptyProps;
 
     typedef Value (Value::*Builtin)();
     static const std::unordered_map<std::string, Builtin> builtins;
 
     // built-ins for arrays
-    void clear(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  clear(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value clearValue();
-    void append(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  append(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value appendValue();
-    void resize(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  resize(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value resizeValue();
-    void insert(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  insert(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value insertValue();
-    void erase(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  erase(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value eraseValue();
-    void find(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  find(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value findValue();
 
     // built-ins for properties
-    void keys(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  keys(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value keysValue();
-    void at(SymbolTable& table, const std::vector<Value>& args, Value& result);
+    void  at(SymbolTable& table, const std::vector<Value>& args, Value& result);
     Value atValue();
 
     // built-ins for arrays
     Value lengthValue();
 
     const Value& deref() const;
-    Value& deref();
+    Value&       deref();
 
     friend class ReferenceValue;
 };
@@ -211,16 +211,22 @@ Value& Value::operator=(TArg arg) {
 template<PrimitiveValue::Type... Types>
 void Value::validateArgs(const std::string& func, const std::vector<Value>& args) {
     constexpr PrimitiveValue::Type types[] = {Types...};
-    constexpr unsigned int nargs           = sizeof...(Types);
+    constexpr unsigned int         nargs   = sizeof...(Types);
 
-    if (args.size() != nargs)
-        throw Error(func + "() takes " + std::to_string(nargs) + " arguments");
+    if (args.size() != nargs) { throw Error(func + "() takes " + std::to_string(nargs) + " arguments"); }
     for (unsigned int i = 0; i < nargs; ++i) {
         const Value& v = args[i].value().deref();
         if ((v.value().getType() & types[i]) == 0) {
-            throw Error(func + "() argument " + std::to_string(i) + " must be a " +
-                        PrimitiveValue::typeToString(types[i]) + " but " +
-                        PrimitiveValue::typeToString(v.value().getType()) + " was passed");
+            throw Error(
+                func
+                + "() argument "
+                + std::to_string(i)
+                + " must be a "
+                + PrimitiveValue::typeToString(types[i])
+                + " but "
+                + PrimitiveValue::typeToString(v.value().getType())
+                + " was passed"
+            );
         }
     }
 }

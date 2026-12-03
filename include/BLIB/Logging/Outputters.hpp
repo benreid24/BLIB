@@ -10,8 +10,7 @@
 #include <type_traits>
 
 template<typename E>
-typename std::enable_if<std::is_enum<E>::value, std::ostream&>::type operator<<(std::ostream& os,
-                                                                                E v) {
+typename std::enable_if<std::is_enum<E>::value, std::ostream&>::type operator<<(std::ostream& os, E v) {
     using T = std::underlying_type_t<E>;
     if constexpr (std::is_same<T, std::uint8_t>::value) { os << static_cast<unsigned int>(v); }
     else if constexpr (std::is_same<T, std::int8_t>::value) { os << static_cast<int>(v); }
@@ -35,8 +34,7 @@ std::ostream& operator<<(std::ostream& os, const sf::Vector3<T>& v) {
 
 template<typename T>
 std::ostream& operator<<(std::ostream& os, const sf::Rect<T>& r) {
-    os << "(" << r.position.x << ", " << r.position.y << ", " << r.size.x << ", " << r.size.y
-       << ")";
+    os << "(" << r.position.x << ", " << r.position.y << ", " << r.size.x << ", " << r.size.y << ")";
     return os;
 }
 

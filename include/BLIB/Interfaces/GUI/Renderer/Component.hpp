@@ -34,10 +34,18 @@ public:
     using Ptr = std::unique_ptr<Component>;
 
     /// Visible state of the element
-    enum struct UIState { Regular, Highlighted, Pressed, Disabled };
+    enum struct UIState {
+        Regular,
+        Highlighted,
+        Pressed,
+        Disabled
+    };
 
     /// How the component responds to mouse over state
-    enum struct HighlightState { IgnoresMouse, HighlightedByMouse };
+    enum struct HighlightState {
+        IgnoresMouse,
+        HighlightedByMouse
+    };
 
     /**
      * @brief Destroys the component
@@ -209,9 +217,7 @@ protected:
      * @param component The child component to call doSceneAdd on
      * @param overlay The overlay to call with
      */
-    static void doSceneAdd(Component& component, rc::Overlay* overlay) {
-        component.addToScene(overlay);
-    }
+    static void doSceneAdd(Component& component, rc::Overlay* overlay) { component.addToScene(overlay); }
 
     /**
      * @brief Helper method for components containing other components to call doSceneRemove on
@@ -232,11 +238,11 @@ protected:
 private:
     HighlightState highlightState;
     engine::World* worldPtr;
-    Renderer* renderer;
-    Element* owner;
-    Component* parent;
-    UIState state;
-    sf::FloatRect priorAcq;
+    Renderer*      renderer;
+    Element*       owner;
+    Component*     parent;
+    UIState        state;
+    sf::FloatRect  priorAcq;
 
     void create(engine::World& world, Renderer& renderer, Element& owner);
     void addToScene(rc::Overlay* overlay);

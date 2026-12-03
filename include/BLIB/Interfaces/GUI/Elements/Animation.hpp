@@ -75,7 +75,7 @@ protected:
 
 private:
     as::TypedRef<asi::Animation2DSetPayload> source;
-    std::optional<sf::Vector2f> size;
+    std::optional<sf::Vector2f>              size;
 };
 
 } // namespace gui

@@ -12,9 +12,9 @@ namespace unittest
 namespace
 {
 struct Payload {
-    int ogField;
+    int         ogField;
     std::string ogString;
-    int newInt;
+    int         newInt;
     std::string newerString;
 };
 
@@ -24,7 +24,10 @@ struct DefaultLoader {
         try {
             wrapper.read(result.ogField);
             wrapper.read(result.ogString);
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
         return true;
     }
 
@@ -33,7 +36,10 @@ struct DefaultLoader {
         try {
             wrapper.write(value.ogField);
             wrapper.write(value.ogString);
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
         return true;
     }
 };
@@ -44,19 +50,25 @@ struct Version1 {
     static bool read(Payload& result, stream::InputStream& input) {
         detail::InputStreamWrapper wrapper(input);
         try {
-            if (!Version0::read(result, input)) return false;
+            if (!Version0::read(result, input)) { return false; }
             wrapper.read(result.newInt);
             return true;
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
     }
 
     static bool write(const Payload& value, stream::OutputStream& output) {
         detail::OutputStreamWrapper wrapper(output);
         try {
-            if (!Version0::write(value, output)) return false;
+            if (!Version0::write(value, output)) { return false; }
             wrapper.write(value.newInt);
             return true;
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
     }
 };
 
@@ -64,27 +76,33 @@ struct Version2 {
     static bool read(Payload& result, stream::InputStream& input) {
         detail::InputStreamWrapper wrapper(input);
         try {
-            if (!Version1::read(result, input)) return false;
+            if (!Version1::read(result, input)) { return false; }
             wrapper.read(result.newerString);
             return true;
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
     }
 
     static bool write(const Payload& value, stream::OutputStream& output) {
         detail::OutputStreamWrapper wrapper(output);
         try {
-            if (!Version1::write(value, output)) return false;
+            if (!Version1::write(value, output)) { return false; }
             wrapper.write(value.newerString);
             return true;
-        } catch (...) { return false; }
+        }
+        catch (...) {
+            return false;
+        }
     }
 };
 
 } // namespace
 
 TEST(BinaryVersionedSerializer, DefaultLoader) {
-    const Payload orig = {42, "hello", 55, "goodbye"};
-    Payload loaded     = {1234, "oh no", 77, "not goodbye"};
+    const Payload orig   = {42, "hello", 55, "goodbye"};
+    Payload       loaded = {1234, "oh no", 77, "not goodbye"};
 
     using TestLoader = VersionedSerializer<Payload, DefaultLoader, DefaultLoader>;
     stream::OutputStream out(1024);
@@ -100,8 +118,8 @@ TEST(BinaryVersionedSerializer, DefaultLoader) {
 }
 
 TEST(BinaryVersionedSerializer, MultipleVersions) {
-    const Payload orig = {42, "hello", 55, "goodbye"};
-    Payload loaded     = {1234, "oh no", 77, "not goodbye"};
+    const Payload orig   = {42, "hello", 55, "goodbye"};
+    Payload       loaded = {1234, "oh no", 77, "not goodbye"};
 
     using TestLoader = VersionedSerializer<Payload, DefaultLoader, Version0, Version1, Version2>;
     stream::OutputStream out(1024);
@@ -117,8 +135,8 @@ TEST(BinaryVersionedSerializer, MultipleVersions) {
 }
 
 TEST(BinaryVersionedSerializer, LoadOldVersion) {
-    const Payload orig = {42, "hello", 55, "goodbye"};
-    Payload loaded     = {1234, "oh no", 77, "not goodbye"};
+    const Payload orig   = {42, "hello", 55, "goodbye"};
+    Payload       loaded = {1234, "oh no", 77, "not goodbye"};
 
     using OldLoader = VersionedSerializer<Payload, DefaultLoader, Version0, Version1>;
     stream::OutputStream out(1024);
@@ -135,8 +153,8 @@ TEST(BinaryVersionedSerializer, LoadOldVersion) {
 }
 
 TEST(BinaryVersionedSerializer, LoadNoVersion) {
-    const Payload orig = {42, "hello", 55, "goodbye"};
-    Payload loaded     = {1234, "oh no", 77, "not goodbye"};
+    const Payload orig   = {42, "hello", 55, "goodbye"};
+    Payload       loaded = {1234, "oh no", 77, "not goodbye"};
 
     using OldLoader = VersionedSerializer<Payload, DefaultLoader, DefaultLoader>;
     stream::OutputStream out(1024);
@@ -153,8 +171,8 @@ TEST(BinaryVersionedSerializer, LoadNoVersion) {
 }
 
 TEST(BinaryVersionedSerializer, BadVersion) {
-    const Payload orig = {42, "hello", 55, "goodbye"};
-    Payload loaded     = {1234, "oh no", 77, "not goodbye"};
+    const Payload orig   = {42, "hello", 55, "goodbye"};
+    Payload       loaded = {1234, "oh no", 77, "not goodbye"};
 
     using OldLoader = VersionedSerializer<Payload, DefaultLoader, Version0>;
     using NewLoader = VersionedSerializer<Payload, DefaultLoader, Version0, Version1, Version2>;
@@ -169,11 +187,11 @@ TEST(BinaryVersionedSerializer, BadVersion) {
 TEST(BinaryVersionedSerializer, EnsureVersionOrder) {
     using VS = VersionedSerializer<Payload, DefaultLoader, Version0, Version1, Version2>;
 
-    Payload value = {1234, "oh no", 77, "not goodbye"};
+    Payload              value = {1234, "oh no", 77, "not goodbye"};
     stream::OutputStream out(1024);
     ASSERT_TRUE(VS::write(out, value));
 
-    stream::InputStream in(out.getBuffer());
+    stream::InputStream        in(out.getBuffer());
     detail::InputStreamWrapper wrapper(in);
 
     std::uint32_t header;

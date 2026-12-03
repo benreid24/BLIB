@@ -91,7 +91,7 @@ public:
         operator bool() const;
 
     private:
-        Renderer* renderer;
+        Renderer*      renderer;
         RenderTexture* texture;
 
         Handle(Renderer* r, RenderTexture* t);
@@ -134,12 +134,16 @@ public:
 
 private:
     DedicatedCommandBuffers commandBuffers;
-    res::TextureRef texture;
+    res::TextureRef         texture;
 
     // called by renderer
-    RenderTexture(engine::Engine& engine, Renderer& renderer, rg::AssetFactory& factory,
-                  const glm::u32vec2& size,
-                  SamplerOptions::Type sampler = SamplerOptions::Type::FilteredBorderClamped);
+    RenderTexture(
+        engine::Engine&      engine,
+        Renderer&            renderer,
+        rg::AssetFactory&    factory,
+        const glm::u32vec2&  size,
+        SamplerOptions::Type sampler = SamplerOptions::Type::FilteredBorderClamped
+    );
     void render();
 
     friend class bl::rc::Renderer;
@@ -149,9 +153,7 @@ private:
 
 inline const res::TextureRef& RenderTexture::getTexture() const { return texture; }
 
-inline glm::u32vec2 RenderTexture::getSize() const {
-    return {scissor.extent.width, scissor.extent.height};
-}
+inline glm::u32vec2 RenderTexture::getSize() const { return {scissor.extent.width, scissor.extent.height}; }
 
 inline RenderTexture::Handle::Handle()
 : renderer(nullptr)

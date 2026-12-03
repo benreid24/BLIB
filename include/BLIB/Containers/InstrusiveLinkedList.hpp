@@ -43,8 +43,7 @@ private:
  */
 template<typename T>
 class IntrusiveLinkedList {
-    static_assert(std::is_base_of<IntrusiveLinkedListNode, T>::value,
-                  "T must derive from IntrusiveLinkedListNode");
+    static_assert(std::is_base_of<IntrusiveLinkedListNode, T>::value, "T must derive from IntrusiveLinkedListNode");
 
 public:
     /**
@@ -147,7 +146,7 @@ public:
         IntrusiveLinkedListNode* getNode() const { return node; }
 
     private:
-        IntrusiveLinkedList* list;
+        IntrusiveLinkedList*     list;
         IntrusiveLinkedListNode* node;
 
         friend class IntrusiveLinkedList;
@@ -332,7 +331,7 @@ public:
 private:
     IntrusiveLinkedListNode* head;
     IntrusiveLinkedListNode* tail;
-    std::size_t listSize;
+    std::size_t              listSize;
 
     friend class IntrusiveLinkedListNode;
 };
@@ -366,9 +365,7 @@ template<typename T>
 IntrusiveLinkedList<T>& IntrusiveLinkedList<T>::operator=(const IntrusiveLinkedList& copy) {
     clear();
     if (!copy.empty()) {
-        for (IntrusiveLinkedListNode* it = copy.head; it != nullptr; it = it->next) {
-            push_back(*static_cast<T*>(it));
-        }
+        for (IntrusiveLinkedListNode* it = copy.head; it != nullptr; it = it->next) { push_back(*static_cast<T*>(it)); }
     }
     return *this;
 }
@@ -417,8 +414,7 @@ typename IntrusiveLinkedList<T>::Iterator IntrusiveLinkedList<T>::push_back(cons
 }
 
 template<typename T>
-typename IntrusiveLinkedList<T>::Iterator IntrusiveLinkedList<T>::insert(Iterator iter,
-                                                                         const T& value) {
+typename IntrusiveLinkedList<T>::Iterator IntrusiveLinkedList<T>::insert(Iterator iter, const T& value) {
     IntrusiveLinkedListNode* newNode = new T(value);
     newNode->next                    = iter.node;
     if (iter.node != nullptr) {
@@ -473,8 +469,7 @@ typename IntrusiveLinkedList<T>::Iterator IntrusiveLinkedList<T>::emplace_back(T
 
 template<typename T>
 template<typename... TArgs>
-typename IntrusiveLinkedList<T>::Iterator IntrusiveLinkedList<T>::emplace(Iterator iter,
-                                                                          TArgs&&... args) {
+typename IntrusiveLinkedList<T>::Iterator IntrusiveLinkedList<T>::emplace(Iterator iter, TArgs&&... args) {
     IntrusiveLinkedListNode* newNode = new T(std::forward<TArgs>(args)...);
     newNode->next                    = iter.node;
     if (iter.node != nullptr) {
@@ -648,8 +643,7 @@ IntrusiveLinkedList<T>::Iterator::Iterator(IntrusiveLinkedList* list, IntrusiveL
 , node(node) {}
 
 template<typename T>
-typename IntrusiveLinkedList<T>::Iterator& IntrusiveLinkedList<T>::Iterator::operator=(
-    const Iterator& copy) {
+typename IntrusiveLinkedList<T>::Iterator& IntrusiveLinkedList<T>::Iterator::operator=(const Iterator& copy) {
     list = copy.list;
     node = copy.node;
     return *this;

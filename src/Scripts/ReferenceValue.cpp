@@ -8,8 +8,7 @@ namespace script
 namespace
 {
 Value* get(const std::variant<std::shared_ptr<Value>, Value*>& val) {
-    return val.index() == 0 ? std::get_if<std::shared_ptr<Value>>(&val)->get() :
-                              *std::get_if<Value*>(&val);
+    return val.index() == 0 ? std::get_if<std::shared_ptr<Value>>(&val)->get() : *std::get_if<Value*>(&val);
 }
 } // namespace
 
@@ -18,9 +17,7 @@ ReferenceValue::ReferenceValue(std::shared_ptr<Value>&& ptr)
 
 ReferenceValue::ReferenceValue(Value&& mv) { value.emplace<std::shared_ptr<Value>>(new Value(mv)); }
 
-ReferenceValue::ReferenceValue(const Value& cv) {
-    value.emplace<std::shared_ptr<Value>>(new Value(cv));
-}
+ReferenceValue::ReferenceValue(const Value& cv) { value.emplace<std::shared_ptr<Value>>(new Value(cv)); }
 
 ReferenceValue::ReferenceValue(Value* val) { value.emplace<Value*>(val); }
 

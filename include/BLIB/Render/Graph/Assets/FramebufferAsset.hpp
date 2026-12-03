@@ -90,12 +90,12 @@ public:
     const VkRect2D& getScissor() const { return scissor; }
 
 protected:
-    const std::uint32_t renderPassId;
-    const VkViewport& viewport;
-    const VkRect2D& scissor;
-    const VkClearValue* clearColors;
-    const std::uint32_t clearColorCount;
-    bool clearOnRestart;
+    const std::uint32_t   renderPassId;
+    const VkViewport&     viewport;
+    const VkRect2D&       scissor;
+    const VkClearValue*   clearColors;
+    const std::uint32_t   clearColorCount;
+    bool                  clearOnRestart;
     const vk::RenderPass* renderPass;
 
     /**
@@ -110,9 +110,15 @@ protected:
      * @param clearColorCount The number of clear colors
      * @param clearOnRestart Whether to clear attachments when restarting the render pass
      */
-    FramebufferAsset(std::string_view tag, bool terminal, std::uint32_t renderPassId,
-                     const VkViewport& viewport, const VkRect2D& scissor,
-                     const VkClearValue* clearColors, const std::uint32_t clearColorCount);
+    FramebufferAsset(
+        std::string_view    tag,
+        bool                terminal,
+        std::uint32_t       renderPassId,
+        const VkViewport&   viewport,
+        const VkRect2D&     scissor,
+        const VkClearValue* clearColors,
+        const std::uint32_t clearColorCount
+    );
 
 private:
     unsigned int startCount;

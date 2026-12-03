@@ -57,9 +57,9 @@ public:
     void releaseStreams(rand::UUID uuid);
 
 private:
-    const std::string& repoRoot;
+    const std::string&                                          repoRoot;
     std::unordered_map<rand::UUID, std::list<PersistentStream>> streams;
-    bdl::BundleRuntime* runtime;
+    bdl::BundleRuntime*                                         runtime;
 };
 
 } // namespace as

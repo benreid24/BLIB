@@ -45,9 +45,9 @@ public:
     std::type_index getType() const { return type; }
 
 private:
-    std::uint16_t id;
+    std::uint16_t    id;
     std::string_view name;
-    std::type_index type;
+    std::type_index  type;
 };
 
 /**
@@ -69,8 +69,12 @@ public:
      * @param memberPointer The pointer to the member in the object
      * @param ...attrs The attributes to store on this member
      */
-    ReflectedMember(std::uint16_t id, std::string_view name, MemberType ObjectType::* memberPointer,
-                    Attributes&&... attrs)
+    ReflectedMember(
+        std::uint16_t    id,
+        std::string_view name,
+        MemberType ObjectType::* memberPointer,
+        Attributes&&... attrs
+    )
     : ReflectedMemberBase(id, name, typeid(MemberType))
     , memberPointer(memberPointer)
     , attributes(std::forward<Attributes>(attrs)...) {}
@@ -119,7 +123,7 @@ public:
     }
 
 private:
-    MemberType ObjectType::* memberPointer;
+    MemberType ObjectType::*     memberPointer;
     AttributeList<Attributes...> attributes;
 };
 
@@ -137,11 +141,12 @@ private:
  * @ingroup Reflection
  */
 template<typename ObjectType, typename MemberType, typename... Attributes>
-ReflectedMember<ObjectType, MemberType, Attributes...> defineMember(
-    std::uint16_t id, std::string_view name, MemberType ObjectType::* memberPointer,
-    Attributes&&... attrs) {
-    return ReflectedMember<ObjectType, MemberType, Attributes...>(
-        id, name, memberPointer, std::forward<Attributes>(attrs)...);
+ReflectedMember<ObjectType, MemberType, Attributes...>
+defineMember(std::uint16_t id, std::string_view name, MemberType ObjectType::* memberPointer, Attributes&&... attrs) {
+    return ReflectedMember<
+        ObjectType,
+        MemberType,
+        Attributes...>(id, name, memberPointer, std::forward<Attributes>(attrs)...);
 }
 
 /**

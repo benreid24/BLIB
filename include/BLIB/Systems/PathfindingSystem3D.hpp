@@ -19,8 +19,7 @@ namespace sys
  */
 class PathfindingSystem3D
 : public engine::System
-, public sig::Listener<ecs::event::ComponentAdded<com::Navmesh>,
-                       ecs::event::ComponentRemoved<com::Navmesh>> {
+, public sig::Listener<ecs::event::ComponentAdded<com::Navmesh>, ecs::event::ComponentRemoved<com::Navmesh>> {
 public:
     /**
      * @brief Creates the system
@@ -38,11 +37,10 @@ private:
     };
 
     ecs::ComponentPool<com::NavmeshPhysicsPather>* physicsPathers;
-    std::vector<WorldNavmeshes> navmeshes;
+    std::vector<WorldNavmeshes>                    navmeshes;
 
     virtual void init(engine::Engine& engine) override;
-    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual,
-                        float realResidual) override;
+    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual, float realResidual) override;
 
     virtual void process(const ecs::event::ComponentAdded<com::Navmesh>& signal) override;
     virtual void process(const ecs::event::ComponentRemoved<com::Navmesh>& signal) override;

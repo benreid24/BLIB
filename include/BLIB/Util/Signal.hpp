@@ -67,8 +67,8 @@ public:
 
 private:
     std::vector<std::pair<bool*, bool>> setActions;
-    std::vector<Callback> userCallbacks;
-    std::vector<Callback> internalCallbacks;
+    std::vector<Callback>               userCallbacks;
+    std::vector<Callback>               internalCallbacks;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

@@ -52,16 +52,18 @@ public:
         const std::vector<std::unique_ptr<Sink<T>>>& getSinks() const { return sinks; }
 
     private:
-        ParticleManager<T>& manager;
+        ParticleManager<T>&                              manager;
         const std::vector<std::unique_ptr<Affector<T>>>& affectors;
-        const std::vector<std::unique_ptr<Emitter<T>>>& emitters;
-        const std::vector<std::unique_ptr<Sink<T>>>& sinks;
-        bool erased;
+        const std::vector<std::unique_ptr<Emitter<T>>>&  emitters;
+        const std::vector<std::unique_ptr<Sink<T>>>&     sinks;
+        bool                                             erased;
 
-        Proxy(ParticleManager<T>& manager,
-              const std::vector<std::unique_ptr<Affector<T>>>& affectors,
-              const std::vector<std::unique_ptr<Emitter<T>>>& emitters,
-              const std::vector<std::unique_ptr<Sink<T>>>& sinks)
+        Proxy(
+            ParticleManager<T>&                              manager,
+            const std::vector<std::unique_ptr<Affector<T>>>& affectors,
+            const std::vector<std::unique_ptr<Emitter<T>>>&  emitters,
+            const std::vector<std::unique_ptr<Sink<T>>>&     sinks
+        )
         : manager(manager)
         , affectors(affectors)
         , emitters(emitters)

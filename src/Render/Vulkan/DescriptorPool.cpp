@@ -26,14 +26,13 @@ constexpr std::array<unsigned int, DescriptorPool::BindingTypeCount> PoolSizes =
 };
 constexpr unsigned int MaxSets = 500;
 
-bool canDefaultPoolAllocate(unsigned int setCount,
-                            const DescriptorPool::SetBindingInfo& allocInfo) {
+bool canDefaultPoolAllocate(unsigned int setCount, const DescriptorPool::SetBindingInfo& allocInfo) {
     if (setCount > MaxSets) { return false; }
 
     auto available = PoolSizes;
 
     for (std::uint32_t i = 0; i < allocInfo.bindingCount; ++i) {
-        const auto& binding             = allocInfo.bindings[i];
+        const auto&        binding      = allocInfo.bindings[i];
         const unsigned int bindingCount = binding.descriptorCount * setCount;
         if (bindingCount > available[binding.descriptorType]) { return false; }
         available[binding.descriptorType] -= bindingCount;
@@ -45,9 +44,7 @@ bool canDefaultPoolAllocate(unsigned int setCount,
 DescriptorPool::SetBindingInfo::SetBindingInfo()
 : bindingCount(0)
 , bindings{} {
-    for (unsigned int i = 0; i < cfg::Limits::MaxDescriptorBindings; ++i) {
-        bindings[i].binding = i;
-    }
+    for (unsigned int i = 0; i < cfg::Limits::MaxDescriptorBindings; ++i) { bindings[i].binding = i; }
 }
 
 DescriptorPool::DescriptorPool(VulkanLayer& vs)
@@ -57,21 +54,18 @@ void DescriptorPool::init() { pools.emplace_back(vulkanState); }
 
 void DescriptorPool::cleanup() {
     pools.clear();
-    for (auto& pair : layoutMap) {
-        vkDestroyDescriptorSetLayout(vulkanState.getDevice(), pair.first, nullptr);
-    }
+    for (auto& pair : layoutMap) { vkDestroyDescriptorSetLayout(vulkanState.getDevice(), pair.first, nullptr); }
 }
 
 VkDescriptorSetLayout DescriptorPool::createLayout(const SetBindingInfo& allocInfo) {
     std::unique_lock lock(mutex);
 
-    VkDescriptorSetLayout layout;
+    VkDescriptorSetLayout           layout;
     VkDescriptorSetLayoutCreateInfo descriptorCreateInfo{};
     descriptorCreateInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
     descriptorCreateInfo.bindingCount = allocInfo.bindingCount;
     descriptorCreateInfo.pBindings    = allocInfo.bindings.data();
-    if (VK_SUCCESS != vkCreateDescriptorSetLayout(
-                          vulkanState.getDevice(), &descriptorCreateInfo, nullptr, &layout)) {
+    if (VK_SUCCESS != vkCreateDescriptorSetLayout(vulkanState.getDevice(), &descriptorCreateInfo, nullptr, &layout)) {
         throw std::runtime_error("Failed to create descriptor set layout");
     }
     layoutMap.try_emplace(layout, allocInfo);
@@ -79,16 +73,14 @@ VkDescriptorSetLayout DescriptorPool::createLayout(const SetBindingInfo& allocIn
     return layout;
 }
 
-DescriptorPool::AllocationHandle DescriptorPool::allocate(VkDescriptorSetLayout layout,
-                                                          VkDescriptorSet* sets,
-                                                          std::size_t setCount, bool dedicated) {
+DescriptorPool::AllocationHandle
+DescriptorPool::allocate(VkDescriptorSetLayout layout, VkDescriptorSet* sets, std::size_t setCount, bool dedicated) {
     std::unique_lock lock(mutex);
 
     // find layout info
     const auto lit = layoutMap.find(layout);
     if (lit == layoutMap.end()) {
-        throw std::runtime_error(
-            "Failed to find descriptor set layout. Create the layout with the pool");
+        throw std::runtime_error("Failed to find descriptor set layout. Create the layout with the pool");
     }
     const SetBindingInfo& allocInfo = lit->second;
 
@@ -101,8 +93,8 @@ DescriptorPool::AllocationHandle DescriptorPool::allocate(VkDescriptorSetLayout 
     }
 
     // create allocation record
-    AllocationHandle handle = AllocationHandle(
-        this, allocations.emplace(allocations.begin(), dedicated, layout, setCount, sets));
+    AllocationHandle handle =
+        AllocationHandle(this, allocations.emplace(allocations.begin(), dedicated, layout, setCount, sets));
 
     // create dedicated pool if required
     if (dedicated) {
@@ -139,17 +131,13 @@ void DescriptorPool::release(AllocationHandle& handle, const VkDescriptorSet* se
     // find layout info
     const auto lit = layoutMap.find(handle.it->layout);
     if (lit == layoutMap.end()) {
-        throw std::runtime_error(
-            "Failed to find descriptor set layout. Create the layout with the pool");
+        throw std::runtime_error("Failed to find descriptor set layout. Create the layout with the pool");
     }
     const SetBindingInfo& allocInfo = lit->second;
 
     // free sets
     if (handle.it->dedicated) { pools.erase(handle.it->pool); }
-    else {
-        handle.it->pool->release(
-            allocInfo, sets != nullptr ? sets : handle.it->sets, handle.it->setCount);
-    }
+    else { handle.it->pool->release(allocInfo, sets != nullptr ? sets : handle.it->sets, handle.it->setCount); }
     allocations.erase(handle.it);
 
     handle.pool = nullptr;
@@ -178,8 +166,7 @@ DescriptorPool::Subpool::Subpool(VulkanLayer& vs)
     }
 }
 
-DescriptorPool::Subpool::Subpool(VulkanLayer& vs, const SetBindingInfo& allocInfo,
-                                 std::size_t setCount)
+DescriptorPool::Subpool::Subpool(VulkanLayer& vs, const SetBindingInfo& allocInfo, std::size_t setCount)
 : vulkanState(vs)
 , freeSets(0) {
     BL_LOG_INFO << "Allocated dedicated pool: " << this;
@@ -208,14 +195,13 @@ DescriptorPool::Subpool::~Subpool() {
     vkDestroyDescriptorPool(vulkanState.getDevice(), pool, nullptr);
 }
 
-bool DescriptorPool::Subpool::canAllocate(const SetBindingInfo& allocInfo,
-                                          std::size_t setCount) const {
+bool DescriptorPool::Subpool::canAllocate(const SetBindingInfo& allocInfo, std::size_t setCount) const {
     if (freeSets < setCount) { return false; }
 
     auto availLocal = available;
 
     for (std::size_t j = 0; j < allocInfo.bindingCount; ++j) {
-        const auto& binding             = allocInfo.bindings[j];
+        const auto&        binding      = allocInfo.bindings[j];
         const unsigned int bindingCount = binding.descriptorCount * setCount;
         if (availLocal[binding.descriptorType] < bindingCount) { return false; }
         availLocal[binding.descriptorType] -= bindingCount;
@@ -224,9 +210,12 @@ bool DescriptorPool::Subpool::canAllocate(const SetBindingInfo& allocInfo,
     return true;
 }
 
-void DescriptorPool::Subpool::allocate(const SetBindingInfo& allocInfo,
-                                       VkDescriptorSetLayout layout, VkDescriptorSet* sets,
-                                       std::size_t setCount) {
+void DescriptorPool::Subpool::allocate(
+    const SetBindingInfo& allocInfo,
+    VkDescriptorSetLayout layout,
+    VkDescriptorSet*      sets,
+    std::size_t           setCount
+) {
     // update metadata
     freeSets -= setCount;
     for (std::size_t j = 0; j < allocInfo.bindingCount; ++j) {
@@ -236,8 +225,8 @@ void DescriptorPool::Subpool::allocate(const SetBindingInfo& allocInfo,
 
     // duplicate layout for vulkan api
     std::array<VkDescriptorSetLayout, 128> layoutsArray;
-    std::vector<VkDescriptorSetLayout> layoutsVector;
-    VkDescriptorSetLayout* pLayouts;
+    std::vector<VkDescriptorSetLayout>     layoutsVector;
+    VkDescriptorSetLayout*                 pLayouts;
     if (setCount <= layoutsArray.size()) {
         for (unsigned int i = 0; i < setCount; ++i) { layoutsArray[i] = layout; }
         pLayouts = layoutsArray.data();
@@ -258,8 +247,8 @@ void DescriptorPool::Subpool::allocate(const SetBindingInfo& allocInfo,
     }
 }
 
-void DescriptorPool::Subpool::release(const SetBindingInfo& allocInfo, const VkDescriptorSet* sets,
-                                      std::size_t setCount) {
+void DescriptorPool::Subpool::
+    release(const SetBindingInfo& allocInfo, const VkDescriptorSet* sets, std::size_t setCount) {
     // update metadata
     freeSets += setCount;
     for (std::size_t j = 0; j < allocInfo.bindingCount; ++j) {
@@ -284,13 +273,11 @@ DescriptorPool::AllocationHandle::AllocationHandle(const AllocationHandle& other
 : pool(other.pool)
 , it(other.it) {}
 
-DescriptorPool::AllocationHandle::AllocationHandle(DescriptorPool* p,
-                                                   std::list<Allocation>::iterator allocIt)
+DescriptorPool::AllocationHandle::AllocationHandle(DescriptorPool* p, std::list<Allocation>::iterator allocIt)
 : pool(p)
 , it(allocIt) {}
 
-DescriptorPool::AllocationHandle& DescriptorPool::AllocationHandle::operator=(
-    AllocationHandle&& other) {
+DescriptorPool::AllocationHandle& DescriptorPool::AllocationHandle::operator=(AllocationHandle&& other) {
     if (this != &other) {
         pool       = other.pool;
         it         = other.it;
@@ -299,8 +286,7 @@ DescriptorPool::AllocationHandle& DescriptorPool::AllocationHandle::operator=(
     return *this;
 }
 
-DescriptorPool::AllocationHandle& DescriptorPool::AllocationHandle::operator=(
-    const AllocationHandle& other) {
+DescriptorPool::AllocationHandle& DescriptorPool::AllocationHandle::operator=(const AllocationHandle& other) {
     if (this != &other) {
         pool = other.pool;
         it   = other.it;

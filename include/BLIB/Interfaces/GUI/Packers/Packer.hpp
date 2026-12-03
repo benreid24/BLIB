@@ -37,8 +37,7 @@ public:
      * @param acquisition Region to pack into. Always at least as big as getRequisition()
      * @param elements The elements to pack
      */
-    virtual void pack(const sf::FloatRect& acquisition,
-                      const std::vector<Element::Ptr>& elements) = 0;
+    virtual void pack(const sf::FloatRect& acquisition, const std::vector<Element::Ptr>& elements) = 0;
 
     /**
      * @brief Manually pack the element. Note that the acquisition is relative to the parent
@@ -48,8 +47,7 @@ public:
      * @param area The atra to pack it into
      * @param force True to set the acquisition exactly, false to use the element's settings
      */
-    static void manuallyPackElement(const Element::Ptr& element, const sf::FloatRect& area,
-                                    bool force = false);
+    static void manuallyPackElement(const Element::Ptr& element, const sf::FloatRect& area, bool force = false);
 
 protected:
     /**

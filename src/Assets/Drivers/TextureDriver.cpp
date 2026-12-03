@@ -6,13 +6,15 @@ namespace asi
 {
 TextureDriver::TextureDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool TextureDriver::doCreate(as::CreateContext& ctx, TexturePayload& payload) {
-    const TexturePayload::CreateData* createData =
-        ctx.getCustomDataAsMaybe<TexturePayload::CreateData>();
+    const TexturePayload::CreateData* createData = ctx.getCustomDataAsMaybe<TexturePayload::CreateData>();
     if (createData) {
         payload.type       = createData->type;
         payload.colorSpace = createData->colorSpace;
@@ -21,8 +23,7 @@ bool TextureDriver::doCreate(as::CreateContext& ctx, TexturePayload& payload) {
 
     if (ctx.getCustomData().getPath().empty()) { return false; }
 
-    auto image =
-        ctx.getRepository().getAssetFromSourcePath<ImagePayload>(ctx.getCustomData().getPath());
+    auto image = ctx.getRepository().getAssetFromSourcePath<ImagePayload>(ctx.getCustomData().getPath());
     if (!image) { return false; }
     return payload.image.init(image.getAsset().getUUID());
 }

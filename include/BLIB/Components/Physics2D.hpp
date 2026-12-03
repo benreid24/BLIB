@@ -123,9 +123,9 @@ public:
 
 private:
     sys::Physics2D* system;
-    ecs::Entity entity;
-    b2BodyId bodyId;
-    Transform2D* transform;
+    ecs::Entity     entity;
+    b2BodyId        bodyId;
+    Transform2D*    transform;
 
     friend class sys::Physics2D;
 };

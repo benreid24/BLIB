@@ -23,20 +23,20 @@ namespace unittest
 TEST_F(RepositoryTest, ModelDriver) {
     // Build a minimal triangle mesh
     mdl::Vertex v0, v1, v2;
-    v0.pos = {0.0f, 0.0f, 0.0f};
-    v1.pos = {1.0f, 0.0f, 0.0f};
-    v2.pos = {0.5f, 1.0f, 0.0f};
+    v0.pos      = {0.0f, 0.0f, 0.0f};
+    v1.pos      = {1.0f, 0.0f, 0.0f};
+    v2.pos      = {0.5f, 1.0f, 0.0f};
     v0.texCoord = {0.0f, 0.0f};
     v1.texCoord = {1.0f, 0.0f};
     v2.texCoord = {0.5f, 1.0f};
 
     mdl::MeshSet meshes;
-    mdl::Mesh& mesh = meshes.addMesh();
+    mdl::Mesh&   mesh = meshes.addMesh();
     mesh.init({v0, v1, v2}, {0, 1, 2}, 0, false);
 
     // Build a root node referencing mesh index 0
     mdl::NodeSet nodes;
-    mdl::Node& root = nodes.addNode(0);
+    mdl::Node&   root = nodes.addNode(0);
     root.init("Root", glm::mat4(1.0f), {0}, std::nullopt);
 
     rand::UUID modelUuid;
@@ -44,9 +44,9 @@ TEST_F(RepositoryTest, ModelDriver) {
         Repository repo(Mode::Editor, AssetDirectory);
 
         // Create an empty material asset
-        mdl::Material emptyMaterial;
+        mdl::Material                    emptyMaterial;
         asi::MaterialPayload::CreateData matData(emptyMaterial);
-        auto matAsset = repo.createAsset<asi::MaterialPayload>("TestModelMat", matData);
+        auto                             matAsset = repo.createAsset<asi::MaterialPayload>("TestModelMat", matData);
         ASSERT_TRUE(matAsset.isValid());
 
         asi::ModelDriver::CreateParams params;

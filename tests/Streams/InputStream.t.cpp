@@ -34,7 +34,7 @@ TEST_F(InputStreamTest, OpenFile) {
 
 TEST_F(InputStreamTest, OpenMemory) {
     std::vector<char> data(TestString.begin(), TestString.end());
-    InputStream stream(data);
+    InputStream       stream(data);
     EXPECT_TRUE(stream.isValid());
     EXPECT_EQ(stream.getMode(), Mode::Memory);
     std::vector<char> buf;

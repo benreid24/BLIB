@@ -18,9 +18,12 @@ SharedCommandBuffer::SharedCommandBuffer(SharedCommandBuffer&& move)
     move.buffer = nullptr;
 }
 
-SharedCommandBuffer::SharedCommandBuffer(SharedCommandPool* owner,
-                                         std::unique_lock<std::mutex>&& lock, VkFence fence,
-                                         VkCommandBuffer buffer)
+SharedCommandBuffer::SharedCommandBuffer(
+    SharedCommandPool*             owner,
+    std::unique_lock<std::mutex>&& lock,
+    VkFence                        fence,
+    VkCommandBuffer                buffer
+)
 : lock(std::forward<std::unique_lock<std::mutex>>(lock))
 , owner(owner)
 , fence(fence)

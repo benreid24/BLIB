@@ -13,8 +13,8 @@ ecs::ParentGraph::ParentGraph(std::size_t capacityHint)
 void ParentGraph::setParent(Entity child, Entity parent) {
     ensureParentCap(child);
 
-    const std::size_t i   = child.getIndex();
-    const Entity ogParent = parentMap[i];
+    const std::size_t i        = child.getIndex();
+    const Entity      ogParent = parentMap[i];
     if (ogParent == parent) { return; }
     else if (ogParent != InvalidEntity) { unParent(child); }
 
@@ -23,8 +23,7 @@ void ParentGraph::setParent(Entity child, Entity parent) {
 
 #ifdef BLIB_DEBUG
     if (checkForCycles(child)) {
-        BL_LOG_CRITICAL << "Cycle created when assigning parent " << parent << " to entity "
-                        << child;
+        BL_LOG_CRITICAL << "Cycle created when assigning parent " << parent << " to entity " << child;
         std::abort();
     }
 #endif
@@ -70,7 +69,7 @@ void ParentGraph::ensureParentCap(Entity child) {
 }
 
 bool ParentGraph::checkForCycles(Entity start) {
-    std::vector<bool> visited(parentMap.size(), false);
+    std::vector<bool>   visited(parentMap.size(), false);
     std::vector<Entity> toVisit;
     toVisit.reserve(32);
     toVisit.emplace_back(start);

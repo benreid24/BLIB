@@ -16,8 +16,7 @@ namespace dsi
  * @ingroup Renderer
  */
 using Object2DFactory =
-    ds::GenericDescriptorSetFactory<priv::Object2DBindings, VK_SHADER_STAGE_VERTEX_BIT,
-                                    VK_SHADER_STAGE_VERTEX_BIT>;
+    ds::GenericDescriptorSetFactory<priv::Object2DBindings, VK_SHADER_STAGE_VERTEX_BIT, VK_SHADER_STAGE_VERTEX_BIT>;
 
 } // namespace dsi
 } // namespace rc

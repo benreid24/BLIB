@@ -51,8 +51,7 @@ public:
      * @param localPath The asset local file path
      * @return True if the stream could be initialized, false otherwise
      */
-    bool initStreamDirect(stream::InputStream& stream, rand::UUID assetId,
-                          std::string_view localPath);
+    bool initStreamDirect(stream::InputStream& stream, rand::UUID assetId, std::string_view localPath);
 
     /**
      * @brief Returns whether the bundle is expired
@@ -60,8 +59,8 @@ public:
     bool isExpired() const;
 
 private:
-    std::string bundlePath;
-    BundleData data;
+    std::string                           bundlePath;
+    BundleData                            data;
     std::chrono::steady_clock::time_point touchTime;
 
     const FileMetadata* findFile(rand::UUID uuid, std::string_view path);

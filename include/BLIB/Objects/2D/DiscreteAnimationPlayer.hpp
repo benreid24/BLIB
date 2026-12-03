@@ -18,7 +18,11 @@ namespace o2d
 class DiscreteAnimationPlayer : public Object {
 public:
     /// The type of animation to create the player for
-    enum Mode { Slideshow, VertexAnimation, Auto };
+    enum Mode {
+        Slideshow,
+        VertexAnimation,
+        Auto
+    };
 
     /**
      * @brief Does nothing
@@ -34,8 +38,13 @@ public:
      * @param play True to play immediately, false to create paused
      * @param forceLoop True to loop the animation, false to defer to the source file
      */
-    void create(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation, Mode mode,
-                bool play = false, bool forceLoop = false);
+    void create(
+        engine::World&                           world,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        Mode                                     mode,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Access the animation player

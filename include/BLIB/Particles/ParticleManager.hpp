@@ -270,24 +270,24 @@ public:
 private:
     static constexpr std::size_t ParticlesPerThread = 800;
 
-    mutable std::mutex mutex;
-    engine::World* world;
-    TRenderer renderer;
+    mutable std::mutex             mutex;
+    engine::World*                 world;
+    TRenderer                      renderer;
     priv::GlobalParticleSystemInfo globalInfo;
-    std::vector<T> particles;
+    std::vector<T>                 particles;
 
-    std::mutex releaseMutex;
-    std::vector<std::size_t> freeList;
-    std::vector<bool> freed;
+    std::mutex                     releaseMutex;
+    std::vector<std::size_t>       freeList;
+    std::vector<bool>              freed;
     std::vector<std::future<void>> futures;
 
-    typename TSink::Proxy sinkProxy;
+    typename TSink::Proxy     sinkProxy;
     std::vector<std::uint8_t> erasedAffectors;
 
-    std::vector<std::unique_ptr<TUpdater>> updaters;
+    std::vector<std::unique_ptr<TUpdater>>  updaters;
     std::vector<std::unique_ptr<TAffector>> affectors;
-    std::vector<std::unique_ptr<TEmitter>> emitters;
-    std::vector<std::unique_ptr<TSink>> sinks;
+    std::vector<std::unique_ptr<TEmitter>>  emitters;
+    std::vector<std::unique_ptr<TSink>>     sinks;
 
     void updateSink(std::size_t i, util::ThreadPool& pool, float dt, float realDt);
     void awaitSinkAndContinue(std::size_t i, util::ThreadPool& pool, float dt, float realDt);

@@ -8,8 +8,7 @@ namespace bl
 namespace util
 {
 ImageStitcher::ImageStitcher(const rc::Renderer& renderer, unsigned int padding)
-: ImageStitcher(renderer.vulkanState().getPhysicalDeviceProperties().limits.maxImageDimension2D,
-                padding) {}
+: ImageStitcher(renderer.vulkanState().getPhysicalDeviceProperties().limits.maxImageDimension2D, padding) {}
 
 ImageStitcher::ImageStitcher(unsigned int mw, unsigned int padding)
 : maxWidth(mw)
@@ -19,8 +18,8 @@ const sf::Image& ImageStitcher::getStitchedImage() const { return image; }
 
 glm::u32vec2 ImageStitcher::addImage(const sf::Image& img) {
     const unsigned int maxRowHeight = static_cast<float>(img.getSize().y) * 2.f;
-    unsigned int bestRowDiff        = std::numeric_limits<unsigned int>::max();
-    Row* bestRow                    = nullptr;
+    unsigned int       bestRowDiff  = std::numeric_limits<unsigned int>::max();
+    Row*               bestRow      = nullptr;
 
     for (Row& row : rows) {
         if (row.height >= img.getSize().y && row.height <= maxRowHeight) {
@@ -43,7 +42,8 @@ glm::u32vec2 ImageStitcher::addImage(const sf::Image& img) {
 
     const sf::Vector2u requiredSize(
         std::max(image.getSize().x, bestRow->width + img.getSize().x + padding),
-        std::max(image.getSize().y, bestRow->y + bestRow->height));
+        std::max(image.getSize().y, bestRow->y + bestRow->height)
+    );
     if (requiredSize.x > image.getSize().x || requiredSize.y > image.getSize().y) {
         sf::Image newImage;
         newImage.resize({requiredSize.x, requiredSize.y}, sf::Color::Transparent);

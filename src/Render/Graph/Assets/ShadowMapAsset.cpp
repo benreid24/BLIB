@@ -12,8 +12,7 @@ ShadowMapAsset::ShadowMapAsset(std::string_view tag)
 : Asset(tag, false) {}
 
 void ShadowMapAsset::doCreate(const rg::InitContext& ctx) {
-    maps = ctx.getShaderResourceStore(sr::StoreKey::Scene)
-               .getShaderResourceWithKey(sri::ShadowMapResourceKey);
+    maps = ctx.getShaderResourceStore(sr::StoreKey::Scene).getShaderResourceWithKey(sri::ShadowMapResourceKey);
 }
 
 void ShadowMapAsset::doPrepareForInput(const rg::ExecutionContext&) {

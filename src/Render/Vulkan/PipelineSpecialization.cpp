@@ -12,8 +12,8 @@ PipelineSpecialization::PipelineSpecialization()
 , attachmentBlendingSpecialized(false)
 , attachmentBlending() {}
 
-PipelineSpecialization& PipelineSpecialization::createShaderSpecializations(
-    VkShaderStageFlags stage, std::uint32_t dataSize, std::uint32_t specializationCount) {
+PipelineSpecialization& PipelineSpecialization::
+    createShaderSpecializations(VkShaderStageFlags stage, std::uint32_t dataSize, std::uint32_t specializationCount) {
     for (const auto& spec : shaderSpecializations) {
         if (spec.stage == stage) {
             BL_LOG_ERROR << "Shader specialization for stage already exists";
@@ -28,15 +28,13 @@ PipelineSpecialization& PipelineSpecialization::createShaderSpecializations(
     return *this;
 }
 
-PipelineSpecialization& PipelineSpecialization::withShaderOverride(const std::string& path,
-                                                                   VkShaderStageFlags stage,
-                                                                   const std::string& entrypoint) {
+PipelineSpecialization& PipelineSpecialization::
+    withShaderOverride(const std::string& path, VkShaderStageFlags stage, const std::string& entrypoint) {
     shaderOverrides.emplace_back(path, stage, entrypoint);
     return *this;
 }
 
-PipelineSpecialization& PipelineSpecialization::removeShaderSpecialization(
-    VkShaderStageFlags stage) {
+PipelineSpecialization& PipelineSpecialization::removeShaderSpecialization(VkShaderStageFlags stage) {
     for (auto it = shaderSpecializations.begin(); it != shaderSpecializations.end(); ++it) {
         if (it->stage == stage) {
             shaderSpecializations.erase(it);
@@ -51,17 +49,14 @@ PipelineSpecialization& PipelineSpecialization::clearShaderSpecializations() {
     return *this;
 }
 
-PipelineSpecialization& PipelineSpecialization::withDepthStencil(
-    const VkPipelineDepthStencilStateCreateInfo& ds) {
+PipelineSpecialization& PipelineSpecialization::withDepthStencil(const VkPipelineDepthStencilStateCreateInfo& ds) {
     depthStencilSpecialized = true;
     depthStencil            = ds;
     return *this;
 }
 
-PipelineSpecialization& PipelineSpecialization::withSimpleDepthStencil(bool depthTest,
-                                                                       bool depthWrite,
-                                                                       bool stencilTest,
-                                                                       bool stencilWrite) {
+PipelineSpecialization&
+PipelineSpecialization::withSimpleDepthStencil(bool depthTest, bool depthWrite, bool stencilTest, bool stencilWrite) {
     depthStencilSpecialized = true;
 
     depthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
@@ -73,14 +68,14 @@ PipelineSpecialization& PipelineSpecialization::withSimpleDepthStencil(bool dept
     depthStencil.maxDepthBounds        = 1.0f;
     depthStencil.stencilTestEnable     = stencilTest || stencilWrite ? VK_TRUE : VK_FALSE;
     depthStencil.front                 = {};
-    depthStencil.front.compareOp   = stencilTest ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
-    depthStencil.front.compareMask = 0xFF;
-    depthStencil.front.writeMask   = 0xFF;
-    depthStencil.front.depthFailOp = VK_STENCIL_OP_KEEP;
-    depthStencil.front.passOp      = stencilWrite ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
-    depthStencil.front.failOp      = VK_STENCIL_OP_KEEP;
-    depthStencil.front.reference   = 1;
-    depthStencil.back              = depthStencil.front;
+    depthStencil.front.compareOp       = stencilTest ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
+    depthStencil.front.compareMask     = 0xFF;
+    depthStencil.front.writeMask       = 0xFF;
+    depthStencil.front.depthFailOp     = VK_STENCIL_OP_KEEP;
+    depthStencil.front.passOp          = stencilWrite ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
+    depthStencil.front.failOp          = VK_STENCIL_OP_KEEP;
+    depthStencil.front.reference       = 1;
+    depthStencil.back                  = depthStencil.front;
 
     return *this;
 }
@@ -90,8 +85,7 @@ PipelineSpecialization& PipelineSpecialization::clearDepthStencil() {
     return *this;
 }
 
-PipelineSpecialization& PipelineSpecialization::withBlendConfig(
-    const BlendParameters& blendConfig) {
+PipelineSpecialization& PipelineSpecialization::withBlendConfig(const BlendParameters& blendConfig) {
     attachmentBlendingSpecialized = true;
     attachmentBlending            = blendConfig;
     return *this;

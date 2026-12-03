@@ -11,8 +11,8 @@ namespace unittest
 namespace
 {
 struct BasicObject {
-    int a;
-    float b;
+    int         a;
+    float       b;
     std::string c;
 };
 } // namespace
@@ -22,10 +22,13 @@ template<>
 struct ReflectedObject<unittest::BasicObject> {
     inline static const auto spec = makeSpec<unittest::BasicObject>(
         "BasicObject",
-        memberList(defineMember(1, "a", &unittest::BasicObject::a, attr::withDefaultValue(0)),
-                   defineMember(2, "b", &unittest::BasicObject::b),
-                   defineMember(3, "c", &unittest::BasicObject::c)),
-        attr::withDefaultValue(unittest::BasicObject{0, 0.0f, ""}));
+        memberList(
+            defineMember(1, "a", &unittest::BasicObject::a, attr::withDefaultValue(0)),
+            defineMember(2, "b", &unittest::BasicObject::b),
+            defineMember(3, "c", &unittest::BasicObject::c)
+        ),
+        attr::withDefaultValue(unittest::BasicObject{0, 0.0f, ""})
+    );
 };
 
 namespace unittest
@@ -47,8 +50,7 @@ struct TemplateVisitor {
     BasicObject result;
 
     template<typename ObjectType, typename MemberType, typename... Attributes>
-    void operator()(const ReflectedMember<ObjectType, MemberType, Attributes...>& member,
-                    MemberType& value) {
+    void operator()(const ReflectedMember<ObjectType, MemberType, Attributes...>& member, MemberType& value) {
         member.getMember(result) = value;
         if constexpr (member.template hasAttribute<attr::DefaultValue<MemberType>>()) {
             const auto* defaultAttr = member.template getAttribute<attr::DefaultValue<MemberType>>();
@@ -70,8 +72,7 @@ TEST(ReflectedObject, TemplateVisitor) {
 }
 
 TEST(ReflectedObject, DefaultValueAttribute) {
-    constexpr bool testWorks =
-        Attributes::hasAttribute<BasicObject, attr::DefaultValue<BasicObject>>();
+    constexpr bool testWorks = Attributes::hasAttribute<BasicObject, attr::DefaultValue<BasicObject>>();
     ASSERT_TRUE(testWorks);
 
     const attr::DefaultValue<BasicObject>* defaultAttr =

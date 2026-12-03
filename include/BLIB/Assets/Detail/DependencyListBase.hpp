@@ -30,8 +30,13 @@ public:
      * @param owner The payload that owns this dependency
      * @param tag The tag of this specific dependency
      */
-    DependencyListBase(Repository& repo, Payload& owner, std::string_view tag, LoadPolicy policy,
-                       DependencyPolicy depPolicy);
+    DependencyListBase(
+        Repository&      repo,
+        Payload&         owner,
+        std::string_view tag,
+        LoadPolicy       policy,
+        DependencyPolicy depPolicy
+    );
 
     /**
      * @brief Releases the ref to the dependency if it is loaded and has no other refs
@@ -82,12 +87,12 @@ public:
 protected:
     struct Entry {
         rand::UUID uuid;
-        Ref dependency;
+        Ref        dependency;
     };
 
-    const LoadPolicy policy;
+    const LoadPolicy       policy;
     const DependencyPolicy depPolicy;
-    std::vector<Entry> dependencies;
+    std::vector<Entry>     dependencies;
 
     /**
      * @brief Performs post deserialization initialization
@@ -95,8 +100,7 @@ protected:
      * @param dependencies The dependencies to of the asset to match and load
      * @param isForSourceReload True if this is being called for a source reload,
      */
-    virtual bool matchAndLoad(const std::vector<RepoDependency>& dependencies,
-                              bool isForSourceReload) override;
+    virtual bool matchAndLoad(const std::vector<RepoDependency>& dependencies, bool isForSourceReload) override;
 
 private:
     bool loadEntry(Entry& entry, bool isForSourceReload = false);

@@ -75,7 +75,7 @@ protected:
     virtual void notifyDirty() override;
 
 private:
-    bool dirty;
+    bool                        dirty;
     engine::Systems::TaskHandle updateHandle;
 
     virtual void ensureUpdated() override;

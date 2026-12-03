@@ -1,9 +1,9 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_CHECKBUTTONCOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_CHECKBUTTONCOMPONENT_HPP
 
+#include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
 #include <BLIB/Objects/2D/Dummy.hpp>
 #include <BLIB/Objects/2D/Rectangle.hpp>
-#include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
 
 namespace bl
 {
@@ -83,7 +83,7 @@ protected:
     virtual void handleMove() override;
 
 private:
-    obj::o2d::Dummy dummy;
+    obj::o2d::Dummy     dummy;
     obj::o2d::Rectangle box;
     obj::o2d::Rectangle fill;
 };

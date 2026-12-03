@@ -24,26 +24,23 @@ BatchedScene::~BatchedScene() {
     // noop
 }
 
-scene::SceneObject* BatchedScene::doAdd(ecs::Entity entity, rcom::DrawableBase& obj,
-                                        UpdateSpeed updateFreq) {
-    const auto alloc            = objects.allocate(updateFreq, entity);
+scene::SceneObject* BatchedScene::doAdd(ecs::Entity entity, rcom::DrawableBase& obj, UpdateSpeed updateFreq) {
+    const auto          alloc   = objects.allocate(updateFreq, entity);
     const std::uint32_t sceneId = alloc.newObject->sceneKey.sceneId;
-    auto& cache                 = updateFreq == UpdateSpeed::Static ? staticCache : dynamicCache;
+    auto&               cache   = updateFreq == UpdateSpeed::Static ? staticCache : dynamicCache;
 
     if (alloc.addressesChanged) {
         cache.ensureSize(alloc.newCapacity);
         handleAddressChange(updateFreq, alloc.originalBaseAddress);
     }
 
-    cache.transparency[sceneId]    = obj.getContainsTransparency();
-    cache.specializations[sceneId] = obj.getPipelineSpecialization();
-    auto& batch = obj.getContainsTransparency() ? transparentObjects : opaqueObjects;
+    cache.transparency[sceneId]     = obj.getContainsTransparency();
+    cache.specializations[sceneId]  = obj.getPipelineSpecialization();
+    auto&                  batch    = obj.getContainsTransparency() ? transparentObjects : opaqueObjects;
     mat::MaterialPipeline* pipeline = obj.getCurrentPipeline();
 
     PipelineBatch& pipelineBatch = batch.getOrCreateBatch(this, *pipeline);
-    if (!pipelineBatch.addObject(entity, alloc.newObject, obj.getPipelineSpecialization())) {
-        return nullptr;
-    }
+    if (!pipelineBatch.addObject(entity, alloc.newObject, obj.getPipelineSpecialization())) { return nullptr; }
     pipelineBatch.initObserversMaybe(targetTable);
 
     // add scene link
@@ -54,14 +51,12 @@ scene::SceneObject* BatchedScene::doAdd(ecs::Entity entity, rcom::DrawableBase& 
 
 void BatchedScene::doObjectRemoval(scene::SceneObject* object, mat::MaterialPipeline* pipeline) {
     // lookup object
-    ecs::Entity entity        = object->entity;
-    com::BatchSceneLink* link = engine.ecs().getComponent<com::BatchSceneLink>(entity);
+    ecs::Entity          entity = object->entity;
+    com::BatchSceneLink* link   = engine.ecs().getComponent<com::BatchSceneLink>(entity);
 
     // remove children
     if (link) {
-        for (com::BatchSceneLink* child : link->getChildren()) {
-            removeObject(&objects.getObject(child->key));
-        }
+        for (com::BatchSceneLink* child : link->getChildren()) { removeObject(&objects.getObject(child->key)); }
     }
     else { BL_LOG_WARN << "Failed to find BatchSceneLink for entity: " << entity; }
 
@@ -75,8 +70,8 @@ void BatchedScene::doObjectRemoval(scene::SceneObject* object, mat::MaterialPipe
 void BatchedScene::releaseObject(SceneObject* object, mat::MaterialPipeline* pipeline) {
     // lookup object
     const ecs::Entity entity = object->entity;
-    auto& cache = object->sceneKey.updateFreq == UpdateSpeed::Static ? staticCache : dynamicCache;
-    auto& batch = cache.transparency[object->sceneKey.sceneId] ? transparentObjects : opaqueObjects;
+    auto&             cache  = object->sceneKey.updateFreq == UpdateSpeed::Static ? staticCache : dynamicCache;
+    auto&             batch  = cache.transparency[object->sceneKey.sceneId] ? transparentObjects : opaqueObjects;
 
     // remove from batch
     batch.removeObject(entity, object, pipeline, cache.specializations[object->sceneKey.sceneId]);
@@ -86,12 +81,12 @@ void BatchedScene::releaseObject(SceneObject* object, mat::MaterialPipeline* pip
 }
 
 void BatchedScene::doBatchChange(const BatchChange& change, mat::MaterialPipeline* oldPipeline) {
-    const ecs::Entity entity = change.changed->entity;
-    const bool isStatic      = change.changed->sceneKey.updateFreq == UpdateSpeed::Static;
-    auto& cache              = isStatic ? staticCache : dynamicCache;
-    const bool wasTrans      = cache.transparency[change.changed->sceneKey.sceneId];
+    const ecs::Entity entity                             = change.changed->entity;
+    const bool        isStatic                           = change.changed->sceneKey.updateFreq == UpdateSpeed::Static;
+    auto&             cache                              = isStatic ? staticCache : dynamicCache;
+    const bool        wasTrans                           = cache.transparency[change.changed->sceneKey.sceneId];
     cache.transparency[change.changed->sceneKey.sceneId] = change.newTrans;
-    const std::uint32_t priorSpec = cache.specializations[change.changed->sceneKey.sceneId];
+    const std::uint32_t priorSpec                        = cache.specializations[change.changed->sceneKey.sceneId];
     cache.specializations[change.changed->sceneKey.sceneId] = change.newSpecialization;
 
     auto& oldObjectBatch = wasTrans ? transparentObjects : opaqueObjects;
@@ -99,8 +94,7 @@ void BatchedScene::doBatchChange(const BatchChange& change, mat::MaterialPipelin
 
     PipelineBatch* oldPipelineBatch = oldObjectBatch.getBatch(oldPipeline);
     if (!oldPipelineBatch) {
-        BL_LOG_ERROR << "Failed to re-bucket entity " << entity
-                     << " - Old pipeline batch not found";
+        BL_LOG_ERROR << "Failed to re-bucket entity " << entity << " - Old pipeline batch not found";
         return;
     }
 
@@ -110,8 +104,7 @@ void BatchedScene::doBatchChange(const BatchChange& change, mat::MaterialPipelin
     const bool specializationChanged = priorSpec != change.newSpecialization;
 
     if (pipelineChanged) {
-        PipelineBatch& newPipelineBatch =
-            newObjectBatch.getOrCreateBatch(this, *change.newPipeline);
+        PipelineBatch& newPipelineBatch = newObjectBatch.getOrCreateBatch(this, *change.newPipeline);
         oldPipelineBatch->removeForRebatch(change.changed, priorSpec);
         newPipelineBatch.addForRebatch(change.changed, change.newSpecialization);
         newPipelineBatch.updateDescriptors(entity, change.changed, *oldPipelineBatch);
@@ -123,8 +116,7 @@ void BatchedScene::doBatchChange(const BatchChange& change, mat::MaterialPipelin
         newPipelineBatch.addForRebatch(change.changed, change.newSpecialization);
     }
     else if (specializationChanged) {
-        PipelineBatch& newPipelineBatch =
-            newObjectBatch.getOrCreateBatch(this, *change.newPipeline);
+        PipelineBatch& newPipelineBatch = newObjectBatch.getOrCreateBatch(this, *change.newPipeline);
         newPipelineBatch.removeForRebatch(change.changed, priorSpec);
         newPipelineBatch.addForRebatch(change.changed, change.newSpecialization);
         newPipelineBatch.initObserversMaybe(targetTable);
@@ -134,32 +126,34 @@ void BatchedScene::doBatchChange(const BatchChange& change, mat::MaterialPipelin
 void BatchedScene::renderBatch(scene::SceneRenderContext& ctx, ObjectBatch& batch) {
     for (auto& pipelineBatch : batch.batches) {
         for (auto& specBatch : pipelineBatch.specBatches) {
-            if (!pipelineBatch.pipeline.bind(ctx.getCommandBuffer(),
-                                             ctx.getRenderPhase(),
-                                             ctx.currentRenderPass(),
-                                             specBatch.specializationId)) {
+            if (!pipelineBatch.pipeline.bind(
+                    ctx.getCommandBuffer(),
+                    ctx.getRenderPhase(),
+                    ctx.currentRenderPass(),
+                    specBatch.specializationId
+                )) {
                 continue;
             }
 
-            vk::Pipeline* pipeline = pipelineBatch.pipeline.getPipeline(ctx.getRenderPhase());
-            ds::InstanceTable& descriptors =
-                pipelineBatch.perPhaseDescriptors[ctx.getRenderPhase()];
+            vk::Pipeline*      pipeline    = pipelineBatch.pipeline.getPipeline(ctx.getRenderPhase());
+            ds::InstanceTable& descriptors = pipelineBatch.perPhaseDescriptors[ctx.getRenderPhase()];
 
             UpdateSpeed speed = UpdateSpeed::Dynamic;
             for (auto* objectBatch : {&specBatch.objectsDynamic, &specBatch.objectsStatic}) {
-                ctx.bindDescriptors(pipeline->pipelineLayout().rawLayout(),
-                                    speed,
-                                    descriptors.get(ctx.currentObserverIndex()).data(),
-                                    descriptors.getDescriptorSetCount());
+                ctx.bindDescriptors(
+                    pipeline->pipelineLayout().rawLayout(),
+                    speed,
+                    descriptors.get(ctx.currentObserverIndex()).data(),
+                    descriptors.getDescriptorSetCount()
+                );
 
                 if (!descriptors.isBindless()) {
                     for (SceneObject* obj : *objectBatch) {
                         if (obj->component->isHidden()) { continue; }
-                        for (std::uint8_t i = descriptors.getPerObjectStart();
-                             i < descriptors.getDescriptorSetCount();
+                        for (std::uint8_t i = descriptors.getPerObjectStart(); i < descriptors.getDescriptorSetCount();
                              ++i) {
-                            descriptors.get(ctx.currentObserverIndex())[i]->bindForObject(
-                                ctx, pipeline->pipelineLayout().rawLayout(), i, obj->sceneKey);
+                            descriptors.get(ctx.currentObserverIndex())[i]
+                                ->bindForObject(ctx, pipeline->pipelineLayout().rawLayout(), i, obj->sceneKey);
                         }
                         ctx.renderObject(*obj);
                     }
@@ -177,20 +171,15 @@ void BatchedScene::renderBatch(scene::SceneRenderContext& ctx, ObjectBatch& batc
     }
 }
 
-void BatchedScene::renderTransparentObjects(scene::SceneRenderContext& ctx) {
-    renderBatch(ctx, transparentObjects);
-}
+void BatchedScene::renderTransparentObjects(scene::SceneRenderContext& ctx) { renderBatch(ctx, transparentObjects); }
 
-void BatchedScene::renderOpaqueObjects(scene::SceneRenderContext& ctx) {
-    renderBatch(ctx, opaqueObjects);
-}
+void BatchedScene::renderOpaqueObjects(scene::SceneRenderContext& ctx) { renderBatch(ctx, opaqueObjects); }
 
 void BatchedScene::handleAddressChange(UpdateSpeed speed, SceneObject* base) {
     for (ObjectBatch* ob : {&opaqueObjects, &transparentObjects}) {
         for (PipelineBatch& pb : ob->batches) {
             for (SpecializationBatch& sb : pb.specBatches) {
-                auto& objectSet =
-                    speed == UpdateSpeed::Static ? sb.objectsStatic : sb.objectsDynamic;
+                auto& objectSet = speed == UpdateSpeed::Static ? sb.objectsStatic : sb.objectsDynamic;
                 for (SceneObject*& so : objectSet) {
                     so = objects.rebase(speed, so, base);
                     so->updateRefToThis();
@@ -232,8 +221,8 @@ BatchedScene::PipelineBatch::PipelineBatch(Scene* scene, mat::MaterialPipeline& 
 }
 
 void BatchedScene::PipelineBatch::registerObserver(unsigned int index, RenderTarget& observer) {
-    const unsigned int startIndex = allDescriptors.size();
-    const auto addInstanceMaybe   = [this, startIndex](ds::DescriptorSetInstance* instance) {
+    const unsigned int startIndex       = allDescriptors.size();
+    const auto         addInstanceMaybe = [this, startIndex](ds::DescriptorSetInstance* instance) {
         for (unsigned int i = startIndex; i < allDescriptors.size(); ++i) {
             if (allDescriptors[i] == instance) { return; }
         }
@@ -257,14 +246,12 @@ void BatchedScene::PipelineBatch::registerObserver(unsigned int index, RenderTar
         for (unsigned int i = startIndex; i < allDescriptors.size(); ++i) {
             for (SceneObject* obj : specBatch.objectsStatic) {
                 if (!allDescriptors[i]->allocateObject(obj->entity, obj->sceneKey)) {
-                    BL_LOG_ERROR << "Failed to add entity to scene descriptors for new observer: "
-                                 << obj->entity;
+                    BL_LOG_ERROR << "Failed to add entity to scene descriptors for new observer: " << obj->entity;
                 }
             }
             for (SceneObject* obj : specBatch.objectsDynamic) {
                 if (!allDescriptors[i]->allocateObject(obj->entity, obj->sceneKey)) {
-                    BL_LOG_ERROR << "Failed to add entity to scene descriptors for new observer: "
-                                 << obj->entity;
+                    BL_LOG_ERROR << "Failed to add entity to scene descriptors for new observer: " << obj->entity;
                 }
             }
         }
@@ -301,12 +288,11 @@ void BatchedScene::PipelineBatch::initObserversMaybe(TargetTable& targets) {
     }
 }
 
-bool BatchedScene::PipelineBatch::addObject(ecs::Entity entity, SceneObject* sceneObject,
-                                            std::uint32_t specialization) {
+bool BatchedScene::PipelineBatch::
+    addObject(ecs::Entity entity, SceneObject* sceneObject, std::uint32_t specialization) {
     for (unsigned int i = 0; i < allDescriptors.size(); ++i) {
         if (!allDescriptors[i]->allocateObject(entity, sceneObject->sceneKey)) {
-            BL_LOG_ERROR << "Failed to add entity " << entity
-                         << " to scene due to descriptor failure";
+            BL_LOG_ERROR << "Failed to add entity " << entity << " to scene due to descriptor failure";
             for (int j = static_cast<int>(i) - 1; j >= 0; --j) {
                 allDescriptors[j]->releaseObject(entity, sceneObject->sceneKey);
             }
@@ -328,25 +314,20 @@ void BatchedScene::PipelineBatch::addForRebatch(SceneObject* object, std::uint32
     b.addObject(object);
 }
 
-void BatchedScene::PipelineBatch::removeObject(ecs::Entity entity, SceneObject* object,
-                                               std::uint32_t specialization) {
+void BatchedScene::PipelineBatch::removeObject(ecs::Entity entity, SceneObject* object, std::uint32_t specialization) {
     if (removeForRebatch(object, specialization)) {
-        for (ds::DescriptorSetInstance* set : allDescriptors) {
-            set->releaseObject(entity, object->sceneKey);
-        }
+        for (ds::DescriptorSetInstance* set : allDescriptors) { set->releaseObject(entity, object->sceneKey); }
     }
 }
 
-bool BatchedScene::PipelineBatch::removeForRebatch(SceneObject* object,
-                                                   std::uint32_t specialization) {
+bool BatchedScene::PipelineBatch::removeForRebatch(SceneObject* object, std::uint32_t specialization) {
     for (auto& sb : specBatches) {
         if (sb.specializationId == specialization) { return sb.removeObject(object); }
     }
     return false;
 }
 
-void BatchedScene::PipelineBatch::updateDescriptors(ecs::Entity entity, SceneObject* object,
-                                                    PipelineBatch& prevBatch) {
+void BatchedScene::PipelineBatch::updateDescriptors(ecs::Entity entity, SceneObject* object, PipelineBatch& prevBatch) {
     using AllCtr    = decltype(allDescriptors);
     const auto find = [](const AllCtr& all, ds::DescriptorSetInstance* set) -> bool {
         for (ds::DescriptorSetInstance* s : all) {
@@ -364,15 +345,17 @@ void BatchedScene::PipelineBatch::updateDescriptors(ecs::Entity entity, SceneObj
     for (ds::DescriptorSetInstance* set : allDescriptors) {
         if (!find(prevBatch.allDescriptors, set)) {
             if (!set->allocateObject(entity, object->sceneKey)) {
-                BL_LOG_ERROR << "Failed to update descriptors for entity " << entity
-                             << " in scene due to descriptor failure";
+                BL_LOG_ERROR
+                    << "Failed to update descriptors for entity "
+                    << entity
+                    << " in scene due to descriptor failure";
             }
         }
     }
 }
 
-BatchedScene::PipelineBatch& BatchedScene::ObjectBatch::getOrCreateBatch(
-    Scene* scene, mat::MaterialPipeline& pipeline) {
+BatchedScene::PipelineBatch&
+BatchedScene::ObjectBatch::getOrCreateBatch(Scene* scene, mat::MaterialPipeline& pipeline) {
     for (PipelineBatch& pb : batches) {
         if (&pb.pipeline == &pipeline) { return pb; }
     }
@@ -395,9 +378,12 @@ BatchedScene::PipelineBatch& BatchedScene::ObjectBatch::getBatch(const PipelineB
     return batches.back();
 }
 
-void BatchedScene::ObjectBatch::removeObject(ecs::Entity entity, SceneObject* object,
-                                             mat::MaterialPipeline* pipeline,
-                                             std::uint32_t specialization) {
+void BatchedScene::ObjectBatch::removeObject(
+    ecs::Entity            entity,
+    SceneObject*           object,
+    mat::MaterialPipeline* pipeline,
+    std::uint32_t          specialization
+) {
     for (PipelineBatch& pb : batches) {
         if (&pb.pipeline == pipeline) { pb.removeObject(entity, object, specialization); }
     }
@@ -420,14 +406,12 @@ BatchedScene::SpecializationBatch::SpecializationBatch(std::uint32_t specializat
 }
 
 void BatchedScene::SpecializationBatch::addObject(SceneObject* object) {
-    auto& objects =
-        object->sceneKey.updateFreq == UpdateSpeed::Static ? objectsStatic : objectsDynamic;
+    auto& objects = object->sceneKey.updateFreq == UpdateSpeed::Static ? objectsStatic : objectsDynamic;
     objects.emplace_back(object);
 }
 
 bool BatchedScene::SpecializationBatch::removeObject(SceneObject* object) {
-    auto& batch =
-        object->sceneKey.updateFreq == UpdateSpeed::Static ? objectsStatic : objectsDynamic;
+    auto& batch = object->sceneKey.updateFreq == UpdateSpeed::Static ? objectsStatic : objectsDynamic;
     for (auto it = batch.begin(); it != batch.end(); ++it) {
         if (*it == object) {
             batch.erase(it);

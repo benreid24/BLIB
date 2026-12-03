@@ -9,14 +9,21 @@ namespace
 constexpr float InnerRatio = 0.45f;
 }
 
-ToggleTextItem::Ptr ToggleTextItem::create(const std::string& text,
-                                           as::TypedRef<asi::FontPayload> font,
-                                           const sf::Color& color, unsigned int fontSize) {
+ToggleTextItem::Ptr ToggleTextItem::create(
+    const std::string&             text,
+    as::TypedRef<asi::FontPayload> font,
+    const sf::Color&               color,
+    unsigned int                   fontSize
+) {
     return Ptr{new ToggleTextItem(text, font, color, fontSize)};
 }
 
-ToggleTextItem::ToggleTextItem(const std::string& text, as::TypedRef<asi::FontPayload> font,
-                               const sf::Color& color, unsigned int fontSize)
+ToggleTextItem::ToggleTextItem(
+    const std::string&             text,
+    as::TypedRef<asi::FontPayload> font,
+    const sf::Color&               color,
+    unsigned int                   fontSize
+)
 : TextItem(text, font, color, fontSize)
 , checked(false) {
     const float fs = static_cast<float>(fontSize);
@@ -80,8 +87,7 @@ void ToggleTextItem::setChecked(bool c) {
     if (innerBox.entity() != ecs::InvalidEntity) { innerBox.setHidden(!checked); }
 }
 
-void ToggleTextItem::setBoxProperties(sf::Color fc, sf::Color bc, float w, float bt, float pad,
-                                      bool showOnLeft) {
+void ToggleTextItem::setBoxProperties(sf::Color fc, sf::Color bc, float w, float bt, float pad, bool showOnLeft) {
     fillColor       = fc;
     borderColor     = bc;
     width           = w;
@@ -92,7 +98,7 @@ void ToggleTextItem::setBoxProperties(sf::Color fc, sf::Color bc, float w, float
 }
 
 glm::vec2 ToggleTextItem::getSize() const {
-    const glm::vec2 ts  = TextItem::getSize();
+    const glm::vec2  ts = TextItem::getSize();
     const glm::vec2& bs = box.getSize();
     return {ts.x + padding + bs.x, std::max(ts.y, bs.y)};
 }

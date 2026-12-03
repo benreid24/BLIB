@@ -22,8 +22,7 @@ MountedBundle::MountedBundle(Repository&, const std::string& path)
     }
 }
 
-bool MountedBundle::initStream(stream::InputStream& stream, rand::UUID uuid,
-                               std::string_view path) {
+bool MountedBundle::initStream(stream::InputStream& stream, rand::UUID uuid, std::string_view path) {
     touchTime = std::chrono::steady_clock::now();
 
     const FileMetadata* md = findFile(uuid, path);
@@ -33,8 +32,7 @@ bool MountedBundle::initStream(stream::InputStream& stream, rand::UUID uuid,
     return true;
 }
 
-bool MountedBundle::initStreamDirect(stream::InputStream& stream, rand::UUID uuid,
-                                     std::string_view path) {
+bool MountedBundle::initStreamDirect(stream::InputStream& stream, rand::UUID uuid, std::string_view path) {
     touchTime = std::chrono::steady_clock::now();
 
     const FileMetadata* md = findFile(uuid, path);

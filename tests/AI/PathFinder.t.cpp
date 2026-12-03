@@ -11,15 +11,16 @@ namespace unittest
 {
 namespace
 {
-const int map[6][6] = {{0, 1, 0, 0, 0, 0},
-                       {1, 1, 0, 1, 1, 0},
-                       {0, 1, 0, 1, 1, 1},
-                       {0, 1, 0, 0, 0, 0},
-                       {0, 1, 1, 1, 1, 0},
-                       {0, 0, 0, 0, 0, 0}};
+const int map[6][6] = {
+    {0, 1, 0, 0, 0, 0},
+    {1, 1, 0, 1, 1, 0},
+    {0, 1, 0, 1, 1, 1},
+    {0, 1, 0, 0, 0, 0},
+    {0, 1, 1, 1, 1, 0},
+    {0, 0, 0, 0, 0, 0}
+};
 
-const auto nodeCallback = [](const sf::Vector2i& node,
-                             std::vector<std::pair<sf::Vector2i, int>>& adj) {
+const auto nodeCallback = [](const sf::Vector2i& node, std::vector<std::pair<sf::Vector2i, int>>& adj) {
     adj.reserve(4);
     adj.emplace_back(sf::Vector2i{node.x, node.y - 1}, 1);
     adj.emplace_back(sf::Vector2i{node.x, node.y + 1}, 1);

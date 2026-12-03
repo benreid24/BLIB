@@ -16,13 +16,15 @@ World3D::World3D(Engine& owner)
     owner.systems().registerSystemIfNotExists<sys::PathfindingSystem3D>();
     owner.systems().registerSystemIfNotExists<sys::SkeletalAnimationSystem>();
 
-    physicsSystem.Init(sys::jolt::Constants::MaxBodies,
-                       sys::jolt::Constants::MaxBodyMutexes,
-                       sys::jolt::Constants::MaxBodyPairs,
-                       sys::jolt::Constants::MaxContactConstraints,
-                       physics.getBroadphaseLayerInterface(),
-                       physics.getObjectLayerVsBroadphaseFilter(),
-                       physics.getObjectLayerPairFilter());
+    physicsSystem.Init(
+        sys::jolt::Constants::MaxBodies,
+        sys::jolt::Constants::MaxBodyMutexes,
+        sys::jolt::Constants::MaxBodyPairs,
+        sys::jolt::Constants::MaxContactConstraints,
+        physics.getBroadphaseLayerInterface(),
+        physics.getObjectLayerVsBroadphaseFilter(),
+        physics.getObjectLayerPairFilter()
+    );
     contactListener.init(physics.getSignalChannel(), physicsSystem.GetBodyInterfaceNoLock());
     physicsSystem.SetContactListener(&contactListener);
 }
@@ -56,22 +58,24 @@ void World3D::drainPhysicsQueues() {
     }
 
     if (!bodiesToAddAndActivate.empty()) {
-        auto state =
-            body.AddBodiesPrepare(bodiesToAddAndActivate.data(), bodiesToAddAndActivate.size());
-        body.AddBodiesFinalize(bodiesToAddAndActivate.data(),
-                               bodiesToAddAndActivate.size(),
-                               state,
-                               JPH::EActivation::Activate);
+        auto state = body.AddBodiesPrepare(bodiesToAddAndActivate.data(), bodiesToAddAndActivate.size());
+        body.AddBodiesFinalize(
+            bodiesToAddAndActivate.data(),
+            bodiesToAddAndActivate.size(),
+            state,
+            JPH::EActivation::Activate
+        );
         bodiesToAddAndActivate.clear();
     }
 
     if (!bodiesToAddNoActivate.empty()) {
-        auto state =
-            body.AddBodiesPrepare(bodiesToAddNoActivate.data(), bodiesToAddNoActivate.size());
-        body.AddBodiesFinalize(bodiesToAddNoActivate.data(),
-                               bodiesToAddNoActivate.size(),
-                               state,
-                               JPH::EActivation::DontActivate);
+        auto state = body.AddBodiesPrepare(bodiesToAddNoActivate.data(), bodiesToAddNoActivate.size());
+        body.AddBodiesFinalize(
+            bodiesToAddNoActivate.data(),
+            bodiesToAddNoActivate.size(),
+            state,
+            JPH::EActivation::DontActivate
+        );
         bodiesToAddNoActivate.clear();
     }
 }

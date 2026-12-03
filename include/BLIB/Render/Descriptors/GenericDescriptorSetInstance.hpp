@@ -33,8 +33,7 @@ struct IsBindings<Bindings<TBindings...>> : std::true_type {};
  */
 template<typename TBindings>
 class GenericDescriptorSetInstance : public DescriptorSetInstance {
-    static_assert(priv::IsBindings<TBindings>::value,
-                  "TBindings must be a specialization of the Bindings class");
+    static_assert(priv::IsBindings<TBindings>::value, "TBindings must be a specialization of the Bindings class");
 
 public:
     /**
@@ -45,9 +44,12 @@ public:
      * @param bindMode The binding requirement for this set
      * @param speedMode The speed requirement for this set
      */
-    GenericDescriptorSetInstance(Renderer& renderer, VkDescriptorSetLayout descriptorSetLayout,
-                                 DescriptorSetInstance::EntityBindMode bindMode,
-                                 DescriptorSetInstance::SpeedBucketSetting speedMode);
+    GenericDescriptorSetInstance(
+        Renderer&                                 renderer,
+        VkDescriptorSetLayout                     descriptorSetLayout,
+        DescriptorSetInstance::EntityBindMode     bindMode,
+        DescriptorSetInstance::SpeedBucketSetting speedMode
+    );
 
     /**
      * @brief Destroys the descriptor set instance
@@ -55,20 +57,28 @@ public:
     virtual ~GenericDescriptorSetInstance() = default;
 
 private:
-    const VkDescriptorSetLayout descriptorSetLayout;
-    Renderer& renderer;
-    TBindings bindings;
-    vk::DescriptorSet staticDescriptorSet;
+    const VkDescriptorSetLayout     descriptorSetLayout;
+    Renderer&                       renderer;
+    TBindings                       bindings;
+    vk::DescriptorSet               staticDescriptorSet;
     vk::PerFrame<vk::DescriptorSet> dynamicDescriptorSets;
-    SetWriteHelper setWriter;
-    int staticSetsInited;
-    int dynamicSetsInited;
+    SetWriteHelper                  setWriter;
+    int                             staticSetsInited;
+    int                             dynamicSetsInited;
 
     virtual void init(InitContext& ctx) override;
-    virtual void bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                 std::uint32_t setIndex, UpdateSpeed updateFreq) const override;
-    virtual void bindForObject(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                               std::uint32_t setIndex, scene::Key objectKey) const override;
+    virtual void bindForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        UpdateSpeed                updateFreq
+    ) const override;
+    virtual void bindForObject(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        scene::Key                 objectKey
+    ) const override;
     virtual bool allocateObject(ecs::Entity entity, scene::Key key) override;
     virtual void releaseObject(ecs::Entity entity, scene::Key key) override;
     virtual void updateDescriptors() override;
@@ -81,20 +91,21 @@ private:
 
 template<typename TBindings>
 GenericDescriptorSetInstance<TBindings>::GenericDescriptorSetInstance(
-    Renderer& renderer, VkDescriptorSetLayout descriptorSetLayout,
-    DescriptorSetInstance::EntityBindMode bindMode,
-    DescriptorSetInstance::SpeedBucketSetting speedMode)
+    Renderer&                                 renderer,
+    VkDescriptorSetLayout                     descriptorSetLayout,
+    DescriptorSetInstance::EntityBindMode     bindMode,
+    DescriptorSetInstance::SpeedBucketSetting speedMode
+)
 : DescriptorSetInstance(bindMode, speedMode)
 , descriptorSetLayout(descriptorSetLayout)
 , renderer(renderer)
 , staticSetsInited(false)
 , dynamicSetsInited(cfg::Limits::MaxConcurrentFrames) {
-    if (!isBindless()) {
-        throw std::runtime_error("GenericDescriptorSet only supports bindless sets");
-    }
+    if (!isBindless()) { throw std::runtime_error("GenericDescriptorSet only supports bindless sets"); }
 
-    dynamicDescriptorSets.init(HeaderHelpers::getVulkanLayer(renderer),
-                               [&renderer](vk::DescriptorSet& set) { set.init(renderer); });
+    dynamicDescriptorSets.init(HeaderHelpers::getVulkanLayer(renderer), [&renderer](vk::DescriptorSet& set) {
+        set.init(renderer);
+    });
     staticDescriptorSet.init(renderer);
 }
 
@@ -111,31 +122,33 @@ void GenericDescriptorSetInstance<TBindings>::init(InitContext& ctx) {
 }
 
 template<typename TBindings>
-void GenericDescriptorSetInstance<TBindings>::bindForPipeline(scene::SceneRenderContext& ctx,
-                                                              VkPipelineLayout layout,
-                                                              std::uint32_t setIndex,
-                                                              UpdateSpeed updateFreq) const {
+void GenericDescriptorSetInstance<TBindings>::bindForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout           layout,
+    std::uint32_t              setIndex,
+    UpdateSpeed                updateFreq
+) const {
     const auto set = updateFreq == UpdateSpeed::Static ? staticDescriptorSet.getSet() :
                                                          dynamicDescriptorSets.current().getSet();
 
     std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings> dynamicOffsets;
-    const std::uint32_t dynamicCount =
-        bindings.getDynamicOffsets(ctx, layout, setIndex, updateFreq, dynamicOffsets);
+    const std::uint32_t dynamicCount = bindings.getDynamicOffsets(ctx, layout, setIndex, updateFreq, dynamicOffsets);
 
-    vkCmdBindDescriptorSets(ctx.getCommandBuffer(),
-                            ctx.getPipelineBindPoint(),
-                            layout,
-                            setIndex,
-                            1,
-                            &set,
-                            dynamicCount,
-                            dynamicOffsets.data());
+    vkCmdBindDescriptorSets(
+        ctx.getCommandBuffer(),
+        ctx.getPipelineBindPoint(),
+        layout,
+        setIndex,
+        1,
+        &set,
+        dynamicCount,
+        dynamicOffsets.data()
+    );
 }
 
 template<typename TBindings>
-void GenericDescriptorSetInstance<TBindings>::bindForObject(scene::SceneRenderContext&,
-                                                            VkPipelineLayout, std::uint32_t,
-                                                            scene::Key) const {
+void GenericDescriptorSetInstance<
+    TBindings>::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
     // TODO - descriptor set per object?
 }
 

@@ -39,8 +39,15 @@ public:
      * @param srcAspect The aspect of the image to copy
      * @param srcFormat The format of the image to copy
      */
-    TextureExport(vk::VulkanLayer& vs, TextureExporter& owner, VkImage src, VkImageLayout srcLayout,
-                  VkExtent3D srcExtent, VkImageAspectFlags srcAspect, VkFormat srcFormat);
+    TextureExport(
+        vk::VulkanLayer&   vs,
+        TextureExporter&   owner,
+        VkImage            src,
+        VkImageLayout      srcLayout,
+        VkExtent3D         srcExtent,
+        VkImageAspectFlags srcAspect,
+        VkFormat           srcFormat
+    );
 
     /**
      * @brief Releases resources
@@ -72,26 +79,26 @@ public:
     void release();
 
 private:
-    vk::VulkanLayer& vulkanState;
-    TextureExporter& owner;
-    VkCommandPool commandPool;
-    VkCommandBuffer commandBuffer;
-    VkFence fence;
-    VmaAllocation destAlloc;
+    vk::VulkanLayer&  vulkanState;
+    TextureExporter&  owner;
+    VkCommandPool     commandPool;
+    VkCommandBuffer   commandBuffer;
+    VkFence           fence;
+    VmaAllocation     destAlloc;
     VmaAllocationInfo destAllocInfo;
-    VkImage destImage;
-    bool requiresManualConversion;
-    void* mapped;
+    VkImage           destImage;
+    bool              requiresManualConversion;
+    void*             mapped;
 
-    VkImage srcImage;
-    VkImageLayout srcLayout;
-    VkExtent3D srcExtent;
+    VkImage            srcImage;
+    VkImageLayout      srcLayout;
+    VkExtent3D         srcExtent;
     VkImageAspectFlags srcAspect;
-    VkFormat srcFormat;
+    VkFormat           srcFormat;
 
-    std::mutex progressMutex;
+    std::mutex              progressMutex;
     std::condition_variable cv;
-    std::atomic_bool inProgress;
+    std::atomic_bool        inProgress;
 
     void performCopy();
     bool checkComplete();

@@ -21,7 +21,12 @@ namespace input
  */
 class Configurator : public sig::Listener<sf::Event> {
 public:
-    enum State { Finished, WaitingTrigger, WaitingHorAxis, WaitingVertAxis };
+    enum State {
+        Finished,
+        WaitingTrigger,
+        WaitingHorAxis,
+        WaitingVertAxis
+    };
 
     /**
      * @brief Construct a new Configurator object
@@ -55,14 +60,17 @@ public:
     State getState() const;
 
 private:
-    enum struct JoystickState { WaitingPositive, WaitingNegative };
+    enum struct JoystickState {
+        WaitingPositive,
+        WaitingNegative
+    };
 
     State state;
     union {
-        Trigger* trigger;
+        Trigger*  trigger;
         Joystick* joystick;
     };
-    JoystickState jsState;
+    JoystickState      jsState;
     sf::Joystick::Axis axis;
 
     virtual void process(const sf::Event& event) override;

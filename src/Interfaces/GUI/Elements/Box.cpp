@@ -39,10 +39,11 @@ sf::Vector2f Box::minimumRequisition() const {
 }
 
 void Box::onAcquisition() {
-    const float outline = renderSettings().outlineThickness.value_or(DefaultOutline);
+    const float   outline = renderSettings().outlineThickness.value_or(DefaultOutline);
     sf::FloatRect area(
         {getAcquisition().position.x + outline, getAcquisition().position.y + outline},
-        {getAcquisition().size.x - outline * 2.f, getAcquisition().size.y - outline * 2.f});
+        {getAcquisition().size.x - outline * 2.f, getAcquisition().size.y - outline * 2.f}
+    );
     packer->pack(area, getChildren());
 }
 
@@ -54,9 +55,7 @@ void Box::pack(Element::Ptr e, bool fx, bool fy) {
     add(e);
 }
 
-rdr::Component* Box::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Box>(*this);
-}
+rdr::Component* Box::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Box>(*this); }
 
 } // namespace gui
 } // namespace bl

@@ -4,8 +4,7 @@ namespace bl
 {
 namespace util
 {
-TaskScheduler::ScheduledTask::ScheduledTask(TaskId id, ThreadPool::Task&& task, float timeUntil,
-                                            float interval)
+TaskScheduler::ScheduledTask::ScheduledTask(TaskId id, ThreadPool::Task&& task, float timeUntil, float interval)
 : id(id)
 , task(std::move(task))
 , timeUntil(timeUntil)
@@ -28,8 +27,7 @@ TaskScheduler::TaskId TaskScheduler::scheduleTask(ThreadPool::Task&& task, float
     return id;
 }
 
-TaskScheduler::TaskId TaskScheduler::scheduleRepeatedTask(ThreadPool::Task&& task, float interval,
-                                                          float timeUntil) {
+TaskScheduler::TaskId TaskScheduler::scheduleRepeatedTask(ThreadPool::Task&& task, float interval, float timeUntil) {
     std::unique_lock lock(mutex);
 
     const TaskId id = nextTaskId++;

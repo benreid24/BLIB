@@ -21,14 +21,26 @@ AttachmentSet::AttachmentSet(Image& image)
     init(image);
 }
 
-AttachmentSet::AttachmentSet(std::uint32_t attachmentCount, VkImage* imagesIn, VkImageView* viewsIn,
-                             VkImageAspectFlags* aspectsIn, VkExtent2D extentIn, std::uint32_t lc)
+AttachmentSet::AttachmentSet(
+    std::uint32_t       attachmentCount,
+    VkImage*            imagesIn,
+    VkImageView*        viewsIn,
+    VkImageAspectFlags* aspectsIn,
+    VkExtent2D          extentIn,
+    std::uint32_t       lc
+)
 : AttachmentSet() {
     init(attachmentCount, imagesIn, viewsIn, aspectsIn, extentIn, lc);
 }
 
-void AttachmentSet::init(std::uint32_t attachmentCount, VkImage* imagesIn, VkImageView* viewsIn,
-                         VkImageAspectFlags* aspectsIn, VkExtent2D extentIn, std::uint32_t lc) {
+void AttachmentSet::init(
+    std::uint32_t       attachmentCount,
+    VkImage*            imagesIn,
+    VkImageView*        viewsIn,
+    VkImageAspectFlags* aspectsIn,
+    VkExtent2D          extentIn,
+    std::uint32_t       lc
+) {
     n          = attachmentCount;
     layerCount = lc;
     extent     = extentIn;
@@ -56,9 +68,7 @@ void AttachmentSet::setAttachment(std::uint32_t index, VkImage image, VkImageVie
     n             = std::max(n, index + 1);
 }
 
-void AttachmentSet::setAttachmentAspect(std::uint32_t index, VkImageAspectFlags aspect) {
-    aspects[index] = aspect;
-}
+void AttachmentSet::setAttachmentAspect(std::uint32_t index, VkImageAspectFlags aspect) { aspects[index] = aspect; }
 
 void AttachmentSet::setAttachment(std::uint32_t index, Image& image) {
     images[index]  = image.getImage();

@@ -63,7 +63,7 @@ public:
      *
      */
     struct Production {
-        Node::Type result;
+        Node::Type     result;
         Node::Sequence set;
 
         bool operator==(const Production& rhs) const;
@@ -74,7 +74,7 @@ public:
      *
      */
     struct Item {
-        Production production;
+        Production   production;
         unsigned int cursor;
 
         Item(const Production& copy);
@@ -91,10 +91,10 @@ public:
      */
     class ItemSet {
     public:
-        bool contains(const Item& item) const;
-        bool add(const Item& item);
+        bool                   contains(const Item& item) const;
+        bool                   add(const Item& item);
         const std::list<Item>& items() const;
-        bool operator==(const ItemSet& rhs) const;
+        bool                   operator==(const ItemSet& rhs) const;
 
     private:
         std::list<Item> set;
@@ -139,13 +139,13 @@ public:
     ItemSet closure(const ItemSet& itemSet) const;
 
 private:
-    Node::Type start;
+    Node::Type                     start;
     std::unordered_set<Node::Type> terminals;
     std::unordered_set<Node::Type> nonterminals;
-    std::vector<Production> productions;
+    std::vector<Production>        productions;
 
     std::list<Production> producing(Node::Type t) const;
-    Node::Sequence firstSet(Node::Type t, Node::Sequence& recurseGuard) const;
+    Node::Sequence        firstSet(Node::Type t, Node::Sequence& recurseGuard) const;
 };
 
 } // namespace parser

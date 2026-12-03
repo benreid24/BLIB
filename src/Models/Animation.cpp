@@ -19,11 +19,10 @@ void Animation::populate(const aiAnimation* src, const NodeSet& nodes, const Bon
     boneAnimations.resize(src->mNumChannels);
     for (unsigned int i = 0; i < src->mNumChannels; ++i) {
         const auto& boneAnim = src->mChannels[i];
-        const auto boneIndex = bones.getBoneIndexByName(
-            std::string_view(boneAnim->mNodeName.data, boneAnim->mNodeName.length));
+        const auto  boneIndex =
+            bones.getBoneIndexByName(std::string_view(boneAnim->mNodeName.data, boneAnim->mNodeName.length));
         if (!boneIndex.has_value()) {
-            BL_LOG_WARN << "Animation '" << name << "' references unknown bone '"
-                        << boneAnim->mNodeName.C_Str() << "'";
+            BL_LOG_WARN << "Animation '" << name << "' references unknown bone '" << boneAnim->mNodeName.C_Str() << "'";
             continue;
         }
         boneAnimations[boneIndex.value()].populate(*boneAnim, nodes);
@@ -36,9 +35,7 @@ void Animation::init(const std::string& animName, double duration, double tps) {
     ticksPerSecond  = tps;
 }
 
-void Animation::addBoneAnimation(BoneAnimation boneAnim) {
-    boneAnimations.push_back(std::move(boneAnim));
-}
+void Animation::addBoneAnimation(BoneAnimation boneAnim) { boneAnimations.push_back(std::move(boneAnim)); }
 
 } // namespace mdl
 } // namespace bl

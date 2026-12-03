@@ -190,9 +190,9 @@ struct Event {
     const std::string& stringValue() const;
 
 private:
-    const Type t;
+    const Type                                                                                 t;
     std::variant<std::uint32_t, float, bool, sf::Event::KeyPressed, sf::Vector2f, std::string> data;
-    const sf::Vector2f position;
+    const sf::Vector2f                                                                         position;
 };
 
 } // namespace gui

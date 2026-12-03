@@ -32,13 +32,13 @@ public:
     virtual ~PostProcess3DTask() = default;
 
 private:
-    Renderer* renderer;
-    Scene* scene;
-    buf::IndexBuffer indexBuffer;
-    vk::Pipeline* pipeline;
+    Renderer*                                   renderer;
+    Scene*                                      scene;
+    buf::IndexBuffer                            indexBuffer;
+    vk::Pipeline*                               pipeline;
     std::optional<dsi::InputAttachmentInstance> colorAttachmentSet;
     std::optional<dsi::InputAttachmentInstance> bloomAttachmentSet;
-    std::optional<vk::AttachmentImageSet> dummyBloomBuffer;
+    std::optional<vk::AttachmentImageSet>       dummyBloomBuffer;
 
     virtual void create(const rg::InitContext& ctx) override;
     virtual void onGraphInit() override;

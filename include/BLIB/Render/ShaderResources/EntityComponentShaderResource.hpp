@@ -76,9 +76,11 @@ protected:
  * @tparam TStaticStorage The buffer to use for static objects
  * @ingroup Renderer
  */
-template<typename TCom, typename TPayload,
-         typename TDynamicStorage = buf::BufferDoubleHostVisibleSourced<TPayload>,
-         typename TStaticStorage  = buf::BufferSingleDeviceLocalSourcedSSBO<TPayload>>
+template<
+    typename TCom,
+    typename TPayload,
+    typename TDynamicStorage = buf::BufferDoubleHostVisibleSourced<TPayload>,
+    typename TStaticStorage  = buf::BufferSingleDeviceLocalSourcedSSBO<TPayload>>
 class EntityComponentShaderResource : public EntityComponentShaderResourceBase {
 public:
     /**
@@ -152,13 +154,13 @@ public:
     virtual bool staticDescriptorUpdateRequired() const override;
 
 private:
-    ecs::Registry* registry;
+    ecs::Registry*     registry;
     std::vector<TCom*> srcStaticComponents;
     std::vector<TCom*> srcDynamicComponents;
-    TDynamicStorage dynamicBuffer;
-    TStaticStorage staticBuffer;
-    std::uint8_t dynamicRefresh;
-    std::uint8_t staticRefresh;
+    TDynamicStorage    dynamicBuffer;
+    TStaticStorage     staticBuffer;
+    std::uint8_t       dynamicRefresh;
+    std::uint8_t       staticRefresh;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -186,19 +188,16 @@ EntityComponentShaderResourceBase::dirtyStaticRange() const {
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
-                              TStaticStorage>::EntityComponentShaderResource()
+EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::EntityComponentShaderResource()
 : dynamicRefresh(0x1 << cfg::Limits::MaxConcurrentFrames)
 , staticRefresh(0x1 << cfg::Limits::MaxConcurrentFrames) {}
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::init(
-    engine::Engine& engine, RenderTarget&) {
+void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
+    init(engine::Engine& engine, RenderTarget&) {
     registry = &engine::HeaderHelpers::getRegistry(engine);
-    dynamicBuffer.create(engine::HeaderHelpers::getRenderer(engine),
-                         cfg::Constants::DefaultSceneObjectCapacity);
-    staticBuffer.create(engine::HeaderHelpers::getRenderer(engine),
-                        cfg::Constants::DefaultSceneObjectCapacity);
+    dynamicBuffer.create(engine::HeaderHelpers::getRenderer(engine), cfg::Constants::DefaultSceneObjectCapacity);
+    staticBuffer.create(engine::HeaderHelpers::getRenderer(engine), cfg::Constants::DefaultSceneObjectCapacity);
     dynamicBuffer.transferEveryFrame();
     srcDynamicComponents.reserve(cfg::Constants::DefaultSceneObjectCapacity);
     srcStaticComponents.reserve(cfg::Constants::DefaultSceneObjectCapacity);
@@ -210,29 +209,21 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::allocateObject(
-    ecs::Entity entity, scene::Key key) {
+bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
+    allocateObject(ecs::Entity entity, scene::Key key) {
     TCom* component = registry->getComponent<TCom>(entity);
     if (!component) { return false; }
 
     if (key.updateFreq == UpdateSpeed::Dynamic) {
-        if (dynamicBuffer.ensureSize(key.sceneId + 1)) {
-            dynamicRefresh = 0x1 << cfg::Limits::MaxConcurrentFrames;
-        }
+        if (dynamicBuffer.ensureSize(key.sceneId + 1)) { dynamicRefresh = 0x1 << cfg::Limits::MaxConcurrentFrames; }
         component->link(this, key);
-        if (srcDynamicComponents.size() <= key.sceneId) {
-            srcDynamicComponents.resize(key.sceneId + 1, nullptr);
-        }
+        if (srcDynamicComponents.size() <= key.sceneId) { srcDynamicComponents.resize(key.sceneId + 1, nullptr); }
         srcDynamicComponents[key.sceneId] = component;
     }
     else {
-        if (staticBuffer.ensureSize(key.sceneId + 1)) {
-            staticRefresh = 0x1 << cfg::Limits::MaxConcurrentFrames;
-        }
+        if (staticBuffer.ensureSize(key.sceneId + 1)) { staticRefresh = 0x1 << cfg::Limits::MaxConcurrentFrames; }
         component->link(this, key);
-        if (srcStaticComponents.size() <= key.sceneId) {
-            srcStaticComponents.resize(key.sceneId + 1, nullptr);
-        }
+        if (srcStaticComponents.size() <= key.sceneId) { srcStaticComponents.resize(key.sceneId + 1, nullptr); }
         srcStaticComponents[key.sceneId] = component;
     }
     markObjectDirty(key);
@@ -240,20 +231,18 @@ bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::releaseObject(
-    ecs::Entity entity, scene::Key key) {
+void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
+    releaseObject(ecs::Entity entity, scene::Key key) {
     TCom* component = registry->getComponent<TCom>(entity);
     if (component) {
         component->unlink();
-        auto& src =
-            key.updateFreq == UpdateSpeed::Dynamic ? srcDynamicComponents : srcStaticComponents;
+        auto& src        = key.updateFreq == UpdateSpeed::Dynamic ? srcDynamicComponents : srcStaticComponents;
         src[key.sceneId] = nullptr;
     }
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
-                                   TStaticStorage>::performTransfer() {
+void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::performTransfer() {
     if (dirtyStatic.end >= dirtyStatic.start) {
         staticBuffer.markDirty(dirtyStatic.start, dirtyStatic.end - dirtyStatic.start + 1);
         staticBuffer.queueTransfer();
@@ -268,8 +257,7 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
-                                   TStaticStorage>::copyFromSource() {
+void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::copyFromSource() {
     for (TCom* com : srcDynamicComponents) {
         if (com && com->isDirty()) {
             auto& payload     = dynamicBuffer[com->getSceneKey().sceneId];
@@ -289,26 +277,24 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-TDynamicStorage&
-EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::getDynamicBuffer() {
+TDynamicStorage& EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::getDynamicBuffer() {
     return dynamicBuffer;
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-TStaticStorage&
-EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::getStaticBuffer() {
+TStaticStorage& EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::getStaticBuffer() {
     return staticBuffer;
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
-                                   TStaticStorage>::dynamicDescriptorUpdateRequired() const {
+bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
+    dynamicDescriptorUpdateRequired() const {
     return dynamicRefresh != 0;
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
-bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage,
-                                   TStaticStorage>::staticDescriptorUpdateRequired() const {
+bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
+    staticDescriptorUpdateRequired() const {
     return staticRefresh != 0;
 }
 

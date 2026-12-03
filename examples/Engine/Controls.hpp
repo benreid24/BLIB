@@ -12,6 +12,6 @@ enum : unsigned int {
     Close              = 5,
     Count
 };
-}
+} // namespace Control
 
 #endif

@@ -64,8 +64,8 @@ namespace refl
 {
 template<>
 struct ReflectedObject<mdl::MaterialSet> {
-    inline static const auto spec = makeSpec<mdl::MaterialSet>(
-        "MaterialSet", memberList(defineMember(1, "materials", &mdl::MaterialSet::materials)));
+    inline static const auto spec = makeSpec<
+        mdl::MaterialSet>("MaterialSet", memberList(defineMember(1, "materials", &mdl::MaterialSet::materials)));
 };
 } // namespace refl
 

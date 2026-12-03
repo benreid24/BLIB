@@ -31,7 +31,7 @@ TEST_F(RepositoryTest, MaterialDriver) {
         Repository repo(Mode::Editor, AssetDirectory);
 
         asi::MaterialPayload::CreateData createData(sourceMaterial);
-        auto matAsset = repo.createAsset<asi::MaterialPayload>("TestMaterial", createData);
+        auto                             matAsset = repo.createAsset<asi::MaterialPayload>("TestMaterial", createData);
         ASSERT_TRUE(matAsset.isValid());
         ASSERT_TRUE(repo.exportRepository(BundleDirectory));
         matUuid = matAsset.getUUID();

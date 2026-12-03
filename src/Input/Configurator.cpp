@@ -54,35 +54,38 @@ void Configurator::process(const sf::Event& event) {
     }
 
     if (state == WaitingHorAxis || state == WaitingVertAxis) {
-        event.visit(util::Visitor{
-            [this](const sf::Event::JoystickMoved& jmEvent) {
-                if (jsState == JoystickState::WaitingPositive) {
-                    if (jmEvent.position >= AxisPosThreshold) {
-                        axis    = jmEvent.axis;
-                        jsState = JoystickState::WaitingNegative;
-                    }
-                }
-                else if (jsState == JoystickState::WaitingNegative) {
-                    if (jmEvent.position <= AxisNegThreshold) {
-                        if (axis == jmEvent.axis) {
-                            if (state == WaitingHorAxis) {
-                                joystick->horizontalAxis = axis;
-                                state                    = WaitingVertAxis;
-                                jsState                  = JoystickState::WaitingPositive;
-                            }
-                            else {
-                                joystick->verticalAxis = axis;
-                                unsubscribeDeferred();
-                                state = Finished;
-                            }
+        event.visit(
+            util::Visitor{
+                [this](const sf::Event::JoystickMoved& jmEvent) {
+                    if (jsState == JoystickState::WaitingPositive) {
+                        if (jmEvent.position >= AxisPosThreshold) {
+                            axis    = jmEvent.axis;
+                            jsState = JoystickState::WaitingNegative;
                         }
-                        else { jsState = JoystickState::WaitingPositive; }
                     }
+                    else if (jsState == JoystickState::WaitingNegative) {
+                        if (jmEvent.position <= AxisNegThreshold) {
+                            if (axis == jmEvent.axis) {
+                                if (state == WaitingHorAxis) {
+                                    joystick->horizontalAxis = axis;
+                                    state                    = WaitingVertAxis;
+                                    jsState                  = JoystickState::WaitingPositive;
+                                }
+                                else {
+                                    joystick->verticalAxis = axis;
+                                    unsubscribeDeferred();
+                                    state = Finished;
+                                }
+                            }
+                            else { jsState = JoystickState::WaitingPositive; }
+                        }
+                    }
+                },
+                [](const auto&) {
+                    // Handle any other event types
                 }
-            },
-            [](const auto&) {
-                // Handle any other event types
-            }});
+            }
+        );
         return;
     }
 

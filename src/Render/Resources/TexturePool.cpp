@@ -10,8 +10,14 @@ namespace res
 {
 namespace
 {
-void generateErrorPattern(sf::Image& img, unsigned int left, unsigned int top, unsigned int width,
-                          unsigned int height, unsigned int numBoxes) {
+void generateErrorPattern(
+    sf::Image&   img,
+    unsigned int left,
+    unsigned int top,
+    unsigned int width,
+    unsigned int height,
+    unsigned int numBoxes
+) {
     const unsigned int ErrorBoxWidth  = width / numBoxes;
     const unsigned int ErrorBoxHeight = height / numBoxes;
     for (unsigned int x = left; x < left + width; ++x) {
@@ -65,8 +71,7 @@ TexturePool::TexturePool(Renderer& r, vk::VulkanLayer& vs)
     toRelease.reserve(64);
 }
 
-void TexturePool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
-                       vk::PerFrame<VkDescriptorSet>& rtDescriptorSets) {
+void TexturePool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets, vk::PerFrame<VkDescriptorSet>& rtDescriptorSets) {
     // create error texture
     constexpr unsigned int ErrorSize     = 128;
     constexpr unsigned int ErrorBoxCount = 16;
@@ -74,19 +79,18 @@ void TexturePool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
     errorPatternCube.resize({ErrorSize, ErrorSize * 6});
     generateErrorPattern(errorPattern, 0, 0, ErrorSize, ErrorSize, ErrorBoxCount);
     for (std::size_t i = 0; i < 6; ++i) {
-        generateErrorPattern(
-            errorPatternCube, 0, i * ErrorSize, ErrorSize, ErrorSize, ErrorBoxCount);
+        generateErrorPattern(errorPatternCube, 0, i * ErrorSize, ErrorSize, ErrorSize, ErrorBoxCount);
     }
     errorTexture.altImg = &errorPattern;
     errorCubemap.altImg = &errorPatternCube;
     errorTexture.createFromContentsAndQueue(
         vk::Texture::Type::Texture2D,
-        {.format  = vk::CommonTextureFormats::SRGBA32Bit,
-         .sampler = vk::SamplerOptions::Type::FilteredRepeated});
+        {.format = vk::CommonTextureFormats::SRGBA32Bit, .sampler = vk::SamplerOptions::Type::FilteredRepeated}
+    );
     errorCubemap.createFromContentsAndQueue(
         vk::Texture::Type::Cubemap,
-        {.format  = vk::CommonTextureFormats::SRGBA32Bit,
-         .sampler = vk::SamplerOptions::Type::FilteredRepeated});
+        {.format = vk::CommonTextureFormats::SRGBA32Bit, .sampler = vk::SamplerOptions::Type::FilteredRepeated}
+    );
     renderer.getTransferEngine().executeTransfers();
 
     // init all textures to error pattern
@@ -107,23 +111,20 @@ void TexturePool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
     std::vector<VkDescriptorImageInfo> imageCubeInfos(cfg::Limits::MaxCubemapCount, errorCubeInfo);
 
     std::array<VkWriteDescriptorSet, 4 * cfg::Limits::MaxConcurrentFrames> setWrites{};
-    unsigned int i     = 0;
-    const auto visitor = [this, &i, &setWrites](auto& set,
-                                                std::uint32_t bindIndex,
-                                                const std::vector<VkDescriptorImageInfo>& infos) {
-        setWrites[i].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        setWrites[i].descriptorCount = infos.size();
-        setWrites[i].dstBinding      = bindIndex;
-        setWrites[i].dstArrayElement = 0;
-        setWrites[i].dstSet          = set;
-        setWrites[i].pImageInfo      = infos.data();
-        setWrites[i].descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        ++i;
-    };
-    descriptorSets.visit(
-        [&visitor, &imageInfos](auto& set) { visitor(set, TextureArrayBindIndex, imageInfos); });
-    rtDescriptorSets.visit(
-        [&visitor, &imageInfos](auto& set) { visitor(set, TextureArrayBindIndex, imageInfos); });
+    unsigned int                                                           i = 0;
+    const auto                                                             visitor =
+        [this, &i, &setWrites](auto& set, std::uint32_t bindIndex, const std::vector<VkDescriptorImageInfo>& infos) {
+            setWrites[i].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            setWrites[i].descriptorCount = infos.size();
+            setWrites[i].dstBinding      = bindIndex;
+            setWrites[i].dstArrayElement = 0;
+            setWrites[i].dstSet          = set;
+            setWrites[i].pImageInfo      = infos.data();
+            setWrites[i].descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+            ++i;
+        };
+    descriptorSets.visit([&visitor, &imageInfos](auto& set) { visitor(set, TextureArrayBindIndex, imageInfos); });
+    rtDescriptorSets.visit([&visitor, &imageInfos](auto& set) { visitor(set, TextureArrayBindIndex, imageInfos); });
     descriptorSets.visit([&visitor, &imageCubeInfos](auto& set) {
         visitor(set, CubemapArrayBindIndex, imageCubeInfos);
     });
@@ -152,20 +153,28 @@ void TexturePool::releaseUnused() {
 }
 
 void TexturePool::releaseTexture(TextureRef& ref) {
-    if (ref.id() == ErrorTextureId) return;
+    if (ref.id() == ErrorTextureId) { return; }
 
     std::unique_lock lock(mutex);
 
     if (ref->getType() == vk::Texture::Type::Cubemap) {
         if (cubemapRefCounts[ref.id()] > 1) {
-            BL_LOG_WARN << "Releasing cubemap " << ref.id() << " which still has "
-                        << cubemapRefCounts[ref.id()] << " references";
+            BL_LOG_WARN
+                << "Releasing cubemap "
+                << ref.id()
+                << " which still has "
+                << cubemapRefCounts[ref.id()]
+                << " references";
         }
     }
     else {
         if (refCounts[ref.id()] > 1) {
-            BL_LOG_WARN << "Releasing texture " << ref.id() << " which still has "
-                        << refCounts[ref.id()] << " references";
+            BL_LOG_WARN
+                << "Releasing texture "
+                << ref.id()
+                << " which still has "
+                << refCounts[ref.id()]
+                << " references";
         }
     }
 
@@ -228,9 +237,7 @@ TextureRef TexturePool::allocateTexture() {
 TextureRef TexturePool::allocateCubemap() {
     if (!cubemapFreeSlots.available()) {
         releaseUnusedLocked();
-        if (!cubemapFreeSlots.available()) {
-            throw std::runtime_error("All cubemap slots in use!");
-        }
+        if (!cubemapFreeSlots.available()) { throw std::runtime_error("All cubemap slots in use!"); }
     }
 
     const std::uint32_t i = cubemapFreeSlots.allocate();
@@ -260,16 +267,14 @@ TextureRef TexturePool::createTexture(const glm::u32vec2& size, const vk::Textur
     return txtr;
 }
 
-TextureRef TexturePool::createRenderTexture(const glm::u32vec2& size, VkFormat format,
-                                            vk::SamplerOptions::Type sampler) {
+TextureRef
+TexturePool::createRenderTexture(const glm::u32vec2& size, VkFormat format, vk::SamplerOptions::Type sampler) {
     std::unique_lock lock(mutex);
 
     // allocate id
     if (!freeRtSlots.available()) {
         releaseUnusedLocked();
-        if (!freeRtSlots.available()) {
-            throw std::runtime_error("All render texture slots in use!");
-        }
+        if (!freeRtSlots.available()) { throw std::runtime_error("All render texture slots in use!"); }
     }
 
     const std::uint32_t i = freeRtSlots.allocate() + reverseAssetMap.size();
@@ -283,8 +288,8 @@ TextureRef TexturePool::createRenderTexture(const glm::u32vec2& size, VkFormat f
     return txtr;
 }
 
-TextureRef TexturePool::getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAsset,
-                                         const vk::TextureOptions& options) {
+TextureRef
+TexturePool::getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAsset, const vk::TextureOptions& options) {
     if (!imageAsset) {
         BL_LOG_ERROR << "Attempted to get or load texture with null image asset";
         return TextureRef{*this, errorTexture, ErrorTextureId};
@@ -300,8 +305,7 @@ TextureRef TexturePool::getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAs
     }
 
     if (imageAsset.getState() != as::State::Loaded) {
-        BL_LOG_INFO << "Requested texture asset " << imageAsset.getUUID()
-                    << " is not loaded, attempting to load";
+        BL_LOG_INFO << "Requested texture asset " << imageAsset.getUUID() << " is not loaded, attempting to load";
         if (!imageAsset.getAsset().load()) {
             BL_LOG_ERROR << "Failed to load texture asset " << imageAsset.getUUID();
 
@@ -319,15 +323,14 @@ TextureRef TexturePool::getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAs
     return txtr;
 }
 
-TextureRef TexturePool::getOrLoadTexture(as::TypedRef<asi::TexturePayload> textureAsset,
-                                         const vk::TextureOptions& options) {
+TextureRef
+TexturePool::getOrLoadTexture(as::TypedRef<asi::TexturePayload> textureAsset, const vk::TextureOptions& options) {
     if (!textureAsset) {
         BL_LOG_ERROR << "Attempted to get or load texture with null texture asset";
         return TextureRef{*this, errorTexture, ErrorTextureId};
     }
     if (textureAsset.getState() != as::State::Loaded) {
-        BL_LOG_INFO << "Requested texture asset " << textureAsset.getUUID()
-                    << " is not loaded, attempting to load";
+        BL_LOG_INFO << "Requested texture asset " << textureAsset.getUUID() << " is not loaded, attempting to load";
         if (!textureAsset.getAsset().load()) {
             BL_LOG_ERROR << "Failed to load texture asset " << textureAsset.getUUID();
             return TextureRef{*this, errorTexture, ErrorTextureId};
@@ -360,8 +363,8 @@ TextureRef TexturePool::getOrLoadTexture(const sf::Image& src, const vk::Texture
     return txtr;
 }
 
-TextureRef TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cubemap,
-                                           vk::SamplerOptions::Type sampler) {
+TextureRef
+TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cubemap, vk::SamplerOptions::Type sampler) {
     // check if we already have it
     const auto it = cubemapAssetMap.find(cubemap.getUUID());
     if (it != cubemapAssetMap.end()) {
@@ -371,16 +374,18 @@ TextureRef TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cub
     }
 
     // validate faces
-    std::array<as::TypedRef<asi::TexturePayload>, 6> faceRefs = {cubemap->right.getRef(),
-                                                                 cubemap->left.getRef(),
-                                                                 cubemap->top.getRef(),
-                                                                 cubemap->bottom.getRef(),
-                                                                 cubemap->front.getRef(),
-                                                                 cubemap->back.getRef()};
-    std::array<as::TypedRef<asi::TexturePayload>*, 6> faces   = {
-        &faceRefs[0], &faceRefs[1], &faceRefs[2], &faceRefs[3], &faceRefs[4], &faceRefs[5]};
+    std::array<as::TypedRef<asi::TexturePayload>, 6> faceRefs = {
+        cubemap->right.getRef(),
+        cubemap->left.getRef(),
+        cubemap->top.getRef(),
+        cubemap->bottom.getRef(),
+        cubemap->front.getRef(),
+        cubemap->back.getRef()
+    };
+    std::array<as::TypedRef<asi::TexturePayload>*, 6> faces =
+        {&faceRefs[0], &faceRefs[1], &faceRefs[2], &faceRefs[3], &faceRefs[4], &faceRefs[5]};
     asi::TexturePayload::ColorSpace colorSpace = asi::TexturePayload::ColorSpace::sRGB;
-    glm::u32vec2 faceSize(0, 0);
+    glm::u32vec2                    faceSize(0, 0);
     for (as::TypedRef<asi::TexturePayload>*& face : faces) {
         if (!*face) {
             BL_LOG_ERROR << "Cubemap face ref is not valid";
@@ -389,8 +394,7 @@ TextureRef TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cub
         }
 
         if (face->getState() != as::State::Loaded) {
-            BL_LOG_INFO << "Cubemap face asset " << face->getAsset().getUUID()
-                        << " is not loaded, attempting to load";
+            BL_LOG_INFO << "Cubemap face asset " << face->getAsset().getUUID() << " is not loaded, attempting to load";
             if (!face->getAsset().load()) {
                 BL_LOG_ERROR << "Failed to load cubemap face asset " << face->getUUID();
                 face = nullptr;
@@ -441,9 +445,7 @@ TextureRef TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cub
     cm->altImg = &cm->localImage;
     cm->localImage.resize({faceSize.x, faceSize.y * 6}, sf::Color::Transparent);
     for (std::size_t i = 0; i < 6; ++i) {
-        if (faces[i]) {
-            cm->localImage.copy((*faces[i])->image.get().get(), sf::Vector2u(0, i * faceSize.y));
-        }
+        if (faces[i]) { cm->localImage.copy((*faces[i])->image.get().get(), sf::Vector2u(0, i * faceSize.y)); }
         else {
             generateErrorPattern(cm->localImage, 0, i * faceSize.y, faceSize.x, faceSize.y, 16);
             BL_LOG_WARN << "Cubemap face " << i << " is invalid, using error pattern";
@@ -452,34 +454,33 @@ TextureRef TexturePool::getOrCreateCubemap(as::TypedRef<asi::CubemapPayload> cub
 
     cm->createFromContentsAndQueue(
         vk::Texture::Type::Cubemap,
-        {.format = mapColorSpaceToFormat(colorSpace), .sampler = sampler});
+        {.format = mapColorSpaceToFormat(colorSpace), .sampler = sampler}
+    );
     updateTexture(cm.get());
 
     return cm;
 }
 
-void TexturePool::onFrameStart(ds::SetWriteHelper& setWriter, VkDescriptorSet currentSet,
-                               VkDescriptorSet currentRtSet) {
+void TexturePool::
+    onFrameStart(ds::SetWriteHelper& setWriter, VkDescriptorSet currentSet, VkDescriptorSet currentRtSet) {
     if (!queuedUpdates.current().empty()) {
         // prepare descriptor updates before waiting
         setWriter.hintWriteCount(queuedUpdates.current().size() * 2);
         setWriter.hintImageInfoCount(queuedUpdates.current().size() * 2);
 
         for (unsigned int j = 0; j < queuedUpdates.current().size(); ++j) {
-            vk::Texture* texture = queuedUpdates.current()[j];
-            const bool isCubemap = texture->getType() == vk::Texture::Type::Cubemap;
-            const std::uint32_t bindIndex =
-                isCubemap ? CubemapArrayBindIndex : TextureArrayBindIndex;
-            const vk::Texture* base = isCubemap ? cubemaps.data() : textures.data();
-            const std::uint32_t i   = texture - base;
-            const bool isRT         = texture->getType() == vk::Texture::Type::RenderTexture;
-            const VkImageView view  = texture->currentView;
+            vk::Texture*        texture   = queuedUpdates.current()[j];
+            const bool          isCubemap = texture->getType() == vk::Texture::Type::Cubemap;
+            const std::uint32_t bindIndex = isCubemap ? CubemapArrayBindIndex : TextureArrayBindIndex;
+            const vk::Texture*  base      = isCubemap ? cubemaps.data() : textures.data();
+            const std::uint32_t i         = texture - base;
+            const bool          isRT      = texture->getType() == vk::Texture::Type::RenderTexture;
+            const VkImageView   view      = texture->currentView;
 
             auto& regularInfo       = setWriter.getNewImageInfo();
             regularInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
             regularInfo.imageView   = view;
-            regularInfo.sampler =
-                renderer.samplerCache().getSampler({.type = texture->getSampler()});
+            regularInfo.sampler     = renderer.samplerCache().getSampler({.type = texture->getSampler()});
 
             auto& regularWrite           = setWriter.getNewSetWrite(currentSet);
             regularWrite.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -494,9 +495,8 @@ void TexturePool::onFrameStart(ds::SetWriteHelper& setWriter, VkDescriptorSet cu
             auto& rtInfo       = setWriter.getNewImageInfo();
             rtInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
             rtInfo.imageView   = isRT ? errorTexture.getView() : view;
-            rtInfo.sampler =
-                isRT ? renderer.samplerCache().getSampler({.type = errorTexture.getSampler()}) :
-                       regularInfo.sampler;
+            rtInfo.sampler     = isRT ? renderer.samplerCache().getSampler({.type = errorTexture.getSampler()}) :
+                                        regularInfo.sampler;
 
             auto& rtWrite           = setWriter.getNewSetWrite(currentRtSet);
             rtWrite.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -540,17 +540,14 @@ VkDescriptorSetLayoutBinding TexturePool::getCubemapLayoutBinding() const {
     return binding;
 }
 
-void TexturePool::prepareTextureUpdate(vk::Texture* texture,
-                                       as::TypedRef<asi::ImagePayload> asset) {
+void TexturePool::prepareTextureUpdate(vk::Texture* texture, as::TypedRef<asi::ImagePayload> asset) {
     if (!asset || asset.getState() != as::State::Loaded || asset->get().getSize().x == 0) {
         texture->altImg = &errorPattern;
     }
     else { texture->transferImg = asset; }
 }
 
-void TexturePool::prepareTextureUpdate(vk::Texture* texture, const sf::Image& src) {
-    texture->altImg = &src;
-}
+void TexturePool::prepareTextureUpdate(vk::Texture* texture, const sf::Image& src) { texture->altImg = &src; }
 
 void TexturePool::updateTexture(vk::Texture* texture) {
     queuedUpdates.visit([texture](auto& vec) { vec.emplace_back(texture); });

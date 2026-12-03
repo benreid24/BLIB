@@ -96,9 +96,9 @@ protected:
 
 private:
     sys::OverlayScalerSystem* scalerSystem;
-    ecs::Registry* registry;
-    ecs::Entity ecsId;
-    com::OverlayScaler* handle;
+    ecs::Registry*            registry;
+    ecs::Entity               ecsId;
+    com::OverlayScaler*       handle;
 
     friend class sys::OverlayScalerSystem;
 };
@@ -121,13 +121,9 @@ inline void OverlayScalable::setLocalSize(const glm::vec2& size) {
     handle->setEntityBounds(sf::FloatRect{{0.f, 0.f}, {size.x, size.y}});
 }
 
-inline void OverlayScalable::setLocalBounds(const sf::FloatRect& bounds) {
-    handle->setEntityBounds(bounds);
-}
+inline void OverlayScalable::setLocalBounds(const sf::FloatRect& bounds) { handle->setEntityBounds(bounds); }
 
-inline const sf::FloatRect& OverlayScalable::getTargetRegion() const {
-    return handle->cachedTargetRegion;
-}
+inline const sf::FloatRect& OverlayScalable::getTargetRegion() const { return handle->cachedTargetRegion; }
 
 } // namespace bcom
 } // namespace obj

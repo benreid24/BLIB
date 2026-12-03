@@ -14,15 +14,14 @@ ProgressBarComponent::ProgressBarComponent()
 void ProgressBarComponent::setVisible(bool v) { background.setHidden(!v); }
 
 void ProgressBarComponent::onElementUpdated() {
-ProgressBar& owner             = getOwnerAs<ProgressBar>();
-const RenderSettings& settings = getOwnerAs<ProgressBar>().getRenderSettings();
-const float ot                 = settings.outlineThickness.value_or(1.f);
-const glm::vec2 bsize{owner.getAcquisition().size.x - ot * 2.f,
-                      owner.getAcquisition().size.y - ot * 2.f};
+    ProgressBar&          owner    = getOwnerAs<ProgressBar>();
+    const RenderSettings& settings = getOwnerAs<ProgressBar>().getRenderSettings();
+    const float           ot       = settings.outlineThickness.value_or(1.f);
+    const glm::vec2       bsize{owner.getAcquisition().size.x - ot * 2.f, owner.getAcquisition().size.y - ot * 2.f};
 
     // size bar based on progress
-    const bool hor = owner.getFillDirection() == ProgressBar::LeftToRight ||
-                     owner.getFillDirection() == ProgressBar::RightToLeft;
+    const bool      hor = owner.getFillDirection() == ProgressBar::LeftToRight
+                       || owner.getFillDirection() == ProgressBar::RightToLeft;
     const glm::vec2 size{hor ? owner.getProgress() : 1.f, hor ? 1.f : owner.getProgress()};
     bar.scaleToSize({bsize.x * size.x, bsize.y * size.y});
 
@@ -74,21 +73,18 @@ void ProgressBarComponent::doSceneRemove() {
 }
 
 void ProgressBarComponent::handleAcquisition() {
-    ProgressBar& owner             = getOwnerAs<ProgressBar>();
+    ProgressBar&          owner    = getOwnerAs<ProgressBar>();
     const RenderSettings& settings = owner.getRenderSettings();
-    const float ot                 = settings.outlineThickness.value_or(1.f);
-    background.setSize(
-        {owner.getAcquisition().size.x - ot * 2.f, owner.getAcquisition().size.y - ot * 2.f});
-    background.getTransform().setPosition(
-        {owner.getLocalPosition().x + ot, owner.getLocalPosition().y + ot});
+    const float           ot       = settings.outlineThickness.value_or(1.f);
+    background.setSize({owner.getAcquisition().size.x - ot * 2.f, owner.getAcquisition().size.y - ot * 2.f});
+    background.getTransform().setPosition({owner.getLocalPosition().x + ot, owner.getLocalPosition().y + ot});
 }
 
 void ProgressBarComponent::handleMove() {
-    ProgressBar& owner             = getOwnerAs<ProgressBar>();
+    ProgressBar&          owner    = getOwnerAs<ProgressBar>();
     const RenderSettings& settings = owner.getRenderSettings();
-    const float ot                 = settings.outlineThickness.value_or(1.f);
-    background.getTransform().setPosition(
-        {owner.getLocalPosition().x + ot, owner.getLocalPosition().y + ot});
+    const float           ot       = settings.outlineThickness.value_or(1.f);
+    background.getTransform().setPosition({owner.getLocalPosition().x + ot, owner.getLocalPosition().y + ot});
 }
 
 } // namespace defcoms

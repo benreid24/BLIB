@@ -74,9 +74,7 @@ protected:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline constexpr VkDescriptorSetLayout DescriptorSetFactory::getDescriptorLayout() const {
-    return descriptorSetLayout;
-}
+inline constexpr VkDescriptorSetLayout DescriptorSetFactory::getDescriptorLayout() const { return descriptorSetLayout; }
 
 } // namespace ds
 } // namespace rc

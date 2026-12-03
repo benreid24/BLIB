@@ -67,7 +67,7 @@ public:
     void removeEntity(Entity entity);
 
 private:
-    std::vector<Entity> parentMap;
+    std::vector<Entity>                         parentMap;
     ctr::IndexMappedList<std::uint32_t, Entity> childMap;
 
     void ensureParentCap(Entity child);

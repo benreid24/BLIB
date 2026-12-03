@@ -12,8 +12,7 @@ namespace com
  *
  * @ingroup Components
  */
-struct SkeletonIndexLink
-: public rc::rcom::DescriptorComponentBase<SkeletonIndexLink, std::uint32_t> {
+struct SkeletonIndexLink : public rc::rcom::DescriptorComponentBase<SkeletonIndexLink, std::uint32_t> {
     std::uint32_t baseBoneIndex;
 
     /**

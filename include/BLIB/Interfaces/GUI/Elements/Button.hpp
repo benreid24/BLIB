@@ -87,7 +87,7 @@ protected:
 
 private:
     Element::Ptr child;
-    float childPadding;
+    float        childPadding;
 
     virtual void onAcquisition() override;
 };

@@ -4,8 +4,7 @@ namespace bl
 {
 namespace com
 {
-BatchedShapes2D::BatchedShapes2D(rc::Renderer& renderer, std::uint32_t vertexCapacity,
-                                 std::uint32_t indexCapacity) {
+BatchedShapes2D::BatchedShapes2D(rc::Renderer& renderer, std::uint32_t vertexCapacity, std::uint32_t indexCapacity) {
     indexBuffer.create(renderer, vertexCapacity, indexCapacity);
 }
 

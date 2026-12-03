@@ -154,7 +154,7 @@ public:
     static void setFixedConfig(const std::string& appName, const std::string& configFilePath);
 
 private:
-    FixedConfiguration fixed;
+    FixedConfiguration                                                             fixed;
     std::unordered_map<std::type_index, std::unordered_map<std::string, std::any>> config;
 
     Configuration();
@@ -169,9 +169,9 @@ private:
 
 template<typename T>
 T Configuration::getOrDefault(const std::string& key, const T& d) {
-    auto& config    = get().config;
-    const auto tkey = std::type_index(typeid(T));
-    const auto it   = config.find(tkey);
+    auto&      config = get().config;
+    const auto tkey   = std::type_index(typeid(T));
+    const auto it     = config.find(tkey);
     if (it != config.end()) {
         const auto jit = it->second.find(key);
         if (jit != it->second.end()) { return *std::any_cast<T>(&jit->second); }
@@ -183,16 +183,16 @@ T Configuration::getOrDefault(const std::string& key, const T& d) {
 
 template<typename T>
 const T& Configuration::get(const std::string& key) {
-    auto& config    = get().config;
-    const auto tkey = std::type_index(typeid(T));
-    const auto it   = config.find(tkey);
+    auto&      config = get().config;
+    const auto tkey   = std::type_index(typeid(T));
+    const auto it     = config.find(tkey);
     if (it != config.end()) {
         const auto jit = it->second.find(key);
         if (jit != it->second.end()) { return *std::any_cast<T>(&jit->second); }
     }
 
     static std::unordered_set<std::string> warned;
-    static const T d = {};
+    static const T                         d = {};
     if (warned.find(key) == warned.end()) {
         warned.insert(key);
         BL_LOG_WARN << "Using default value for unset config: " << key << " value: " << d;
@@ -202,8 +202,8 @@ const T& Configuration::get(const std::string& key) {
 
 template<typename T>
 void Configuration::set(const std::string& key, const T& value, bool ov) {
-    auto& config    = get().config;
-    const auto tkey = std::type_index(typeid(T));
+    auto&      config = get().config;
+    const auto tkey   = std::type_index(typeid(T));
 
     auto tit = config.find(tkey);
     if (tit == config.end()) { tit = config.try_emplace(tkey).first; }
@@ -211,8 +211,13 @@ void Configuration::set(const std::string& key, const T& value, bool ov) {
     auto it = tit->second.find(key);
     if (it == tit->second.end() || ov) { tit->second[key] = std::make_any<T>(value); }
     else {
-        BL_LOG_WARN << "Tried to overwrite configuration (" << key << "="
-                    << std::any_cast<T>(it->second) << ") to " << value;
+        BL_LOG_WARN
+            << "Tried to overwrite configuration ("
+            << key
+            << "="
+            << std::any_cast<T>(it->second)
+            << ") to "
+            << value;
     }
 }
 

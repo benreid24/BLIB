@@ -36,14 +36,11 @@ ecs::Entity ImageComponent::getEntity() const { return image.entity(); }
 void ImageComponent::doCreate(engine::World& world, rdr::Renderer&) {
     engine       = &world.engine();
     Image& owner = getOwnerAs<Image>();
-    image.create(world,
-                 world.engine().renderer().texturePool().getOrLoadTexture(owner.getTexture()));
+    image.create(world, world.engine().renderer().texturePool().getOrLoadTexture(owner.getTexture()));
     src = &owner.getTexture();
 }
 
-void ImageComponent::doSceneAdd(rc::Overlay* overlay) {
-    image.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void ImageComponent::doSceneAdd(rc::Overlay* overlay) { image.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void ImageComponent::doSceneRemove() { image.removeFromScene(); }
 

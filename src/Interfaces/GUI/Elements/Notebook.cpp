@@ -36,31 +36,39 @@ void Notebook::setMaxTabWidth(float mw) {
     makeDirty();
 }
 
-Notebook::Page::Page(const std::string& name, const Button::Ptr& label, const Element::Ptr& content,
-                     const Notebook::PageChangedCb& op, const Notebook::PageChangedCb& oc)
+Notebook::Page::Page(
+    const std::string&             name,
+    const Button::Ptr&             label,
+    const Element::Ptr&            content,
+    const Notebook::PageChangedCb& op,
+    const Notebook::PageChangedCb& oc
+)
 : name(name)
 , label(label)
 , content(content)
 , onOpen(op)
 , onClose(oc) {}
 
-void Notebook::addPage(const std::string& name, const std::string& title,
-                       const Element::Ptr& content, const PageChangedCb& onOpen,
-                       const PageChangedCb& onClose) {
+void Notebook::addPage(
+    const std::string&   name,
+    const std::string&   title,
+    const Element::Ptr&  content,
+    const PageChangedCb& onOpen,
+    const PageChangedCb& onClose
+) {
     if (pageMap.find(name) == pageMap.end()) {
         Button::Ptr label = Button::create(title);
         label->setOutlineThickness(1.f);
         const auto it = pages.emplace(pages.end(), name, label, content, onOpen, onClose);
-        Page& p       = *it;
+        Page&      p  = *it;
         p.content->setVisible(false);
         p.content->setExpandsWidth(true);
         p.content->setExpandsHeight(true);
         add(p.content);
         tabArea->pack(p.label, false, true);
-        p.label->getSignal(Event::LeftClicked)
-            .willAlwaysCall(std::bind(&Notebook::makePageActiveDirect, this, &p));
+        p.label->getSignal(Event::LeftClicked).willAlwaysCall(std::bind(&Notebook::makePageActiveDirect, this, &p));
 
-        if (pages.size() == 1) makePageActiveDirect(&*pages.begin());
+        if (pages.size() == 1) { makePageActiveDirect(&*pages.begin()); }
 
         updateTabBoxes();
     }
@@ -71,7 +79,7 @@ Notebook::Page* Notebook::getActivePage() const { return activePage; }
 unsigned int Notebook::getActivePageIndex() const {
     unsigned int i = 0;
     for (auto it = pages.begin(); it != pages.end(); ++it, ++i) {
-        if (&*it == activePage) return i;
+        if (&*it == activePage) { return i; }
     }
     return 0;
 }
@@ -151,33 +159,28 @@ sf::Vector2f Notebook::minimumRequisition() const {
 }
 
 void Notebook::onAcquisition() {
-const float contentOutline =
-    activePage ?
-        activePage->content->renderSettings().outlineThickness.value_or(TabTopPadding) :
-        TabTopPadding;
-tabAcquisition = {{getAcquisition().position.x + contentOutline,
-                   getAcquisition().position.y + TabTopPadding},
-                  {std::max(tabArea->getRequisition().x, getAcquisition().size.x) -
-                       contentOutline * 2.f,
-                   tabArea->getRequisition().y - TabTopPadding}};
-Packer::manuallyPackElement(tabArea, tabAcquisition, true);
-if (maxWidth > 0.f) {
-    tabAcquisition.size.x =
-        std::min(getAcquisition().size.x, tabAcquisition.size.x) - contentOutline * 2.f;
+    const float contentOutline =
+        activePage ? activePage->content->renderSettings().outlineThickness.value_or(TabTopPadding) : TabTopPadding;
+    tabAcquisition = {
+        {getAcquisition().position.x + contentOutline, getAcquisition().position.y + TabTopPadding},
+        {std::max(tabArea->getRequisition().x, getAcquisition().size.x) - contentOutline * 2.f,
+         tabArea->getRequisition().y - TabTopPadding}
+    };
+    Packer::manuallyPackElement(tabArea, tabAcquisition, true);
+    if (maxWidth > 0.f) {
+        tabAcquisition.size.x = std::min(getAcquisition().size.x, tabAcquisition.size.x) - contentOutline * 2.f;
     }
-    if (activePage) Packer::manuallyPackElement(activePage->content, contentArea());
+    if (activePage) { Packer::manuallyPackElement(activePage->content, contentArea()); }
 
     constrainScroll();
 }
 
-rdr::Component* Notebook::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Notebook>(*this);
-}
+rdr::Component* Notebook::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Notebook>(*this); }
 
 void Notebook::makePageActiveDirect(Page* page) {
     if (activePage) {
         activePage->content->setVisible(false, false);
-        if (page != activePage) activePage->onClose();
+        if (page != activePage) { activePage->onClose(); }
     }
     page->content->setVisible(true, false);
     page->content->moveToTop();
@@ -186,16 +189,14 @@ void Notebook::makePageActiveDirect(Page* page) {
     activePage = page;
 
     if (maxWidth > 0.f) {
-        const float labelX =
-            (page->label->getPosition().x - tabArea->getPosition().x) + tabAcquisition.position.x;
-        const float x = labelX - scroll;
+        const float labelX = (page->label->getPosition().x - tabArea->getPosition().x) + tabAcquisition.position.x;
+        const float x      = labelX - scroll;
         if (x < getPosition().x) { scroll = labelX - getPosition().x; }
         else {
             const float right = getAcquisition().position.x + getAcquisition().size.x;
             const float xr    = x + page->label->getAcquisition().size.x;
             if (xr > right) {
-                scroll = (labelX - getPosition().x) - getAcquisition().size.x +
-                         page->label->getAcquisition().size.x;
+                scroll = (labelX - getPosition().x) - getAcquisition().size.x + page->label->getAcquisition().size.x;
             }
         }
         constrainScroll();
@@ -211,10 +212,10 @@ void Notebook::makePageActive(unsigned int i) {
 }
 
 void Notebook::onMove() {
-tabArea->recalculatePosition();
-for (Page& p : pages) { p.content->recalculatePosition(); }
-tabAcquisition.position.x = getPosition().x;
-tabAcquisition.position.y = getPosition().y;
+    tabArea->recalculatePosition();
+    for (Page& p : pages) { p.content->recalculatePosition(); }
+    tabAcquisition.position.x = getPosition().x;
+    tabAcquisition.position.y = getPosition().y;
 }
 
 std::list<Notebook::Page>::iterator Notebook::getIterator(unsigned int i) {
@@ -227,14 +228,16 @@ std::list<Notebook::Page>::iterator Notebook::getIterator(unsigned int i) {
 }
 
 sf::FloatRect Notebook::contentArea() const {
-return {{getAcquisition().position.x + ContentPadding,
+    return {
+        {getAcquisition().position.x + ContentPadding,
          getAcquisition().position.y + tabArea->getRequisition().y + ContentPadding},
         {getAcquisition().size.x - 2.f * ContentPadding,
-         getAcquisition().size.y - tabArea->getRequisition().y - 2.f * ContentPadding}};
+         getAcquisition().size.y - tabArea->getRequisition().y - 2.f * ContentPadding}
+    };
 }
 
 void Notebook::requestMakeDirty(const Element* child) {
-    if (child->packable(true)) makeDirty();
+    if (child->packable(true)) { makeDirty(); }
 }
 
 bool Notebook::propagateEvent(const Event& e) {
@@ -242,14 +245,13 @@ bool Notebook::propagateEvent(const Event& e) {
     if (e.type() == Event::Scrolled && inTabArea) {
         scroll += e.scrollDelta() * -4.f;
         constrainScroll();
-        const Event fakeMove(Event::MouseMoved,
-                             sf::Vector2f(e.mousePosition().x, e.mousePosition().y));
+        const Event fakeMove(Event::MouseMoved, sf::Vector2f(e.mousePosition().x, e.mousePosition().y));
         tabArea->processEvent(fakeMove);
         return true;
     }
 
-    if (inTabArea && tabArea->processEvent(e)) return true;
-    if (activePage) return activePage->content->processEvent(e);
+    if (inTabArea && tabArea->processEvent(e)) { return true; }
+    if (activePage) { return activePage->content->processEvent(e); }
     return false;
 }
 
@@ -269,13 +271,12 @@ float Notebook::getTabScroll() const { return scroll; }
 
 void Notebook::updateTabBoxes() {
     for (Page& page : pages) {
-        if (&page == activePage) {
-            page.label->setColor(sf::Color::Transparent, sf::Color::Transparent);
-        }
+        if (&page == activePage) { page.label->setColor(sf::Color::Transparent, sf::Color::Transparent); }
         else {
             page.label->setColor(
                 getRenderSettings().secondaryFillColor.value_or(sf::Color(95, 95, 95)),
-                getRenderSettings().secondaryOutlineColor.value_or(sf::Color::Black));
+                getRenderSettings().secondaryOutlineColor.value_or(sf::Color::Black)
+            );
         }
     }
 }

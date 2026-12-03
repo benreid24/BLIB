@@ -21,17 +21,15 @@ char Stream::peek() const { return stream.peek(); }
 
 std::string Stream::peekN(unsigned int n) {
     std::string peek;
-    int offset = 0;
+    int         offset = 0;
 
     peek.reserve(n);
     const int sn = static_cast<int>(n);
     while (offset < sn && stream.good()) {
         const char c = stream.peek();
         peek.push_back(c);
-        if (c == EOF)
-            break;
-        else
-            stream.get();
+        if (c == EOF) { break; }
+        else { stream.get(); }
         ++offset;
     }
     stream.seekg(-offset, std::ios_base::cur);
@@ -44,8 +42,7 @@ char Stream::get() {
         ++curLine;
         curCol = 0;
     }
-    else
-        ++curCol;
+    else { ++curCol; }
     return r;
 }
 
@@ -53,7 +50,7 @@ std::string Stream::getN(unsigned int n) {
     std::string read;
     read.reserve(n);
     for (unsigned int i = 0; i < n; ++i) {
-        if (stream.peek() == EOF) return read;
+        if (stream.peek() == EOF) { return read; }
         read.push_back(get());
     }
     return read;

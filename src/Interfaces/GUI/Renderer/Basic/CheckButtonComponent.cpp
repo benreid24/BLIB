@@ -19,7 +19,7 @@ void CheckButtonComponent::onElementUpdated() {
 }
 
 void CheckButtonComponent::onRenderSettingChange() {
-    const CheckButton& owner       = getOwnerAs<CheckButton>();
+    const CheckButton&    owner    = getOwnerAs<CheckButton>();
     const RenderSettings& settings = owner.getRenderSettings();
     box.setFillColor(settings.fillColor.value_or(sf::Color::White));
     box.setOutlineColor(settings.outlineColor.value_or(sf::Color::Black));
@@ -52,8 +52,7 @@ void CheckButtonComponent::doSceneRemove() { box.removeFromScene(); }
 void CheckButtonComponent::handleAcquisition() {
     const CheckButton& owner = getOwnerAs<CheckButton>();
     dummy.setSize({owner.getAcquisition().size.x, owner.getAcquisition().size.y});
-    box.getTransform().setPosition(
-        glm::vec2(0.f, owner.getAcquisition().size.y * 0.5f - owner.getToggleSize() * 0.5f));
+    box.getTransform().setPosition(glm::vec2(0.f, owner.getAcquisition().size.y * 0.5f - owner.getToggleSize() * 0.5f));
     dummy.getTransform().setPosition({owner.getLocalPosition().x, owner.getLocalPosition().y});
 }
 

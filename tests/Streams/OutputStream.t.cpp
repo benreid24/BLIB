@@ -40,7 +40,7 @@ TEST_F(OutputStreamTest, OpenMemory) {
 
 TEST_F(OutputStreamTest, OpenWrapper) {
     std::ostringstream oss;
-    OutputStream stream(oss);
+    OutputStream       stream(oss);
     EXPECT_TRUE(stream.isValid());
     EXPECT_EQ(stream.getMode(), Mode::Wrapper);
     ASSERT_NO_THROW(stream.write(TestString.data(), TestString.size()));

@@ -24,10 +24,8 @@ struct Attributes {
     static constexpr bool hasAttribute() {
         using Reflected = ReflectedObject<ObjectType>;
         using TSpec     = std::decay_t<decltype(Reflected::spec)>;
-        static_assert(detail::IsSpec<TSpec>::value,
-                      "ReflectedObject<T>::spec() must return a refl::Spec");
-        return detail::HasAttribute<Attribute,
-                                    std::decay_t<decltype(Reflected::spec.attributes)>>::value;
+        static_assert(detail::IsSpec<TSpec>::value, "ReflectedObject<T>::spec() must return a refl::Spec");
+        return detail::HasAttribute<Attribute, std::decay_t<decltype(Reflected::spec.attributes)>>::value;
     }
 
     /**
@@ -40,8 +38,7 @@ struct Attributes {
     static auto getAttributes() {
         using Reflected = ReflectedObject<ObjectType>;
         using TSpec     = std::decay_t<decltype(Reflected::spec)>;
-        static_assert(detail::IsSpec<TSpec>::value,
-                      "ReflectedObject<T>::spec() must return a refl::Spec");
+        static_assert(detail::IsSpec<TSpec>::value, "ReflectedObject<T>::spec() must return a refl::Spec");
         return Reflected::spec.attributes;
     }
 
@@ -56,8 +53,7 @@ struct Attributes {
     static const Attribute* getAttribute() {
         using Reflected = ReflectedObject<ObjectType>;
         using TSpec     = std::decay_t<decltype(Reflected::spec)>;
-        static_assert(detail::IsSpec<TSpec>::value,
-                      "ReflectedObject<T>::spec() must return a refl::Spec");
+        static_assert(detail::IsSpec<TSpec>::value, "ReflectedObject<T>::spec() must return a refl::Spec");
         return detail::getAttribute<Attribute>(Reflected::spec.attributes);
     }
 };

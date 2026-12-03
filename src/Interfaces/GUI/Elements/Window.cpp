@@ -12,13 +12,12 @@ namespace
 inline bool hasStyle(Window::Style style, Window::Style check) { return (style & check) == check; }
 } // namespace
 
-Window::Ptr Window::create(const Packer::Ptr& packer, const std::string& titleText, Style style,
-                           const sf::Vector2f& position) {
+Window::Ptr
+Window::create(const Packer::Ptr& packer, const std::string& titleText, Style style, const sf::Vector2f& position) {
     return Ptr(new Window(packer, titleText, style, position));
 }
 
-Window::Window(const Packer::Ptr& packer, const std::string& titleText, Style style,
-               const sf::Vector2f& position)
+Window::Window(const Packer::Ptr& packer, const std::string& titleText, Style style, const sf::Vector2f& position)
 : CompositeElement<2>()
 , moveable(hasStyle(style, Moveable))
 , titlebarHeight(22.f)
@@ -27,15 +26,14 @@ Window::Window(const Packer::Ptr& packer, const std::string& titleText, Style st
     const Signal::Callback dragCb   = std::bind(&Window::handleDrag, this, _1);
     const Signal::Callback activeCb = std::bind(&Window::moveToTop, this);
 
-    titlebar = Box::create(
-        LinePacker::create(LinePacker::Horizontal, 2, LinePacker::Compact, LinePacker::LeftAlign));
+    titlebar = Box::create(LinePacker::create(LinePacker::Horizontal, 2, LinePacker::Compact, LinePacker::LeftAlign));
     titlebar->setColor(sf::Color(95, 95, 95), sf::Color(20, 20, 20));
     titlebar->setOutlineThickness(1.f);
     if (hasStyle(style, Titlebar)) {
         // Create titlebar containers
-        leftTitleSide  = Box::create(LinePacker::create(LinePacker::Horizontal));
-        rightTitleSide = Box::create(LinePacker::create(
-            LinePacker::Horizontal, 2, LinePacker::Compact, LinePacker::RightAlign));
+        leftTitleSide = Box::create(LinePacker::create(LinePacker::Horizontal));
+        rightTitleSide =
+            Box::create(LinePacker::create(LinePacker::Horizontal, 2, LinePacker::Compact, LinePacker::RightAlign));
         rightTitleSide->setRequisition({titlebarHeight, titlebarHeight});
         rightTitleSide->setOutlineThickness(0.f);
         leftTitleSide->setOutlineThickness(0.f);
@@ -66,8 +64,7 @@ Window::Window(const Packer::Ptr& packer, const std::string& titleText, Style st
             closeButton = Button::create("X");
             closeButton->setCharacterSize(16);
             closeButton->setExpandsWidth(true);
-            closeButton->getSignal(Event::LeftClicked)
-                .willAlwaysCall(std::bind(&Window::closed, this));
+            closeButton->getSignal(Event::LeftClicked).willAlwaysCall(std::bind(&Window::closed, this));
             rightTitleSide->pack(closeButton);
         }
     }
@@ -84,8 +81,7 @@ Window::Window(const Packer::Ptr& packer, const std::string& titleText, Style st
 void Window::handleDrag(const Event& action) {
     if (action.type() == Event::Dragged && moveable) {
         const sf::Vector2f dragAmount = action.dragStart() - action.mousePosition();
-        const sf::Vector2f newPos =
-            sf::Vector2f(getAcquisition().position.x, getAcquisition().position.y) - dragAmount;
+        const sf::Vector2f newPos = sf::Vector2f(getAcquisition().position.x, getAcquisition().position.y) - dragAmount;
         Element::setPosition(newPos);
     }
 }
@@ -103,29 +99,34 @@ void Window::onAcquisition() {
         rightTitleSide->setRequisition({h, h});
         Packer::manuallyPackElement(
             titlebar,
-            sf::FloatRect(sf::Vector2f(getAcquisition().position.x, getAcquisition().position.y),
-                          sf::Vector2f(getAcquisition().size.x, h)),
-            true);
+            sf::FloatRect(
+                sf::Vector2f(getAcquisition().position.x, getAcquisition().position.y),
+                sf::Vector2f(getAcquisition().size.x, h)
+            ),
+            true
+        );
     }
-    Packer::manuallyPackElement(elementArea,
-                                sf::FloatRect(sf::Vector2f(getAcquisition().position.x, getAcquisition().position.y + h),
-                                              sf::Vector2f(getAcquisition().size.x, getAcquisition().size.y - h)),
-                                true);
+    Packer::manuallyPackElement(
+        elementArea,
+        sf::FloatRect(
+            sf::Vector2f(getAcquisition().position.x, getAcquisition().position.y + h),
+            sf::Vector2f(getAcquisition().size.x, getAcquisition().size.y - h)
+        ),
+        true
+    );
     markClean();
 }
 
 sf::Vector2f Window::minimumRequisition() const {
-    const sf::Vector2f childMin = elementArea->getRequisition();
-    const float titleWidth      = computeTitleWidth();
-    const float h               = childMin.y + computeTitleHeight();
+    const sf::Vector2f childMin   = elementArea->getRequisition();
+    const float        titleWidth = computeTitleWidth();
+    const float        h          = childMin.y + computeTitleHeight();
     return {std::max(childMin.x, titleWidth), h > 10.f ? h : 10.f};
 }
 
 void Window::closed() { fireSignal(Event(Event::Closed)); }
 
-rdr::Component* Window::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Window>(*this);
-}
+rdr::Component* Window::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Window>(*this); }
 
 void Window::update(float dt) {
     Element::update(dt);
@@ -157,8 +158,8 @@ const Box::Ptr& Window::getTitlebar() { return titlebar; }
 const Button::Ptr& Window::getCloseButton() { return closeButton; }
 
 bool Window::propagateEvent(const Event& event) {
-    if (titlebar && titlebar->processEvent(event)) return true;
-    if (elementArea->processEvent(event)) return true;
+    if (titlebar && titlebar->processEvent(event)) { return true; }
+    if (elementArea->processEvent(event)) { return true; }
     return getAcquisition().contains(event.mousePosition());
 }
 

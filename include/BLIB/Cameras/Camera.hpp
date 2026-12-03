@@ -117,12 +117,12 @@ protected:
 
 private:
     glm::mat4 view;
-    bool viewDirty;
+    bool      viewDirty;
 
     glm::mat4 proj;
-    bool projDirty;
-    float vpWidth, vpHeight;
-    float nearValue, farValue;
+    bool      projDirty;
+    float     vpWidth, vpHeight;
+    float     nearValue, farValue;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

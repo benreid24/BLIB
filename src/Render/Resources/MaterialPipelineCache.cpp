@@ -16,14 +16,13 @@ MaterialPipelineCache::MaterialPipelineCache(Renderer& renderer)
 : renderer(renderer)
 , nextId(DynamicMaterialPipelineIdStart) {}
 
-mat::MaterialPipeline& MaterialPipelineCache::createPipeline(
-    std::uint32_t pipelineId, mat::MaterialPipelineSettings&& settings) {
+mat::MaterialPipeline&
+MaterialPipelineCache::createPipeline(std::uint32_t pipelineId, mat::MaterialPipelineSettings&& settings) {
     auto result = pipelines.try_emplace(pipelineId, renderer, pipelineId, std::move(settings));
     return result.first->second;
 }
 
-mat::MaterialPipeline& MaterialPipelineCache::getOrCreatePipeline(
-    mat::MaterialPipelineSettings&& settings) {
+mat::MaterialPipeline& MaterialPipelineCache::getOrCreatePipeline(mat::MaterialPipelineSettings&& settings) {
     for (auto& p : pipelines) {
         if (p.second.getSettings() == settings) { return p.second; }
     }
@@ -32,9 +31,7 @@ mat::MaterialPipeline& MaterialPipelineCache::getOrCreatePipeline(
     return createPipeline(id, std::move(settings));
 }
 
-mat::MaterialPipeline& MaterialPipelineCache::getPipeline(std::uint32_t pipelineId) {
-    return pipelines.at(pipelineId);
-}
+mat::MaterialPipeline& MaterialPipelineCache::getPipeline(std::uint32_t pipelineId) { return pipelines.at(pipelineId); }
 
 bool MaterialPipelineCache::pipelineExists(std::uint32_t pipelineId) const {
     return pipelines.find(pipelineId) != pipelines.end();
@@ -44,60 +41,71 @@ void MaterialPipelineCache::createBuiltins() {
     const auto make = [this](std::uint32_t materialId, std::uint32_t pipelineId) {
         createPipeline(materialId, mat::MaterialPipelineSettings(pipelineId).build());
     };
-    const auto makeOverlayPair = [this](std::uint32_t materialId,
-                                        std::uint32_t pipelineId,
-                                        std::uint32_t overlayPipelineId) {
-        createPipeline(
-            materialId,
-            mat::MaterialPipelineSettings(pipelineId)
-                .withRenderPhasePipelineOverride(cfg::RenderPhases::Overlay, overlayPipelineId)
-                .build());
-    };
-    const auto make3D = [this](std::uint32_t materialId,
-                               std::uint32_t pipelineId,
-                               std::uint32_t deferredPipelineId,
-                               std::uint32_t shadowMapPipelineId,
-                               std::uint32_t pointShadowMapPipelineId,
-                               std::uint32_t outlinePipelineId) {
+    const auto makeOverlayPair =
+        [this](std::uint32_t materialId, std::uint32_t pipelineId, std::uint32_t overlayPipelineId) {
+            createPipeline(
+                materialId,
+                mat::MaterialPipelineSettings(pipelineId)
+                    .withRenderPhasePipelineOverride(cfg::RenderPhases::Overlay, overlayPipelineId)
+                    .build()
+            );
+        };
+    const auto make3D = [this](
+                            std::uint32_t materialId,
+                            std::uint32_t pipelineId,
+                            std::uint32_t deferredPipelineId,
+                            std::uint32_t shadowMapPipelineId,
+                            std::uint32_t pointShadowMapPipelineId,
+                            std::uint32_t outlinePipelineId
+                        ) {
         createPipeline(
             materialId,
             mat::MaterialPipelineSettings(pipelineId)
                 .withRenderPhasePipelineOverride(
                     cfg::RenderPhases::Deferred,
                     deferredPipelineId,
-                    mat::MaterialPipelineSettings::ObjectSpecialization)
-                .withRenderPhasePipelineOverride(cfg::RenderPhases::Overlay,
-                                                 pipelineId,
-                                                 cfg::Specializations3D::LightingDisabled)
+                    mat::MaterialPipelineSettings::ObjectSpecialization
+                )
+                .withRenderPhasePipelineOverride(
+                    cfg::RenderPhases::Overlay,
+                    pipelineId,
+                    cfg::Specializations3D::LightingDisabled
+                )
                 .withRenderPhasePipelineOverride(cfg::RenderPhases::ShadowMap, shadowMapPipelineId)
-                .withRenderPhasePipelineOverride(cfg::RenderPhases::ShadowPointMap,
-                                                 pointShadowMapPipelineId)
+                .withRenderPhasePipelineOverride(cfg::RenderPhases::ShadowPointMap, pointShadowMapPipelineId)
                 .withRenderPhasePipelineOverride(cfg::RenderPhases::Outline, outlinePipelineId)
-                .build());
+                .build()
+        );
     };
 
     using MId = cfg::MaterialPipelineIds;
     using PId = cfg::PipelineIds;
     using B   = mat::MaterialPipelineSettings::PhasePipelineOverride;
 
-    make3D(MId::Mesh3D,
-           PId::Mesh3D,
-           PId::DeferredMesh3D,
-           PId::ShadowMapRegular,
-           PId::PointShadowMapRegular,
-           PId::Outline3D);
-    make3D(MId::Mesh3DMaterial,
-           PId::Mesh3DMaterial,
-           PId::DeferredMesh3DMaterial,
-           PId::ShadowMapRegular,
-           PId::PointShadowMapRegular,
-           PId::Outline3D);
-    make3D(MId::Mesh3DSkinned,
-           PId::Mesh3DSkinned,
-           PId::DeferredMesh3DSkinned,
-           PId::ShadowMapSkinned,
-           PId::PointShadowMapSkinned,
-           PId::Outline3DSkinned);
+    make3D(
+        MId::Mesh3D,
+        PId::Mesh3D,
+        PId::DeferredMesh3D,
+        PId::ShadowMapRegular,
+        PId::PointShadowMapRegular,
+        PId::Outline3D
+    );
+    make3D(
+        MId::Mesh3DMaterial,
+        PId::Mesh3DMaterial,
+        PId::DeferredMesh3DMaterial,
+        PId::ShadowMapRegular,
+        PId::PointShadowMapRegular,
+        PId::Outline3D
+    );
+    make3D(
+        MId::Mesh3DSkinned,
+        PId::Mesh3DSkinned,
+        PId::DeferredMesh3DSkinned,
+        PId::ShadowMapSkinned,
+        PId::PointShadowMapSkinned,
+        PId::Outline3DSkinned
+    );
     makeOverlayPair(MId::Geometry2D, PId::Lit2DGeometry, PId::Unlit2DGeometry);
     makeOverlayPair(MId::Geometry2DSkinned, PId::LitSkinned2DGeometry, PId::UnlitSkinned2DGeometry);
     makeOverlayPair(MId::Slideshow2D, PId::SlideshowLit, PId::SlideshowUnlit);
@@ -109,7 +117,8 @@ void MaterialPipelineCache::createBuiltins() {
             .withRenderPhasePipelineOverride(cfg::RenderPhases::Overlay, B::NotRendered)
             .withRenderPhasePipelineOverride(cfg::RenderPhases::ShadowMap, B::NotRendered)
             .withRenderPhasePipelineOverride(cfg::RenderPhases::ShadowPointMap, B::NotRendered)
-            .build());
+            .build()
+    );
 }
 
 } // namespace res

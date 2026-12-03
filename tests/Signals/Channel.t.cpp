@@ -56,7 +56,7 @@ public:
 
 private:
     IntListener& toSubscribe;
-    Channel& channel;
+    Channel&     channel;
 };
 
 class IntListenerWithBadSubscribe : public Listener<int> {
@@ -77,7 +77,7 @@ public:
 
 private:
     IntListener& toSubscribe;
-    Channel& channel;
+    Channel&     channel;
 };
 
 class IntListenerWithBadUnsubscribe : public Listener<int> {
@@ -97,9 +97,9 @@ public:
 } // namespace
 
 TEST(Channel, DispatchSingleType) {
-    IntEmitter emitter;
+    IntEmitter  emitter;
     IntListener listener;
-    Channel channel;
+    Channel     channel;
 
     emitter.connect(channel);
     listener.subscribe(channel);
@@ -108,13 +108,13 @@ TEST(Channel, DispatchSingleType) {
 }
 
 TEST(Channel, DispatchMultipleTypes) {
-    IntEmitter intEmitter;
-    StringEmitter stringEmitter;
-    MultiEmitter emitter;
-    IntListener intListener;
+    IntEmitter     intEmitter;
+    StringEmitter  stringEmitter;
+    MultiEmitter   emitter;
+    IntListener    intListener;
     StringListener stringListener;
-    MultiListener multiListener;
-    Channel channel;
+    MultiListener  multiListener;
+    Channel        channel;
 
     intEmitter.connect(channel);
     stringEmitter.connect(channel);
@@ -142,10 +142,10 @@ TEST(Channel, MultipleChannels) {
     Channel channel1;
     Channel channel2;
 
-    IntEmitter emitter1;
+    IntEmitter  emitter1;
     IntListener listener1;
 
-    StringEmitter emitter2;
+    StringEmitter  emitter2;
     StringListener listener2;
 
     emitter1.connect(channel1);
@@ -160,8 +160,8 @@ TEST(Channel, MultipleChannels) {
 }
 
 TEST(Channel, Disconnect) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);
@@ -178,8 +178,8 @@ TEST(Channel, Disconnect) {
 }
 
 TEST(Channel, Unsubscribe) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);
@@ -196,8 +196,8 @@ TEST(Channel, Unsubscribe) {
 }
 
 TEST(Channel, MoveChannel) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);
@@ -215,8 +215,8 @@ TEST(Channel, MoveChannel) {
 }
 
 TEST(Channel, MoveEmitter) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);
@@ -231,8 +231,8 @@ TEST(Channel, MoveEmitter) {
 }
 
 TEST(Channel, CopyEmitter) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);
@@ -248,8 +248,8 @@ TEST(Channel, CopyEmitter) {
 }
 
 TEST(Channel, SyncDeferred) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);
@@ -261,9 +261,9 @@ TEST(Channel, SyncDeferred) {
 }
 
 TEST(Channel, SyncDeferredNested) {
-    Channel channel;
-    IntEmitter emitter;
-    IntListener deferredListener;
+    Channel                  channel;
+    IntEmitter               emitter;
+    IntListener              deferredListener;
     IntListenerWithSubscribe listener(channel, deferredListener);
 
     emitter.connect(channel);
@@ -285,9 +285,9 @@ TEST(Channel, SyncDeferredNested) {
 }
 
 TEST(Channel, AutoDeferBadSubscribe) {
-    Channel channel;
-    IntEmitter emitter;
-    IntListener deferredListener;
+    Channel                     channel;
+    IntEmitter                  emitter;
+    IntListener                 deferredListener;
     IntListenerWithBadSubscribe listener(channel, deferredListener);
 
     emitter.connect(channel);
@@ -309,8 +309,8 @@ TEST(Channel, AutoDeferBadSubscribe) {
 }
 
 TEST(Channel, AutoDeferBadUnsubscribe) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel                       channel;
+    IntEmitter                    emitter;
     IntListenerWithBadUnsubscribe listener;
 
     emitter.connect(channel);
@@ -330,14 +330,14 @@ TEST(Channel, AutoDeferBadUnsubscribe) {
 }
 
 TEST(Channel, ScopeCleanupEmitterListener) {
-    Channel channel;
-    IntEmitter outerEmitter;
+    Channel     channel;
+    IntEmitter  outerEmitter;
     IntListener outerListener;
     outerEmitter.connect(channel);
     outerListener.subscribe(channel);
 
     {
-        IntEmitter emitter;
+        IntEmitter  emitter;
         IntListener listener;
         emitter.connect(channel);
         listener.subscribe(channel);
@@ -356,12 +356,12 @@ TEST(Channel, ScopeCleanupEmitterListener) {
 }
 
 TEST(Channel, ScopeCleanupChannel) {
-    IntEmitter outerEmitter;
+    IntEmitter  outerEmitter;
     IntListener outerListener;
 
     {
-        Channel channel;
-        IntEmitter emitter;
+        Channel     channel;
+        IntEmitter  emitter;
         IntListener listener;
         emitter.connect(channel);
         listener.subscribe(channel);
@@ -381,8 +381,8 @@ TEST(Channel, ScopeCleanupChannel) {
 }
 
 TEST(Channel, Shutdown) {
-    Channel channel;
-    IntEmitter emitter;
+    Channel     channel;
+    IntEmitter  emitter;
     IntListener listener;
 
     emitter.connect(channel);

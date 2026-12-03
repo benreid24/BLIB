@@ -47,8 +47,8 @@ struct Range {
      * @return
      */
     T clamp(T value) const {
-        if (value < min) return min;
-        if (value > max) return max;
+        if (value < min) { return min; }
+        if (value > max) { return max; }
         return value;
     }
 
@@ -75,7 +75,7 @@ struct Range {
      * @return The lerp factor for the value
      */
     T inverseLerp(T value) const {
-        if (max == min) return 0.f;
+        if (max == min) { return 0.f; }
         return (value - min) / (max - min);
     }
 
@@ -104,9 +104,7 @@ struct Range {
      * @param other The range to test against
      * @return True if the ranges overlap, false otherwise
      */
-    bool overlaps(const Range<T>& other) const {
-        return std::max(min, other.min) <= std::min(max, other.max);
-    }
+    bool overlaps(const Range<T>& other) const { return std::max(min, other.min) <= std::min(max, other.max); }
 };
 
 } // namespace math

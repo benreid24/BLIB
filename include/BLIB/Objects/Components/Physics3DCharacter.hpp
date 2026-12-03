@@ -37,9 +37,11 @@ public:
      * @param addToSimulation True to immediately add to the simulation, false to manually add later
      * @param material The physics material to use for the character
      */
-    void createPhysicsCharacter(const com::Physics3DCharacter::Settings& settings,
-                                bool addToSimulation                    = true,
-                                JPH::Ref<JPH::PhysicsMaterial> material = {});
+    void createPhysicsCharacter(
+        const com::Physics3DCharacter::Settings& settings,
+        bool                                     addToSimulation = true,
+        JPH::Ref<JPH::PhysicsMaterial>           material        = {}
+    );
 
     /**
      * @brief Creates a 3d physics character for this object. Mutually exclusive with Physics3D
@@ -48,8 +50,11 @@ public:
      * @param shape The shape to use for the character
      * @param addToSimulation True to immediately add to the simulation, false to manually add later
      */
-    void createPhysicsCharacter(const com::Physics3DCharacter::Settings& settings,
-                                JPH::Ref<JPH::Shape> shape, bool addToSimulation = true);
+    void createPhysicsCharacter(
+        const com::Physics3DCharacter::Settings& settings,
+        JPH::Ref<JPH::Shape>                     shape,
+        bool                                     addToSimulation = true
+    );
 
     /**
      * @brief Returns whether this object has a physics character

@@ -52,8 +52,7 @@ public:
      * @param payload The payload containing the asset data to write
      * @return True on success, false on failure
      */
-    virtual bool doWrite(as::WriteContext& ctx,
-                         const Animation2DSetPayload& payload) override;
+    virtual bool doWrite(as::WriteContext& ctx, const Animation2DSetPayload& payload) override;
 };
 
 } // namespace asi

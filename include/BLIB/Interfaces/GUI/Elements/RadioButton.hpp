@@ -42,8 +42,8 @@ public:
         Group(RadioButton* owner);
         void removeButton(RadioButton* button);
 
-        RadioButton* owner;
-        RadioButton* active;
+        RadioButton*              owner;
+        RadioButton*              active;
         std::vector<RadioButton*> buttons;
         friend class RadioButton;
     };
@@ -56,8 +56,7 @@ public:
      * @param radioGroup The group of buttons for selection. Leave nullptr for new group
      * @return Ptr The new button
      */
-    static Ptr create(const std::string& text, const std::string& name,
-                      Group* radioGroup = nullptr);
+    static Ptr create(const std::string& text, const std::string& name, Group* radioGroup = nullptr);
 
     /**
      * @brief Create a new RadioButton with any child to its right
@@ -67,8 +66,7 @@ public:
      * @param radioGroup The group of buttons for selection. Leave nullptr for new group
      * @return Ptr The new button
      */
-    static Ptr create(const Element::Ptr& child, const std::string& name,
-                      Group* radioGroup = nullptr);
+    static Ptr create(const Element::Ptr& child, const std::string& name, Group* radioGroup = nullptr);
 
     /**
      * @brief Removes this button from the group
@@ -114,8 +112,8 @@ protected:
 
 private:
     const std::string name;
-    Group myGroup;
-    Group* rgroup;
+    Group             myGroup;
+    Group*            rgroup;
 
     friend class Group;
 };

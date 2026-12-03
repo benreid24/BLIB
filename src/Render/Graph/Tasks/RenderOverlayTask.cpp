@@ -16,13 +16,15 @@ RenderOverlayTask::RenderOverlayTask(unsigned int* observerIndexOverride)
 : Task(rg::TaskIds::RenderOverlayTask)
 , observerIndexOverride(observerIndexOverride) {
     assetTags.outputs.emplace_back(
-        rg::TaskOutput({rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
-                       {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
-                       {rg::TaskOutput::Shared},
-                       rg::TaskOutput::Last));
+        rg::TaskOutput(
+            {rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
+            {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
+            {rg::TaskOutput::Shared},
+            rg::TaskOutput::Last
+        )
+    );
 
-    assetTags.requiredInputs.emplace_back(
-        rg::TaskInput({rg::AssetTags::OverlayInput, rg::AssetTags::SceneInput}));
+    assetTags.requiredInputs.emplace_back(rg::TaskInput({rg::AssetTags::OverlayInput, rg::AssetTags::SceneInput}));
 }
 
 void RenderOverlayTask::create(const rg::InitContext&) {
@@ -52,13 +54,14 @@ void RenderOverlayTask::execute(const rg::ExecutionContext& ctx, rg::Asset* outp
 
     vkCmdClearAttachments(ctx.commandBuffer, 1, &attachment, 1, &rect);
 
-    scene::SceneRenderContext sceneCtx(ctx.commandBuffer,
-                                       observerIndexOverride ? *observerIndexOverride :
-                                                               ctx.observerIndex,
-                                       fb->getViewport(),
-                                       cfg::RenderPhases::Overlay,
-                                       fb->getRenderPassId(),
-                                       ctx.renderingToRenderTexture);
+    scene::SceneRenderContext sceneCtx(
+        ctx.commandBuffer,
+        observerIndexOverride ? *observerIndexOverride : ctx.observerIndex,
+        fb->getViewport(),
+        cfg::RenderPhases::Overlay,
+        fb->getRenderPassId(),
+        ctx.renderingToRenderTexture
+    );
     scene->scene->renderScene(sceneCtx);
 }
 

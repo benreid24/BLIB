@@ -13,9 +13,7 @@ void DependencyGraph::addDependency(Entity parent, Entity child) {
     childrenToParents.add(child.getIndex(), parent);
 }
 
-bool DependencyGraph::hasDependencies(Entity parent) const {
-    return parentsToChildren.hasValues(parent.getIndex());
-}
+bool DependencyGraph::hasDependencies(Entity parent) const { return parentsToChildren.hasValues(parent.getIndex()); }
 
 void DependencyGraph::removeDependency(Entity parent, Entity child) {
     parentsToChildren.removeValue(parent.getIndex(), child);

@@ -9,9 +9,7 @@ namespace o2d
 namespace
 {
 glm::vec2 getSize(as::TypedRef<asi::Animation2DSetPayload> animation) {
-    if (!animation || animation->frameCount() == 0 || !animation->isSlideshow()) {
-        return {1.f, 1.f};
-    }
+    if (!animation || animation->frameCount() == 0 || !animation->isSlideshow()) { return {1.f, 1.f}; }
     return animation->getFrameSize(0);
 }
 } // namespace
@@ -19,14 +17,19 @@ glm::vec2 getSize(as::TypedRef<asi::Animation2DSetPayload> animation) {
 Slideshow::Slideshow()
 : Animation2DPlayer(true) {}
 
-Slideshow::Slideshow(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation,
-                     bool play, bool forceLoop)
+Slideshow::
+    Slideshow(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop)
 : Slideshow() {
     createWithUniquePlayer(world, animation, play, forceLoop);
 }
 
-Slideshow::Slideshow(engine::World& world, ecs::Entity existing,
-                     as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop)
+Slideshow::Slideshow(
+    engine::World&                           world,
+    ecs::Entity                              existing,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+)
 : Slideshow() {
     createWithUniquePlayer(world, existing, animation, play, forceLoop);
 }
@@ -41,9 +44,12 @@ Slideshow::Slideshow(engine::World& world, ecs::Entity existing, const Slideshow
     createWithSharedPlayer(world, existing, player);
 }
 
-void Slideshow::createWithUniquePlayer(engine::World& world,
-                                       as::TypedRef<asi::Animation2DSetPayload> animation,
-                                       bool play, bool forceLoop) {
+void Slideshow::createWithUniquePlayer(
+    engine::World&                           world,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+) {
     DrawableObject2D::create(world);
     OverlayScalable::setLocalSize(getSize(animation));
     Animation2DPlayer::create(world, entity(), material(), animation, play, forceLoop);
@@ -51,9 +57,13 @@ void Slideshow::createWithUniquePlayer(engine::World& world,
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Slideshow::createWithUniquePlayer(engine::World& world, ecs::Entity existing,
-                                       as::TypedRef<asi::Animation2DSetPayload> animation,
-                                       bool play, bool forceLoop) {
+void Slideshow::createWithUniquePlayer(
+    engine::World&                           world,
+    ecs::Entity                              existing,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+) {
     DrawableObject2D::createComponentOnly(world, existing);
     OverlayScalable::setLocalSize(getSize(animation));
     Animation2DPlayer::create(world, entity(), material(), animation, play, forceLoop);
@@ -69,8 +79,7 @@ void Slideshow::createWithSharedPlayer(engine::World& world, const Slideshow& pl
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Slideshow::createWithSharedPlayer(engine::World& world, ecs::Entity existing,
-                                       const Slideshow& player) {
+void Slideshow::createWithSharedPlayer(engine::World& world, ecs::Entity existing, const Slideshow& player) {
     DrawableObject2D::createComponentOnly(world, existing);
     OverlayScalable::setLocalSize(player.getLocalSize());
     Animation2DPlayer::create(world, entity(), player.getPlayerEntity(), material());
@@ -78,9 +87,7 @@ void Slideshow::createWithSharedPlayer(engine::World& world, ecs::Entity existin
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Slideshow::scaleToSize(const glm::vec2& size) {
-    getTransform().setScale(size / OverlayScalable::getLocalSize());
-}
+void Slideshow::scaleToSize(const glm::vec2& size) { getTransform().setScale(size / OverlayScalable::getLocalSize()); }
 
 void Slideshow::ensureLocalSizeUpdated() {}
 

@@ -14,17 +14,13 @@ StreamCache::StreamCache(const std::string& repoRoot)
 , runtime(nullptr) {}
 
 void StreamCache::useBundles(bdl::BundleRuntime* rt) {
-    if (!streams.empty()) {
-        BL_LOG_ERROR << "Mounting bundle runtime prior to accessing asset data";
-    }
+    if (!streams.empty()) { BL_LOG_ERROR << "Mounting bundle runtime prior to accessing asset data"; }
     runtime = rt;
 }
 
 PersistentStream* StreamCache::getStream(Asset& asset, std::string_view localPath) {
     auto it = streams.find(asset.getUUID());
-    if (it == streams.end()) {
-        it = streams.emplace(asset.getUUID(), std::list<PersistentStream>()).first;
-    }
+    if (it == streams.end()) { it = streams.emplace(asset.getUUID(), std::list<PersistentStream>()).first; }
 
     auto& stream = it->second.emplace_back();
 
@@ -35,8 +31,9 @@ PersistentStream* StreamCache::getStream(Asset& asset, std::string_view localPat
         }
     }
     else {
-        if (!stream.getStream().open(util::FileUtil::joinPath(
-                EditorPaths::getAssetFilesPath(repoRoot, asset), std::string(localPath)))) {
+        if (!stream.getStream().open(
+                util::FileUtil::joinPath(EditorPaths::getAssetFilesPath(repoRoot, asset), std::string(localPath))
+            )) {
             it->second.pop_back();
             return nullptr;
         }

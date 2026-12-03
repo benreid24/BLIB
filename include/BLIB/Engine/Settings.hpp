@@ -19,13 +19,13 @@ namespace engine
  */
 class Settings {
 public:
-    static constexpr std::string_view DefaultAppName        = "BLIB Project";
-    static constexpr std::string_view DefaultConfigFilePath = "blib.cfg";
-    static constexpr std::string_view DefaultAssetsPath     = "Assets";
-    static constexpr float DefaultUpdateInterval            = 1.f / 120.f;
-    static constexpr float DefaultMaximumFramerate          = 0.f;
-    static constexpr bool DefaultAllowVariableTimestep      = true;
-    static constexpr bool DefaultCreateWindow               = true;
+    static constexpr std::string_view DefaultAppName               = "BLIB Project";
+    static constexpr std::string_view DefaultConfigFilePath        = "blib.cfg";
+    static constexpr std::string_view DefaultAssetsPath            = "Assets";
+    static constexpr float            DefaultUpdateInterval        = 1.f / 120.f;
+    static constexpr float            DefaultMaximumFramerate      = 0.f;
+    static constexpr bool             DefaultAllowVariableTimestep = true;
+    static constexpr bool             DefaultCreateWindow          = true;
 #ifdef BLIB_DEBUG
     static constexpr bool DefaultLogFps = true;
 #else
@@ -176,14 +176,14 @@ public:
     std::string_view assetsPath() const;
 
 private:
-    std::string_view appName;
-    std::string_view configFile;
-    float updateTime;
-    float maxFps;
-    bool allowVariableInterval;
-    bool loggingFps;
+    std::string_view                    appName;
+    std::string_view                    configFile;
+    float                               updateTime;
+    float                               maxFps;
+    bool                                allowVariableInterval;
+    bool                                loggingFps;
     std::optional<rc::CreationSettings> rendererSettings;
-    std::string_view assetsDir;
+    std::string_view                    assetsDir;
 };
 
 } // namespace engine

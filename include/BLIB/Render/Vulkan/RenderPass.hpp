@@ -55,16 +55,16 @@ public:
     const RenderPassParameters& getCreateParams() const { return createParams; }
 
 private:
-    const std::uint32_t id;
-    Renderer& renderer;
-    RenderPassParameters createParams;
-    VkRenderPass renderPass;
+    const std::uint32_t                        id;
+    Renderer&                                  renderer;
+    RenderPassParameters                       createParams;
+    VkRenderPass                               renderPass;
     sig::Emitter<event::RenderPassInvalidated> emitter;
 
     virtual void process(const event::SettingsChanged& e) override;
     virtual void process(const event::TextureFormatChanged& e) override;
-    void recreate();
-    void doCreate();
+    void         recreate();
+    void         doCreate();
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

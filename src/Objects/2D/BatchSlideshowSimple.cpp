@@ -11,15 +11,13 @@ namespace o2d
 BatchSlideshowSimple::BatchSlideshowSimple()
 : owner(nullptr) {}
 
-BatchSlideshowSimple::BatchSlideshowSimple(engine::Engine& engine, BatchedSlideshows& batch,
-                                           ecs::Entity playerEntity) {
+BatchSlideshowSimple::BatchSlideshowSimple(engine::Engine& engine, BatchedSlideshows& batch, ecs::Entity playerEntity) {
     create(engine, batch, playerEntity);
 }
 
 BatchSlideshowSimple::~BatchSlideshowSimple() { remove(); }
 
-void BatchSlideshowSimple::create(engine::Engine& engine, BatchedSlideshows& batch,
-                                  ecs::Entity playerEntity) {
+void BatchSlideshowSimple::create(engine::Engine& engine, BatchedSlideshows& batch, ecs::Entity playerEntity) {
     owner = &batch;
 
     player                    = validatePlayer(engine, playerEntity);
@@ -37,7 +35,7 @@ void BatchSlideshowSimple::create(engine::Engine& engine, BatchedSlideshows& bat
     alloc.getIndices()[5] = 3 + alloc.getInfo().vertexStart;
 
     rc::prim::SlideshowVertex* vertices = alloc.getVertices();
-    const sf::FloatRect src(player->getAnimation()->getFrame(0).shards.front().source);
+    const sf::FloatRect        src(player->getAnimation()->getFrame(0).shards.front().source);
     vertices[0].pos = {0.f, 0.f, 0.f};
     vertices[1].pos = {src.size.x, 0.f, 0.f};
     vertices[2].pos = {src.size.x, src.size.y, 0.f};
@@ -78,16 +76,14 @@ void BatchSlideshowSimple::remove() {
     }
 }
 
-com::Animation2DPlayer* BatchSlideshowSimple::validatePlayer(engine::Engine& engine,
-                                                             ecs::Entity ent) {
+com::Animation2DPlayer* BatchSlideshowSimple::validatePlayer(engine::Engine& engine, ecs::Entity ent) {
     com::Animation2DPlayer* player = engine.ecs().getComponent<com::Animation2DPlayer>(ent);
     if (!player) {
         BL_LOG_ERROR << "Given player entity " << ent << " is missing Animation2DPlayer component";
         return nullptr;
     }
     if (!player->isForSlideshow()) {
-        BL_LOG_ERROR << "Given animation player entity " << ent
-                     << " is not configured for Slideshow animations";
+        BL_LOG_ERROR << "Given animation player entity " << ent << " is not configured for Slideshow animations";
         return nullptr;
     }
     return player;

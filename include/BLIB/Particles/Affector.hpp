@@ -41,8 +41,8 @@ public:
 
     private:
         ParticleManager<T>& manager;
-        std::span<T> span;
-        bool erased;
+        std::span<T>        span;
+        bool                erased;
 
         Proxy(ParticleManager<T>& manager, const std::span<T>& span)
         : manager(manager)

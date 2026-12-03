@@ -76,8 +76,8 @@ public:
     constexpr std::size_t totalIds() const;
 
 private:
-    T nextId;
-    T maxId;
+    T                 nextId;
+    T                 maxId;
     std::vector<bool> usedIds;
     ctr::RingQueue<T> freeIds;
 };

@@ -189,7 +189,7 @@ public:
 
 private:
     std::array<ObjectWrapper<T>, N> storage;
-    std::size_t used;
+    std::size_t                     used;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

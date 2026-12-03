@@ -74,9 +74,9 @@ public:
     vk::Sampler getSampler(const vk::SamplerOptions& options);
 
 private:
-    Renderer& renderer;
+    Renderer&           renderer;
     VkSamplerCreateInfo createTable[vk::SamplerOptions::TypeCount];
-    VkSampler samplerTable[vk::SamplerOptions::TypeCount];
+    VkSampler           samplerTable[vk::SamplerOptions::TypeCount];
 
     SamplerCache(Renderer& r);
     void init();
@@ -111,13 +111,9 @@ inline VkSampler SamplerCache::filteredEdgeClamped() {
     return getSampler({.type = vk::SamplerOptions::FilteredEdgeClamped});
 }
 
-inline VkSampler SamplerCache::filteredRepeated() {
-    return getSampler({.type = vk::SamplerOptions::FilteredRepeated});
-}
+inline VkSampler SamplerCache::filteredRepeated() { return getSampler({.type = vk::SamplerOptions::FilteredRepeated}); }
 
-inline VkSampler SamplerCache::shadowMap() {
-    return getSampler({.type = vk::SamplerOptions::ShadowMap});
-}
+inline VkSampler SamplerCache::shadowMap() { return getSampler({.type = vk::SamplerOptions::ShadowMap}); }
 
 } // namespace res
 } // namespace rc

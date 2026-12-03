@@ -92,8 +92,8 @@ public:
     void updateFromSources();
 
 private:
-    engine::Engine& engine;
-    RenderTarget& owner;
+    engine::Engine&                                                  engine;
+    RenderTarget&                                                    owner;
     std::unordered_map<std::string, std::unique_ptr<ShaderResource>> cache;
 
     void initInput(ShaderResource& input);
@@ -113,19 +113,16 @@ TInput* ShaderResourceStore::getShaderResource(TArgs&&... args) {
 
 template<typename TInput, typename... TArgs>
 TInput* ShaderResourceStore::getShaderResourceWithId(const std::string& id, TArgs&&... args) {
-    static_assert(std::is_base_of<ShaderResource, TInput>::value,
-                  "TInput must be derived from ShaderResource");
+    static_assert(std::is_base_of<ShaderResource, TInput>::value, "TInput must be derived from ShaderResource");
 
     auto it = cache.find(id);
     if (it == cache.end()) {
         if constexpr (std::is_constructible_v<TInput, TArgs...>) {
-            it =
-                cache.try_emplace(id, std::make_unique<TInput>(std::forward<TArgs>(args)...)).first;
+            it = cache.try_emplace(id, std::make_unique<TInput>(std::forward<TArgs>(args)...)).first;
             initInput(*it->second);
         }
         else {
-            BL_LOG_ERROR << "Failed to create shader input with id '" << id
-                         << "': no matching constructor";
+            BL_LOG_ERROR << "Failed to create shader input with id '" << id << "': no matching constructor";
             return nullptr;
         }
     }

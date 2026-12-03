@@ -2,7 +2,7 @@
 #define BLIB_ECS_COMPONENTSETIMPL_HPP
 
 #ifndef BLIB_ECS_REGISTRY_HPP
-#error "Internal file included out of order"
+    #error "Internal file included out of order"
 #endif
 
 #include <BLIB/ECS/ComponentSet.hpp>
@@ -19,9 +19,8 @@ ComponentSetMember<T>::ComponentSetMember()
 : component(nullptr) {}
 
 template<typename T>
-bool ComponentSetMember<T>::populate(
-    Registry& registry, Entity owner,
-    const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& tx) {
+bool ComponentSetMember<
+    T>::populate(Registry& registry, Entity owner, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& tx) {
     component = registry.getAllComponents<T>().get(owner, tx);
     return component != nullptr;
 }
@@ -64,9 +63,11 @@ public:
      * @param owner The entity to get components for
      * @param transaction The transaction to use to synchronize access
      */
-    ComponentSet(Registry& registry, Entity owner,
-                 const Transaction<tx::EntityUnlocked, tx::ComponentRead<TReqComs..., TOptComs...>>&
-                     transaction)
+    ComponentSet(
+        Registry&                                                                           registry,
+        Entity                                                                              owner,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<TReqComs..., TOptComs...>>& transaction
+    )
     : owner(owner)
     , valid(true) {
         refresh(registry, transaction);
@@ -81,7 +82,8 @@ public:
     bool refresh(Registry& registry) {
         return refresh(
             registry,
-            Transaction<tx::EntityUnlocked, tx::ComponentRead<TReqComs..., TOptComs...>>(registry));
+            Transaction<tx::EntityUnlocked, tx::ComponentRead<TReqComs..., TOptComs...>>(registry)
+        );
     }
 
     /**
@@ -91,9 +93,10 @@ public:
      * @param transaction The transaction to use to synchronize access
      * @return True if the set is still valid, false otherwise
      */
-    bool refresh(Registry& registry,
-                 const Transaction<tx::EntityUnlocked, tx::ComponentRead<TReqComs..., TOptComs...>>&
-                     transaction) {
+    bool refresh(
+        Registry&                                                                           registry,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<TReqComs..., TOptComs...>>& transaction
+    ) {
         valid = (priv::ComponentSetMember<TReqComs>::populate(registry, owner, transaction) && ...);
         if constexpr (sizeof...(TOptComs) > 0) {
             (priv::ComponentSetMember<TOptComs>::populate(registry, owner, transaction), ...);
@@ -145,14 +148,13 @@ public:
      */
     void removeComponent(void* com) {
         if constexpr (sizeof...(TOptComs) > 0) {
-            (void)std::initializer_list<int>{
-                (priv::ComponentSetMember<TOptComs>::nullout(com), 0)...};
+            (void)std::initializer_list<int>{(priv::ComponentSetMember<TOptComs>::nullout(com), 0)...};
         }
     }
 
 private:
     Entity owner;
-    bool valid;
+    bool   valid;
 };
 
 } // namespace ecs

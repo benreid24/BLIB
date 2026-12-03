@@ -10,8 +10,14 @@
 namespace sf
 {
 inline std::ostream& operator<<(std::ostream& os, const Joystick::Identification& id) {
-    os << "[ Name: '" << id.name.toAnsiString() << "' ProductId: " << id.productId
-       << " VendorId: " << id.vendorId << " ]";
+    os
+        << "[ Name: '"
+        << id.name.toAnsiString()
+        << "' ProductId: "
+        << id.productId
+        << " VendorId: "
+        << id.vendorId
+        << " ]";
     return os;
 }
 } // namespace sf
@@ -21,20 +27,31 @@ public:
     virtual ~EventListener() = default;
 
     virtual void process(const sf::Event& event) override {
-        event.visit(bl::util::Visitor{
-            [](const sf::Event::JoystickButtonPressed& ev) {
-                BL_LOG_INFO << "Joystick button: " << ev.button << " from "
+        event.visit(
+            bl::util::Visitor{
+                [](const sf::Event::JoystickButtonPressed& ev) {
+                    BL_LOG_INFO
+                        << "Joystick button: "
+                        << ev.button
+                        << " from "
+                        << sf::Joystick::getIdentification(ev.joystickId).name;
+                },
+                [](const sf::Event::JoystickMoved& ev) {
+                    if (std::abs(ev.position) >= 90.f) {
+                        BL_LOG_INFO
+                            << "Joystick axis "
+                            << ev.axis
+                            << " -> "
+                            << ev.position
+                            << " from "
                             << sf::Joystick::getIdentification(ev.joystickId).name;
-            },
-            [](const sf::Event::JoystickMoved& ev) {
-                if (std::abs(ev.position) >= 90.f) {
-                    BL_LOG_INFO << "Joystick axis " << ev.axis << " -> " << ev.position << " from "
-                                << sf::Joystick::getIdentification(ev.joystickId).name;
+                    }
+                },
+                [](const auto&) {
+                    // Do nothing
                 }
-            },
-            [](const auto&) {
-                // Do nothing
-            }});
+            }
+        );
     }
 };
 

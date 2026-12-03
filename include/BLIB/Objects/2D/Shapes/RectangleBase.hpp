@@ -49,8 +49,12 @@ public:
      * @param bottomRight The color of the bottom right corner
      * @param bottomLeft The color of the bottom left corner
      */
-    void setColorGradient(const rc::Color& topLeft, const rc::Color& topRight,
-                          const rc::Color& bottomRight, const rc::Color& bottomLeft);
+    void setColorGradient(
+        const rc::Color& topLeft,
+        const rc::Color& topRight,
+        const rc::Color& bottomRight,
+        const rc::Color& bottomLeft
+    );
 
     /**
      * @brief Overrides the fill color and creates a color gradient instead
@@ -76,10 +80,10 @@ public:
 private:
     glm::vec2 size;
     rc::Color colorOverrides[4];
-    bool hasGradient;
+    bool      hasGradient;
 
     virtual unsigned int getVertexCount() const override;
-    virtual void populateVertex(unsigned int index, rc::prim::Vertex& vertex) override;
+    virtual void         populateVertex(unsigned int index, rc::prim::Vertex& vertex) override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -103,8 +107,12 @@ const glm::vec2& RectangleBase<B>::getSize() const {
 }
 
 template<typename B>
-void RectangleBase<B>::setColorGradient(const rc::Color& topLeft, const rc::Color& topRight,
-                                        const rc::Color& bottomRight, const rc::Color& bottomLeft) {
+void RectangleBase<B>::setColorGradient(
+    const rc::Color& topLeft,
+    const rc::Color& topRight,
+    const rc::Color& bottomRight,
+    const rc::Color& bottomLeft
+) {
     colorOverrides[0] = topLeft;
     colorOverrides[1] = topRight;
     colorOverrides[2] = bottomRight;
@@ -114,8 +122,7 @@ void RectangleBase<B>::setColorGradient(const rc::Color& topLeft, const rc::Colo
 }
 
 template<typename B>
-void RectangleBase<B>::setHorizontalColorGradient(const rc::Color& leftColor,
-                                                  const rc::Color& rightColor) {
+void RectangleBase<B>::setHorizontalColorGradient(const rc::Color& leftColor, const rc::Color& rightColor) {
     colorOverrides[0] = leftColor;
     colorOverrides[1] = rightColor;
     colorOverrides[2] = rightColor;
@@ -125,8 +132,7 @@ void RectangleBase<B>::setHorizontalColorGradient(const rc::Color& leftColor,
 }
 
 template<typename B>
-void RectangleBase<B>::setVerticalColorGradient(const rc::Color& topColor,
-                                                const rc::Color& bottomColor) {
+void RectangleBase<B>::setVerticalColorGradient(const rc::Color& topColor, const rc::Color& bottomColor) {
     colorOverrides[0] = topColor;
     colorOverrides[1] = topColor;
     colorOverrides[2] = bottomColor;

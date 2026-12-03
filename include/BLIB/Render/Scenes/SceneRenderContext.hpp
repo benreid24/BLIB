@@ -35,9 +35,14 @@ public:
      * @param renderPassId The id of the render pass that is currently active
      * @param renderingToRenderTexture True if target is render texture, false otherwise
      */
-    SceneRenderContext(VkCommandBuffer commandBuffer, std::uint32_t observerIndex,
-                       const VkViewport& viewport, RenderPhase renderPhase,
-                       std::uint32_t renderPassId, bool renderingToRenderTexture);
+    SceneRenderContext(
+        VkCommandBuffer   commandBuffer,
+        std::uint32_t     observerIndex,
+        const VkViewport& viewport,
+        RenderPhase       renderPhase,
+        std::uint32_t     renderPassId,
+        bool              renderingToRenderTexture
+    );
 
     /**
      * @brief Binds the given pipeline
@@ -56,8 +61,12 @@ public:
      * @param descriptors The list of descriptor sets to bind
      * @param descriptorCount The number of descriptors to bind
      */
-    void bindDescriptors(VkPipelineLayout layout, UpdateSpeed updateFreq,
-                         ds::DescriptorSetInstance** descriptors, std::uint32_t descriptorCount);
+    void bindDescriptors(
+        VkPipelineLayout            layout,
+        UpdateSpeed                 updateFreq,
+        ds::DescriptorSetInstance** descriptors,
+        std::uint32_t               descriptorCount
+    );
 
     /**
      * @brief Issues the required commands to render the given scene object
@@ -137,18 +146,18 @@ public:
     T* getExtraContext() const;
 
 private:
-    const VkCommandBuffer commandBuffer;
-    const std::uint32_t observerIndex;
-    const RenderPhase renderPhase;
-    VkBuffer prevVB;
-    VkBuffer prevIB;
-    UpdateSpeed boundSpeed;
+    const VkCommandBuffer                                                  commandBuffer;
+    const std::uint32_t                                                    observerIndex;
+    const RenderPhase                                                      renderPhase;
+    VkBuffer                                                               prevVB;
+    VkBuffer                                                               prevIB;
+    UpdateSpeed                                                            boundSpeed;
     std::array<ds::DescriptorSetInstance*, cfg::Limits::MaxDescriptorSets> boundDescriptors;
-    const VkViewport viewport;
-    const std::uint32_t renderPassId;
-    const bool isRenderTexture;
-    std::type_index extraContextType;
-    void* extraContext;
+    const VkViewport                                                       viewport;
+    const std::uint32_t                                                    renderPassId;
+    const bool                                                             isRenderTexture;
+    std::type_index                                                        extraContextType;
+    void*                                                                  extraContext;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -160,8 +169,7 @@ inline const VkViewport& SceneRenderContext::parentViewport() const { return vie
 inline RenderPhase SceneRenderContext::getRenderPhase() const { return renderPhase; }
 
 inline VkPipelineBindPoint SceneRenderContext::getPipelineBindPoint() const {
-    return renderPhase == cfg::RenderPhases::Compute ? VK_PIPELINE_BIND_POINT_COMPUTE :
-                                                       VK_PIPELINE_BIND_POINT_GRAPHICS;
+    return renderPhase == cfg::RenderPhases::Compute ? VK_PIPELINE_BIND_POINT_COMPUTE : VK_PIPELINE_BIND_POINT_GRAPHICS;
 }
 
 inline std::uint32_t SceneRenderContext::currentRenderPass() const { return renderPassId; }

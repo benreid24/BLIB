@@ -30,8 +30,7 @@ public:
      * @param batch The batch to allocate from
      * @param playerEntity The ECS entity with the player component to use
      */
-    BatchSlideshowSimple(engine::Engine& engine, BatchedSlideshows& batch,
-                         ecs::Entity playerEntity);
+    BatchSlideshowSimple(engine::Engine& engine, BatchedSlideshows& batch, ecs::Entity playerEntity);
 
     /**
      * @brief Releases its allocation from its owner and updates draw command
@@ -81,8 +80,8 @@ public:
     void commit();
 
 private:
-    BatchedSlideshows* owner;
-    com::Animation2DPlayer* player;
+    BatchedSlideshows*                                                 owner;
+    com::Animation2DPlayer*                                            player;
     rc::buf::BatchIndexBufferT<rc::prim::SlideshowVertex>::AllocHandle alloc;
 
     com::Animation2DPlayer* validatePlayer(engine::Engine& engine, ecs::Entity ent);

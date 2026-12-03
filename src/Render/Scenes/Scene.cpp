@@ -58,9 +58,8 @@ void Scene::syncObjects() {
 
     // do batch changes
     for (const auto& change : queuedBatchChanges) {
-        auto& objectPipelines = change.changed->sceneKey.updateFreq == UpdateSpeed::Static ?
-                                    staticPipelines :
-                                    dynamicPipelines;
+        auto& objectPipelines = change.changed->sceneKey.updateFreq == UpdateSpeed::Static ? staticPipelines :
+                                                                                             dynamicPipelines;
         doBatchChange(change, objectPipelines[change.changed->sceneKey.sceneId]);
         objectPipelines[change.changed->sceneKey.sceneId] = change.newPipeline;
     }
@@ -80,8 +79,7 @@ void Scene::syncObjects() {
     isClearingQueues = false;
 }
 
-void Scene::createAndAddObject(ecs::Entity entity, rcom::DrawableBase& object,
-                               UpdateSpeed updateFreq) {
+void Scene::createAndAddObject(ecs::Entity entity, rcom::DrawableBase& object, UpdateSpeed updateFreq) {
     std::unique_lock lock(queueMutex);
     queuedAdds.emplace_back(entity, &object, updateFreq);
 }
@@ -96,20 +94,21 @@ void Scene::removeObject(scene::SceneObject* obj) {
 void Scene::rebucketObject(rcom::DrawableBase& obj) {
     std::unique_lock lock(queueMutex);
     queuedBatchChanges.emplace_back(
-        BatchChange{.changed           = obj.sceneRef.object,
-                    .newPipeline       = obj.getCurrentPipeline(),
-                    .newTrans          = obj.containsTransparency,
-                    .newSpecialization = obj.getPipelineSpecialization()});
+        BatchChange{
+            .changed           = obj.sceneRef.object,
+            .newPipeline       = obj.getCurrentPipeline(),
+            .newTrans          = obj.containsTransparency,
+            .newSpecialization = obj.getPipelineSpecialization()
+        }
+    );
 }
 
 void Scene::removeQueuedObject(scene::SceneObject* obj) {
     std::unique_lock lock(queueMutex);
 
-    auto& objectPipelines =
-        obj->sceneKey.updateFreq == UpdateSpeed::Static ? staticPipelines : dynamicPipelines;
-    const auto cachedKey = obj->sceneKey.sceneId;
-    mat::MaterialPipeline* pipeline =
-        cachedKey < objectPipelines.size() ? objectPipelines[cachedKey] : nullptr;
+    auto&      objectPipelines = obj->sceneKey.updateFreq == UpdateSpeed::Static ? staticPipelines : dynamicPipelines;
+    const auto cachedKey       = obj->sceneKey.sceneId;
+    mat::MaterialPipeline* pipeline = cachedKey < objectPipelines.size() ? objectPipelines[cachedKey] : nullptr;
     if (pipeline != nullptr) {
         doObjectRemoval(obj, pipeline);
         objectPipelines[cachedKey] = nullptr;
@@ -125,8 +124,7 @@ void Scene::addQueuedObject(ObjectAdd& add) {
         object.sceneRef.scene  = this;
         sobj->component        = &object;
 
-        auto& objectPipelines =
-            sobj->sceneKey.updateFreq == UpdateSpeed::Static ? staticPipelines : dynamicPipelines;
+        auto& objectPipelines = sobj->sceneKey.updateFreq == UpdateSpeed::Static ? staticPipelines : dynamicPipelines;
         if (sobj->sceneKey.sceneId >= objectPipelines.size()) {
             objectPipelines.resize(sobj->sceneKey.sceneId + 1, nullptr);
         }

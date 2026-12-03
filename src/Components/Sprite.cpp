@@ -6,8 +6,7 @@ namespace bl
 {
 namespace com
 {
-Sprite::Sprite(rc::Renderer& renderer, const rc::res::TextureRef& texture,
-               const sf::FloatRect& region) {
+Sprite::Sprite(rc::Renderer& renderer, const rc::res::TextureRef& texture, const sf::FloatRect& region) {
     create(&renderer, texture, region);
 }
 
@@ -24,9 +23,7 @@ void Sprite::create(rc::Renderer* renderer, const rc::res::TextureRef& txtr, sf:
 
     if (buffer.vertexCount() == 0) {
 #ifdef BLIB_DEBUG
-        if (!renderer) {
-            throw std::runtime_error("Renderer must be supplied to first call to create()");
-        }
+        if (!renderer) { throw std::runtime_error("Renderer must be supplied to first call to create()"); }
 #endif
         buffer.create(*renderer, 4, 6);
         buffer.indices() = {0, 1, 2, 0, 2, 3};
@@ -55,11 +52,11 @@ void Sprite::create(rc::Renderer* renderer, const rc::res::TextureRef& txtr, sf:
 }
 
 void Sprite::setTextureSource(const sf::FloatRect& region) {
-    auto& vertices      = buffer.vertices();
-    const float leftX   = region.position.x / texture->size().x;
-    const float topY    = region.position.y / texture->size().y;
-    const float rightX  = (region.position.x + region.size.x) / texture->size().x;
-    const float bottomY = (region.position.y + region.size.y) / texture->size().y;
+    auto&       vertices = buffer.vertices();
+    const float leftX    = region.position.x / texture->size().x;
+    const float topY     = region.position.y / texture->size().y;
+    const float rightX   = (region.position.x + region.size.x) / texture->size().x;
+    const float bottomY  = (region.position.y + region.size.y) / texture->size().y;
 
     vertices[0].texCoord = {leftX, topY};
     vertices[1].texCoord = {rightX, topY};
@@ -78,7 +75,7 @@ void Sprite::setTexture(const rc::res::TextureRef& txtr, bool reset) {
 
     if (reset) {
         const sf::FloatRect region({0.f, 0.f}, {texture->size().x, texture->size().y});
-        auto& vertices = buffer.vertices();
+        auto&               vertices = buffer.vertices();
 
         vertices[0].pos   = {0.f, 0.f, 0.f};
         vertices[0].color = {1.f, 1.f, 1.f, 1.f};
@@ -98,16 +95,14 @@ void Sprite::setTexture(const rc::res::TextureRef& txtr, bool reset) {
 
 void Sprite::setColor(const rc::Color& color) {
     for (auto& v : buffer.vertices()) { v.color = color; }
-    if (buffer.vertexCount() > 0) {
-        buffer.queueTransfer(rc::tfr::Transferable::SyncRequirement::Immediate);
-    }
+    if (buffer.vertexCount() > 0) { buffer.queueTransfer(rc::tfr::Transferable::SyncRequirement::Immediate); }
     refreshTrans();
 }
 
 void Sprite::refreshTrans() {
     const bool wasTrans  = containsTransparency;
-    containsTransparency = texture->containsTransparency() || (buffer.vertices()[0].color.a > 0.f &&
-                                                               buffer.vertices()[0].color.a < 1.f);
+    containsTransparency = texture->containsTransparency()
+                        || (buffer.vertices()[0].color.a > 0.f && buffer.vertices()[0].color.a < 1.f);
     if (containsTransparency != wasTrans) { rebucket(); }
 }
 

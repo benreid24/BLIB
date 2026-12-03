@@ -56,8 +56,7 @@ void DedicatedCommandBuffers::submit() {
 }
 
 void DedicatedCommandBuffers::Payload::create(VulkanLayer& vs) {
-    pool = vs.createCommandPool(VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT |
-                                VK_COMMAND_POOL_CREATE_TRANSIENT_BIT);
+    pool = vs.createCommandPool(VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT | VK_COMMAND_POOL_CREATE_TRANSIENT_BIT);
 
     VkCommandBufferAllocateInfo allocInfo{};
     allocInfo.sType              = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;

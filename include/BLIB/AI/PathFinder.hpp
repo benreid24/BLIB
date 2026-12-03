@@ -40,58 +40,67 @@ struct PathFinder {
      * @return True if a path was found, false if a path was not found
      */
     template<typename TMapCallback, typename TDistFunc>
-    static bool findPath(const TNode& start, const TNode& destination,
-                         TMapCallback&& adjacentNodeCb, TDistFunc&& distCb,
-                         std::vector<TNode>& result);
+    static bool findPath(
+        const TNode&        start,
+        const TNode&        destination,
+        TMapCallback&&      adjacentNodeCb,
+        TDistFunc&&         distCb,
+        std::vector<TNode>& result
+    );
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TNode, typename CHash>
 template<typename TMapCb, typename TDistFunc>
-bool PathFinder<TNode, CHash>::findPath(const TNode& start, const TNode& destination,
-                                        TMapCb&& nodeCb, TDistFunc&& distCb,
-                                        std::vector<TNode>& result) {
+bool PathFinder<TNode, CHash>::findPath(
+    const TNode&        start,
+    const TNode&        destination,
+    TMapCb&&            nodeCb,
+    TDistFunc&&         distCb,
+    std::vector<TNode>& result
+) {
     static_assert(
         std::is_invocable<TMapCb, const TNode&, std::vector<std::pair<TNode, int>>&>::value,
         "Adjacent node callback should have signature: void(const TNode& current, "
-        "std::vector<std::pair<TNode, int>>&");
+        "std::vector<std::pair<TNode, int>>&"
+    );
     static_assert(
         std::is_invocable<TDistFunc, const TNode&, const TNode&>::value,
-        "Distance function should have signature int(const TNode& from, const TNode& to)");
-    static_assert(std::is_same_v<std::invoke_result_t<TDistFunc, const TNode&, const TNode&>, int>,
-                  "Distance function should return an int");
+        "Distance function should have signature int(const TNode& from, const TNode& to)"
+    );
+    static_assert(
+        std::is_same_v<std::invoke_result_t<TDistFunc, const TNode&, const TNode&>, int>,
+        "Distance function should return an int"
+    );
 
-    if (start == destination) return true;
+    if (start == destination) { return true; }
 
     using QueueItem         = std::pair<int, TNode>;
-    const auto QueueCompare = [](const QueueItem& a, const QueueItem& b) {
-        return a.first > b.first;
-    };
+    const auto QueueCompare = [](const QueueItem& a, const QueueItem& b) { return a.first > b.first; };
 
-    std::priority_queue<QueueItem, std::vector<QueueItem>, decltype(QueueCompare)> toVisit(
-        QueueCompare);
-    std::unordered_map<TNode, TNode, CHash> prevPositionMap; // pos index -> previous pos
-    std::unordered_map<TNode, int, CHash> positionDistances; // pos index -> distance
-    std::vector<std::pair<TNode, int>> adjCoords;
+    std::priority_queue<QueueItem, std::vector<QueueItem>, decltype(QueueCompare)> toVisit(QueueCompare);
+    std::unordered_map<TNode, TNode, CHash> prevPositionMap;   // pos index -> previous pos
+    std::unordered_map<TNode, int, CHash>   positionDistances; // pos index -> distance
+    std::vector<std::pair<TNode, int>>      adjCoords;
 
     toVisit.emplace(distCb(start, destination), start);
     positionDistances[start] = 0;
 
     bool endReached = false;
     while (!toVisit.empty()) {
-        const TNode currentPos    = toVisit.top().second;
-        const int currentDistance = positionDistances[currentPos];
+        const TNode currentPos      = toVisit.top().second;
+        const int   currentDistance = positionDistances[currentPos];
 
         adjCoords.clear();
         nodeCb(currentPos, adjCoords);
         toVisit.pop();
 
         for (const std::pair<TNode, int>& nextPos : adjCoords) {
-            if (nextPos.second < 0) continue;
+            if (nextPos.second < 0) { continue; }
 
-            auto distanceIter     = positionDistances.find(nextPos.first);
-            const int estDistance = currentDistance + nextPos.second;
+            auto      distanceIter = positionDistances.find(nextPos.first);
+            const int estDistance  = currentDistance + nextPos.second;
             if (distanceIter == positionDistances.end() || estDistance < distanceIter->second) {
                 prevPositionMap[nextPos.first] = currentPos;
                 if (nextPos.first == destination) {
@@ -106,11 +115,11 @@ bool PathFinder<TNode, CHash>::findPath(const TNode& start, const TNode& destina
 
         if (endReached) { break; }
     }
-    if (!endReached) return false;
+    if (!endReached) { return false; }
 
     // determine path length in nodes
     std::size_t pathLength = 0;
-    TNode currentPos       = destination;
+    TNode       currentPos = destination;
     while (currentPos != start) {
         ++pathLength;
         currentPos = prevPositionMap[currentPos];

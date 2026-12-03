@@ -14,9 +14,12 @@ constexpr std::string_view TempName = "asset_sound_temp.wav";
 
 MusicDriver::MusicDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool MusicDriver::doCreate(as::CreateContext& ctx, MusicPayload& payload) {
     if (ctx.getMode() != as::Mode::Editor) {
@@ -33,8 +36,7 @@ bool MusicDriver::doCreate(as::CreateContext& ctx, MusicPayload& payload) {
     const CreateParams* params = ctx.getCustomDataAsMaybe<CreateParams>();
     if (params && params->samples) {
         sf::OutputSoundFile outputFile;
-        if (!outputFile.openFromFile(
-                filepath, params->sampleRate, params->channelCount, params->channelMap)) {
+        if (!outputFile.openFromFile(filepath, params->sampleRate, params->channelCount, params->channelMap)) {
             BL_LOG_ERROR << "Failed to open output sound file for writing at path " << filepath;
             return false;
         }
@@ -52,19 +54,18 @@ bool MusicDriver::doCreate(as::CreateContext& ctx, MusicPayload& payload) {
     if (!inputFile.openFromFile(ctx.getCustomData().getPath())) { return false; }
 
     sf::OutputSoundFile outputFile;
-    if (!outputFile.openFromFile(filepath,
-                                 inputFile.getSampleRate(),
-                                 inputFile.getChannelCount(),
-                                 inputFile.getChannelMap())) {
+    if (
+        !outputFile
+             .openFromFile(filepath, inputFile.getSampleRate(), inputFile.getChannelCount(), inputFile.getChannelMap())
+    ) {
         BL_LOG_ERROR << "Failed to open output sound file for writing at path " << filepath;
         return false;
     }
 
-    std::unique_ptr<std::int16_t[]> sampleBuffer = std::make_unique<std::int16_t[]>(8192);
-    std::uint64_t totalSamplesRead               = 0;
+    std::unique_ptr<std::int16_t[]> sampleBuffer     = std::make_unique<std::int16_t[]>(8192);
+    std::uint64_t                   totalSamplesRead = 0;
     while (totalSamplesRead < inputFile.getSampleCount()) {
-        std::uint64_t samplesToRead =
-            std::min<std::uint64_t>(8192, inputFile.getSampleCount() - totalSamplesRead);
+        std::uint64_t samplesToRead     = std::min<std::uint64_t>(8192, inputFile.getSampleCount() - totalSamplesRead);
         const std::uint64_t samplesRead = inputFile.read(sampleBuffer.get(), samplesToRead);
         if (samplesRead == 0) { break; }
         outputFile.write(sampleBuffer.get(), samplesRead);
@@ -97,10 +98,10 @@ bool MusicDriver::doWrite(as::WriteContext& ctx, const MusicPayload&) {
         BL_LOG_ERROR << "Failed to setup music write stream";
         return false;
     }
-    constexpr std::size_t ChunkSize = 8192;
-    const std::size_t fullChunks    = readStream.getSize() / ChunkSize;
-    const std::size_t lastChunkSize = readStream.getSize() % ChunkSize;
-    const std::size_t totalChunks   = fullChunks + (lastChunkSize > 0 ? 1 : 0);
+    constexpr std::size_t ChunkSize     = 8192;
+    const std::size_t     fullChunks    = readStream.getSize() / ChunkSize;
+    const std::size_t     lastChunkSize = readStream.getSize() % ChunkSize;
+    const std::size_t     totalChunks   = fullChunks + (lastChunkSize > 0 ? 1 : 0);
 
     std::vector<char> buffer;
     buffer.resize(ChunkSize);

@@ -18,13 +18,13 @@ public:
     virtual void update(bl::engine::Engine& engine, float dt, float) override;
 
 private:
-    bl::ctr::Ref<bl::engine::World> world;
+    bl::ctr::Ref<bl::engine::World>        world;
     bl::as::TypedRef<bl::asi::FontPayload> font;
-    bl::obj::o2d::Text kbmControls;
-    bl::obj::o2d::Text jsControls;
-    bl::obj::o2d::Rectangle cover;
-    bool inited;
-    InputListener listener;
+    bl::obj::o2d::Text                     kbmControls;
+    bl::obj::o2d::Text                     jsControls;
+    bl::obj::o2d::Rectangle                cover;
+    bool                                   inited;
+    InputListener                          listener;
 
     MainState();
 };

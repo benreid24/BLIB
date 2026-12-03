@@ -48,12 +48,16 @@ public:
 
 private:
     std::unique_lock<std::mutex> lock;
-    SharedCommandPool* owner;
-    VkFence fence;
-    VkCommandBuffer buffer;
+    SharedCommandPool*           owner;
+    VkFence                      fence;
+    VkCommandBuffer              buffer;
 
-    SharedCommandBuffer(SharedCommandPool* owner, std::unique_lock<std::mutex>&& lock,
-                        VkFence fence, VkCommandBuffer buffer);
+    SharedCommandBuffer(
+        SharedCommandPool*             owner,
+        std::unique_lock<std::mutex>&& lock,
+        VkFence                        fence,
+        VkCommandBuffer                buffer
+    );
 
     SharedCommandBuffer()                                      = delete;
     SharedCommandBuffer(const SharedCommandBuffer&)            = delete;

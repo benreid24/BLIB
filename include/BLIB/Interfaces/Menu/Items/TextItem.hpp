@@ -1,8 +1,8 @@
 #ifndef BLIB_MENU_RENDERITEMS_TEXTITEM_HPP
 #define BLIB_MENU_RENDERITEMS_TEXTITEM_HPP
 
-#include <BLIB/Objects/2D/Text.hpp>
 #include <BLIB/Interfaces/Menu/Item.hpp>
+#include <BLIB/Objects/2D/Text.hpp>
 
 namespace bl
 {
@@ -28,9 +28,13 @@ public:
      * @param style The style of the text
      * @return Ptr The created text menu item
      */
-    static Ptr create(const std::string& text, as::TypedRef<asi::FontPayload> font,
-                      const sf::Color& color = sf::Color::Black, unsigned int fontSize = 30,
-                      std::uint32_t style = sf::Text::Regular);
+    static Ptr create(
+        const std::string&             text,
+        as::TypedRef<asi::FontPayload> font,
+        const sf::Color&               color    = sf::Color::Black,
+        unsigned int                   fontSize = 30,
+        std::uint32_t                  style    = sf::Text::Regular
+    );
 
     /**
      * @brief Destroy the Text Item object
@@ -57,8 +61,13 @@ protected:
      * @param fontSize The font size
      * @param style The style of the text
      */
-    TextItem(const std::string& text, as::TypedRef<asi::FontPayload> font, const sf::Color& color,
-             unsigned int fontSize, std::uint32_t style = 0);
+    TextItem(
+        const std::string&             text,
+        as::TypedRef<asi::FontPayload> font,
+        const sf::Color&               color,
+        unsigned int                   fontSize,
+        std::uint32_t                  style = 0
+    );
 
     /**
      * @brief Called at least once when the item is added to a menu. Should create required graphics
@@ -93,12 +102,12 @@ protected:
     virtual ecs::Entity getEntity() const override;
 
 private:
-    const std::string string;
+    const std::string              string;
     as::TypedRef<asi::FontPayload> font;
-    const sf::Color color;
-    const unsigned int fontSize;
-    const std::uint32_t style;
-    obj::o2d::Text text;
+    const sf::Color                color;
+    const unsigned int             fontSize;
+    const std::uint32_t            style;
+    obj::o2d::Text                 text;
 };
 
 } // namespace menu

@@ -21,12 +21,14 @@ namespace unittest
 TEST_F(RepositoryTest, Animation3DDriver) {
     // Build a known animation: 1 bone, 2 position keyframes, 1 rotation keyframe, 1 scale keyframe
     mdl::BoneAnimation boneAnim;
-    boneAnim.init("TestBone",
-                  mdl::BoneAnimation::Repeat,
-                  mdl::BoneAnimation::Constant,
-                  glm::vec3(1.0f, 2.0f, 3.0f),
-                  glm::vec3(1.0f, 1.0f, 1.0f),
-                  glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+    boneAnim.init(
+        "TestBone",
+        mdl::BoneAnimation::Repeat,
+        mdl::BoneAnimation::Constant,
+        glm::vec3(1.0f, 2.0f, 3.0f),
+        glm::vec3(1.0f, 1.0f, 1.0f),
+        glm::quat(1.0f, 0.0f, 0.0f, 0.0f)
+    );
 
     mdl::KeyframeVector pos0;
     pos0.time          = 0.0;
@@ -58,9 +60,9 @@ TEST_F(RepositoryTest, Animation3DDriver) {
 
     rand::UUID uuid;
     {
-        Repository repo(Mode::Editor, AssetDirectory);
+        Repository                           repo(Mode::Editor, AssetDirectory);
         asi::Animation3DDriver::CreateParams params(sourceAnim);
-        auto asset = repo.createAsset<asi::Animation3DPayload>("TestAnim3D", params);
+        auto                                 asset = repo.createAsset<asi::Animation3DPayload>("TestAnim3D", params);
         ASSERT_TRUE(asset.isValid());
         ASSERT_TRUE(repo.exportRepository(BundleDirectory));
         uuid = asset.getUUID();

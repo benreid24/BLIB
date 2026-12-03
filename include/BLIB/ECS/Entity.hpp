@@ -27,7 +27,7 @@ struct Entity {
     /**
      * @brief Special value to indicate that an Entity is not valid
      */
-    static constexpr IdType InvalidId          = std::numeric_limits<IdType>::max();
+    static constexpr IdType        InvalidId   = std::numeric_limits<IdType>::max();
     static constexpr std::uint64_t IndexMask   = 0x00000000FFFFFFFF;
     static constexpr std::uint64_t VersionMask = 0xFFFF000000000000;
     static constexpr std::uint64_t FlagMask    = 0x0000FF0000000000;
@@ -57,8 +57,7 @@ struct Entity {
      * @param flags Set of flags to mark the entity with
      * @param worldIndex The index of the world the entity is in
      */
-    Entity(std::uint64_t index, std::uint64_t version, Flags flags = Flags::None,
-           std::uint64_t worldIndex = 0)
+    Entity(std::uint64_t index, std::uint64_t version, Flags flags = Flags::None, std::uint64_t worldIndex = 0)
     : id((version << 48) | (flags << 40) | (worldIndex << 32) | index) {}
 
     /**
@@ -194,9 +193,7 @@ namespace std
 {
 template<>
 struct hash<bl::ecs::Entity> {
-    std::size_t operator()(bl::ecs::Entity ent) const {
-        return std::hash<bl::ecs::Entity::IdType>()(ent.id);
-    }
+    std::size_t operator()(bl::ecs::Entity ent) const { return std::hash<bl::ecs::Entity::IdType>()(ent.id); }
 };
 } // namespace std
 

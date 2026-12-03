@@ -90,12 +90,12 @@ protected:
     virtual void executeTransfer(VkCommandBuffer commandBuffer, TransferContext& context) = 0;
 
 private:
-    static constexpr SyncRequirement NotPerFrame =
-        static_cast<SyncRequirement>(static_cast<int>(SyncRequirement::Immediate) +
-                                     static_cast<int>(SyncRequirement::DeviceIdle) + 1);
+    static constexpr SyncRequirement NotPerFrame = static_cast<SyncRequirement>(
+        static_cast<int>(SyncRequirement::Immediate) + static_cast<int>(SyncRequirement::DeviceIdle) + 1
+    );
 
     SyncRequirement perFrame;
-    bool queued;
+    bool            queued;
 
     friend class TransferEngine;
 };

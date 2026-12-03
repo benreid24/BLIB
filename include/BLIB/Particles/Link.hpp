@@ -19,9 +19,9 @@ template<typename T>
 struct Link {
     using TGlobalPayload = typename RenderConfigMap<T>::GlobalShaderPayload;
 
-    T* base;
-    std::size_t len;
-    TGlobalPayload* globals;
+    T*                              base;
+    std::size_t                     len;
+    TGlobalPayload*                 globals;
     priv::GlobalParticleSystemInfo* systemInfo;
 };
 

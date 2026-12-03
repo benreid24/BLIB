@@ -20,11 +20,11 @@ namespace buf
  * @ingroup Renderer
  */
 template<typename T, Role TRole>
-using BufferDoubleStaged =
-    base::BindableBufferDoubleStaged<T, RoleInfo<TRole>::DataAlignment,
-                                     RoleInfo<TRole>::Usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-                                         VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                                     VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT>;
+using BufferDoubleStaged = base::BindableBufferDoubleStaged<
+    T,
+    RoleInfo<TRole>::DataAlignment,
+    RoleInfo<TRole>::Usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT>;
 
 /**
  * @brief Specialization of BufferDoubleStaged for the UBO role

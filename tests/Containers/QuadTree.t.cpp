@@ -13,7 +13,7 @@ namespace
 {
 template<class Container>
 std::string printSet(const Container& v) {
-    if (v.empty()) return "[]";
+    if (v.empty()) { return "[]"; }
 
     std::stringstream ss;
     ss << "[";
@@ -27,8 +27,8 @@ void compareResults(QuadTree<sf::Vector2i, int>::ResultSet actual, std::set<int>
     std::vector<int> expanded;
     for (int i : actual) { expanded.push_back(i); }
 
-    const std::vector<int> ogActual = expanded;
-    const std::set<int> ogExpected  = expected;
+    const std::vector<int> ogActual   = expanded;
+    const std::set<int>    ogExpected = expected;
 
     EXPECT_EQ(expanded.size(), expected.size());
     for (unsigned int i = 0; i < expanded.size(); ++i) {
@@ -40,8 +40,7 @@ void compareResults(QuadTree<sf::Vector2i, int>::ResultSet actual, std::set<int>
         }
     }
 
-    EXPECT_TRUE(expected.empty()) << "Expected " << printSet(ogExpected) << " got "
-                                  << printSet(ogActual);
+    EXPECT_TRUE(expected.empty()) << "Expected " << printSet(ogExpected) << " got " << printSet(ogActual);
 }
 } // namespace
 
@@ -52,7 +51,7 @@ TEST(QuadTree, IterateAll) {
     tree.add({23, 13}, 57);
     tree.add({-50, 14}, 90);
 
-    auto set = tree.all();
+    auto          set = tree.all();
     std::set<int> found({12, 57, 90});
     for (int val : set) { found.erase(val); }
     EXPECT_TRUE(found.empty());
@@ -64,7 +63,7 @@ TEST(QuadTree, Remove) {
     tree.add({12, 12}, 56);
     tree.remove({10, 10});
 
-    auto set = tree.all();
+    auto          set = tree.all();
     std::set<int> found({10, 56});
     for (int val : set) { found.erase(val); }
     ASSERT_EQ(found.size(), 1);

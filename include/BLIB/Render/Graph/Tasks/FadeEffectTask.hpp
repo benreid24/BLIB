@@ -71,14 +71,14 @@ public:
     float currentFactor() const { return factor; }
 
 private:
-    Renderer* renderer;
-    RenderTarget* target;
-    Scene* scene;
-    buf::IndexBuffer indexBuffer;
+    Renderer*            renderer;
+    RenderTarget*        target;
+    Scene*               scene;
+    buf::IndexBuffer     indexBuffer;
     vk::PipelineInstance pipeline;
-    float fadeEnd;
-    float fadeSpeed;
-    float factor;
+    float                fadeEnd;
+    float                fadeSpeed;
+    float                factor;
 
     virtual void create(const rg::InitContext& ctx) override;
     virtual void onGraphInit() override;

@@ -12,17 +12,22 @@ GlobalDataInstance::GlobalDataInstance(res::GlobalDescriptors& globals)
 : DescriptorSetInstance(Bindless, SpeedAgnostic)
 , globals(globals) {}
 
-void GlobalDataInstance::bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                         std::uint32_t setIndex, UpdateSpeed) const {
-    globals.bindDescriptors(ctx.getCommandBuffer(),
-                            ctx.getPipelineBindPoint(),
-                            layout,
-                            setIndex,
-                            ctx.targetIsRenderTexture());
+void GlobalDataInstance::bindForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout           layout,
+    std::uint32_t              setIndex,
+    UpdateSpeed
+) const {
+    globals.bindDescriptors(
+        ctx.getCommandBuffer(),
+        ctx.getPipelineBindPoint(),
+        layout,
+        setIndex,
+        ctx.targetIsRenderTexture()
+    );
 }
 
-void GlobalDataInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t,
-                                       scene::Key) const {
+void GlobalDataInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
     // noop
 }
 

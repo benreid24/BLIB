@@ -9,8 +9,13 @@ namespace as
 {
 namespace detail
 {
-DependencyListBase::DependencyListBase(Repository& repo, Payload& owner, std::string_view tag,
-                                       LoadPolicy policy, DependencyPolicy depPolicy)
+DependencyListBase::DependencyListBase(
+    Repository&      repo,
+    Payload&         owner,
+    std::string_view tag,
+    LoadPolicy       policy,
+    DependencyPolicy depPolicy
+)
 : DependencyChain(repo, owner, tag)
 , policy(policy)
 , depPolicy(depPolicy) {}
@@ -18,16 +23,18 @@ DependencyListBase::DependencyListBase(Repository& repo, Payload& owner, std::st
 bool DependencyListBase::addDependency(rand::UUID uuid) {
     for (const auto& dep : dependencies) {
         if (dep.uuid == uuid) {
-            BL_LOG_WARN << "Ignoring duplicate dependency with UUID " << uuid.toString()
-                        << " for asset " << owner.getAsset();
+            BL_LOG_WARN
+                << "Ignoring duplicate dependency with UUID "
+                << uuid.toString()
+                << " for asset "
+                << owner.getAsset();
             return true;
         }
     }
 
     Entry& entry = dependencies.emplace_back(Entry{uuid, Ref()});
     if (!loadEntry(entry)) {
-        BL_LOG_ERROR << "Failed to load dependency with UUID " << uuid.toString() << " for asset "
-                     << owner.getAsset();
+        BL_LOG_ERROR << "Failed to load dependency with UUID " << uuid.toString() << " for asset " << owner.getAsset();
         dependencies.pop_back();
         return false;
     }
@@ -38,8 +45,13 @@ bool DependencyListBase::addDependency(rand::UUID uuid) {
 
 bool DependencyListBase::removeDependency(std::size_t i) {
     if (i >= dependencies.size()) {
-        BL_LOG_ERROR << "Attempted to remove dependency at index " << i << " but there are only "
-                     << dependencies.size() << " dependencies for asset " << owner.getAsset();
+        BL_LOG_ERROR
+            << "Attempted to remove dependency at index "
+            << i
+            << " but there are only "
+            << dependencies.size()
+            << " dependencies for asset "
+            << owner.getAsset();
         return false;
     }
     auto& entry = dependencies[i];
@@ -80,11 +92,10 @@ void DependencyListBase::unload() {
     }
 }
 
-bool DependencyListBase::matchAndLoad(const std::vector<RepoDependency>& taggedDeps,
-                                      bool isForSourceReload) {
-    const auto n = std::count_if(taggedDeps.begin(),
-                                 taggedDeps.end(),
-                                 [this](const RepoDependency& dep) { return dep.tag == tag; });
+bool DependencyListBase::matchAndLoad(const std::vector<RepoDependency>& taggedDeps, bool isForSourceReload) {
+    const auto n = std::count_if(taggedDeps.begin(), taggedDeps.end(), [this](const RepoDependency& dep) {
+        return dep.tag == tag;
+    });
     dependencies.clear();
     dependencies.reserve(n);
 
@@ -95,8 +106,11 @@ bool DependencyListBase::matchAndLoad(const std::vector<RepoDependency>& taggedD
 
         auto& entry = dependencies.emplace_back(Entry{dep.uuid, Ref()});
         if (!loadEntry(entry, isForSourceReload)) {
-            BL_LOG_ERROR << "Failed to load dependency with UUID " << dep.uuid.toString()
-                         << " for asset " << owner.getAsset();
+            BL_LOG_ERROR
+                << "Failed to load dependency with UUID "
+                << dep.uuid.toString()
+                << " for asset "
+                << owner.getAsset();
             success = false;
         }
         else { any = true; }
@@ -120,8 +134,13 @@ bool DependencyListBase::loadEntry(Entry& entry, bool isForSourceReload) {
 
 Ref DependencyListBase::getItem(std::size_t index) const {
     if (index >= dependencies.size()) {
-        BL_LOG_ERROR << "Attempted to get dependency at index " << index << " but there are only "
-                     << dependencies.size() << " dependencies for asset " << owner.getAsset();
+        BL_LOG_ERROR
+            << "Attempted to get dependency at index "
+            << index
+            << " but there are only "
+            << dependencies.size()
+            << " dependencies for asset "
+            << owner.getAsset();
         return Ref();
     }
     return dependencies[index].dependency;

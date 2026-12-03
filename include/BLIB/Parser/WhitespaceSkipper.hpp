@@ -20,7 +20,7 @@ public:
     static ISkipper::Ptr create() { return ISkipper::Ptr(new WhitespaceSkipper()); }
 
     virtual void skip(Stream& stream) const override {
-        while (std::isspace(stream.peek())) stream.get();
+        while (std::isspace(stream.peek())) { stream.get(); }
     }
 };
 

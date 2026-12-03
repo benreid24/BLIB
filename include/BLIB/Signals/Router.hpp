@@ -119,9 +119,7 @@ Router<TSignals...>::~Router() {}
 
 template<typename... TSignals>
 void Router<TSignals...>::subscribe(Channel& channel) {
-    if (isSubscribed()) {
-        BL_LOG_WARN << "Router already subscribed to a channel, replacing subscription";
-    }
+    if (isSubscribed()) { BL_LOG_WARN << "Router already subscribed to a channel, replacing subscription"; }
 
     if (channel.isShutdown()) {
         BL_LOG_ERROR << "Cannot subscribe to a shutdown channel";
@@ -133,9 +131,7 @@ void Router<TSignals...>::subscribe(Channel& channel) {
 
 template<typename... TSignals>
 void Router<TSignals...>::subscribeDeferred(Channel& channel) {
-    if (isSubscribed()) {
-        BL_LOG_WARN << "Router already subscribed to a channel, replacing subscription";
-    }
+    if (isSubscribed()) { BL_LOG_WARN << "Router already subscribed to a channel, replacing subscription"; }
 
     if (channel.isShutdown()) {
         BL_LOG_ERROR << "Cannot subscribe to a shutdown channel";

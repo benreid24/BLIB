@@ -15,8 +15,8 @@ namespace rc
 namespace rg
 {
 
-RenderGraph::RenderGraph(engine::Engine& engine, Renderer& renderer, AssetPool& pool,
-                         RenderTarget* observer, Scene* scene)
+RenderGraph::
+    RenderGraph(engine::Engine& engine, Renderer& renderer, AssetPool& pool, RenderTarget* observer, Scene* scene)
 : engine(engine)
 , renderer(renderer)
 , observer(observer)
@@ -51,41 +51,35 @@ void RenderGraph::build() {
         }
     };
 
-    const auto tryLinkConcreteInput =
-        [this, &addTaskMissingInput](Task* task, const TaskInput& tags, GraphAsset*& input) {
-            for (auto tag : tags.options) {
-                input = assets.getAssetForInput(tag, "");
-                if (input) return;
-            }
-            addTaskMissingInput(task);
-        };
+    const auto tryLinkConcreteInput = [this,
+                                       &addTaskMissingInput](Task* task, const TaskInput& tags, GraphAsset*& input) {
+        for (auto tag : tags.options) {
+            input = assets.getAssetForInput(tag, "");
+            if (input) { return; }
+        }
+        addTaskMissingInput(task);
+    };
 
     // first link all inputs for external assets, mark tasks missing inputs
     for (auto& task : tasks) {
         for (unsigned int i = 0; i < task->assetTags.requiredInputs.size(); ++i) {
-            tryLinkConcreteInput(
-                task.get(), task->assetTags.requiredInputs[i], task->assets.requiredInputs[i]);
+            tryLinkConcreteInput(task.get(), task->assetTags.requiredInputs[i], task->assets.requiredInputs[i]);
         }
         for (unsigned int i = 0; i < task->assetTags.optionalInputs.size(); ++i) {
-            tryLinkConcreteInput(
-                task.get(), task->assetTags.optionalInputs[i], task->assets.optionalInputs[i]);
+            tryLinkConcreteInput(task.get(), task->assetTags.optionalInputs[i], task->assets.optionalInputs[i]);
         }
     }
 
-    const auto findAssetCreator =
-        [this](Task* task, const TaskInput& tags, GraphAsset*& asset) -> bool {
-        for (auto tag : tags.options) {          // for all input slot options
-            for (auto& creatorTask : tasks) {    // for all tasks
-                if (creatorTask.get() != task) { // that are not the requesting task
-                    for (auto& output :
-                         creatorTask->assetTags.outputs) {    // for each task output slot
-                        for (auto& option : output.options) { // for each output slot option
+    const auto findAssetCreator = [this](Task* task, const TaskInput& tags, GraphAsset*& asset) -> bool {
+        for (auto tag : tags.options) {                                   // for all input slot options
+            for (auto& creatorTask : tasks) {                             // for all tasks
+                if (creatorTask.get() != task) {                          // that are not the requesting task
+                    for (auto& output : creatorTask->assetTags.outputs) { // for each task output slot
+                        for (auto& option : output.options) {             // for each output slot option
                             // if the slot matches and the task is allowed to create the asset
-                            if (option.tag == tag &&
-                                option.createMode == TaskOutput::CreatedByTask) {
-                                const unsigned int i =
-                                    &output - creatorTask->assetTags.outputs.data();
-                                auto*& outputPtr = creatorTask->assets.outputs[i];
+                            if (option.tag == tag && option.createMode == TaskOutput::CreatedByTask) {
+                                const unsigned int i         = &output - creatorTask->assetTags.outputs.data();
+                                auto*&             outputPtr = creatorTask->assets.outputs[i];
 
                                 // create the asset if it does not exist
                                 if (!outputPtr) {
@@ -96,9 +90,11 @@ void RenderGraph::build() {
                                 }
 
                                 // allow tasks to share already created assets if permitted
-                                else if (tags.shareMode != TaskInput::Exclusive &&
-                                         option.shareMode != TaskOutput::Exclusive &&
-                                         outputPtr->asset->getTag() == tag) {
+                                else if (
+                                    tags.shareMode != TaskInput::Exclusive
+                                    && option.shareMode != TaskOutput::Exclusive
+                                    && outputPtr->asset->getTag() == tag
+                                ) {
                                     outputPtr->outputtedBy.emplace_back(task);
                                     asset = outputPtr;
                                     return true;
@@ -116,16 +112,14 @@ void RenderGraph::build() {
     for (Task* task : missingInputs) {
         for (unsigned int i = 0; i < task->assetTags.requiredInputs.size(); ++i) {
             if (task->assets.requiredInputs[i] == nullptr) {
-                if (!findAssetCreator(
-                        task, task->assetTags.requiredInputs[i], task->assets.requiredInputs[i])) {
+                if (!findAssetCreator(task, task->assetTags.requiredInputs[i], task->assets.requiredInputs[i])) {
                     throw std::runtime_error("Failed to find or create required input for task");
                 }
             }
         }
         for (unsigned int i = 0; i < task->assetTags.optionalInputs.size(); ++i) {
             if (task->assets.optionalInputs[i] == nullptr) {
-                findAssetCreator(
-                    task, task->assetTags.optionalInputs[i], task->assets.optionalInputs[i]);
+                findAssetCreator(task, task->assetTags.optionalInputs[i], task->assets.optionalInputs[i]);
             }
         }
     }
@@ -146,8 +140,7 @@ void RenderGraph::build() {
 
                 // if the output is created by another task, try to find it
                 if (!params.sharedWith.empty()) {
-                    asset = assets.getAssetForSharedOutput(
-                        option.tag, params.sharedWith, params.purpose);
+                    asset = assets.getAssetForSharedOutput(option.tag, params.sharedWith, params.purpose);
                 }
 
                 // otherwise search for external assets
@@ -208,8 +201,9 @@ void RenderGraph::update(float dt) {
 }
 
 bool RenderGraph::needsRepopulation() const {
-    return needsReset || (scene && scene->getRenderStrategy() != strategy) ||
-           (strategy && strategyVersion != strategy->getVersion());
+    return needsReset
+        || (scene && scene->getRenderStrategy() != strategy)
+        || (strategy && strategyVersion != strategy->getVersion());
 }
 
 void RenderGraph::createTask(Task* task) {

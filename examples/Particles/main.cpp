@@ -24,23 +24,23 @@ namespace pcl
 {
 template<>
 struct RenderConfigMap<Particle> {
-    static constexpr std::uint32_t MaterialPipelineId = ParticlePipelineId;
-    static constexpr bool ContainsTransparency        = false;
+    static constexpr std::uint32_t MaterialPipelineId   = ParticlePipelineId;
+    static constexpr bool          ContainsTransparency = false;
 
     static constexpr bool CreateRenderPipeline = true; // set to true to create pipeline for us
 
     // Below settings only used when pipeline is created
 
     using GlobalShaderPayload = ShaderPayload;
-    using DescriptorSets =
-        bl::pcl::RenderConfigDescriptorList<bl::rc::dsi::Scene2DFactory,
-                                            // This descriptor set can be used most of the time
-                                            bl::pcl::DescriptorSetFactory<Particle, GpuParticle>>;
+    using DescriptorSets      = bl::pcl::RenderConfigDescriptorList<
+        bl::rc::dsi::Scene2DFactory,
+        // This descriptor set can be used most of the time
+        bl::pcl::DescriptorSetFactory<Particle, GpuParticle>>;
 
-    static constexpr bool EnableDepthTesting      = true;
-    static constexpr VkPrimitiveTopology Topology = VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
-    static constexpr const char* VertexShader     = "Resources/Shaders/particle.vert.spv";
-    static constexpr const char* FragmentShader   = "Resources/Shaders/particle.frag.spv";
+    static constexpr bool                EnableDepthTesting = true;
+    static constexpr VkPrimitiveTopology Topology           = VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
+    static constexpr const char*         VertexShader       = "Resources/Shaders/particle.vert.spv";
+    static constexpr const char*         FragmentShader     = "Resources/Shaders/particle.frag.spv";
 };
 } // namespace pcl
 } // namespace bl
@@ -51,8 +51,12 @@ public:
     : eng(nullptr)
     , particles(nullptr) {}
 
-    void init(bl::engine::Engine& engine, bl::engine::World& world,
-              bl::pcl::ParticleManager<Particle>& manager, bl::rc::Scene* s) {
+    void init(
+        bl::engine::Engine&                 engine,
+        bl::engine::World&                  world,
+        bl::pcl::ParticleManager<Particle>& manager,
+        bl::rc::Scene*                      s
+    ) {
         particles = &manager;
         eng       = &engine;
         worldPtr  = &world;
@@ -61,41 +65,42 @@ public:
     }
 
     virtual void process(const sf::Event& event) override {
-        event.visit(bl::util::Visitor{
-            [this](const sf::Event::MouseButtonPressed& bp) {
-                const glm::vec2 pos(bp.position.x, bp.position.y);
+        event.visit(
+            bl::util::Visitor{
+                [this](const sf::Event::MouseButtonPressed& bp) {
+                    const glm::vec2 pos(bp.position.x, bp.position.y);
 
-                if (bp.button == sf::Mouse::Button::Left) {
-                    particles->addEmitter<SimplePointEmitter>(pos, *worldPtr, scene);
-                }
-                else if (bp.button == sf::Mouse::Button::Right) {
-                    particles->addAffector<SimpleGravityAffector>(pos, *worldPtr, scene);
-                }
-                else if (bp.button == sf::Mouse::Button::Middle) {
-                    particles->addSink<SimpleBlackHoleSink>(pos, *worldPtr, scene);
-                }
-            },
-            [this](const sf::Event::MouseWheelScrolled& ms) {
-                const float factor = ms.delta > 0.f ? 1.05f : 0.95f;
-                eng->setTimeScale(eng->getTimeScale() * factor);
-            },
-            [this](const sf::Event::KeyPressed& kp) {
-                if (kp.code == sf::Keyboard::Key::C) { globals->shuffle(); }
-                else if (kp.code == sf::Keyboard::Key::R) {
-                    globals->colorMultiplier = glm::vec4(1.f);
-                }
-            },
-            [](const auto&) {}});
+                    if (bp.button == sf::Mouse::Button::Left) {
+                        particles->addEmitter<SimplePointEmitter>(pos, *worldPtr, scene);
+                    }
+                    else if (bp.button == sf::Mouse::Button::Right) {
+                        particles->addAffector<SimpleGravityAffector>(pos, *worldPtr, scene);
+                    }
+                    else if (bp.button == sf::Mouse::Button::Middle) {
+                        particles->addSink<SimpleBlackHoleSink>(pos, *worldPtr, scene);
+                    }
+                },
+                [this](const sf::Event::MouseWheelScrolled& ms) {
+                    const float factor = ms.delta > 0.f ? 1.05f : 0.95f;
+                    eng->setTimeScale(eng->getTimeScale() * factor);
+                },
+                [this](const sf::Event::KeyPressed& kp) {
+                    if (kp.code == sf::Keyboard::Key::C) { globals->shuffle(); }
+                    else if (kp.code == sf::Keyboard::Key::R) { globals->colorMultiplier = glm::vec4(1.f); }
+                },
+                [](const auto&) {}
+            }
+        );
     }
 
     virtual ~InputHandler() = default;
 
 private:
-    bl::engine::Engine* eng;
-    bl::engine::World* worldPtr;
+    bl::engine::Engine*                 eng;
+    bl::engine::World*                  worldPtr;
     bl::pcl::ParticleManager<Particle>* particles;
-    bl::rc::Scene* scene;
-    ShaderPayload* globals;
+    bl::rc::Scene*                      scene;
+    ShaderPayload*                      globals;
 };
 
 class DemoState : public bl::engine::State {
@@ -106,12 +111,10 @@ public:
     virtual const char* name() const override { return "DemoState"; }
 
     virtual void activate(bl::engine::Engine& engine) override {
-        auto world =
-            engine.getPlayer().enterWorld<bl::engine::BasicWorld<bl::rc::scene::Scene2D>>();
+        auto  world    = engine.getPlayer().enterWorld<bl::engine::BasicWorld<bl::rc::scene::Scene2D>>();
         auto& observer = engine.renderer().getObserver(0);
-        auto scene     = world->scene();
-        observer.setCamera<bl::cam::Camera2D>(
-            sf::FloatRect({Bounds.x, Bounds.y}, {Bounds.z, Bounds.w}));
+        auto  scene    = world->scene();
+        observer.setCamera<bl::cam::Camera2D>(sf::FloatRect({Bounds.x, Bounds.y}, {Bounds.z, Bounds.w}));
         observer.setClearColor({0.05f, 0.05f, 0.05f, 1.f});
 
         auto& simpleManager = engine.particleSystem().getUniqueSystem<Particle>(*world);
@@ -143,13 +146,15 @@ private:
 int main() {
     bl::cam::OverlayCamera::setOverlayCoordinateSpace(800.f, 600.f);
 
-    const bl::engine::Settings engineSettings =
-        bl::engine::Settings().withRenderer(bl::rc::CreationSettings().withWindowSettings(
+    const bl::engine::Settings engineSettings = bl::engine::Settings().withRenderer(
+        bl::rc::CreationSettings().withWindowSettings(
             bl::rc::WindowSettings()
                 .withVideoMode(sf::VideoMode({800, 600}, 32))
                 .withStyle(sf::Style::Close | sf::Style::Titlebar | sf::Style::Resize)
                 .withTitle("Particle System Demo")
-                .withLetterBoxOnResize(true)));
+                .withLetterBoxOnResize(true)
+        )
+    );
     bl::engine::Engine engine(engineSettings);
 
     engine.run(std::make_shared<DemoState>(engine));

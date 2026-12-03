@@ -15,9 +15,9 @@ void BoxComponent::setVisible(bool v) { box.setHidden(!v); }
 
 void BoxComponent::onElementUpdated() {
     Box& owner = getOwnerAs<Box>();
-    box.getOverlayScaler().setScissorMode(owner.isViewConstrained() ?
-                                              com::OverlayScaler::ScissorSelfConstrained :
-                                              com::OverlayScaler::ScissorInherit);
+    box.getOverlayScaler().setScissorMode(
+        owner.isViewConstrained() ? com::OverlayScaler::ScissorSelfConstrained : com::OverlayScaler::ScissorInherit
+    );
 }
 
 void BoxComponent::onRenderSettingChange() {
@@ -34,9 +34,7 @@ void BoxComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.create(world, {owner.getAcquisition().size.x, owner.getAcquisition().size.y});
 }
 
-void BoxComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void BoxComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void BoxComponent::doSceneRemove() { box.removeFromScene(); }
 

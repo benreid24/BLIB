@@ -41,9 +41,9 @@ private:
     using Optional = ecs::Optional<>;
     using Result   = ecs::ComponentSet<Required, Optional>;
 
-    ecs::Registry* registry;
-    std::vector<rc::Overlay*> overlays;
-    ecs::View<Required, Optional>* view;
+    ecs::Registry*                          registry;
+    std::vector<rc::Overlay*>               overlays;
+    ecs::View<Required, Optional>*          view;
     ecs::ComponentPool<com::OverlayScaler>* scalerPool;
 
     virtual void init(engine::Engine& engine) override;

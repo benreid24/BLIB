@@ -34,7 +34,8 @@ using AutoExposureBufferShaderResource =
  * @ingroup Renderer
  */
 constexpr sr::Key<AutoExposureBufferShaderResource> AutoExposureBufferShaderResourceKey{
-    "__builtin_AutoExposureWorkBuffer"};
+    "__builtin_AutoExposureWorkBuffer"
+};
 
 } // namespace sri
 } // namespace rc

@@ -136,12 +136,12 @@ public:
 private:
     using Frame = std::unordered_map<std::string, ReferenceValue>;
 
-    Frame global;
+    Frame                                 global;
     std::stack<Frame, std::vector<Frame>> stack;
-    Manager* mgr;
-    std::atomic<bool> stop;
-    std::mutex waitMutex;
-    std::condition_variable waitVar;
+    Manager*                              mgr;
+    std::atomic<bool>                     stop;
+    std::mutex                            waitMutex;
+    std::condition_variable               waitVar;
 };
 
 } // namespace script

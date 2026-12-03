@@ -36,8 +36,7 @@ enum struct MSAABehavior {
  * @param b The second MSAABehavior flag
  * @return The combined MSAABehavior flag
  */
-inline constexpr bl::rc::sri::MSAABehavior operator|(bl::rc::sri::MSAABehavior a,
-                                                     bl::rc::sri::MSAABehavior b) {
+inline constexpr bl::rc::sri::MSAABehavior operator|(bl::rc::sri::MSAABehavior a, bl::rc::sri::MSAABehavior b) {
     using T = std::underlying_type<bl::rc::sri::MSAABehavior>::type;
     return static_cast<bl::rc::sri::MSAABehavior>(static_cast<T>(a) | static_cast<T>(b));
 }

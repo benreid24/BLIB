@@ -40,8 +40,11 @@ public:
      * @param materialPipelineId The material pipeline to render with
      * @return True if the model was able to loaded and created, false on error
      */
-    bool create(engine::World& world, const std::string& file,
-                std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
+    bool create(
+        engine::World&     world,
+        const std::string& file,
+        std::uint32_t      materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DMaterial
+    );
 
     /**
      * @brief Creates the basic model from the given source model
@@ -51,8 +54,11 @@ public:
      * @param materialPipelineId The material pipeline to render with
      * @return True if the model was able to created, false on error
      */
-    bool create(engine::World& world, as::TypedRef<asi::ModelPayload> model,
-                std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
+    bool create(
+        engine::World&                  world,
+        as::TypedRef<asi::ModelPayload> model,
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DMaterial
+    );
 
 protected:
     /**
@@ -60,33 +66,48 @@ protected:
      *
      * @param material The physics material to use for the shape
      */
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(
-        JPH::Ref<JPH::PhysicsMaterial> material) override;
+    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
 
 private:
     using Tx = ecs::Transaction<
-        ecs::tx::EntityWrite, ecs::tx::ComponentRead<>,
+        ecs::tx::EntityWrite,
+        ecs::tx::ComponentRead<>,
         ecs::tx::ComponentWrite<com::Transform3D, com::BasicMesh, com::MaterialInstance>>;
 
     struct EntityNode {
-        ecs::Entity entity;
+        ecs::Entity     entity;
         com::BasicMesh* mesh;
     };
 
-    ecs::Registry* ecs;
-    std::vector<EntityNode> drawableEntities;
+    ecs::Registry*            ecs;
+    std::vector<EntityNode>   drawableEntities;
     JPH::CapsuleShapeSettings physicsShapeSettings;
 
-    com::BasicMesh* createComponents(engine::World& world, Tx& tx, ecs::Entity entity,
-                                     std::uint32_t materialPipelineId,
-                                     const as::TypedRef<asi::ModelPayload>& model,
-                                     const mdl::Mesh& src, const glm::mat4& transform);
-    void createChild(engine::World& world, Tx& tx, ecs::Entity parent,
-                     std::uint32_t materialPipelineId, const as::TypedRef<asi::ModelPayload>& model,
-                     const mdl::Mesh& src);
-    void processNode(engine::World& world, Tx& tx, ecs::Entity parent,
-                     std::uint32_t materialPipelineId, const as::TypedRef<asi::ModelPayload>& model,
-                     const mdl::Node& node);
+    com::BasicMesh* createComponents(
+        engine::World&                         world,
+        Tx&                                    tx,
+        ecs::Entity                            entity,
+        std::uint32_t                          materialPipelineId,
+        const as::TypedRef<asi::ModelPayload>& model,
+        const mdl::Mesh&                       src,
+        const glm::mat4&                       transform
+    );
+    void createChild(
+        engine::World&                         world,
+        Tx&                                    tx,
+        ecs::Entity                            parent,
+        std::uint32_t                          materialPipelineId,
+        const as::TypedRef<asi::ModelPayload>& model,
+        const mdl::Mesh&                       src
+    );
+    void processNode(
+        engine::World&                         world,
+        Tx&                                    tx,
+        ecs::Entity                            parent,
+        std::uint32_t                          materialPipelineId,
+        const as::TypedRef<asi::ModelPayload>& model,
+        const mdl::Node&                       node
+    );
 
     virtual void onAdd(rc::Scene* scene, rc::UpdateSpeed updateFreq) override;
     virtual void onRemove() override;

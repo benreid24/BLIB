@@ -44,9 +44,7 @@ struct EcsComponent : public bl::rc::rcom::DrawableBase {
     /**
      * @brief Returns the default pipeline
      */
-    virtual std::uint32_t getDefaultMaterialPipelineId() const override {
-        return getCurrentPipeline()->getId();
-    }
+    virtual std::uint32_t getDefaultMaterialPipelineId() const override { return getCurrentPipeline()->getId(); }
 };
 
 } // namespace pcl

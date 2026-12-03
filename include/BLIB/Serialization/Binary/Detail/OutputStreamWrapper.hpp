@@ -79,23 +79,21 @@ private:
 ///////////////////////////// INLINE FUNCTIONS ////////////////////////////////////
 
 template<typename T>
-typename std::enable_if<std::is_integral_v<T>, void>::type OutputStreamWrapper::write(
-    const T& data) {
+typename std::enable_if<std::is_integral_v<T>, void>::type OutputStreamWrapper::write(const T& data) {
     if (!buffer.isValid()) { throw SerializationError("Cannot write to invalid stream"); }
 
     constexpr std::size_t size = sizeof(T);
-    char bytes[size];
+    char                  bytes[size];
     std::memcpy(bytes, &data, size);
     if constexpr (size > 1) {
         if (util::FileUtil::isBigEndian()) {
-            for (unsigned int i = 0; i < size / 2; ++i) {
-                std::swap(bytes[i], bytes[size - i - 1]);
-            }
+            for (unsigned int i = 0; i < size / 2; ++i) { std::swap(bytes[i], bytes[size - i - 1]); }
         }
     }
     try {
         buffer.write(bytes, size);
-    } catch (const stream::StreamError& e) {
+    }
+    catch (const stream::StreamError& e) {
         const std::string msg = "Failed to write integral value to stream";
         throw SerializationError(e, msg);
     }

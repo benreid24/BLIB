@@ -1,9 +1,9 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_TEXTENTRYCOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_TEXTENTRYCOMPONENT_HPP
 
+#include <BLIB/Interfaces/GUI/Renderer/TextEntryComponentBase.hpp>
 #include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Objects/2D/Text.hpp>
-#include <BLIB/Interfaces/GUI/Renderer/TextEntryComponentBase.hpp>
 
 namespace bl
 {
@@ -102,7 +102,7 @@ protected:
 
 private:
     obj::o2d::Rectangle box;
-    obj::o2d::Text text;
+    obj::o2d::Text      text;
     obj::o2d::Rectangle carat;
 
     void positionItems();

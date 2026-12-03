@@ -14,16 +14,14 @@ BatchSprite::BatchSprite()
 , dirty(false)
 , autoCommit(true) {}
 
-BatchSprite::BatchSprite(engine::Engine& engine, BatchedSprites& batch,
-                         const sf::FloatRect& textureSource)
+BatchSprite::BatchSprite(engine::Engine& engine, BatchedSprites& batch, const sf::FloatRect& textureSource)
 : BatchSprite() {
     create(engine, batch, textureSource);
 }
 
 BatchSprite::~BatchSprite() { remove(); }
 
-void BatchSprite::create(engine::Engine& e, BatchedSprites& batch,
-                         const sf::FloatRect& textureSource) {
+void BatchSprite::create(engine::Engine& e, BatchedSprites& batch, const sf::FloatRect& textureSource) {
     engine = &e;
     owner  = &batch;
     source = textureSource;
@@ -67,8 +65,8 @@ bool BatchSprite::isCreated() const { return owner != nullptr; }
 void BatchSprite::markDirty() {
     dirty = true;
     if (autoCommit && owner && !updateHandle.isQueued()) {
-        updateHandle = engine->systems().addFrameTask(engine::FrameStage::RendererDataSync,
-                                                      std::bind(&BatchSprite::commit, this));
+        updateHandle =
+            engine->systems().addFrameTask(engine::FrameStage::RendererDataSync, std::bind(&BatchSprite::commit, this));
     }
 }
 
@@ -89,10 +87,10 @@ void BatchSprite::commit() {
         }
 
         rc::prim::Vertex* vertices = alloc.getVertices();
-        const float leftX          = source.position.x / owner->getTexture()->size().x;
-        const float topY           = source.position.y / owner->getTexture()->size().y;
-        const float rightX  = (source.position.x + source.size.x) / owner->getTexture()->size().x;
-        const float bottomY = (source.position.y + source.size.y) / owner->getTexture()->size().y;
+        const float       leftX    = source.position.x / owner->getTexture()->size().x;
+        const float       topY     = source.position.y / owner->getTexture()->size().y;
+        const float       rightX   = (source.position.x + source.size.x) / owner->getTexture()->size().x;
+        const float       bottomY  = (source.position.y + source.size.y) / owner->getTexture()->size().y;
 
         vertices[0].texCoord = owner->getTexture()->convertCoord({leftX, topY});
         vertices[0].pos      = {0.f, 0.f, 0.f};
@@ -110,9 +108,7 @@ void BatchSprite::commit() {
         vertices[3].pos      = {0.f, source.size.y, 0.f};
         vertices[3].color    = {1.f, 1.f, 1.f, 1.f};
 
-        for (unsigned int i = 0; i < 4; ++i) {
-            vertices[i].pos = transform.transformPoint(vertices[i].pos);
-        }
+        for (unsigned int i = 0; i < 4; ++i) { vertices[i].pos = transform.transformPoint(vertices[i].pos); }
 
         alloc.commit();
         owner->component().updateDrawParams();

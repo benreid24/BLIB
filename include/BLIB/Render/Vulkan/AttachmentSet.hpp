@@ -41,8 +41,14 @@ public:
      * @param firstIndex The index of the first attachment in the set
      * @param layerCount The number of layers in the underlying images
      */
-    AttachmentSet(std::uint32_t attachmentCount, VkImage* images, VkImageView* views,
-                  VkImageAspectFlags* aspects, VkExtent2D extent, std::uint32_t layerCount = 1);
+    AttachmentSet(
+        std::uint32_t       attachmentCount,
+        VkImage*            images,
+        VkImageView*        views,
+        VkImageAspectFlags* aspects,
+        VkExtent2D          extent,
+        std::uint32_t       layerCount = 1
+    );
 
     /**
      * @brief Creates an attachment set for a single image
@@ -61,8 +67,14 @@ public:
      * @param extent The size of the renderable area
      * @param layerCount The number of layers in the underlying images
      */
-    void init(std::uint32_t attachmentCount, VkImage* images, VkImageView* views,
-              VkImageAspectFlags* aspects, VkExtent2D extent, std::uint32_t layerCount = 1);
+    void init(
+        std::uint32_t       attachmentCount,
+        VkImage*            images,
+        VkImageView*        views,
+        VkImageAspectFlags* aspects,
+        VkExtent2D          extent,
+        std::uint32_t       layerCount = 1
+    );
 
     /**
      * @brief Creates an attachment set for a single image
@@ -203,13 +215,13 @@ public:
     void setOutputIndex(std::uint32_t index);
 
 private:
-    VkExtent2D extent;
-    std::array<VkImage, MaxAttachments> images;
-    std::array<VkImageView, MaxAttachments> views;
+    VkExtent2D                                     extent;
+    std::array<VkImage, MaxAttachments>            images;
+    std::array<VkImageView, MaxAttachments>        views;
     std::array<VkImageAspectFlags, MaxAttachments> aspects;
-    std::uint32_t n;
-    std::uint32_t layerCount;
-    std::uint32_t outputIndex;
+    std::uint32_t                                  n;
+    std::uint32_t                                  layerCount;
+    std::uint32_t                                  outputIndex;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -224,9 +236,7 @@ inline VkImageView AttachmentSet::getImageView(std::uint32_t i) const { return v
 
 inline const VkImageAspectFlags* AttachmentSet::getImageAspects() const { return aspects.data(); }
 
-inline VkImageAspectFlags AttachmentSet::getImageAspect(std::uint32_t i) const {
-    return aspects[i];
-}
+inline VkImageAspectFlags AttachmentSet::getImageAspect(std::uint32_t i) const { return aspects[i]; }
 
 inline std::uint32_t AttachmentSet::getAttachmentCount() const { return n; }
 

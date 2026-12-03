@@ -17,7 +17,7 @@ namespace event
  * @ingroup Renderer
  */
 struct SceneObjectRemoved {
-    Scene* scene;
+    Scene*      scene;
     ecs::Entity entity;
 };
 

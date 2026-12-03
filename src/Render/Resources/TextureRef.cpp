@@ -63,17 +63,15 @@ TextureRef& TextureRef::operator=(TextureRef&& copy) {
 }
 
 void TextureRef::addRef() {
-    auto& refCounts = texture->getType() == vk::Texture::Type::Cubemap ? owner->cubemapRefCounts :
-                                                                         owner->refCounts;
+    auto& refCounts     = texture->getType() == vk::Texture::Type::Cubemap ? owner->cubemapRefCounts : owner->refCounts;
     const std::size_t i = id();
     ++refCounts[i];
 }
 
 void TextureRef::release() {
-    if (!texture || !rendererAlive) return;
+    if (!texture || !rendererAlive) { return; }
 
-    auto& refCounts = texture->getType() == vk::Texture::Type::Cubemap ? owner->cubemapRefCounts :
-                                                                         owner->refCounts;
+    auto& refCounts     = texture->getType() == vk::Texture::Type::Cubemap ? owner->cubemapRefCounts : owner->refCounts;
     const std::size_t i = id();
     --refCounts[i];
     if (refCounts[i].load() == 0) { owner->queueForRelease(texture); }

@@ -19,8 +19,7 @@ namespace util
  * @ingroup Util
  */
 template<std::size_t I = 0, typename FuncT, typename... Tp>
-inline typename std::enable_if<I == sizeof...(Tp), void>::type TupleLoop(std::tuple<Tp...>&,
-                                                                         FuncT) {}
+inline typename std::enable_if<I == sizeof...(Tp), void>::type TupleLoop(std::tuple<Tp...>&, FuncT) {}
 
 /**
  * @brief Helper utility to iterate over a tuple
@@ -34,8 +33,7 @@ inline typename std::enable_if<I == sizeof...(Tp), void>::type TupleLoop(std::tu
  * @ingroup Util
  */
 template<std::size_t I = 0, typename FuncT, typename... Tp>
-    inline typename std::enable_if <
-    I<sizeof...(Tp), void>::type TupleLoop(std::tuple<Tp...>& t, FuncT f) {
+    inline typename std::enable_if < I<sizeof...(Tp), void>::type TupleLoop(std::tuple<Tp...>& t, FuncT f) {
     f(I, std::get<I>(t));
     TupleLoop<I + 1, FuncT, Tp...>(t, f);
 }

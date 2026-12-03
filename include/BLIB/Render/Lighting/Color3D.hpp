@@ -32,10 +32,13 @@ public:
      * @param diffuseFactor The factor to use to compute the diffuse color
      * @param ambientFactor The factor to use to compute the ambient color
      */
-    void setLighting(const glm::vec3& color, float brightness = 1.f,
-                     float specularFactor = cfg::Constants::DefaultSpecularLightFactor,
-                     float diffuseFactor  = cfg::Constants::DefaultDiffuseLightFactor,
-                     float ambientFactor  = cfg::Constants::DefaultAmbientLightFactor) {
+    void setLighting(
+        const glm::vec3& color,
+        float            brightness     = 1.f,
+        float            specularFactor = cfg::Constants::DefaultSpecularLightFactor,
+        float            diffuseFactor  = cfg::Constants::DefaultDiffuseLightFactor,
+        float            ambientFactor  = cfg::Constants::DefaultAmbientLightFactor
+    ) {
         ambient  = glm::vec4(color * ambientFactor * brightness, brightness);
         diffuse  = glm::vec4(color * diffuseFactor * brightness, specularFactor);
         specular = color * specularFactor * brightness;
@@ -73,18 +76,14 @@ public:
      *
      * @param factor The factor to multiply the diffuse color by
      */
-    void setDiffuseFactor(float factor) {
-        setLighting(getColor(), ambient.w, diffuse.w, factor, getAmbientFactor());
-    }
+    void setDiffuseFactor(float factor) { setLighting(getColor(), ambient.w, diffuse.w, factor, getAmbientFactor()); }
 
     /**
      * @brief Sets the ambient factor of the light
      *
      * @param factor The factor to multiply the ambient color by
      */
-    void setAmbientFactor(float factor) {
-        setLighting(getColor(), ambient.w, diffuse.w, getDiffuseFactor(), factor);
-    }
+    void setAmbientFactor(float factor) { setLighting(getColor(), ambient.w, diffuse.w, getDiffuseFactor(), factor); }
 
     /**
      * @brief Returns the brightness factor of the light
@@ -130,15 +129,8 @@ public:
      * @brief Returns the maximum light level across all channels and light types
      */
     float getMaxLightLevel() const {
-        return std::max({ambient.r,
-                         ambient.g,
-                         ambient.b,
-                         diffuse.r,
-                         diffuse.g,
-                         diffuse.b,
-                         specular.r,
-                         specular.g,
-                         specular.b});
+        return std::
+            max({ambient.r, ambient.g, ambient.b, diffuse.r, diffuse.g, diffuse.b, specular.r, specular.g, specular.b});
     }
 
 private:

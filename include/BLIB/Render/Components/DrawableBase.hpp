@@ -149,14 +149,14 @@ struct DrawableBase {
 
 protected:
     prim::DrawParameters drawParams;
-    bool containsTransparency;
+    bool                 containsTransparency;
 
 private:
-    com::Rendered* renderComponent;
+    com::Rendered*         renderComponent;
     com::MaterialInstance* material;
-    SceneObjectRef sceneRef;
-    std::uint32_t pipelineSpecialization;
-    bool hidden;
+    SceneObjectRef         sceneRef;
+    std::uint32_t          pipelineSpecialization;
+    bool                   hidden;
 
     friend class rc::Scene;
     friend class rc::scene::SceneSync;

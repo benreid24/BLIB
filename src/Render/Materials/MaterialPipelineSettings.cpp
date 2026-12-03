@@ -32,20 +32,20 @@ MaterialPipelineSettings& MaterialPipelineSettings::withPipeline(vk::PipelinePar
     return *this;
 }
 
-MaterialPipelineSettings& MaterialPipelineSettings::withRenderPhasePipelineOverride(
-    RenderPhase phase, PhasePipelineOverride overrideBehavior) {
+MaterialPipelineSettings&
+MaterialPipelineSettings::withRenderPhasePipelineOverride(RenderPhase phase, PhasePipelineOverride overrideBehavior) {
     renderPhaseOverrides[phase] = PipelineInfo(overrideBehavior);
     return *this;
 }
 
-MaterialPipelineSettings& MaterialPipelineSettings::withRenderPhasePipelineOverride(
-    RenderPhase phase, std::uint32_t pipelineId, std::uint32_t specialization) {
+MaterialPipelineSettings& MaterialPipelineSettings::
+    withRenderPhasePipelineOverride(RenderPhase phase, std::uint32_t pipelineId, std::uint32_t specialization) {
     renderPhaseOverrides[phase] = PipelineInfo(pipelineId, specialization);
     return *this;
 }
 
-MaterialPipelineSettings& MaterialPipelineSettings::withRenderPhasePipelineOverride(
-    RenderPhase phase, vk::PipelineParameters* params, std::uint32_t specialization) {
+MaterialPipelineSettings& MaterialPipelineSettings::
+    withRenderPhasePipelineOverride(RenderPhase phase, vk::PipelineParameters* params, std::uint32_t specialization) {
     renderPhaseOverrides[phase] = PipelineInfo(params, specialization);
     return *this;
 }
@@ -54,8 +54,7 @@ MaterialPipelineSettings&& MaterialPipelineSettings::build() {
     const auto validatePipeline = [this](const PipelineInfo& info) {
         if (info.pipelineParams != nullptr) {
             if (info.id != cfg::PipelineIds::None) {
-                BL_LOG_CRITICAL
-                    << "Material pipeline cannot have both a pipeline id and parameters";
+                BL_LOG_CRITICAL << "Material pipeline cannot have both a pipeline id and parameters";
                 return false;
             }
             if (info.overrideBehavior != PhasePipelineOverride::NoOverride) {
@@ -72,8 +71,7 @@ MaterialPipelineSettings&& MaterialPipelineSettings::build() {
                 return false;
             }
             if (info.pipelineParams != nullptr) {
-                BL_LOG_CRITICAL
-                    << "Material pipeline cannot have both a pipeline id and parameters";
+                BL_LOG_CRITICAL << "Material pipeline cannot have both a pipeline id and parameters";
                 return false;
             }
         }
@@ -85,8 +83,7 @@ MaterialPipelineSettings&& MaterialPipelineSettings::build() {
                 return false;
             }
             if (info.id != cfg::PipelineIds::None) {
-                BL_LOG_CRITICAL
-                    << "Material pipeline cannot have both an override behavior and pipeline id";
+                BL_LOG_CRITICAL << "Material pipeline cannot have both an override behavior and pipeline id";
                 return false;
             }
         }
@@ -94,20 +91,18 @@ MaterialPipelineSettings&& MaterialPipelineSettings::build() {
         return true;
     };
 
-    if (mainPipeline.pipelineParams == nullptr && mainPipeline.id == cfg::PipelineIds::None &&
-        mainPipeline.overrideBehavior == PhasePipelineOverride::NoOverride) {
+    if (mainPipeline.pipelineParams == nullptr
+        && mainPipeline.id == cfg::PipelineIds::None
+        && mainPipeline.overrideBehavior == PhasePipelineOverride::NoOverride) {
         BL_LOG_CRITICAL << "Material pipeline is missing a valid pipeline";
         throw std::runtime_error("Invalid material pipeline settings");
     }
 
-    if (!validatePipeline(mainPipeline)) {
-        throw std::runtime_error("Invalid material pipeline settings");
-    }
+    if (!validatePipeline(mainPipeline)) { throw std::runtime_error("Invalid material pipeline settings"); }
 
     for (unsigned int i = 0; i < 8; ++i) {
         if (!validatePipeline(renderPhaseOverrides[i])) {
-            throw std::runtime_error("Invalid material pipeline settings for phase: " +
-                                     std::to_string(0x1 << i));
+            throw std::runtime_error("Invalid material pipeline settings for phase: " + std::to_string(0x1 << i));
         }
     }
 

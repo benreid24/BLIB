@@ -35,7 +35,7 @@ TEST(PrimitiveValue, String) {
 
 TEST(PrimitiveValue, Array) {
     PrimitiveValue val;
-    ArrayValue arr(3);
+    ArrayValue     arr(3);
     arr[0] = PrimitiveValue(12.f);
     arr[1] = PrimitiveValue("world");
     arr[2] = PrimitiveValue(1);

@@ -19,7 +19,10 @@ struct DrawParameters {
     /**
      * @brief Represents the drawing command to use
      */
-    enum struct DrawType { VertexBuffer, IndexBuffer };
+    enum struct DrawType {
+        VertexBuffer,
+        IndexBuffer
+    };
 
     DrawType type;
     VkBuffer vertexBuffer;

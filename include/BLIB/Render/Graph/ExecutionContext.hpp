@@ -24,11 +24,11 @@ namespace rg
  */
 struct ExecutionContext {
     engine::Engine& engine;
-    Renderer& renderer;
+    Renderer&       renderer;
     VkCommandBuffer commandBuffer;
-    std::uint32_t observerIndex;
-    bool renderingToRenderTexture;
-    bool isFinalStep;
+    std::uint32_t   observerIndex;
+    bool            renderingToRenderTexture;
+    bool            isFinalStep;
 
     /**
      * @brief Creates an execution context
@@ -40,8 +40,14 @@ struct ExecutionContext {
      * @param renderTexture Whether or not the final target is a render texture
      * @param isFinalStep Whether or not the execution is for the final task
      */
-    ExecutionContext(engine::Engine& engine, Renderer& renderer, VkCommandBuffer commandBuffer,
-                     std::uint32_t observerIndex, bool renderTexture, bool isFinalStep)
+    ExecutionContext(
+        engine::Engine& engine,
+        Renderer&       renderer,
+        VkCommandBuffer commandBuffer,
+        std::uint32_t   observerIndex,
+        bool            renderTexture,
+        bool            isFinalStep
+    )
     : engine(engine)
     , renderer(renderer)
     , commandBuffer(commandBuffer)

@@ -7,10 +7,11 @@ namespace obj
 namespace o3d
 {
 void Skybox::create(engine::World& world, as::TypedRef<asi::CubemapPayload> asset) {
-    rc::res::TextureRef cubemap = world.engine().renderer().texturePool().getOrCreateCubemap(
-        asset, rc::vk::SamplerOptions::Type::FilteredEdgeClamped);
-    rc::res::MaterialRef material =
-        world.engine().renderer().materialPool().getOrCreateFromTexture(cubemap);
+    rc::res::TextureRef  cubemap  = world.engine()
+                                        .renderer()
+                                        .texturePool()
+                                        .getOrCreateCubemap(asset, rc::vk::SamplerOptions::Type::FilteredEdgeClamped);
+    rc::res::MaterialRef material = world.engine().renderer().materialPool().getOrCreateFromTexture(cubemap);
     cube.create(world, 1.0f, material, rc::cfg::MaterialPipelineIds::Skybox);
     cube.component().setContainsTransparency(true); // always forward render
 }

@@ -12,38 +12,45 @@ namespace txt
 {
 namespace
 {
-std::uint32_t addLine(rc::prim::Vertex* vertices, std::uint32_t i, float lineLength, float lineTop,
-                      const glm::vec4& color, float offset, float thickness,
-                      float outlineThickness = 0) {
+std::uint32_t addLine(
+    rc::prim::Vertex* vertices,
+    std::uint32_t     i,
+    float             lineLength,
+    float             lineTop,
+    const glm::vec4&  color,
+    float             offset,
+    float             thickness,
+    float             outlineThickness = 0
+) {
     const float top    = std::floor(lineTop + offset - (thickness / 2) + 0.5f);
     const float bottom = top + std::floor(thickness + 0.5f);
 
     if (vertices) {
         const glm::vec2 texCoords(1.f, 1.f);
-        vertices[i] = rc::prim::Vertex(
-            glm::vec3(-outlineThickness, top - outlineThickness, 0.f), color, glm::vec2(1, 1));
+        vertices[i] =
+            rc::prim::Vertex(glm::vec3(-outlineThickness, top - outlineThickness, 0.f), color, glm::vec2(1, 1));
         vertices[i + 1] =
-            rc::prim::Vertex(glm::vec3(lineLength + outlineThickness, top - outlineThickness, 0.f),
-                             color,
-                             texCoords);
-        vertices[i + 2] = rc::prim::Vertex(
-            glm::vec3(-outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
-        vertices[i + 3] = rc::prim::Vertex(
-            glm::vec3(-outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
+            rc::prim::Vertex(glm::vec3(lineLength + outlineThickness, top - outlineThickness, 0.f), color, texCoords);
+        vertices[i + 2] =
+            rc::prim::Vertex(glm::vec3(-outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
+        vertices[i + 3] =
+            rc::prim::Vertex(glm::vec3(-outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
         vertices[i + 4] =
-            rc::prim::Vertex(glm::vec3(lineLength + outlineThickness, top - outlineThickness, 0.f),
-                             color,
-                             texCoords);
-        vertices[i + 5] = rc::prim::Vertex(
-            glm::vec3(lineLength + outlineThickness, bottom + outlineThickness, 0.f),
-            color,
-            texCoords);
+            rc::prim::Vertex(glm::vec3(lineLength + outlineThickness, top - outlineThickness, 0.f), color, texCoords);
+        vertices[i + 5] = rc::prim::
+            Vertex(glm::vec3(lineLength + outlineThickness, bottom + outlineThickness, 0.f), color, texCoords);
     }
     return i + 6;
 }
 
-std::uint32_t addGlyphQuad(rc::prim::Vertex* vertices, std::uint32_t i, glm::vec2 position,
-                           const glm::vec4& color, const sf::Glyph& glyph, float italicShear) {
+std::uint32_t addGlyphQuad(
+    rc::prim::Vertex* vertices,
+    std::uint32_t     i,
+    glm::vec2         position,
+    const glm::vec4&  color,
+    const sf::Glyph&  glyph,
+    float             italicShear
+) {
     constexpr float padding = 1.0;
 
     const float left   = glyph.bounds.position.x - padding;
@@ -53,36 +60,31 @@ std::uint32_t addGlyphQuad(rc::prim::Vertex* vertices, std::uint32_t i, glm::vec
 
     const float u1 = static_cast<float>(glyph.textureRect.position.x) - padding;
     const float v1 = static_cast<float>(glyph.textureRect.position.y) - padding;
-    const float u2 =
-        static_cast<float>(glyph.textureRect.position.x + glyph.textureRect.size.x) + padding;
-    const float v2 =
-        static_cast<float>(glyph.textureRect.position.y + glyph.textureRect.size.y) + padding;
+    const float u2 = static_cast<float>(glyph.textureRect.position.x + glyph.textureRect.size.x) + padding;
+    const float v2 = static_cast<float>(glyph.textureRect.position.y + glyph.textureRect.size.y) + padding;
 
     if (vertices) {
-        vertices[i] = rc::prim::Vertex(
-            glm::vec3(position.x + left - italicShear * top, position.y + top, 0.f),
-            color,
-            glm::vec2(u1, v1));
-        vertices[i + 1] = rc::prim::Vertex(
-            glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f),
-            color,
-            glm::vec2(u2, v1));
+        vertices[i] = rc::prim::
+            Vertex(glm::vec3(position.x + left - italicShear * top, position.y + top, 0.f), color, glm::vec2(u1, v1));
+        vertices[i + 1] = rc::prim::
+            Vertex(glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f), color, glm::vec2(u2, v1));
         vertices[i + 2] = rc::prim::Vertex(
             glm::vec3(position.x + left - italicShear * bottom, position.y + bottom, 0.f),
             color,
-            glm::vec2(u1, v2));
+            glm::vec2(u1, v2)
+        );
         vertices[i + 3] = rc::prim::Vertex(
             glm::vec3(position.x + left - italicShear * bottom, position.y + bottom, 0.f),
             color,
-            glm::vec2(u1, v2));
-        vertices[i + 4] = rc::prim::Vertex(
-            glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f),
-            color,
-            glm::vec2(u2, v1));
+            glm::vec2(u1, v2)
+        );
+        vertices[i + 4] = rc::prim::
+            Vertex(glm::vec3(position.x + right - italicShear * top, position.y + top, 0.f), color, glm::vec2(u2, v1));
         vertices[i + 5] = rc::prim::Vertex(
             glm::vec3(position.x + right - italicShear * bottom, position.y + bottom, 0.f),
             color,
-            glm::vec2(u2, v2));
+            glm::vec2(u2, v2)
+        );
     }
 
     return i + 6;
@@ -129,51 +131,51 @@ void BasicText::setOutlineThickness(unsigned int t) {
     owner.queueCommit();
 }
 
-std::uint32_t BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font,
-                                         rc::prim::Vertex* vertices, glm::vec2& cornerPos) {
+std::uint32_t
+BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font, rc::prim::Vertex* vertices, glm::vec2& cornerPos) {
     // Clear the previous geometry
     cachedBounds = sf::FloatRect();
     cachedPos    = cornerPos;
 
     // No text: nothing to draw
-    if (content.isEmpty()) return 0;
+    if (content.isEmpty()) { return 0; }
 
     // use word wrapped content
     if (wordWrappedContent.isEmpty()) { wordWrappedContent = content; }
 
     // Compute values related to the text style
-    const bool isBold          = style & sf::Text::Bold;
-    const bool isUnderlined    = style & sf::Text::Underlined;
-    const bool isStrikeThrough = style & sf::Text::StrikeThrough;
-    const float italicShear    = (style & sf::Text::Italic) ? 0.209f : 0.f; // 12 degrees in radians
+    const bool  isBold             = style & sf::Text::Bold;
+    const bool  isUnderlined       = style & sf::Text::Underlined;
+    const bool  isStrikeThrough    = style & sf::Text::StrikeThrough;
+    const float italicShear        = (style & sf::Text::Italic) ? 0.209f : 0.f; // 12 degrees in radians
     const float underlineOffset    = font->getUnderlinePosition(fontSize);
     const float underlineThickness = font->getUnderlineThickness(fontSize);
 
     // Compute the location of the strike through dynamically
     // We use the center point of the lowercase 'x' glyph as the reference
     // We reuse the underline thickness as the thickness of the strike through as well
-    const sf::FloatRect xBounds     = font->getGlyph(L'x', fontSize, isBold).bounds;
-    const float strikeThroughOffset = xBounds.position.y + xBounds.size.y / 2.f;
+    const sf::FloatRect xBounds             = font->getGlyph(L'x', fontSize, isBold).bounds;
+    const float         strikeThroughOffset = xBounds.position.y + xBounds.size.y / 2.f;
 
     // Precompute the variables needed by the algorithm
     const float letterSpacing   = computeLetterSpacing(font);
     const float whitespaceWidth = computeWhitespaceWidth(font);
     const float lineSpacing     = cachedLineHeight;
-    float x                     = cornerPos.x;
-    float y                     = cornerPos.y + static_cast<float>(fontSize);
+    float       x               = cornerPos.x;
+    float       y               = cornerPos.y + static_cast<float>(fontSize);
 
     // Create one quad for each character
-    float minX             = static_cast<float>(fontSize);
-    float minY             = static_cast<float>(fontSize);
-    float maxX             = 0.f;
-    float maxY             = 0.f;
+    float         minX     = static_cast<float>(fontSize);
+    float         minY     = static_cast<float>(fontSize);
+    float         maxX     = 0.f;
+    float         maxY     = 0.f;
     std::uint32_t prevChar = 0;
     std::uint32_t vi       = 0;
     for (std::size_t i = 0; i < wordWrappedContent.getSize(); ++i) {
         const std::uint32_t curChar = wordWrappedContent[i];
 
         // Skip the \r char to avoid weird graphical issues
-        if (curChar == L'\r') continue;
+        if (curChar == L'\r') { continue; }
 
         // Apply the kerning offset
         x += font->getKerning(prevChar, curChar, fontSize, isBold);
@@ -183,14 +185,7 @@ std::uint32_t BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font,
             vi = addLine(vertices, vi, x, y, fillColor, underlineOffset, underlineThickness);
 
             if (outlineThickness != 0) {
-                vi = addLine(vertices,
-                             vi,
-                             x,
-                             y,
-                             outlineColor,
-                             underlineOffset,
-                             underlineThickness,
-                             outlineThickness);
+                vi = addLine(vertices, vi, x, y, outlineColor, underlineOffset, underlineThickness, outlineThickness);
             }
         }
 
@@ -199,15 +194,18 @@ std::uint32_t BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font,
         if (isStrikeThrough && (curChar == L'\n' && prevChar != L'\n')) {
             vi = addLine(vertices, vi, x, y, fillColor, strikeThroughOffset, underlineThickness);
 
-            if (outlineThickness != 0)
-                vi = addLine(vertices,
-                             vi,
-                             x,
-                             y,
-                             outlineColor,
-                             strikeThroughOffset,
-                             underlineThickness,
-                             outlineThickness);
+            if (outlineThickness != 0) {
+                vi = addLine(
+                    vertices,
+                    vi,
+                    x,
+                    y,
+                    outlineColor,
+                    strikeThroughOffset,
+                    underlineThickness,
+                    outlineThickness
+                );
+            }
         }
 
         prevChar = curChar;
@@ -281,15 +279,9 @@ std::uint32_t BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font,
     if (isUnderlined && (x > 0)) {
         vi = addLine(vertices, vi, x, y, fillColor, underlineOffset, underlineThickness);
 
-        if (outlineThickness != 0)
-            vi = addLine(vertices,
-                         vi,
-                         x,
-                         y,
-                         outlineColor,
-                         underlineOffset,
-                         underlineThickness,
-                         outlineThickness);
+        if (outlineThickness != 0) {
+            vi = addLine(vertices, vi, x, y, outlineColor, underlineOffset, underlineThickness, outlineThickness);
+        }
     }
 
     // If we're using the strike through style, add the last line across all characters
@@ -297,14 +289,7 @@ std::uint32_t BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font,
         vi = addLine(vertices, vi, x, y, fillColor, strikeThroughOffset, underlineThickness);
 
         if (outlineThickness != 0) {
-            vi = addLine(vertices,
-                         vi,
-                         x,
-                         y,
-                         outlineColor,
-                         strikeThroughOffset,
-                         underlineThickness,
-                         outlineThickness);
+            vi = addLine(vertices, vi, x, y, outlineColor, strikeThroughOffset, underlineThickness, outlineThickness);
         }
     }
 
@@ -329,10 +314,14 @@ std::uint32_t BasicText::refreshVertices(as::TypedRef<asi::FontPayload> font,
     return vi;
 }
 
-glm::vec2 BasicText::advanceCharacterPos(as::TypedRef<asi::FontPayload> font, glm::vec2 pos,
-                                         std::uint32_t curChar, std::uint32_t prevChar) const {
+glm::vec2 BasicText::advanceCharacterPos(
+    as::TypedRef<asi::FontPayload> font,
+    glm::vec2                      pos,
+    std::uint32_t                  curChar,
+    std::uint32_t                  prevChar
+) const {
     // Precompute the variables needed by the algorithm
-    const bool isBold           = style & sf::Text::Bold;
+    const bool  isBold          = style & sf::Text::Bold;
     const float letterSpacing   = computeLetterSpacing(font);
     const float whitespaceWidth = computeWhitespaceWidth(font);
     const float lineSpacing     = cachedLineHeight;
@@ -361,22 +350,19 @@ glm::vec2 BasicText::advanceCharacterPos(as::TypedRef<asi::FontPayload> font, gl
     return pos;
 }
 
-const sf::Glyph& BasicText::getGlyph(as::TypedRef<asi::FontPayload> font,
-                                     std::uint32_t code) const {
-    return font->getGlyph(
-        code, fontSize, (style & sf::Text::Bold) != 0, static_cast<float>(outlineThickness));
+const sf::Glyph& BasicText::getGlyph(as::TypedRef<asi::FontPayload> font, std::uint32_t code) const {
+    return font->getGlyph(code, fontSize, (style & sf::Text::Bold) != 0, static_cast<float>(outlineThickness));
 }
 
-glm::vec2 BasicText::findCharacterPos(as::TypedRef<asi::FontPayload> font,
-                                      unsigned int index) const {
+glm::vec2 BasicText::findCharacterPos(as::TypedRef<asi::FontPayload> font, unsigned int index) const {
     index = index > content.getSize() ? content.getSize() : index;
 
-    const bool isBold           = style & sf::Text::Bold;
+    const bool  isBold          = style & sf::Text::Bold;
     const float letterSpacing   = computeLetterSpacing(font);
     const float whitespaceWidth = computeWhitespaceWidth(font);
     const float lineSpacing     = cachedLineHeight;
 
-    glm::vec2 position{};
+    glm::vec2     position{};
     std::uint32_t prevChar = 0;
     for (unsigned int i = 0; i < index; ++i) {
         const std::uint32_t curChar = content[i];

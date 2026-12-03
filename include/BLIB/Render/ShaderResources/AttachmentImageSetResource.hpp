@@ -26,11 +26,12 @@ namespace sri
  *
  * @ingroup Renderer
  */
-template<unsigned int AttachmentCount,
-         std::array<vk::SemanticTextureFormat, AttachmentCount> Formats,
-         std::array<VkImageUsageFlags, AttachmentCount> Usages,
-         TargetSize Size   = TargetSize(TargetSize::ObserverSize),
-         MSAABehavior MSAA = MSAABehavior::Disabled>
+template<
+    unsigned int                                           AttachmentCount,
+    std::array<vk::SemanticTextureFormat, AttachmentCount> Formats,
+    std::array<VkImageUsageFlags, AttachmentCount>         Usages,
+    TargetSize                                             Size = TargetSize(TargetSize::ObserverSize),
+    MSAABehavior                                           MSAA = MSAABehavior::Disabled>
 class AttachmentImageSetResource
 : public sr::ShaderResource
 , public sig::Listener<event::SettingsChanged, event::TextureFormatChanged> {
@@ -53,10 +54,10 @@ public:
     vk::AttachmentImageSet& getImages() { return images; }
 
 private:
-    Renderer* renderer;
-    RenderTarget* owner;
+    Renderer*              renderer;
+    RenderTarget*          owner;
     vk::AttachmentImageSet images;
-    unsigned int dirtyFrameCount;
+    unsigned int           dirtyFrameCount;
 
     virtual void init(engine::Engine& engine, RenderTarget& o) override {
         renderer = &engine::HeaderHelpers::getRenderer(engine);
@@ -95,16 +96,11 @@ private:
     }
 
     void create() {
-        dirtyFrameCount = 0x1 << cfg::Limits::MaxConcurrentFrames;
-        const VkSampleCountFlagBits sampleCount =
-            FollowSettings ? renderer->getSettings().getMSAASampleCount() : VK_SAMPLE_COUNT_1_BIT;
-        const glm::u32vec2 size = TargetSize::getSize(Size, owner->getRegionSize());
-        images.create(*renderer,
-                      AttachmentCount,
-                      {size.x, size.y},
-                      Formats.data(),
-                      Usages.data(),
-                      sampleCount);
+        dirtyFrameCount                         = 0x1 << cfg::Limits::MaxConcurrentFrames;
+        const VkSampleCountFlagBits sampleCount = FollowSettings ? renderer->getSettings().getMSAASampleCount() :
+                                                                   VK_SAMPLE_COUNT_1_BIT;
+        const glm::u32vec2          size        = TargetSize::getSize(Size, owner->getRegionSize());
+        images.create(*renderer, AttachmentCount, {size.x, size.y}, Formats.data(), Usages.data(), sampleCount);
     }
 };
 
@@ -119,15 +115,19 @@ struct AttachmentImageSetResourceTraits {
     static_assert(sizeof(T) == 0, "AttachmentImageSetResourceTraits not specialized for this type");
 };
 
-template<unsigned int AC, std::array<vk::SemanticTextureFormat, AC> Fmts,
-         std::array<VkImageUsageFlags, AC> Usgs, TargetSize Sz, MSAABehavior AA>
+template<
+    unsigned int                              AC,
+    std::array<vk::SemanticTextureFormat, AC> Fmts,
+    std::array<VkImageUsageFlags, AC>         Usgs,
+    TargetSize                                Sz,
+    MSAABehavior                              AA>
 struct AttachmentImageSetResourceTraits<AttachmentImageSetResource<AC, Fmts, Usgs, Sz, AA>> {
     using TResourceType = AttachmentImageSetResource<AC, Fmts, Usgs, Sz, AA>;
-    static constexpr unsigned int AttachmentCount                      = AC;
-    static constexpr std::array<vk::SemanticTextureFormat, AC> Formats = Fmts;
-    static constexpr std::array<VkImageUsageFlags, AC> Usages          = Usgs;
-    static constexpr TargetSize Size                                   = Sz;
-    static constexpr MSAABehavior MSAA                                 = AA;
+    static constexpr unsigned int                              AttachmentCount = AC;
+    static constexpr std::array<vk::SemanticTextureFormat, AC> Formats         = Fmts;
+    static constexpr std::array<VkImageUsageFlags, AC>         Usages          = Usgs;
+    static constexpr TargetSize                                Size            = Sz;
+    static constexpr MSAABehavior                              MSAA            = AA;
 };
 
 } // namespace sri

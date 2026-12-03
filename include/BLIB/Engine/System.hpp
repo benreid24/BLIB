@@ -50,8 +50,7 @@ public:
      * @param residual Simulation time, in seconds, not yet accounted for
      * @param realResidual Real time, in seconds, not yet accounted for
      */
-    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual,
-                        float realResidual) = 0;
+    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual, float realResidual) = 0;
 
     /**
      * @brief Called once each frame immediately after OS events are processed and before update
@@ -76,7 +75,7 @@ public:
 
 private:
     FrameStage::V frameStage;
-    StateMask::V stateMask;
+    StateMask::V  stateMask;
 };
 
 } // namespace engine

@@ -35,16 +35,16 @@ public:
         const float rsqrd = radius * radius;
 
         for (Particle& p : proxy.particles()) {
-            const glm::vec2 diff = pos - p.pos;
-            const float distSqrd = diff.x * diff.x + diff.y * diff.y;
+            const glm::vec2 diff     = pos - p.pos;
+            const float     distSqrd = diff.x * diff.x + diff.y * diff.y;
 
             if (distSqrd > rsqrd) { continue; }
 
-            const bool isApproaching  = glm::dot(diff, p.vel) > 0.f;
-            const float captureFactor = isApproaching ? 0.8f : 1.f;
-            const float factor        = distSqrd / rsqrd * captureFactor;
-            const float accel         = factor * (MaxAccel - MinAccel) + MinAccel;
-            const glm::vec2 dir       = glm::normalize(diff);
+            const bool      isApproaching = glm::dot(diff, p.vel) > 0.f;
+            const float     captureFactor = isApproaching ? 0.8f : 1.f;
+            const float     factor        = distSqrd / rsqrd * captureFactor;
+            const float     accel         = factor * (MaxAccel - MinAccel) + MinAccel;
+            const glm::vec2 dir           = glm::normalize(diff);
             p.vel += dir * accel * dt;
         }
 
@@ -53,7 +53,7 @@ public:
 
 private:
     bl::obj::o2d::Circle circle;
-    const float radius;
+    const float          radius;
 };
 
 #endif

@@ -64,8 +64,8 @@ public:
      * @param outlineThickness Thickness of the outline, in pixels
      * @return The requested glyph
      */
-    const sf::Glyph& getGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold,
-                              float outlineThickness = 0.f) const;
+    const sf::Glyph&
+    getGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness = 0.f) const;
 
     /**
      * @brief Returns whether or not the font contains the requested character
@@ -84,8 +84,7 @@ public:
      * @param bold Whether or not the text is bold
      * @return The distance between the characters
      */
-    float getKerning(std::uint32_t first, std::uint32_t second, unsigned int characterSize,
-                     bool bold = false) const;
+    float getKerning(std::uint32_t first, std::uint32_t second, unsigned int characterSize, bool bold = false) const;
 
     /**
      * @brief Returns the amount of space between letters for the given font size
@@ -142,27 +141,26 @@ private:
     bool loadFromMemory();
     void cleanup(bool freeBuffer = true);
 
-    sf::Glyph loadGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold,
-                        float outlineThickness) const;
+    sf::Glyph   loadGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness) const;
     sf::IntRect findGlyphRect(unsigned int width, unsigned int height) const;
-    bool setCurrentSize(unsigned int characterSize) const;
+    bool        setCurrentSize(unsigned int characterSize) const;
 
     ////////////////////////////////////////////////////////////
     // Runtime data
     ////////////////////////////////////////////////////////////
-    mutable bool needsUpload;
+    mutable bool                    needsUpload;
     mutable bl::rc::res::TextureRef vulkanTexture;
 
-    void* m_library;
-    void* m_face;
-    void* m_streamRec;
-    void* m_stroker;
-    bool m_isSmooth;
-    Info m_info;
-    mutable GlyphTable glyphs;
-    mutable sf::Image texture;
-    mutable unsigned int nextRow;
-    mutable std::vector<Row> rows;
+    void*                             m_library;
+    void*                             m_face;
+    void*                             m_streamRec;
+    void*                             m_stroker;
+    bool                              m_isSmooth;
+    Info                              m_info;
+    mutable GlyphTable                glyphs;
+    mutable sf::Image                 texture;
+    mutable unsigned int              nextRow;
+    mutable std::vector<Row>          rows;
     mutable std::vector<std::uint8_t> m_pixelBuffer;
 
     ////////////////////////////////////////////////////////////

@@ -87,7 +87,7 @@ public:
 
 private:
     std::unordered_map<T, typename std::list<T>::iterator> containedValues;
-    std::list<T> queue;
+    std::list<T>                                           queue;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

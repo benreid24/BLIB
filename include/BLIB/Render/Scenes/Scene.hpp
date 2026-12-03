@@ -114,16 +114,16 @@ protected:
      * @brief POD containing data for when an object needs to be re-batched
      */
     struct BatchChange {
-        scene::SceneObject* changed;
+        scene::SceneObject*    changed;
         mat::MaterialPipeline* newPipeline;
-        bool newTrans;
-        std::uint32_t newSpecialization;
+        bool                   newTrans;
+        std::uint32_t          newSpecialization;
     };
 
-    engine::Engine& engine;
-    Renderer& renderer;
-    std::recursive_mutex objectMutex;
-    scene::TargetTable targetTable;
+    engine::Engine&         engine;
+    Renderer&               renderer;
+    std::recursive_mutex    objectMutex;
+    scene::TargetTable      targetTable;
     sr::ShaderResourceStore shaderInputStore;
 
     /**
@@ -142,8 +142,7 @@ protected:
      * @param updateFreq The update speed of the new object
      * @return A pointer to the new scene object
      */
-    virtual scene::SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object,
-                                      UpdateSpeed updateFreq) = 0;
+    virtual scene::SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object, UpdateSpeed updateFreq) = 0;
 
     /**
      * @brief Call to remove an object from the scene. Removal is queued
@@ -192,9 +191,9 @@ protected:
 
 private:
     struct ObjectAdd {
-        ecs::Entity entity;
+        ecs::Entity         entity;
         rcom::DrawableBase* object;
-        UpdateSpeed updateFreq;
+        UpdateSpeed         updateFreq;
 
         ObjectAdd() = default;
         ObjectAdd(ecs::Entity entity, rcom::DrawableBase* object, UpdateSpeed updateFreq)
@@ -205,13 +204,13 @@ private:
 
     std::vector<mat::MaterialPipeline*> staticPipelines;
     std::vector<mat::MaterialPipeline*> dynamicPipelines;
-    std::uint32_t syncedResourcesOnFrame;
+    std::uint32_t                       syncedResourcesOnFrame;
 
-    std::recursive_mutex queueMutex;
-    bool isClearingQueues;
-    std::vector<ObjectAdd> queuedAdds;
+    std::recursive_mutex             queueMutex;
+    bool                             isClearingQueues;
+    std::vector<ObjectAdd>           queuedAdds;
     std::vector<scene::SceneObject*> queuedRemovals;
-    std::vector<BatchChange> queuedBatchChanges;
+    std::vector<BatchChange>         queuedBatchChanges;
 
     void addQueuedObject(ObjectAdd& object);
     void removeQueuedObject(scene::SceneObject* object);
@@ -223,10 +222,10 @@ private:
     void rebucketObject(rcom::DrawableBase& object);
 
     // called by Observer
-    void syncShaderResources();
-    void syncObjects();
+    void          syncShaderResources();
+    void          syncObjects();
     std::uint32_t registerObserver(RenderTarget* target);
-    void unregisterObserver(std::uint32_t observerIndex);
+    void          unregisterObserver(std::uint32_t observerIndex);
 
     ds::DescriptorSetInstanceCache* getDescriptorSetCache(RenderTarget* target);
 

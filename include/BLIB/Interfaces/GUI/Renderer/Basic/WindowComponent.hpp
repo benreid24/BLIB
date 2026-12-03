@@ -1,8 +1,8 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_WINDOWCOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_WINDOWCOMPONENT_HPP
 
-#include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
+#include <BLIB/Objects/2D/Rectangle.hpp>
 
 namespace bl
 {

@@ -27,8 +27,7 @@ public:
      * @param bufferResult Buffer handle to populate
      * @param mappedMemory Pointer to a void pointer which will be populated with the write address
      */
-    void createTemporaryStagingBuffer(VkDeviceSize size, VkBuffer& bufferResult,
-                                      void** mappedMemory);
+    void createTemporaryStagingBuffer(VkDeviceSize size, VkBuffer& bufferResult, void** mappedMemory);
 
     /**
      * @brief Registers the given barrier to be recorded after all transfers are started
@@ -59,21 +58,24 @@ public:
     /**
      * @brief Internal constructor, do not use
      */
-    TransferContext(std::mutex& bucketMutex, vk::VulkanLayer& vulkanState,
-                    std::vector<VkBuffer>& stagingBuffers,
-                    std::vector<VmaAllocation>& stagingAllocs,
-                    std::vector<VkMemoryBarrier>& memoryBarriers,
-                    std::vector<VkBufferMemoryBarrier>& bufferBarriers,
-                    std::vector<VkImageMemoryBarrier>& imageBarriers);
+    TransferContext(
+        std::mutex&                         bucketMutex,
+        vk::VulkanLayer&                    vulkanState,
+        std::vector<VkBuffer>&              stagingBuffers,
+        std::vector<VmaAllocation>&         stagingAllocs,
+        std::vector<VkMemoryBarrier>&       memoryBarriers,
+        std::vector<VkBufferMemoryBarrier>& bufferBarriers,
+        std::vector<VkImageMemoryBarrier>&  imageBarriers
+    );
 
 private:
-    std::mutex& bucketMutex;
-    vk::VulkanLayer& vulkanState;
-    std::vector<VkBuffer>& stagingBuffers;
-    std::vector<VmaAllocation>& stagingAllocs;
-    std::vector<VkMemoryBarrier>& memoryBarriers;
+    std::mutex&                         bucketMutex;
+    vk::VulkanLayer&                    vulkanState;
+    std::vector<VkBuffer>&              stagingBuffers;
+    std::vector<VmaAllocation>&         stagingAllocs;
+    std::vector<VkMemoryBarrier>&       memoryBarriers;
     std::vector<VkBufferMemoryBarrier>& bufferBarriers;
-    std::vector<VkImageMemoryBarrier>& imageBarriers;
+    std::vector<VkImageMemoryBarrier>&  imageBarriers;
 };
 
 } // namespace tfr

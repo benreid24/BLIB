@@ -18,9 +18,9 @@ namespace vk
  * @ingroup Renderer
  */
 struct TextureOptions {
-    VkFormat format              = CommonTextureFormats::LinearRGBA32Bit;
-    SamplerOptions::Type sampler = SamplerOptions::Type::FilteredBorderClamped;
-    bool genMipmaps              = false;
+    VkFormat             format     = CommonTextureFormats::LinearRGBA32Bit;
+    SamplerOptions::Type sampler    = SamplerOptions::Type::FilteredBorderClamped;
+    bool                 genMipmaps = false;
 };
 
 } // namespace vk

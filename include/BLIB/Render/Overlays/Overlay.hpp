@@ -35,8 +35,10 @@ class Observer;
  */
 class Overlay
 : public Scene
-, public sig::Listener<ecs::event::EntityParentSet, ecs::event::EntityParentRemoved,
-                       ecs::event::ComponentRemoved<ovy::OverlayObject>> {
+, public sig::Listener<
+      ecs::event::EntityParentSet,
+      ecs::event::EntityParentRemoved,
+      ecs::event::ComponentRemoved<ovy::OverlayObject>> {
 public:
     static constexpr std::uint32_t NoParent = std::numeric_limits<std::uint32_t>::max();
 
@@ -88,8 +90,7 @@ protected:
      * @param updateFreq Whether the object is static or dynamic
      * @return A pointer to the new scene object
      */
-    virtual scene::SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object,
-                                      UpdateSpeed updateFreq) override;
+    virtual scene::SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object, UpdateSpeed updateFreq) override;
 
     /**
      * @brief Removes the object from the scene. Also removes all children
@@ -97,8 +98,7 @@ protected:
      * @param object The object to be removed
      * @param pipeline The pipeline used to render the object being removed
      */
-    virtual void doObjectRemoval(scene::SceneObject* object,
-                                 mat::MaterialPipeline* pipeline) override;
+    virtual void doObjectRemoval(scene::SceneObject* object, mat::MaterialPipeline* pipeline) override;
 
     /**
      * @brief Called by Scene in updateDescriptorsAndQueueTransfers for objects that need to be
@@ -107,8 +107,7 @@ protected:
      * @param change Details of the change
      * @param ogPipeline The original pipeline of the object being changed
      */
-    virtual void doBatchChange(const BatchChange& change,
-                               mat::MaterialPipeline* ogPipeline) override;
+    virtual void doBatchChange(const BatchChange& change, mat::MaterialPipeline* ogPipeline) override;
 
     /**
      * @brief Creates an overlay camera
@@ -137,18 +136,18 @@ protected:
     virtual void doUnregisterObserver(RenderTarget* target, std::uint32_t observerIndex) override;
 
 private:
-    ecs::ComponentPool<ovy::OverlayObject>* ecsPool;
+    ecs::ComponentPool<ovy::OverlayObject>*          ecsPool;
     scene::SceneObjectECSAdaptor<ovy::OverlayObject> objects;
-    sys::OverlayScalerSystem& scaler;
-    std::vector<ovy::OverlayObject*> roots;
-    bool needRefreshAll;
-    sig::Emitter<event::SceneObjectRemoved> emitter;
+    sys::OverlayScalerSystem&                        scaler;
+    std::vector<ovy::OverlayObject*>                 roots;
+    bool                                             needRefreshAll;
+    sig::Emitter<event::SceneObjectRemoved>          emitter;
 
     std::vector<ovy::OverlayObject*> renderStack;
-    VkViewport cachedParentViewport;
-    glm::u32vec2 cachedTargetSize;
+    VkViewport                       cachedParentViewport;
+    glm::u32vec2                     cachedTargetSize;
 
-    util::ReadWriteLock allListLock;
+    util::ReadWriteLock              allListLock;
     std::vector<ovy::OverlayObject*> all;
 
     void removeFromAll(ovy::OverlayObject* obj);

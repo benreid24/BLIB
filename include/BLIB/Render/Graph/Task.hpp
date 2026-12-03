@@ -76,7 +76,7 @@ public:
 
 protected:
     TaskAssetTags assetTags;
-    TaskAssets assets;
+    TaskAssets    assets;
 
 private:
     std::string_view id;

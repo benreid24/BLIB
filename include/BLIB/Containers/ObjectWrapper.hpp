@@ -94,7 +94,7 @@ public:
 private:
     union Buffer {
         std::uint8_t dummy;
-        T object;
+        T            object;
 
         Buffer()
         : dummy(0) {}

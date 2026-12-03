@@ -6,13 +6,12 @@ namespace bl
 {
 namespace com
 {
-BatchedSprites::BatchedSprites(rc::Renderer& renderer, const rc::res::TextureRef& texture,
-                               unsigned int initialCapacity) {
+BatchedSprites::
+    BatchedSprites(rc::Renderer& renderer, const rc::res::TextureRef& texture, unsigned int initialCapacity) {
     create(renderer, texture, initialCapacity);
 }
 
-void BatchedSprites::create(rc::Renderer& renderer, const rc::res::TextureRef& txtr,
-                            unsigned int initialCapacity) {
+void BatchedSprites::create(rc::Renderer& renderer, const rc::res::TextureRef& txtr, unsigned int initialCapacity) {
     texture = txtr;
     buffer.create(renderer, initialCapacity * 4, initialCapacity * 6);
     refreshTrans();

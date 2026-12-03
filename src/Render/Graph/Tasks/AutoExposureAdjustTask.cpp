@@ -22,9 +22,13 @@ AutoExposureAdjustTask::AutoExposureAdjustTask()
 , renderer(nullptr)
 , scene(nullptr) {
     assetTags.requiredInputs.emplace_back(rg::TaskInput(rg::AssetTags::AutoExposureWorkBuffer));
-    assetTags.outputs.emplace_back(rg::TaskOutput({rg::AssetTags::AutoExposureOutput},
-                                                  {rg::TaskOutput::CreatedByTask},
-                                                  {rg::TaskOutput::Exclusive}));
+    assetTags.outputs.emplace_back(
+        rg::TaskOutput(
+            {rg::AssetTags::AutoExposureOutput},
+            {rg::TaskOutput::CreatedByTask},
+            {rg::TaskOutput::Exclusive}
+        )
+    );
 }
 
 void AutoExposureAdjustTask::create(const rg::InitContext& ctx) {
@@ -48,15 +52,13 @@ void AutoExposureAdjustTask::execute(const rg::ExecutionContext& ctx, rg::Asset*
     // asset inserts barrier for read -> write next frame
 
     // block postfx read until done write
-    renderer->getGlobalDescriptorData()
-        .getDynamicSettingsBuffer()
-        .getBuffer()
-        .getCurrentFrameBuffer()
-        .recordBarrier(ctx.commandBuffer,
-                       VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-                       VK_ACCESS_SHADER_WRITE_BIT,
-                       VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                       VK_ACCESS_SHADER_READ_BIT);
+    renderer->getGlobalDescriptorData().getDynamicSettingsBuffer().getBuffer().getCurrentFrameBuffer().recordBarrier(
+        ctx.commandBuffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,
+        VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+        VK_ACCESS_SHADER_READ_BIT
+    );
 }
 
 void AutoExposureAdjustTask::update(float) {}

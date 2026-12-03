@@ -11,8 +11,8 @@ void Skeleton::playAnimation(unsigned int index, float weight) {
     anim.animationIndex = index;
     anim.weight         = weight;
 
-    const auto& src = animations[index].payload().get();
-    unsigned int bi = 0;
+    const auto&  src = animations[index].payload().get();
+    unsigned int bi  = 0;
     for (auto& bone : bones) { bone.bone->animations.emplace_back(&src.getBoneAnimations()[bi++]); }
 }
 

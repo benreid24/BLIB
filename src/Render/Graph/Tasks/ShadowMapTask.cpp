@@ -35,26 +35,29 @@ void ShadowMapTask::onGraphInit() {
 }
 
 void ShadowMapTask::execute(const rg::ExecutionContext& execCtx, rg::Asset*) {
-    const auto res = renderer->getSettings().getShadowMapResolution();
-    const VkViewport viewport{.x        = 0,
-                              .y        = 0,
-                              .width    = static_cast<float>(res.width),
-                              .height   = static_cast<float>(res.height),
-                              .minDepth = 0.f,
-                              .maxDepth = 1.f};
+    const auto       res = renderer->getSettings().getShadowMapResolution();
+    const VkViewport viewport{
+        .x        = 0,
+        .y        = 0,
+        .width    = static_cast<float>(res.width),
+        .height   = static_cast<float>(res.height),
+        .minDepth = 0.f,
+        .maxDepth = 1.f
+    };
     const VkClearValue clearColor{.depthStencil = {.depth = 1.f, .stencil = 0}};
 
     lgt::Scene3DLighting& lighting = scene->getLighting();
 
     // sun shadow map
-    scene::SceneRenderContext sunCtx(execCtx.commandBuffer,
-                                     execCtx.observerIndex,
-                                     viewport,
-                                     cfg::RenderPhases::ShadowMap,
-                                     cfg::RenderPassIds::ShadowMapPass,
-                                     false);
-    scene::ctx::ShadowMapContext sunShadowCtx{.lightType  = scene::ctx::ShadowMapContext::SunLight,
-                                              .lightIndex = 0};
+    scene::SceneRenderContext sunCtx(
+        execCtx.commandBuffer,
+        execCtx.observerIndex,
+        viewport,
+        cfg::RenderPhases::ShadowMap,
+        cfg::RenderPassIds::ShadowMapPass,
+        false
+    );
+    scene::ctx::ShadowMapContext sunShadowCtx{.lightType = scene::ctx::ShadowMapContext::SunLight, .lightIndex = 0};
     sunCtx.setExtraContext(&sunShadowCtx);
 
     shadowMaps->getSpotShadowFramebuffer(0).beginRender(
@@ -64,54 +67,67 @@ void ShadowMapTask::execute(const rg::ExecutionContext& execCtx, rg::Asset*) {
         1,
         true,
         nullptr,
-        true);
+        true
+    );
     scene->renderScene(sunCtx);
     shadowMaps->getSpotShadowFramebuffer(0).finishRender(execCtx.commandBuffer);
 
     // spot light shadows
     for (unsigned int i = 0; i < lighting.getSpotShadowCount(); ++i) {
-        scene::SceneRenderContext spotCtx(execCtx.commandBuffer,
-                                          execCtx.observerIndex,
-                                          viewport,
-                                          cfg::RenderPhases::ShadowMap,
-                                          cfg::RenderPassIds::ShadowMapPass,
-                                          false);
+        scene::SceneRenderContext spotCtx(
+            execCtx.commandBuffer,
+            execCtx.observerIndex,
+            viewport,
+            cfg::RenderPhases::ShadowMap,
+            cfg::RenderPassIds::ShadowMapPass,
+            false
+        );
         scene::ctx::ShadowMapContext spotShadowCtx{
-            .lightType = scene::ctx::ShadowMapContext::SpotLight, .lightIndex = i};
+            .lightType  = scene::ctx::ShadowMapContext::SpotLight,
+            .lightIndex = i
+        };
         spotCtx.setExtraContext(&spotShadowCtx);
 
         auto& fb = shadowMaps->getSpotShadowFramebuffer(i + 1);
-        fb.beginRender(execCtx.commandBuffer,
-                       {.offset = {0, 0}, .extent = {res.width, res.height}},
-                       &clearColor,
-                       1,
-                       true,
-                       nullptr,
-                       true);
+        fb.beginRender(
+            execCtx.commandBuffer,
+            {.offset = {0, 0}, .extent = {res.width, res.height}},
+            &clearColor,
+            1,
+            true,
+            nullptr,
+            true
+        );
         scene->renderScene(spotCtx);
         fb.finishRender(execCtx.commandBuffer);
     }
 
     // point light shadows
     for (unsigned int i = 0; i < lighting.getPointShadowCount(); ++i) {
-        scene::SceneRenderContext pointCtx(execCtx.commandBuffer,
-                                           execCtx.observerIndex,
-                                           viewport,
-                                           cfg::RenderPhases::ShadowPointMap,
-                                           cfg::RenderPassIds::ShadowMapPass,
-                                           false);
+        scene::SceneRenderContext pointCtx(
+            execCtx.commandBuffer,
+            execCtx.observerIndex,
+            viewport,
+            cfg::RenderPhases::ShadowPointMap,
+            cfg::RenderPassIds::ShadowMapPass,
+            false
+        );
         scene::ctx::ShadowMapContext pointShadowCtx{
-            .lightType = scene::ctx::ShadowMapContext::PointLight, .lightIndex = i};
+            .lightType  = scene::ctx::ShadowMapContext::PointLight,
+            .lightIndex = i
+        };
         pointCtx.setExtraContext(&pointShadowCtx);
 
         auto& fb = shadowMaps->getPointShadowFramebuffer(i);
-        fb.beginRender(execCtx.commandBuffer,
-                       {.offset = {0, 0}, .extent = {res.width, res.height}},
-                       &clearColor,
-                       1,
-                       true,
-                       nullptr,
-                       true);
+        fb.beginRender(
+            execCtx.commandBuffer,
+            {.offset = {0, 0}, .extent = {res.width, res.height}},
+            &clearColor,
+            1,
+            true,
+            nullptr,
+            true
+        );
         scene->renderScene(pointCtx);
         fb.finishRender(execCtx.commandBuffer);
     }

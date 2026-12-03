@@ -145,13 +145,17 @@ private:
     void validateAfterBaseRefConstruct() {
         if (isValid()) {
             if (getState() != State::Loaded) {
-                BL_LOG_WARN << "Constructed TypedRef for asset " << getAsset().getUUID().toString()
-                            << " but it is not in state Loaded";
+                BL_LOG_WARN
+                    << "Constructed TypedRef for asset "
+                    << getAsset().getUUID().toString()
+                    << " but it is not in state Loaded";
                 return;
             }
             if (!getAsset().getPayload().template is<T>()) {
-                BL_LOG_ERROR << "Constructed TypedRef for asset " << getAsset().getUUID().toString()
-                             << " but it does not have the correct payload type";
+                BL_LOG_ERROR
+                    << "Constructed TypedRef for asset "
+                    << getAsset().getUUID().toString()
+                    << " but it does not have the correct payload type";
                 release();
             }
         }

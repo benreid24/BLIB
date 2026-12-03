@@ -286,8 +286,8 @@ T dot(const sf::Vector3<T>& v1, const sf::Vector3<T>& v2) {
  * @ingroup Math
  */
 inline float computeAngle(const glm::vec2& from, const glm::vec2& to) {
-    const glm::vec2 diff = to - from;
-    float angle          = bl::math::radiansToDegrees(::atan2f(diff.y, diff.x));
+    const glm::vec2 diff  = to - from;
+    float           angle = bl::math::radiansToDegrees(::atan2f(diff.y, diff.x));
     if (angle < 0.f) { angle += 360.f; }
     return angle;
 }

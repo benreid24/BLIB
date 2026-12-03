@@ -38,8 +38,9 @@ void Menu::create(engine::World& w, engine::Player& o, const Selector::Ptr& sel)
     background.setOutlineColor({1.f, 1.f, 1.f, 0.f});
     background.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorSelf);
     background.getTransform().setDepth(depth);
-    world->engine().ecs().setEntityParentDestructionBehavior(
-        background.entity(), ecs::ParentDestructionBehavior::OrphanedByParent);
+    world->engine()
+        .ecs()
+        .setEntityParentDestructionBehavior(background.entity(), ecs::ParentDestructionBehavior::OrphanedByParent);
     selector->doCreate(*world, background.entity());
     subscribe(w.engine().renderer().getSignalChannel());
 }
@@ -69,13 +70,12 @@ void Menu::setSelectedItem(Item* s) {
     if (selectedItem) { selectedItem->getSignal(Item::Deselected)(); }
     selectedItem = s;
     selectedItem->getSignal(Item::Selected)();
-    com::Transform2D* tform =
-        world->engine().ecs().getComponent<com::Transform2D>(selectedItem->getEntity());
-    const glm::vec2& pos = tform->getLocalPosition();
+    com::Transform2D* tform = world->engine().ecs().getComponent<com::Transform2D>(selectedItem->getEntity());
+    const glm::vec2&  pos   = tform->getLocalPosition();
     selector->notifySelection(
         selectedItem->getEntity(),
-        sf::FloatRect(sf::Vector2f(pos.x, pos.y),
-                      {selectedItem->getSize().x, selectedItem->getSize().y}));
+        sf::FloatRect(sf::Vector2f(pos.x, pos.y), {selectedItem->getSize().x, selectedItem->getSize().y})
+    );
     refreshScroll();
 }
 
@@ -115,13 +115,9 @@ void Menu::setScissorToSelf() {
     background.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorSelfConstrained);
 }
 
-void Menu::setScissor(const sf::IntRect& scissor) {
-    background.getOverlayScaler().setFixedScissor(scissor);
-}
+void Menu::setScissor(const sf::IntRect& scissor) { background.getOverlayScaler().setFixedScissor(scissor); }
 
-void Menu::removeScissor() {
-    background.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorInherit);
-}
+void Menu::removeScissor() { background.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorInherit); }
 
 sf::FloatRect Menu::getBounds() const {
     const auto& pos = background.getTransform().getLocalPosition();
@@ -129,11 +125,12 @@ sf::FloatRect Menu::getBounds() const {
 }
 
 glm::vec2 Menu::visibleSize() const {
-    const glm::vec2 s(maxSize.x > 0.f ? std::min(maxSize.x, totalSize.x) : totalSize.x,
-                      maxSize.y > 0.f ? std::min(maxSize.y, totalSize.y) : totalSize.y);
+    const glm::vec2
+                s(maxSize.x > 0.f ? std::min(maxSize.x, totalSize.x) : totalSize.x,
+                  maxSize.y > 0.f ? std::min(maxSize.y, totalSize.y) : totalSize.y);
     const float b = background.getOutlineThickness() * 2.f;
-    return s + glm::vec2(bgndPadding.position.x + bgndPadding.size.x + b,
-                         bgndPadding.position.y + bgndPadding.size.y + b);
+    return s
+         + glm::vec2(bgndPadding.position.x + bgndPadding.size.x + b, bgndPadding.position.y + bgndPadding.size.y + b);
 }
 
 const glm::vec2& Menu::maximumSize() const { return maxSize; }
@@ -152,28 +149,22 @@ void Menu::setDepth(float d) {
 }
 
 void Menu::refreshScroll() {
-    if (!selectedItem) return;
+    if (!selectedItem) { return; }
 
     if (maxSize.x > 0.f) {
         // left side
-        if (selectedItem->position.x < offset.x) {
-            offset.x = selectedItem->position.x - bgndPadding.position.x;
-        }
+        if (selectedItem->position.x < offset.x) { offset.x = selectedItem->position.x - bgndPadding.position.x; }
         // right side
         if (selectedItem->position.x + selectedItem->getSize().x > offset.x + maxSize.x) {
-            offset.x = selectedItem->getSize().x + selectedItem->position.y + bgndPadding.size.x -
-                       maxSize.x;
+            offset.x = selectedItem->getSize().x + selectedItem->position.y + bgndPadding.size.x - maxSize.x;
         }
     }
     if (maxSize.y > 0.f) {
         // top
-        if (selectedItem->position.y < offset.y) {
-            offset.y = selectedItem->position.y - bgndPadding.position.y;
-        }
+        if (selectedItem->position.y < offset.y) { offset.y = selectedItem->position.y - bgndPadding.position.y; }
         // bottom
         if (selectedItem->position.y + selectedItem->getSize().y > offset.y + maxSize.y) {
-            offset.y = selectedItem->getSize().y + selectedItem->position.y + bgndPadding.size.y -
-                       maxSize.y;
+            offset.y = selectedItem->getSize().y + selectedItem->position.y + bgndPadding.size.y - maxSize.y;
         }
     }
 
@@ -219,7 +210,7 @@ void Menu::removeItem(Item* item, bool c) {
             }
         }
     }
-    if (i == items.size()) return;
+    if (i == items.size()) { return; }
     items[i]->doSceneRemove();
     items.erase(items.begin() + i);
     if (selectedItem == item) {
@@ -242,13 +233,13 @@ void Menu::processEvent(const Event& event) {
     case Event::SelectorMove: {
         if (selectedItem->attachments[event.moveEvent.direction]) {
             const Item* ogSel = selectedItem;
-            Item* item        = selectedItem->attachments[event.moveEvent.direction];
+            Item*       item  = selectedItem->attachments[event.moveEvent.direction];
             while (item) {
                 if (item->isSelectable()) {
                     setSelectedItem(item);
                     break;
                 }
-                if (!item->allowsSelectionCrossing()) break;
+                if (!item->allowsSelectionCrossing()) { break; }
                 item = item->attachments[event.moveEvent.direction];
             }
             playSound(ogSel != selectedItem ? moveSound : failSound);
@@ -260,13 +251,15 @@ void Menu::processEvent(const Event& event) {
         playSound(selectSound);
         break;
     case Event::SelectorLocation: {
-        const glm::vec2 os = observer->transformToOverlaySpace(
-            {event.locationEvent.position.x, event.locationEvent.position.y});
-        const glm::vec2 pos = os - position - offset;
+        const glm::vec2 os =
+            observer->transformToOverlaySpace({event.locationEvent.position.x, event.locationEvent.position.y});
+        const glm::vec2    pos = os - position - offset;
         const sf::Vector2f sfpos(pos.x, pos.y);
         for (const auto& item : items) {
-            const sf::FloatRect rect(sf::Vector2f(item->position.x, item->position.y),
-                                     sf::Vector2f(item->getSize().x, item->getSize().y));
+            const sf::FloatRect rect(
+                sf::Vector2f(item->position.x, item->position.y),
+                sf::Vector2f(item->getSize().x, item->getSize().y)
+            );
             if (rect.contains(sfpos)) {
                 if (item->isSelectable() && selectedItem != item.get()) {
                     setSelectedItem(item.get());
@@ -282,9 +275,9 @@ void Menu::processEvent(const Event& event) {
 }
 
 void Menu::refreshPositions() {
-    if (items.empty()) return;
+    if (items.empty()) { return; }
 
-    std::queue<Item*> toVisit;
+    std::queue<Item*>         toVisit;
     std::unordered_set<Item*> visited;
     toVisit.emplace(items.front().get());
     visited.insert(items.front().get());
@@ -296,19 +289,17 @@ void Menu::refreshPositions() {
         toVisit.pop();
 
         const glm::vec2 size = item->getSize();
-        if (item->position.x < bounds.position.x) bounds.position.x = item->position.x;
-        if (item->position.x + size.x > bounds.size.x) bounds.size.x = item->position.x + size.x;
-        if (item->position.y < bounds.position.y) bounds.position.y = item->position.y;
-        if (item->position.y + size.y > bounds.size.y) bounds.size.y = item->position.y + size.y;
+        if (item->position.x < bounds.position.x) { bounds.position.x = item->position.x; }
+        if (item->position.x + size.x > bounds.size.x) { bounds.size.x = item->position.x + size.x; }
+        if (item->position.y < bounds.position.y) { bounds.position.y = item->position.y; }
+        if (item->position.y + size.y > bounds.size.y) { bounds.size.y = item->position.y + size.y; }
 
         for (unsigned int i = 0; i < Item::AttachPoint::_NUM_ATTACHPOINTS; ++i) {
             const Item::AttachPoint ap = static_cast<Item::AttachPoint>(i);
 
             Item* v = item->attachments[i];
             if (v && v->parent == ap && visited.find(v) == visited.end()) {
-                if (!v->positionOverridden) {
-                    v->position = move(item->position, size, v->getSize(), ap);
-                }
+                if (!v->positionOverridden) { v->position = move(item->position, size, v->getSize(), ap); }
                 else { v->position = v->posOverride; }
                 toVisit.emplace(v);
                 visited.insert(v);
@@ -317,18 +308,19 @@ void Menu::refreshPositions() {
     }
 
     totalSize = {bounds.size.x - bounds.position.x, bounds.size.y - bounds.position.y};
-    const glm::vec2 finalOffset(bounds.position.x - bgndPadding.position.x,
-                                bounds.position.y - bgndPadding.position.y);
+    const glm::vec2 finalOffset(bounds.position.x - bgndPadding.position.x, bounds.position.y - bgndPadding.position.y);
     for (auto& item : items) { item->notifyPosition(item->position - finalOffset); }
 
     if (selectedItem != nullptr) {
-        com::Transform2D* tform =
-            world->engine().ecs().getComponent<com::Transform2D>(selectedItem->getEntity());
-        const glm::vec2& pos = tform->getLocalPosition();
+        com::Transform2D* tform = world->engine().ecs().getComponent<com::Transform2D>(selectedItem->getEntity());
+        const glm::vec2&  pos   = tform->getLocalPosition();
         selector->notifySelection(
             selectedItem->getEntity(),
-            sf::FloatRect(sf::Vector2f(pos.x, pos.y),
-                          sf::Vector2f(selectedItem->getSize().x, selectedItem->getSize().y)));
+            sf::FloatRect(
+                sf::Vector2f(pos.x, pos.y),
+                sf::Vector2f(selectedItem->getSize().x, selectedItem->getSize().y)
+            )
+        );
     }
 
     refreshScroll();
@@ -341,8 +333,7 @@ void Menu::refreshBackground() {
     background.getTransform().setPosition(position + thick);
 }
 
-glm::vec2 Menu::move(const glm::vec2& pos, const glm::vec2& psize, const glm::vec2& esize,
-                     Item::AttachPoint ap) {
+glm::vec2 Menu::move(const glm::vec2& pos, const glm::vec2& psize, const glm::vec2& esize, Item::AttachPoint ap) {
     switch (ap) {
     case Item::AttachPoint::Top:
         return {pos.x, pos.y - std::max(minSize.y, esize.y) - padding.y};

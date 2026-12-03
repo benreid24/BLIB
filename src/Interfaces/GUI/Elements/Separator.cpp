@@ -11,10 +11,8 @@ Separator::Ptr Separator::create(Direction dir) { return Ptr(new Separator(dir))
 Separator::Separator(Direction d)
 : Element()
 , dir(d) {
-    if (dir == Horizontal)
-        setExpandsWidth(true);
-    else
-        setExpandsHeight(true);
+    if (dir == Horizontal) { setExpandsWidth(true); }
+    else { setExpandsHeight(true); }
 }
 
 Separator::Direction Separator::getDirection() const { return dir; }

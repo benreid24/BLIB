@@ -72,7 +72,7 @@ TEST_F(RepositoryTest, Animation2DSetDriver) {
         baseParams.frames       = {baseFrame0, baseFrame1};
         baseParams.loop         = true;
         baseParams.centerShards = false;
-        auto baseAnim = repo.createAsset<asi::Animation2DPayload>("TestBaseAnim", baseParams);
+        auto baseAnim           = repo.createAsset<asi::Animation2DPayload>("TestBaseAnim", baseParams);
         ASSERT_TRUE(baseAnim.isValid());
 
         asi::Animation2DDriver::CreateParams stateParams;
@@ -80,14 +80,14 @@ TEST_F(RepositoryTest, Animation2DSetDriver) {
         stateParams.frames       = {stateFrame0, stateFrame1};
         stateParams.loop         = true;
         stateParams.centerShards = false;
-        auto stateAnim = repo.createAsset<asi::Animation2DPayload>("TestStateAnim", stateParams);
+        auto stateAnim           = repo.createAsset<asi::Animation2DPayload>("TestStateAnim", stateParams);
         ASSERT_TRUE(stateAnim.isValid());
 
         asi::Animation2DSetPayload::CreateData setData;
         setData.baseAnimation        = baseAnim;
         setData.additionalAnimations = {stateAnim};
         setData.enforceSlideshow     = false;
-        auto setAsset = repo.createAsset<asi::Animation2DSetPayload>("TestAnimSet", setData);
+        auto setAsset                = repo.createAsset<asi::Animation2DSetPayload>("TestAnimSet", setData);
         ASSERT_TRUE(setAsset.isValid());
         ASSERT_TRUE(repo.exportRepository(BundleDirectory));
         setUuid = setAsset.getUUID();

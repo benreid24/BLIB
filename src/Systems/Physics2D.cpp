@@ -23,35 +23,35 @@ Physics2D::Physics2D()
 , engine(nullptr) {
     worlds.resize(engine::World::MaxWorlds, nullptr);
 
-    ecsRouter.route<ecs::event::ComponentRemoved<com::Physics2D>>(
-        [this](const ecs::event::ComponentRemoved<com::Physics2D>& event) {
-            handleComponentRemove(event);
-        });
-    engineRouter.route<engine::event::WorldCreated>(
-        [this](const engine::event::WorldCreated& event) { handleWorldCreate(event); });
-    engineRouter.route<engine::event::WorldDestroyed>(
-        [this](const engine::event::WorldDestroyed& event) { handleWorldDestroy(event); });
+    ecsRouter.route<ecs::event::ComponentRemoved<
+        com::Physics2D>>([this](const ecs::event::ComponentRemoved<com::Physics2D>& event) {
+        handleComponentRemove(event);
+    });
+    engineRouter.route<engine::event::WorldCreated>([this](const engine::event::WorldCreated& event) {
+        handleWorldCreate(event);
+    });
+    engineRouter.route<engine::event::WorldDestroyed>([this](const engine::event::WorldDestroyed& event) {
+        handleWorldDestroy(event);
+    });
 }
 
-com::Physics2D* Physics2D::addPhysicsToEntity(ecs::Entity entity, b2BodyDef bodyDef,
-                                              b2ShapeDef shapeDef) {
-    auto set = engine->ecs().getComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>(entity);
+com::Physics2D* Physics2D::addPhysicsToEntity(ecs::Entity entity, b2BodyDef bodyDef, b2ShapeDef shapeDef) {
+    auto       set    = engine->ecs().getComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>(entity);
     const auto bodyId = createBody(bodyDef, shapeDef, set);
     if (!bodyId.has_value()) { return nullptr; }
 
-    return engine->ecs().emplaceComponent<com::Physics2D>(
-        entity, *this, entity, *set.get<com::Transform2D>(), bodyId.value());
+    return engine->ecs()
+        .emplaceComponent<com::Physics2D>(entity, *this, entity, *set.get<com::Transform2D>(), bodyId.value());
 }
 
-com::Physics2D* Physics2D::findEntityAtPosition(const engine::World2D& world, const glm::vec2& pos,
-                                                b2QueryFilter filter) const {
-    const float s = world.getWorldToBoxScale();
+com::Physics2D*
+Physics2D::findEntityAtPosition(const engine::World2D& world, const glm::vec2& pos, b2QueryFilter filter) const {
+    const float    s = world.getWorldToBoxScale();
     const b2Circle circle{.center = {s, s}, .radius = s};
-    b2Transform transform = b2Transform_identity;
-    transform.p           = {pos.x * s, pos.y * s};
-    b2ShapeId found       = b2_nullShapeId;
-    b2World_OverlapCircle(
-        world.getBox2dWorldId(), &circle, transform, filter, &worldOverlapCallback, &found);
+    b2Transform    transform = b2Transform_identity;
+    transform.p              = {pos.x * s, pos.y * s};
+    b2ShapeId found          = b2_nullShapeId;
+    b2World_OverlapCircle(world.getBox2dWorldId(), &circle, transform, filter, &worldOverlapCallback, &found);
     if (B2_IS_NULL(found)) { return nullptr; }
     const b2BodyId body = b2Shape_GetBody(found);
     return static_cast<com::Physics2D*>(b2Body_GetUserData(body));
@@ -65,12 +65,11 @@ void Physics2D::createSensorForEntity(ecs::Entity entity, b2Filter filter) {
     shapeDef.isSensor   = true;
     shapeDef.filter     = filter;
 
-    auto set = engine->ecs().getComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>(entity);
+    auto       set    = engine->ecs().getComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>(entity);
     const auto bodyId = createBody(bodyDef, shapeDef, set);
     if (!bodyId.has_value()) { return; }
 
-    engine->ecs().emplaceComponent<com::Physics2D>(
-        entity, *this, entity, *set.get<com::Transform2D>(), bodyId.value());
+    engine->ecs().emplaceComponent<com::Physics2D>(entity, *this, entity, *set.get<com::Transform2D>(), bodyId.value());
 }
 
 void Physics2D::init(engine::Engine& e) {
@@ -87,20 +86,18 @@ void Physics2D::update(std::mutex&, float dt, float, float, float) {
     for (auto world : worlds) {
         if (!world) { continue; }
 
-        const b2WorldId worldId     = world->getBox2dWorldId();
-        const float worldToBoxScale = world->getWorldToBoxScale();
+        const b2WorldId worldId         = world->getBox2dWorldId();
+        const float     worldToBoxScale = world->getWorldToBoxScale();
 
         b2World_Step(worldId, dt, 4);
 
         b2BodyEvents moveEvents = b2World_GetBodyEvents(worldId);
         for (int i = 0; i < moveEvents.moveCount; ++i) {
-            auto& event        = moveEvents.moveEvents[i];
-            com::Physics2D& pc = *static_cast<com::Physics2D*>(event.userData);
-            pc.transform->setPosition(event.transform.p.x / worldToBoxScale,
-                                      event.transform.p.y / worldToBoxScale);
+            auto&           event = moveEvents.moveEvents[i];
+            com::Physics2D& pc    = *static_cast<com::Physics2D*>(event.userData);
+            pc.transform->setPosition(event.transform.p.x / worldToBoxScale, event.transform.p.y / worldToBoxScale);
             if (!b2Body_IsFixedRotation(event.bodyId)) {
-                pc.transform->setRotation(
-                    math::radiansToDegrees(b2Rot_GetAngle(event.transform.q)));
+                pc.transform->setRotation(math::radiansToDegrees(b2Rot_GetAngle(event.transform.q)));
             }
         }
 
@@ -155,9 +152,7 @@ float Physics2D::getWorldToBoxScale(unsigned int wi) const {
     return world ? world->getWorldToBoxScale() : 1.f;
 }
 
-float Physics2D::getWorldToBoxScale(ecs::Entity ent) const {
-    return getWorldToBoxScale(ent.getWorldIndex());
-}
+float Physics2D::getWorldToBoxScale(ecs::Entity ent) const { return getWorldToBoxScale(ent.getWorldIndex()); }
 
 void Physics2D::handleComponentRemove(const ecs::event::ComponentRemoved<com::Physics2D>& event) {
     const_cast<com::Physics2D&>(event.component).system = nullptr;
@@ -174,8 +169,10 @@ void Physics2D::handleWorldDestroy(const engine::event::WorldDestroyed& event) {
 }
 
 std::optional<b2BodyId> Physics2D::createBody(
-    b2BodyDef& bodyDef, b2ShapeDef& shapeDef,
-    ecs::ComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>& set) {
+    b2BodyDef&                                                        bodyDef,
+    b2ShapeDef&                                                       shapeDef,
+    ecs::ComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>& set
+) {
     if (!set.isValid()) {
         BL_LOG_ERROR << "Failed to add physics to entity (missing components): " << set.entity();
         return {};
@@ -187,18 +184,16 @@ std::optional<b2BodyId> Physics2D::createBody(
         return {};
     }
 
-    const b2WorldId worldId     = world->getBox2dWorldId();
-    const float worldToBoxScale = world->getWorldToBoxScale();
+    const b2WorldId worldId         = world->getBox2dWorldId();
+    const float     worldToBoxScale = world->getWorldToBoxScale();
 
-    b2BodyId bodyId;
-    const auto createBody =
-        [this, worldId, worldToBoxScale, &set, &bodyId, &bodyDef]() -> b2BodyId {
+    b2BodyId   bodyId;
+    const auto createBody = [this, worldId, worldToBoxScale, &set, &bodyId, &bodyDef]() -> b2BodyId {
         const glm::vec2 pos = set.get<com::Transform2D>()->getGlobalPosition() * worldToBoxScale;
         bodyDef.position.x  = pos.x;
         bodyDef.position.y  = pos.y;
-        bodyDef.rotation =
-            b2MakeRot(math::degreesToRadians(set.get<com::Transform2D>()->getRotation()));
-        bodyId = b2CreateBody(worldId, &bodyDef);
+        bodyDef.rotation    = b2MakeRot(math::degreesToRadians(set.get<com::Transform2D>()->getRotation()));
+        bodyId              = b2CreateBody(worldId, &bodyDef);
         return bodyId;
     };
 
@@ -215,13 +210,12 @@ std::optional<b2BodyId> Physics2D::createBody(
     case com::Hitbox2D::Rectangle: {
         const glm::vec2 hsize = set.get<com::Hitbox2D>()->getSize() * worldToBoxScale * 0.5f;
         const glm::vec2 diff  = hsize - origin;
-        b2Polygon box         = b2MakeOffsetBox(hsize.x, hsize.y, {diff.x, diff.y}, 0.f);
+        b2Polygon       box   = b2MakeOffsetBox(hsize.x, hsize.y, {diff.x, diff.y}, 0.f);
         b2CreatePolygonShape(createBody(), &shapeDef, &box);
     } break;
 
     default:
-        BL_LOG_ERROR << "Invalid hitbox type for physics simulation: "
-                     << set.get<com::Hitbox2D>()->getType();
+        BL_LOG_ERROR << "Invalid hitbox type for physics simulation: " << set.get<com::Hitbox2D>()->getType();
         return {};
     }
 

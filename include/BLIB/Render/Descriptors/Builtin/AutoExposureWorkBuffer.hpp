@@ -17,9 +17,10 @@ namespace dsi
  *
  * @ingroup Renderer
  */
-using AutoExposureBufferBinding =
-    ds::BufferBinding<sri::AutoExposureBufferShaderResource,
-                      sri::AutoExposureBufferShaderResourceKey, sr::StoreKey::Observer>;
+using AutoExposureBufferBinding = ds::BufferBinding<
+    sri::AutoExposureBufferShaderResource,
+    sri::AutoExposureBufferShaderResourceKey,
+    sr::StoreKey::Observer>;
 
 /**
  * @brief Bindings set for the auto exposure compute pipeline layout

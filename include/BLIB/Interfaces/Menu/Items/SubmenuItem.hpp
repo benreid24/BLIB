@@ -32,8 +32,7 @@ public:
      * @param submenuDirection Which direction options should be added to each other in
      * @return Ptr The new menu item
      */
-    static Ptr create(Menu& parent, const Item::Ptr& item, AttachPoint spawnSide,
-                      AttachPoint submenuDirection);
+    static Ptr create(Menu& parent, const Item::Ptr& item, AttachPoint spawnSide, AttachPoint submenuDirection);
 
     /**
      * @brief Destroy the Submenu Item object
@@ -81,8 +80,7 @@ protected:
      * @param spawnSide Which direction to add the option items on open
      * @param submenuDirection Which direction options should be added to each other in
      */
-    SubmenuItem(Menu& parent, const Item::Ptr& item, AttachPoint spawnSide,
-                AttachPoint submenuDirection);
+    SubmenuItem(Menu& parent, const Item::Ptr& item, AttachPoint spawnSide, AttachPoint submenuDirection);
 
     /**
      * @brief Called at least once when the item is added to a menu. Should create required graphics
@@ -117,12 +115,12 @@ protected:
     virtual ecs::Entity getEntity() const override;
 
 private:
-    const AttachPoint openDir;
-    const AttachPoint menuDir;
-    Menu& parent;
-    Item::Ptr self;
+    const AttachPoint      openDir;
+    const AttachPoint      menuDir;
+    Menu&                  parent;
+    Item::Ptr              self;
     std::vector<Item::Ptr> options;
-    bool open;
+    bool                   open;
 };
 
 } // namespace menu

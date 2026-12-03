@@ -90,18 +90,14 @@ template<typename T>
 typename std::enable_if<std::is_integral_v<T>, void>::type InputStreamWrapper::read(T& output) {
     if (!underlying.isValid()) { throw SerializationError("Cannot read from invalid stream"); }
 
-    constexpr std::size_t size = sizeof(T);
-    char* bytes                = static_cast<char*>(static_cast<void*>(&output));
+    constexpr std::size_t size  = sizeof(T);
+    char*                 bytes = static_cast<char*>(static_cast<void*>(&output));
 
     output = 0;
-    if (underlying.read(bytes, size) != size) {
-        throw SerializationError("Failed to read integral type from stream");
-    }
+    if (underlying.read(bytes, size) != size) { throw SerializationError("Failed to read integral type from stream"); }
     if constexpr (size > 1) {
         if (util::FileUtil::isBigEndian()) {
-            for (unsigned int i = 0; i < size / 2; ++i) {
-                std::swap(bytes[i], bytes[size - i - 1]);
-            }
+            for (unsigned int i = 0; i < size / 2; ++i) { std::swap(bytes[i], bytes[size - i - 1]); }
         }
     }
 }
@@ -119,9 +115,7 @@ inline void InputStreamWrapper::read(std::string& output) {
     read<std::uint32_t>(size);
     output.clear();
     output.resize(size);
-    if (underlying.read(output.data(), size) != size) {
-        throw SerializationError("Failed to read string from stream");
-    }
+    if (underlying.read(output.data(), size) != size) { throw SerializationError("Failed to read string from stream"); }
 }
 
 inline void InputStreamWrapper::skip(std::size_t bytes) {

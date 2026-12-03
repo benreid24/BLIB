@@ -41,9 +41,8 @@ void Framebuffer::create(Renderer& renderer, const RenderPass* rp, const Attachm
     framebufferInfo.width           = frame.getRenderExtent().width;
     framebufferInfo.height          = frame.getRenderExtent().height;
     framebufferInfo.layers          = frame.getLayerCount();
-    if (vkCreateFramebuffer(
-            renderer.vulkanState().getDevice(), &framebufferInfo, nullptr, &framebuffer) !=
-        VK_SUCCESS) {
+    if (vkCreateFramebuffer(renderer.vulkanState().getDevice(), &framebufferInfo, nullptr, &framebuffer)
+        != VK_SUCCESS) {
         throw std::runtime_error("Failed to create framebuffer");
     }
 }
@@ -53,13 +52,17 @@ void Framebuffer::recreateIfChanged(const AttachmentSet& t) {
     if (t.getImageViews()[0] != cachedAttachment) { create(*renderer, renderPass, t); }
 }
 
-void Framebuffer::beginRender(VkCommandBuffer commandBuffer, const VkRect2D& region,
-                              const VkClearValue* clearColors, std::uint32_t clearColorCount,
-                              bool vp, VkRenderPass rpo, bool shouldClear) {
+void Framebuffer::beginRender(
+    VkCommandBuffer     commandBuffer,
+    const VkRect2D&     region,
+    const VkClearValue* clearColors,
+    std::uint32_t       clearColorCount,
+    bool                vp,
+    VkRenderPass        rpo,
+    bool                shouldClear
+) {
 #ifdef BLIB_DEBUG
-    if (target == nullptr) {
-        throw std::runtime_error("Framebuffer render started without specifying target");
-    }
+    if (target == nullptr) { throw std::runtime_error("Framebuffer render started without specifying target"); }
 #endif
 
     bool cleared = false;
@@ -78,13 +81,10 @@ void Framebuffer::beginRender(VkCommandBuffer commandBuffer, const VkRect2D& reg
     if (shouldClear && !cleared) {
         // if we have resolve attachments we need to avoid clearing them
         std::uint32_t colorCount = clearColorCount;
-        if (target->getOutputIndex() > 0) {
-            colorCount = std::min(colorCount, target->getOutputIndex());
-        }
+        if (target->getOutputIndex() > 0) { colorCount = std::min(colorCount, target->getOutputIndex()); }
 
         // if we have a depth attachment we will handle it outside of the loop
-        const bool hasDepth =
-            target->getImageAspect(target->getAttachmentCount() - 1) & VK_IMAGE_ASPECT_DEPTH_BIT;
+        const bool hasDepth = target->getImageAspect(target->getAttachmentCount() - 1) & VK_IMAGE_ASPECT_DEPTH_BIT;
         const std::uint32_t attachmentCount = hasDepth ? colorCount + 1 : colorCount;
 
         VkClearAttachment attachments[AttachmentSet::MaxAttachments]{};
@@ -94,8 +94,7 @@ void Framebuffer::beginRender(VkCommandBuffer commandBuffer, const VkRect2D& reg
             attachments[i].clearValue      = clearColors[i];
         }
         if (hasDepth) {
-            attachments[colorCount].aspectMask =
-                target->getImageAspect(target->getAttachmentCount() - 1);
+            attachments[colorCount].aspectMask      = target->getImageAspect(target->getAttachmentCount() - 1);
             attachments[colorCount].colorAttachment = VK_ATTACHMENT_UNUSED;
             attachments[colorCount].clearValue      = clearColors[clearColorCount - 1];
         }
@@ -127,9 +126,7 @@ void Framebuffer::beginRender(VkCommandBuffer commandBuffer, const VkRect2D& reg
 
 void Framebuffer::finishRender(VkCommandBuffer commandBuffer) {
 #ifdef BLIB_DEBUG
-    if (renderStartCount == 0) {
-        throw std::runtime_error("Framebuffer render finished without starting render");
-    }
+    if (renderStartCount == 0) { throw std::runtime_error("Framebuffer render finished without starting render"); }
 #endif
 
     if (--renderStartCount == 0) { vkCmdEndRenderPass(commandBuffer); }
@@ -142,10 +139,9 @@ void Framebuffer::cleanup() {
 
 void Framebuffer::deferCleanup() {
     if (renderPass) {
-        renderer->getCleanupManager().add(
-            [device = renderer->vulkanState().getDevice(), fb = framebuffer]() {
-                vkDestroyFramebuffer(device, fb, nullptr);
-            });
+        renderer->getCleanupManager().add([device = renderer->vulkanState().getDevice(), fb = framebuffer]() {
+            vkDestroyFramebuffer(device, fb, nullptr);
+        });
         renderPass = nullptr;
     }
 }

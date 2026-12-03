@@ -44,8 +44,7 @@ public:
      * @brief Returns whether this descriptor binding is dynamic
      */
     bool isDynamic() const {
-        return type == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC ||
-               type == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+        return type == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC || type == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
     }
 
     /**
@@ -79,8 +78,7 @@ public:
      * @param speed The speed of the set being written
      * @param frameIndex The index to use for PerFrame resources
      */
-    virtual void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed,
-                          std::uint32_t frameIndex) = 0;
+    virtual void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) = 0;
 
     /**
      * @brief Called when a new object will be using the descriptor set
@@ -123,10 +121,12 @@ public:
      * @param updateFreq The current object speed queue being rendered
      * @return The bind offset to use
      */
-    virtual std::uint32_t getDynamicOffsetForPipeline(scene::SceneRenderContext& ctx,
-                                                      VkPipelineLayout layout,
-                                                      std::uint32_t setIndex,
-                                                      UpdateSpeed updateFreq) {
+    virtual std::uint32_t getDynamicOffsetForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        UpdateSpeed                updateFreq
+    ) {
         (void)ctx;
         (void)layout;
         (void)setIndex;
@@ -146,7 +146,7 @@ protected:
 
 private:
     const VkDescriptorType type;
-    std::uint32_t index;
+    std::uint32_t          index;
 
     template<typename... TBindings>
     friend class Bindings;

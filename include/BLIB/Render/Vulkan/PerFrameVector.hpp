@@ -106,8 +106,8 @@ public:
     constexpr const T* data() const;
 
 private:
-    VulkanLayer* vs;
-    std::uint32_t cap;
+    VulkanLayer*   vs;
+    std::uint32_t  cap;
     std::vector<T> items;
 };
 

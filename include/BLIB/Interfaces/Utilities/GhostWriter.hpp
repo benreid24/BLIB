@@ -86,10 +86,10 @@ public:
     void stopManaging();
 
 private:
-    const float speed;
-    std::string content;
-    unsigned int showing;
-    float residual;
+    const float               speed;
+    std::string               content;
+    unsigned int              showing;
+    float                     residual;
     obj::o2d::txt::BasicText* managing;
 
     void syncText();

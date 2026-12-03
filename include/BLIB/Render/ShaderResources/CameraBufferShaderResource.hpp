@@ -33,8 +33,7 @@ struct CameraBufferUniform {
  *
  * @ingroup Renderer
  */
-class CameraBufferShaderResource
-: public sr::BufferShaderResource<buf::BufferDoubleStagedUBO<CameraBufferUniform>, 1> {
+class CameraBufferShaderResource : public sr::BufferShaderResource<buf::BufferDoubleStagedUBO<CameraBufferUniform>, 1> {
 public:
     /**
      * @brief Creates the shader resource
@@ -66,7 +65,7 @@ public:
 
 private:
     RenderTarget& owner;
-    bool isOverlay;
+    bool          isOverlay;
 };
 
 /**

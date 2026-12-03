@@ -24,9 +24,7 @@ void PlaylistPayload::setReshuffleOnLoop(bool r) {
     flush();
 }
 
-as::TypedRef<MusicPayload> PlaylistPayload::getSong(unsigned int i) const {
-    return songs.getItem(i);
-}
+as::TypedRef<MusicPayload> PlaylistPayload::getSong(unsigned int i) const { return songs.getItem(i); }
 
 } // namespace asi
 } // namespace bl

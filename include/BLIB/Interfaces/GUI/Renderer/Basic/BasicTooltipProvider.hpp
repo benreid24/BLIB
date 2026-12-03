@@ -1,9 +1,9 @@
 #ifndef BLIB_GUI_RENDERER_BASIC_BASICTOOLTIPPROVIDER_HPP
 #define BLIB_GUI_RENDERER_BASIC_BASICTOOLTIPPROVIDER_HPP
 
+#include <BLIB/Interfaces/GUI/Renderer/TooltipProvider.hpp>
 #include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Objects/2D/Text.hpp>
-#include <BLIB/Interfaces/GUI/Renderer/TooltipProvider.hpp>
 
 namespace bl
 {
@@ -74,9 +74,9 @@ public:
     virtual void notifyDestroyed(const Element* element) override;
 
 private:
-    Element* currentElement;
+    Element*            currentElement;
     obj::o2d::Rectangle box;
-    obj::o2d::Text text;
+    obj::o2d::Text      text;
 };
 
 } // namespace defcoms

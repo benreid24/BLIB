@@ -28,8 +28,7 @@ public:
      *
      * @param imageUsages How the attachments will be used
      */
-    GenericTargetProvider(bool terminal,
-                          const std::array<VkClearValue, RenderedAttachmentCount>& clearColors)
+    GenericTargetProvider(bool terminal, const std::array<VkClearValue, RenderedAttachmentCount>& clearColors)
     : terminal(terminal)
     , clearColors(clearColors) {}
 
@@ -39,12 +38,10 @@ public:
      * @param tag The tag to create the asset for
      * @return The newly created asset
      */
-    virtual rg::Asset* create(std::string_view tag) override {
-        return new TAsset(tag, terminal, clearColors);
-    }
+    virtual rg::Asset* create(std::string_view tag) override { return new TAsset(tag, terminal, clearColors); }
 
 private:
-    bool terminal;
+    bool                                              terminal;
     std::array<VkClearValue, RenderedAttachmentCount> clearColors;
 };
 

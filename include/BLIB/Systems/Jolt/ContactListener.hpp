@@ -42,15 +42,21 @@ public:
 
 private:
     sig::Emitter<CollisionStartedEvent, CollisionPersistedEvent, CollisionEndedEvent> emitter;
-    JPH::BodyInterface* bodyInterface;
+    JPH::BodyInterface*                                                               bodyInterface;
 
-    virtual void OnContactAdded(const JPH::Body& body1, const JPH::Body& body2,
-                                const JPH::ContactManifold& manifold,
-                                JPH::ContactSettings& settings) override;
+    virtual void OnContactAdded(
+        const JPH::Body&            body1,
+        const JPH::Body&            body2,
+        const JPH::ContactManifold& manifold,
+        JPH::ContactSettings&       settings
+    ) override;
 
-    virtual void OnContactPersisted(const JPH::Body& body1, const JPH::Body& body2,
-                                    const JPH::ContactManifold& manifold,
-                                    JPH::ContactSettings& settings) override;
+    virtual void OnContactPersisted(
+        const JPH::Body&            body1,
+        const JPH::Body&            body2,
+        const JPH::ContactManifold& manifold,
+        JPH::ContactSettings&       settings
+    ) override;
 
     virtual void OnContactRemoved(const JPH::SubShapeIDPair& shapePair) override;
 };

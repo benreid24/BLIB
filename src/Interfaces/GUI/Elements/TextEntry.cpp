@@ -57,7 +57,7 @@ const std::string& TextEntry::getInput() const { return input; }
 void TextEntry::setInput(const std::string& s) {
     input = s;
     filter();
-    if (cursorPos > input.size()) cursorPos = input.size();
+    if (cursorPos > input.size()) { cursorPos = input.size(); }
     recalcNewlines();
     refreshComponent();
 }
@@ -76,8 +76,8 @@ void TextEntry::updateCursorState() {
 sf::Vector2f TextEntry::minimumRequisition() const {
     as::TypedRef<asi::FontPayload> font =
         renderSettings().font.value_or(Font::get(engine::Engine::getInstance()->assets()));
-    const int csize     = renderSettings().characterSize.value_or(TextEntry::DefaultCharacterSize);
-    const float spacing = font ? std::ceil(font->getLineSpacing(csize)) : csize;
+    const int   csize         = renderSettings().characterSize.value_or(TextEntry::DefaultCharacterSize);
+    const float spacing       = font ? std::ceil(font->getLineSpacing(csize)) : csize;
     const float paddedSpacing = spacing * 1.2f;
     return {10.f, csize + paddedSpacing * static_cast<float>(lineCount)};
 }
@@ -85,28 +85,26 @@ sf::Vector2f TextEntry::minimumRequisition() const {
 rdr::Component* TextEntry::doPrepareRender(rdr::Renderer& renderer) {
     rdr::Component* com = renderer.createComponent<TextEntry>(*this);
     component           = dynamic_cast<rdr::TextEntryComponentBase*>(com);
-    if (!component) {
-        BL_LOG_ERROR << "TextEntry component must derive from TextEntryComponentBase";
-    }
+    if (!component) { BL_LOG_ERROR << "TextEntry component must derive from TextEntryComponentBase"; }
     return com;
 }
 
 void TextEntry::recalcNewlines() {
     newlines.clear();
     currentLine = 0;
-    if (cursorPos > input.size()) cursorPos = input.size();
+    if (cursorPos > input.size()) { cursorPos = input.size(); }
 
     newlines.push_back(-1);
     for (unsigned int i = 0; i < input.size(); ++i) {
-        if (i == cursorPos) currentLine = newlines.size() - 1;
-        if (input[i] == '\n') newlines.push_back(i);
+        if (i == cursorPos) { currentLine = newlines.size() - 1; }
+        if (input[i] == '\n') { newlines.push_back(i); }
     }
-    if (cursorPos == input.size()) currentLine = newlines.size() - 1;
+    if (cursorPos == input.size()) { currentLine = newlines.size() - 1; }
     newlines.push_back(input.size());
 }
 
 void TextEntry::onInput(const Event& action) {
-    if (action.type() != Event::TextEntered) return;
+    if (action.type() != Event::TextEntered) { return; }
 
     const uint32_t c = action.character();
     if (c == 8) { // backspace
@@ -137,22 +135,22 @@ void TextEntry::showAndResetCursor() {
 }
 
 void TextEntry::onKeypress(const Event& action) {
-    if (action.type() != Event::KeyPressed) return;
+    if (action.type() != Event::KeyPressed) { return; }
 
     if (action.key().code == sf::Keyboard::Key::Right) {
-        if (cursorPos < input.size()) ++cursorPos;
+        if (cursorPos < input.size()) { ++cursorPos; }
         showAndResetCursor();
     }
     else if (action.key().code == sf::Keyboard::Key::Left) {
-        if (cursorPos > 0) --cursorPos;
+        if (cursorPos > 0) { --cursorPos; }
         showAndResetCursor();
     }
     else if (action.key().code == sf::Keyboard::Key::Up) {
-        if (currentLine > 0) cursorUp();
+        if (currentLine > 0) { cursorUp(); }
         showAndResetCursor();
     }
     else if (action.key().code == sf::Keyboard::Key::Down) {
-        if (currentLine < newlines.size() - 2) cursorDown();
+        if (currentLine < newlines.size() - 2) { cursorDown(); }
         showAndResetCursor();
     }
     else if (action.key().code == sf::Keyboard::Key::Home) {
@@ -164,17 +162,15 @@ void TextEntry::onKeypress(const Event& action) {
         showAndResetCursor();
     }
     else if (action.key().code == sf::Keyboard::Key::Delete) {
-        if (cursorPos < input.size()) input.erase(cursorPos, 1);
+        if (cursorPos < input.size()) { input.erase(cursorPos, 1); }
         filter();
         fireChanged();
         refreshComponent();
     }
     else if (action.key().code == sf::Keyboard::Key::Enter) {
         if (newlines.size() - 1 < lineCount || allowMoreLines) {
-            if (cursorPos < input.size())
-                input.insert(cursorPos, 1, '\n');
-            else
-                input.push_back('\n');
+            if (cursorPos < input.size()) { input.insert(cursorPos, 1, '\n'); }
+            else { input.push_back('\n'); }
             ++cursorPos;
         }
         filter();
@@ -183,10 +179,8 @@ void TextEntry::onKeypress(const Event& action) {
     }
     else if (action.key().control && action.key().code == sf::Keyboard::Key::V) {
         const std::string c = sf::Clipboard::getString().toAnsiString();
-        if (cursorPos < input.size())
-            input.insert(cursorPos, c);
-        else
-            input += c;
+        if (cursorPos < input.size()) { input.insert(cursorPos, c); }
+        else { input += c; }
         cursorPos += c.size();
         filter();
         fireChanged();
@@ -197,7 +191,7 @@ void TextEntry::onKeypress(const Event& action) {
 }
 
 void TextEntry::onClicked(const Event& action) {
-    if (action.type() != Event::LeftClicked) return;
+    if (action.type() != Event::LeftClicked) { return; }
     if (!component) {
         BL_LOG_WARN << "Received click event without valid component";
         return;
@@ -227,13 +221,13 @@ void TextEntry::cursorDown() {
 void TextEntry::fireChanged() { fireSignal(Event(Event::ValueChanged, input)); }
 
 void TextEntry::filter() {
-    if (mode == Mode::Any) return;
+    if (mode == Mode::Any) { return; }
 
     if (modeEnabled(mode, Mode::Integer) || modeEnabled(mode, Mode::Float)) {
         bool decimalFound = false;
         for (int i = 0; i < static_cast<int>(input.size()); ++i) {
             if (!std::isdigit(input[i])) {
-                if (i == 0 && input[i] == '-' && modeEnabled(mode, Mode::Signed)) continue;
+                if (i == 0 && input[i] == '-' && modeEnabled(mode, Mode::Signed)) { continue; }
                 if (input[i] == '.' && modeEnabled(mode, Mode::Float) && !decimalFound) {
                     decimalFound = true;
                     continue;
@@ -244,7 +238,7 @@ void TextEntry::filter() {
             }
         }
         if (input.empty()) { input = "0"; }
-        if (cursorPos > input.size()) cursorPos = input.size();
+        if (cursorPos > input.size()) { cursorPos = input.size(); }
     }
 }
 

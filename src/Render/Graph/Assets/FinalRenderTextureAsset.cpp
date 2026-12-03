@@ -12,14 +12,22 @@ namespace rc
 {
 namespace rgi
 {
-FinalRenderTextureAsset::FinalRenderTextureAsset(res::TextureRef texture,
-                                                 const VkViewport& viewport,
-                                                 const VkRect2D& scissor,
-                                                 const VkClearValue* clearColors,
-                                                 const std::uint32_t clearColorCount)
-: FramebufferAsset(rg::AssetTags::FinalFrameOutput, true,
-                   cfg::RenderPassIds::StandardAttachmentPass, viewport, scissor, clearColors,
-                   clearColorCount)
+FinalRenderTextureAsset::FinalRenderTextureAsset(
+    res::TextureRef     texture,
+    const VkViewport&   viewport,
+    const VkRect2D&     scissor,
+    const VkClearValue* clearColors,
+    const std::uint32_t clearColorCount
+)
+: FramebufferAsset(
+      rg::AssetTags::FinalFrameOutput,
+      true,
+      cfg::RenderPassIds::StandardAttachmentPass,
+      viewport,
+      scissor,
+      clearColors,
+      clearColorCount
+  )
 , renderer(nullptr)
 , texture(texture) {
     addDependency(rg::AssetTags::DepthBuffer);
@@ -29,9 +37,7 @@ void FinalRenderTextureAsset::doCreate(const rg::InitContext& ctx) {
     renderer    = &ctx.renderer;
     renderPass  = &ctx.renderer.renderPassCache().getRenderPass(renderPassId);
     depthBuffer = dynamic_cast<DepthBuffer*>(getDependency(0));
-    if (!depthBuffer) {
-        throw std::runtime_error("FinalSwapframeAsset requires a DepthBuffer dependency");
-    }
+    if (!depthBuffer) { throw std::runtime_error("FinalSwapframeAsset requires a DepthBuffer dependency"); }
     depthBuffer->setSizeMode(sri::DepthBufferShaderResource::Target);
 
     attachmentSet.setRenderExtent(scissor.extent);
@@ -52,9 +58,7 @@ void FinalRenderTextureAsset::doStartOutput(const rg::ExecutionContext& ctx) {
     beginRender(ctx.commandBuffer, true);
 }
 
-void FinalRenderTextureAsset::doEndOutput(const rg::ExecutionContext& ctx) {
-    finishRender(ctx.commandBuffer);
-}
+void FinalRenderTextureAsset::doEndOutput(const rg::ExecutionContext& ctx) { finishRender(ctx.commandBuffer); }
 
 vk::Framebuffer& FinalRenderTextureAsset::currentFramebuffer() { return framebuffer; }
 

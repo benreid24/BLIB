@@ -121,10 +121,10 @@ void Config::doWrite(std::time_t time, std::string&& data, int level) {
         return;
     }
 
-    const unsigned int bi = bufferIndex.load();
-    Buffer* buffer        = &buffers[bi];
-    unsigned int head     = buffer->head.fetch_add(1);
-    bool needsFlush       = false;
+    const unsigned int bi         = bufferIndex.load();
+    Buffer*            buffer     = &buffers[bi];
+    unsigned int       head       = buffer->head.fetch_add(1);
+    bool               needsFlush = false;
 
     if (head == buffer->lines.size()) {
         bufferIndex.store((bi + 1) % 2);
@@ -136,10 +136,12 @@ void Config::doWrite(std::time_t time, std::string&& data, int level) {
         head   = buffer->head.fetch_add(1);
         if (head >= buffer->lines.size()) {
             std::unique_lock lock(outputMutex);
-            outputLineLocked("Both log buffers full, increase buffer size or flush frequency",
-                             Critical,
-                             std::time(nullptr),
-                             false);
+            outputLineLocked(
+                "Both log buffers full, increase buffer size or flush frequency",
+                Critical,
+                std::time(nullptr),
+                false
+            );
             outputLineLocked(data, level, time, true);
             return;
         }
@@ -158,10 +160,26 @@ void Config::outputLineLocked(std::string_view content, int level, std::time_t t
             const char f = log.first->fill();
             log.first->fill('0');
 
-            (*log.first) << std::setw(4) << (tm.tm_year + 1900) << "-" << std::setw(2)
-                         << (tm.tm_mon + 1) << "-" << std::setw(2) << tm.tm_mday << "T";
-            (*log.first) << std::setw(2) << tm.tm_hour << ":" << std::setw(2) << tm.tm_min << ":"
-                         << std::setw(2) << tm.tm_sec << " ";
+            (*log.first)
+                << std::setw(4)
+                << (tm.tm_year + 1900)
+                << "-"
+                << std::setw(2)
+                << (tm.tm_mon + 1)
+                << "-"
+                << std::setw(2)
+                << tm.tm_mday
+                << "T";
+            (*log.first)
+                << std::setw(2)
+                << tm.tm_hour
+                << ":"
+                << std::setw(2)
+                << tm.tm_min
+                << ":"
+                << std::setw(2)
+                << tm.tm_sec
+                << " ";
 
             (*log.first) << levels[level] << " ";
 
@@ -174,7 +192,7 @@ void Config::outputLineLocked(std::string_view content, int level, std::time_t t
 }
 
 void Config::flushBuffer(unsigned int i) {
-    Buffer& buffer = buffers[i];
+    Buffer&          buffer = buffers[i];
     std::unique_lock outputLock(outputMutex);
     std::unique_lock flushLock(buffer.flushMutex);
 

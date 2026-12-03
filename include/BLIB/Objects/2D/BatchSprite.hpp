@@ -97,14 +97,14 @@ public:
     void commit();
 
 private:
-    engine::Engine* engine;
-    BatchedSprites* owner;
-    sf::FloatRect source;
-    com::Transform2D transform;
+    engine::Engine*                        engine;
+    BatchedSprites*                        owner;
+    sf::FloatRect                          source;
+    com::Transform2D                       transform;
     rc::buf::BatchIndexBuffer::AllocHandle alloc;
-    bool dirty;
-    bool autoCommit;
-    engine::Systems::TaskHandle updateHandle;
+    bool                                   dirty;
+    bool                                   autoCommit;
+    engine::Systems::TaskHandle            updateHandle;
 
     void markDirty();
 };

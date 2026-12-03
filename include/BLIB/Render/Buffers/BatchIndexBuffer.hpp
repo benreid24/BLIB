@@ -118,12 +118,15 @@ public:
         bool isValid() const;
 
     private:
-        BatchIndexBufferT* owner;
+        BatchIndexBufferT*                      owner;
         typename std::list<AllocInfo>::iterator alloc;
-        std::shared_ptr<bool> parentAlive;
+        std::shared_ptr<bool>                   parentAlive;
 
-        AllocHandle(BatchIndexBufferT& owner, const std::shared_ptr<bool>& pflag,
-                    typename std::list<AllocInfo>::iterator alloc);
+        AllocHandle(
+            BatchIndexBufferT&                      owner,
+            const std::shared_ptr<bool>&            pflag,
+            typename std::list<AllocInfo>::iterator alloc
+        );
         void incRef();
 
         friend class BatchIndexBufferT;
@@ -146,8 +149,7 @@ public:
      * @param initialVertexCount The starting number of vertices to allocate
      * @param initialIndexCount The starting number of indices to allocate
      */
-    void create(Renderer& renderer, std::uint32_t initialVertexCount,
-                std::uint32_t initialIndexCount);
+    void create(Renderer& renderer, std::uint32_t initialVertexCount, std::uint32_t initialIndexCount);
 
     /**
      * @brief Allocates the requested number of vertices and indices from the buffer. Invalidates
@@ -215,10 +217,10 @@ public:
     void commit();
 
 private:
-    IndexBufferT<T> storage;
-    std::uint32_t usedVertices;
-    std::uint32_t usedIndices;
-    std::list<AllocInfo> allocations;
+    IndexBufferT<T>       storage;
+    std::uint32_t         usedVertices;
+    std::uint32_t         usedIndices;
+    std::list<AllocInfo>  allocations;
     std::shared_ptr<bool> alive;
 
     void release(typename std::list<AllocInfo>::iterator alloc);
@@ -246,26 +248,23 @@ BatchIndexBufferT<T>::~BatchIndexBufferT() {
 }
 
 template<typename T>
-void BatchIndexBufferT<T>::create(Renderer& renderer, std::uint32_t initialVertexCount,
-                                  std::uint32_t initialIndexCount) {
+void BatchIndexBufferT<
+    T>::create(Renderer& renderer, std::uint32_t initialVertexCount, std::uint32_t initialIndexCount) {
     deferDestruction();
     storage.create(renderer, initialVertexCount, initialIndexCount);
 }
 
 template<typename T>
-typename BatchIndexBufferT<T>::AllocHandle BatchIndexBufferT<T>::allocate(std::uint32_t reqv,
-                                                                          std::uint32_t reqi) {
+typename BatchIndexBufferT<T>::AllocHandle BatchIndexBufferT<T>::allocate(std::uint32_t reqv, std::uint32_t reqi) {
     const bool needVertices = usedVertices + reqv > vertexCapacity();
     const bool needIndices  = usedIndices + reqi > indexCapacity();
     if (needVertices || needIndices) {
-        const std::uint32_t vc =
-            needVertices ? std::max(vertexCapacity() * 2, usedVertices + reqv) : vertexCapacity();
-        const std::uint32_t ic =
-            needIndices ? std::max(indexCapacity() * 2, usedIndices + reqi) : indexCapacity();
+        const std::uint32_t vc = needVertices ? std::max(vertexCapacity() * 2, usedVertices + reqv) : vertexCapacity();
+        const std::uint32_t ic = needIndices ? std::max(indexCapacity() * 2, usedIndices + reqi) : indexCapacity();
         storage.ensureSize(vc, ic);
     }
 
-    auto it           = allocations.emplace(allocations.end(), AllocInfo{});
+    auto       it     = allocations.emplace(allocations.end(), AllocInfo{});
     AllocInfo& alloc  = *it;
     alloc.indexStart  = usedIndices;
     alloc.vertexStart = usedVertices;
@@ -376,15 +375,15 @@ void BatchIndexBufferT<T>::release(typename std::list<AllocInfo>::iterator it) {
 
 template<typename T>
 void BatchIndexBufferT<T>::commit() {
-    if (storage.queueTransfer(tfr::Transferable::SyncRequirement::Immediate)) {
-        storage.insertBarrierBeforeWrite();
-    }
+    if (storage.queueTransfer(tfr::Transferable::SyncRequirement::Immediate)) { storage.insertBarrierBeforeWrite(); }
 }
 
 template<typename T>
-BatchIndexBufferT<T>::AllocHandle::AllocHandle(BatchIndexBufferT& owner,
-                                               const std::shared_ptr<bool>& pflag,
-                                               typename std::list<AllocInfo>::iterator alloc)
+BatchIndexBufferT<T>::AllocHandle::AllocHandle(
+    BatchIndexBufferT&                      owner,
+    const std::shared_ptr<bool>&            pflag,
+    typename std::list<AllocInfo>::iterator alloc
+)
 : owner(&owner)
 , alloc(alloc)
 , parentAlive(pflag) {
@@ -423,8 +422,7 @@ BatchIndexBufferT<T>::AllocHandle::~AllocHandle() {
 }
 
 template<typename T>
-typename BatchIndexBufferT<T>::AllocHandle& BatchIndexBufferT<T>::AllocHandle::operator=(
-    const AllocHandle& copy) {
+typename BatchIndexBufferT<T>::AllocHandle& BatchIndexBufferT<T>::AllocHandle::operator=(const AllocHandle& copy) {
     release();
     owner       = copy.owner;
     alloc       = copy.alloc;
@@ -434,8 +432,7 @@ typename BatchIndexBufferT<T>::AllocHandle& BatchIndexBufferT<T>::AllocHandle::o
 }
 
 template<typename T>
-typename BatchIndexBufferT<T>::AllocHandle& BatchIndexBufferT<T>::AllocHandle::operator=(
-    AllocHandle&& move) {
+typename BatchIndexBufferT<T>::AllocHandle& BatchIndexBufferT<T>::AllocHandle::operator=(AllocHandle&& move) {
     release();
     owner       = move.owner;
     alloc       = move.alloc;

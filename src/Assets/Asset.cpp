@@ -38,15 +38,17 @@ bool Asset::initAfterDeserialize(Repository& r) {
         Asset* depAsset = r.getDependencyForInit(dep.uuid);
         if (!depAsset) {
             state = State::Failed;
-            BL_LOG_ERROR << "Failed to find dependency with UUID " << dep.uuid.toString()
-                         << " for asset " << *this;
+            BL_LOG_ERROR << "Failed to find dependency with UUID " << dep.uuid.toString() << " for asset " << *this;
             return false;
         }
 
         if (!depAsset->initAfterDeserialize(r)) {
             state = State::Failed;
-            BL_LOG_ERROR << "Failed to initialize dependency with UUID " << dep.uuid.toString()
-                         << " for asset " << *this;
+            BL_LOG_ERROR
+                << "Failed to initialize dependency with UUID "
+                << dep.uuid.toString()
+                << " for asset "
+                << *this;
             return false;
         }
     }
@@ -111,8 +113,7 @@ bool Asset::unload(bool force) {
     if (state != State::Loaded) { return true; }
 
     if (refCount > 0 && !force) {
-        BL_LOG_WARN << "Attempted to unload asset with " << refCount << " outstanding references. "
-                    << *this;
+        BL_LOG_WARN << "Attempted to unload asset with " << refCount << " outstanding references. " << *this;
         return false;
     }
 
@@ -136,8 +137,7 @@ bool Asset::saveEditor() {
     }
 
     // write metadata file
-    std::string metadataPath =
-        EditorPaths::getAssetMetadataFilePath(repo->getAssetDirectory(), *this);
+    std::string          metadataPath = EditorPaths::getAssetMetadataFilePath(repo->getAssetDirectory(), *this);
     stream::OutputStream metadataFile(metadataPath);
     if (!serial::json::SerializerChecked<Asset>::serializeStream(metadataFile, *this, 4, 0)) {
         BL_LOG_ERROR << "Failed to write asset metadata to " << metadataPath;
@@ -153,7 +153,7 @@ bool Asset::saveEditor() {
 
 bool Asset::writePayload() {
     if (repo->getMode() == Mode::Editor && payload) {
-        WriteContext ctx(*repo, *this);
+        WriteContext        ctx(*repo, *this);
         detail::DriverBase* driver = getDriver();
         if (!driver) { return false; }
         return driver->write(ctx);
@@ -175,16 +175,18 @@ bool Asset::reloadFromSource() {
 
     util::FileUtil::FileInfo info;
     if (!util::FileUtil::queryFileInfo(metadata.getSourceFileInfo()->path, info)) {
-        BL_LOG_WARN << "Failed to query source file '" << metadata.getSourceFileInfo()->path
-                    << "' for asset " << *this;
+        BL_LOG_WARN << "Failed to query source file '" << metadata.getSourceFileInfo()->path << "' for asset " << *this;
         return false;
     }
 
     if (metadata.getSourceFileInfo()->lastModified < info.modifiedTime || !valid) {
         CreateContext::CreateData createData(metadata.getSourceFileInfo()->path, true);
         if (!create(createData)) {
-            BL_LOG_ERROR << "Failed to reload asset " << *this << " from source file "
-                         << metadata.getSourceFileInfo()->path;
+            BL_LOG_ERROR
+                << "Failed to reload asset "
+                << *this
+                << " from source file "
+                << metadata.getSourceFileInfo()->path;
             return false;
         }
         metadata.updateSourceFileModifiedTime();
@@ -203,26 +205,22 @@ bool Asset::forceRecreatePayload(const CreateContext::CreateData& createData) {
 }
 
 void Asset::handleDisplayNameChange(const std::string& oldName, const std::string& newName) {
-    const std::string oldDir =
-        EditorPaths::getAssetPath(repo->getAssetDirectory(), metadata.getPath(), uuid, oldName);
-    const std::string newDir =
-        EditorPaths::getAssetPath(repo->getAssetDirectory(), metadata.getPath(), uuid, newName);
+    const std::string oldDir = EditorPaths::getAssetPath(repo->getAssetDirectory(), metadata.getPath(), uuid, oldName);
+    const std::string newDir = EditorPaths::getAssetPath(repo->getAssetDirectory(), metadata.getPath(), uuid, newName);
 
     if (!util::FileUtil::moveDirectory(oldDir, newDir)) {
-        BL_LOG_ERROR << "Failed to move asset directory from " << oldDir << " to " << newDir
-                     << " for rename";
+        BL_LOG_ERROR << "Failed to move asset directory from " << oldDir << " to " << newDir << " for rename";
     }
 }
 
 void Asset::handlePathChange(const std::string& oldPath, const std::string& newPath) {
-    const std::string oldDir = EditorPaths::getAssetPath(
-        repo->getAssetDirectory(), oldPath, uuid, metadata.getDisplayName());
-    const std::string newDir = EditorPaths::getAssetPath(
-        repo->getAssetDirectory(), newPath, uuid, metadata.getDisplayName());
+    const std::string oldDir =
+        EditorPaths::getAssetPath(repo->getAssetDirectory(), oldPath, uuid, metadata.getDisplayName());
+    const std::string newDir =
+        EditorPaths::getAssetPath(repo->getAssetDirectory(), newPath, uuid, metadata.getDisplayName());
 
     if (!util::FileUtil::moveDirectory(oldDir, newDir)) {
-        BL_LOG_ERROR << "Failed to move asset directory from " << oldDir << " to " << newDir
-                     << " for path change";
+        BL_LOG_ERROR << "Failed to move asset directory from " << oldDir << " to " << newDir << " for path change";
     }
 }
 
@@ -231,8 +229,7 @@ void Asset::handleAutoLoadChange() { repo->writeManifest(); }
 detail::DriverBase* Asset::getDriver() const {
     detail::DriverBase* driver = repo->getDriver(type);
     if (!driver) {
-        BL_LOG_ERROR << "Attempted to load asset with type " << type
-                     << " but no driver is registered for that type";
+        BL_LOG_ERROR << "Attempted to load asset with type " << type << " but no driver is registered for that type";
         state = State::Failed;
         return nullptr;
     }
@@ -240,9 +237,15 @@ detail::DriverBase* Asset::getDriver() const {
 }
 
 std::ostream& operator<<(std::ostream& os, const Asset& asset) {
-    os << asset.uuid.toString() << "[Type: " << asset.type
-       << ", DisplayName: " << asset.metadata.getDisplayName() << ", State: " << asset.state.load()
-       << "]";
+    os
+        << asset.uuid.toString()
+        << "[Type: "
+        << asset.type
+        << ", DisplayName: "
+        << asset.metadata.getDisplayName()
+        << ", State: "
+        << asset.state.load()
+        << "]";
     return os;
 }
 

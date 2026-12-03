@@ -63,28 +63,40 @@ public:
      * @param pipelineLayout The current pipeline layout
      * @param bindIndex The set index to bind to
      */
-    void bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
-              VkPipelineLayout pipelineLayout, std::uint32_t bindIndex);
+    void bind(
+        VkCommandBuffer     commandBuffer,
+        VkPipelineBindPoint pipelineBindPoint,
+        VkPipelineLayout    pipelineLayout,
+        std::uint32_t       bindIndex
+    );
 
 private:
-    Renderer& renderer;
-    const VkDescriptorSetLayout setLayout;
+    Renderer&                            renderer;
+    const VkDescriptorSetLayout          setLayout;
     vk::DescriptorPool::AllocationHandle allocHandle;
-    vk::PerFrame<VkDescriptorSet> descriptorSets;
-    sri::CameraBufferShaderResource* cameraBuffer;
-    sri::LightingBuffer3D* lightBuffer;
-    vk::Image emptySpotShadowMap;
-    vk::Image emptyPointShadowMap;
-    vk::Image emptySSAOImage;
-    sri::ShadowMapCameraShaderResource* shadowMapCameras;
-    sri::ShadowMapShaderResource* shadowMaps;
-    rgi::SSAOShaderResource* ssaoBuffer;
-    unsigned int deferredImageUpdates;
+    vk::PerFrame<VkDescriptorSet>        descriptorSets;
+    sri::CameraBufferShaderResource*     cameraBuffer;
+    sri::LightingBuffer3D*               lightBuffer;
+    vk::Image                            emptySpotShadowMap;
+    vk::Image                            emptyPointShadowMap;
+    vk::Image                            emptySSAOImage;
+    sri::ShadowMapCameraShaderResource*  shadowMapCameras;
+    sri::ShadowMapShaderResource*        shadowMaps;
+    rgi::SSAOShaderResource*             ssaoBuffer;
+    unsigned int                         deferredImageUpdates;
 
-    virtual void bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                 std::uint32_t setIndex, UpdateSpeed updateFreq) const override;
-    virtual void bindForObject(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                               std::uint32_t setIndex, scene::Key objectKey) const override;
+    virtual void bindForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        UpdateSpeed                updateFreq
+    ) const override;
+    virtual void bindForObject(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        scene::Key                 objectKey
+    ) const override;
     virtual void releaseObject(ecs::Entity entity, scene::Key objectKey) override;
     virtual void init(ds::InitContext& ctx) override;
     virtual bool allocateObject(ecs::Entity entity, scene::Key key) override;

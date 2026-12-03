@@ -112,13 +112,13 @@ public:
     const vk::Texture* get() const;
 
 private:
-    TexturePool* owner;
-    vk::Texture* texture;
+    TexturePool*  owner;
+    vk::Texture*  texture;
     std::uint32_t arrayId;
 
     TextureRef(TexturePool& owner, vk::Texture& texture, std::uint32_t arrayId);
 
-    void addRef();
+    void        addRef();
     static void disableCleanup();
 
     friend class TexturePool;

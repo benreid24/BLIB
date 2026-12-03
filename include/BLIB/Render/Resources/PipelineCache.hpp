@@ -58,9 +58,9 @@ public:
     bool pipelineExists(std::uint32_t pipelineId) const;
 
 private:
-    Renderer& renderer;
+    Renderer&                                       renderer;
     std::unordered_map<std::uint32_t, vk::Pipeline> cache;
-    std::uint32_t nextId;
+    std::uint32_t                                   nextId;
 
     PipelineCache(Renderer& renderer);
     void cleanup();

@@ -33,8 +33,19 @@ class SubmenuItem;
 class Item {
 public:
     typedef std::shared_ptr<Item> Ptr;
-    enum AttachPoint { Top, Right, Bottom, Left, _NUM_ATTACHPOINTS };
-    enum EventType { Selected, Deselected, Activated, _NUM_EVENTS };
+    enum AttachPoint {
+        Top,
+        Right,
+        Bottom,
+        Left,
+        _NUM_ATTACHPOINTS
+    };
+    enum EventType {
+        Selected,
+        Deselected,
+        Activated,
+        _NUM_EVENTS
+    };
 
     /**
      * @brief Calculates the opposite side of the given attach point
@@ -136,16 +147,16 @@ protected:
 
 private:
     engine::World* worldPtr;
-    glm::vec2 position;
-    glm::vec2 offset;
-    Item* attachments[_NUM_ATTACHPOINTS];
-    AttachPoint parent;
+    glm::vec2      position;
+    glm::vec2      offset;
+    Item*          attachments[_NUM_ATTACHPOINTS];
+    AttachPoint    parent;
     util::Signal<> signals[_NUM_EVENTS];
-    bool canBeSelected;
-    bool allowSelectionCross;
-    bool positionOverridden;
-    glm::vec2 posOverride;
-    bool created;
+    bool           canBeSelected;
+    bool           allowSelectionCross;
+    bool           positionOverridden;
+    glm::vec2      posOverride;
+    bool           created;
 
     void create(engine::World& world, ecs::Entity parent);
     void notifyPosition(const glm::vec2& position);

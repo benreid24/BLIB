@@ -28,9 +28,9 @@ public:
     virtual ~AutoExposureAdjustTask() {}
 
 private:
-    Renderer* renderer;
-    RenderTarget* target;
-    Scene* scene;
+    Renderer*            renderer;
+    RenderTarget*        target;
+    Scene*               scene;
     vk::PipelineInstance pipeline;
 
     virtual void create(const rg::InitContext& ctx) override;

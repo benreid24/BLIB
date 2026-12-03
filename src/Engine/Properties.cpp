@@ -9,7 +9,7 @@ namespace engine
 namespace
 {
 priv::PropertyBase* properties[512];
-std::uint16_t nprops = 0;
+std::uint16_t       nprops = 0;
 } // namespace
 
 void Properties::syncToConfig() {

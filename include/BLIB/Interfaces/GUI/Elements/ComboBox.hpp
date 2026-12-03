@@ -163,15 +163,15 @@ protected:
 
 private:
     std::vector<std::string> options;
-    sf::Vector2f labelSize;
-    sf::FloatRect labelRegion;
+    sf::Vector2f             labelSize;
+    sf::FloatRect            labelRegion;
     std::optional<sf::Color> labelColor;
-    float maxHeight;
-    float totalHeight;
-    float scroll;
-    int selected; // -1 means none
-    int moused;
-    bool opened;
+    float                    maxHeight;
+    float                    totalHeight;
+    float                    scroll;
+    int                      selected; // -1 means none
+    int                      moused;
+    bool                     opened;
 
     void optionClicked(const std::string& text);
     void clicked();

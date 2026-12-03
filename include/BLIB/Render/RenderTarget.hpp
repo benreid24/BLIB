@@ -192,8 +192,7 @@ public:
      * @param pipelineId The id of the pipeline to fetch and create the instance for
      * @param instance The instance to populate with pipeline and descriptor sets
      */
-    void initPipelineInstance(Scene* scene, std::uint32_t pipelineId,
-                              vk::PipelineInstance& instance);
+    void initPipelineInstance(Scene* scene, std::uint32_t pipelineId, vk::PipelineInstance& instance);
 
     /**
      * @brief Returns the current viewport of the render target
@@ -202,37 +201,35 @@ public:
 
 protected:
     struct SceneInstance {
-        SceneRef scene;
-        SceneRef overlayRef;
-        Overlay* overlay;
+        SceneRef                                      scene;
+        SceneRef                                      overlayRef;
+        Overlay*                                      overlay;
         std::optional<ds::DescriptorSetInstanceCache> overlayDescriptorCache;
-        rg::RenderGraph graph;
-        ds::DescriptorSetInstanceCache descriptorCache;
-        std::uint32_t observerIndex;
-        std::uint32_t overlayIndex;
-        std::unique_ptr<cam::Camera> camera;
+        rg::RenderGraph                               graph;
+        ds::DescriptorSetInstanceCache                descriptorCache;
+        std::uint32_t                                 observerIndex;
+        std::uint32_t                                 overlayIndex;
+        std::unique_ptr<cam::Camera>                  camera;
 
-        SceneInstance(engine::Engine& e, Renderer& r, RenderTarget* owner, rg::AssetPool& pool,
-                      SceneRef s);
+        SceneInstance(engine::Engine& e, Renderer& r, RenderTarget* owner, rg::AssetPool& pool, SceneRef s);
         void cleanup();
     };
 
-    const bool isRenderTexture;
-    engine::Engine& engine;
-    Renderer& renderer;
-    rg::AssetPool graphAssets;
+    const bool                     isRenderTexture;
+    engine::Engine&                engine;
+    Renderer&                      renderer;
+    rg::AssetPool                  graphAssets;
     ds::DescriptorSetFactoryCache& descriptorFactories;
-    sr::ShaderResourceStore shaderResources;
-    bool resourcesFreed;
-    VkViewport viewport;
-    VkRect2D scissor;
-    std::list<SceneInstance> scenes;
-    VkClearValue clearColors[2];
-    cam::OverlayCamera overlayCamera;
-    rgi::FramebufferAsset* renderingTo;
+    sr::ShaderResourceStore        shaderResources;
+    bool                           resourcesFreed;
+    VkViewport                     viewport;
+    VkRect2D                       scissor;
+    std::list<SceneInstance>       scenes;
+    VkClearValue                   clearColors[2];
+    cam::OverlayCamera             overlayCamera;
+    rgi::FramebufferAsset*         renderingTo;
 
-    RenderTarget(engine::Engine& engine, Renderer& renderer, rg::AssetFactory& factory,
-                 bool isRenderTexture);
+    RenderTarget(engine::Engine& engine, Renderer& renderer, rg::AssetFactory& factory, bool isRenderTexture);
     void copyDataFromSources();
     void updateDescriptorsAndQueueTransfers();
     void syncSceneObjects();
@@ -298,9 +295,7 @@ inline std::size_t RenderTarget::sceneCount() const { return scenes.size(); }
 
 inline bool RenderTarget::hasScene() const { return !scenes.empty(); }
 
-inline Scene* RenderTarget::getCurrentScene() {
-    return !scenes.empty() ? scenes.back().scene.get() : nullptr;
-}
+inline Scene* RenderTarget::getCurrentScene() { return !scenes.empty() ? scenes.back().scene.get() : nullptr; }
 
 template<typename TCamera, typename... TArgs>
 TCamera* RenderTarget::setCamera(TArgs&&... args) {
@@ -319,9 +314,7 @@ template<typename TCamera>
 TCamera* RenderTarget::getCurrentCamera() {
     if (hasScene()) {
         TCamera* camera = dynamic_cast<TCamera*>(scenes.back().camera.get());
-        if (!camera) {
-            BL_LOG_WARN << "Could not convert current camera to type: " << typeid(TCamera).name();
-        }
+        if (!camera) { BL_LOG_WARN << "Could not convert current camera to type: " << typeid(TCamera).name(); }
         return camera;
     }
 
@@ -340,9 +333,7 @@ inline rg::RenderGraph& RenderTarget::getRenderGraph() { return scenes.back().gr
 
 inline const VkClearValue* RenderTarget::getClearColors() const { return clearColors; }
 
-inline glm::u32vec2 RenderTarget::getRegionSize() const {
-    return {scissor.extent.width, scissor.extent.height};
-}
+inline glm::u32vec2 RenderTarget::getRegionSize() const { return {scissor.extent.width, scissor.extent.height}; }
 
 inline const VkRect2D& RenderTarget::getScissor() const { return scissor; }
 
@@ -354,8 +345,7 @@ template<typename T>
 T* RenderTarget::getDescriptorSet(Scene* scene) {
     auto* descriptorSets = getDescriptorSetCache(scene);
     if (!descriptorSets) {
-        BL_LOG_ERROR
-            << "Failed to get descriptor set cache for scene. RenderTarget does not render it";
+        BL_LOG_ERROR << "Failed to get descriptor set cache for scene. RenderTarget does not render it";
         return nullptr;
     }
 

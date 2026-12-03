@@ -64,9 +64,7 @@ public:
      * @param i The index to access
      * @return The vertex at the index
      */
-    rc::prim::Vertex3D& getVertex(unsigned int i) {
-        return this->component().gpuBuffer.vertices()[i];
-    }
+    rc::prim::Vertex3D& getVertex(unsigned int i) { return this->component().gpuBuffer.vertices()[i]; }
 
     /**
      * @brief Access the index at the given index
@@ -87,8 +85,7 @@ protected:
      *
      * @param material The physics material to use for the shape
      */
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(
-        JPH::Ref<JPH::PhysicsMaterial> material) override;
+    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
 };
 
 /**
@@ -108,24 +105,25 @@ using SkinnedMesh = Mesh<rc::prim::Vertex3DSkinned, rc::cfg::MaterialPipelineIds
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TVertex, std::uint32_t DefaultMaterialPipelineId>
-void Mesh<TVertex, DefaultMaterialPipelineId>::create(engine::World& world,
-                                                      unsigned int vertexCount,
-                                                      unsigned int indexCount) {
+void Mesh<TVertex, DefaultMaterialPipelineId>::
+    create(engine::World& world, unsigned int vertexCount, unsigned int indexCount) {
     DrawableObject3D<com::Mesh<TVertex, DefaultMaterialPipelineId>>::create(world);
     this->component().create(world.engine().renderer(), vertexCount, indexCount);
 }
 
 template<typename TVertex, std::uint32_t DefaultMaterialPipelineId>
 void Mesh<TVertex, DefaultMaterialPipelineId>::commit() {
-    TVertex::computeTBN(this->component().gpuBuffer.vertices().data(),
-                        this->component().gpuBuffer.indices().data(),
-                        this->component().gpuBuffer.indices().size());
+    TVertex::computeTBN(
+        this->component().gpuBuffer.vertices().data(),
+        this->component().gpuBuffer.indices().data(),
+        this->component().gpuBuffer.indices().size()
+    );
     this->component().commit();
 }
 
 template<typename TVertex, std::uint32_t DefaultMaterialPipelineId>
-JPH::Ref<JPH::Shape> Mesh<TVertex, DefaultMaterialPipelineId>::createPhysicsShape(
-    JPH::Ref<JPH::PhysicsMaterial> material) {
+JPH::Ref<JPH::Shape>
+Mesh<TVertex, DefaultMaterialPipelineId>::createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) {
     std::vector<JPH::Vec3> points;
     points.reserve(this->component().gpuBuffer.indices().size());
     for (std::uint32_t index : this->component().gpuBuffer.indices()) {

@@ -8,8 +8,7 @@ namespace rc
 {
 namespace rg
 {
-InitContext::InitContext(engine::Engine& e, Renderer& r, vk::VulkanLayer& vs, RenderTarget& rt,
-                         Scene* s)
+InitContext::InitContext(engine::Engine& e, Renderer& r, vk::VulkanLayer& vs, RenderTarget& rt, Scene* s)
 : engine(e)
 , renderer(r)
 , vulkanState(vs)

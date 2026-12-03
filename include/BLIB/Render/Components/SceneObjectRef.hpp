@@ -25,7 +25,7 @@ namespace rcom
  * @ingroup Renderer
  */
 struct SceneObjectRef {
-    Scene* scene;
+    Scene*              scene;
     scene::SceneObject* object;
 
     /**

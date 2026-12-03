@@ -43,14 +43,11 @@ struct PointLight3DShadow : public PointLight3D {
      * @brief Updates the view projection matrices for the light
      */
     void updateLightMatrices() {
-        planes.farPlane = computeFalloffRadius();
-        const glm::mat4 proj =
-            glm::perspective(glm::radians(90.f), 1.f, planes.nearPlane, planes.farPlane);
+        planes.farPlane      = computeFalloffRadius();
+        const glm::mat4 proj = glm::perspective(glm::radians(90.f), 1.f, planes.nearPlane, planes.farPlane);
         for (unsigned int i = 0; i < 6; ++i) {
             viewProjectionMatrices[i] =
-                proj * glm::lookAt(pos,
-                                   pos + cfg::Constants::CubemapDirections[i],
-                                   cfg::Constants::CubeUpVectors[i]);
+                proj * glm::lookAt(pos, pos + cfg::Constants::CubemapDirections[i], cfg::Constants::CubeUpVectors[i]);
         }
     }
 

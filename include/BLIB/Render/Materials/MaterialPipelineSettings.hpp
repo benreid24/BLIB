@@ -80,8 +80,8 @@ public:
      * @param overrideBehavior The override behavior for the render phase
      * @return A reference to this object
      */
-    MaterialPipelineSettings& withRenderPhasePipelineOverride(
-        RenderPhase phase, PhasePipelineOverride overrideBehavior);
+    MaterialPipelineSettings&
+    withRenderPhasePipelineOverride(RenderPhase phase, PhasePipelineOverride overrideBehavior);
 
     /**
      * @brief Sets an override using a specific pipeline for the given render phase
@@ -91,9 +91,8 @@ public:
      * @param specialization The specialization to use during the given phase
      * @return A reference to this object
      */
-    MaterialPipelineSettings& withRenderPhasePipelineOverride(RenderPhase phase,
-                                                              std::uint32_t pipelineId,
-                                                              std::uint32_t specialization = 0);
+    MaterialPipelineSettings&
+    withRenderPhasePipelineOverride(RenderPhase phase, std::uint32_t pipelineId, std::uint32_t specialization = 0);
 
     /**
      * @brief Sets an override using a specific pipeline from parameters for the given render phase
@@ -103,9 +102,11 @@ public:
      * @param specialization The specialization to use during the given phase
      * @return A reference to this object
      */
-    MaterialPipelineSettings& withRenderPhasePipelineOverride(RenderPhase phase,
-                                                              vk::PipelineParameters* params,
-                                                              std::uint32_t specialization = 0);
+    MaterialPipelineSettings& withRenderPhasePipelineOverride(
+        RenderPhase             phase,
+        vk::PipelineParameters* params,
+        std::uint32_t           specialization = 0
+    );
 
     /**
      * @brief Validates the settings and returns an rvalue reference to this object
@@ -130,10 +131,10 @@ public:
 
 private:
     struct PipelineInfo {
-        std::uint32_t id;
+        std::uint32_t           id;
         vk::PipelineParameters* pipelineParams;
-        std::uint32_t specialization;
-        PhasePipelineOverride overrideBehavior;
+        std::uint32_t           specialization;
+        PhasePipelineOverride   overrideBehavior;
 
         PipelineInfo()
         : id(cfg::PipelineIds::None)
@@ -160,12 +161,13 @@ private:
         , overrideBehavior(overrideBehavior) {}
 
         bool operator==(const PipelineInfo& right) const {
-            return id == right.id && pipelineParams == right.pipelineParams &&
-                   overrideBehavior == right.overrideBehavior;
+            return id == right.id
+                && pipelineParams == right.pipelineParams
+                && overrideBehavior == right.overrideBehavior;
         }
     };
 
-    PipelineInfo mainPipeline;
+    PipelineInfo                                           mainPipeline;
     std::array<PipelineInfo, cfg::Limits::MaxRenderPhases> renderPhaseOverrides;
 
     friend class MaterialPipeline;

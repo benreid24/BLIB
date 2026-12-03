@@ -66,9 +66,7 @@ public:
     /**
      * @brief Returns the default material pipeline for rendering
      */
-    virtual std::uint32_t getDefaultMaterialPipelineId() const override {
-        return rc::cfg::MaterialPipelineIds::Mesh3D;
-    }
+    virtual std::uint32_t getDefaultMaterialPipelineId() const override { return rc::cfg::MaterialPipelineIds::Mesh3D; }
 
 private:
     rc::buf::VertexBuffer3D buffer;

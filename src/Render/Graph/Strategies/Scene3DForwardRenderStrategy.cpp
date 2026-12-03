@@ -28,9 +28,7 @@ void Scene3DForwardRenderStrategy::populate(rg::RenderGraph& graph) {
     graph.putTask<rgi::ShadowMapTask>();
     graph.putTask<rgi::Outline3DTask>();
     if (renderer->getSettings().getBloomEnabled()) { graph.putTask<rgi::BloomTask>(); }
-    if (renderer->getSettings().getSSAO() != Settings::SSAO::None) {
-        graph.putTask<rgi::SSAOTask>();
-    }
+    if (renderer->getSettings().getSSAO() != Settings::SSAO::None) { graph.putTask<rgi::SSAOTask>(); }
     if (renderer->getSettings().getAutoHDREnabled()) {
         graph.putTask<rgi::AutoExposureAccumulateTask>();
         graph.putTask<rgi::AutoExposureAdjustTask>();

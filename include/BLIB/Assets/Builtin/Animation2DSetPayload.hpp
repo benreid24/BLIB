@@ -23,19 +23,22 @@ public:
      * @brief Custom data required to create an animation set
      */
     struct CreateData : public as::CreateContext::CreateData {
-        as::TypedRef<Animation2DPayload> baseAnimation;
+        as::TypedRef<Animation2DPayload>              baseAnimation;
         std::vector<as::TypedRef<Animation2DPayload>> additionalAnimations;
-        bool enforceSlideshow = false;
+        bool                                          enforceSlideshow = false;
 
         struct DebugCreate {
-            as::TypedRef<ImagePayload> spritesheet;
+            as::TypedRef<ImagePayload>              spritesheet;
             std::vector<Animation2DPayload::Frame>& frames;
-            bool loop;
-            bool centerShards;
+            bool                                    loop;
+            bool                                    centerShards;
 
-            DebugCreate(as::TypedRef<ImagePayload> spritesheet,
-                        std::vector<Animation2DPayload::Frame>& frames, bool loop,
-                        bool centerShards)
+            DebugCreate(
+                as::TypedRef<ImagePayload>              spritesheet,
+                std::vector<Animation2DPayload::Frame>& frames,
+                bool                                    loop,
+                bool                                    centerShards
+            )
             : spritesheet(spritesheet)
             , frames(frames)
             , loop(loop)
@@ -135,8 +138,11 @@ public:
      * @param enforceSlideshow True to also validate that slideshow status is the same or better
      * @return True if the animation could be combined, false on error
      */
-    bool addState(std::size_t expectedStateIndex, as::TypedRef<Animation2DPayload> stateAnim,
-                  bool enforceSlideshow = true);
+    bool addState(
+        std::size_t                      expectedStateIndex,
+        as::TypedRef<Animation2DPayload> stateAnim,
+        bool                             enforceSlideshow = true
+    );
 
     /**
      * @brief Returns the starting frame for the given state
@@ -159,7 +165,7 @@ private:
     as::DependencyList<Animation2DPayload> animations;
 
     // computed
-    std::size_t totalFrames;
+    std::size_t              totalFrames;
     std::vector<std::size_t> stateOffsets;
 
     void computeDerivedState();

@@ -48,8 +48,7 @@ public:
      * @param localPath The asset local file path
      * @return True if the stream could be initialized, false otherwise
      */
-    bool initStreamDirect(stream::InputStream& stream, rand::UUID assetId,
-                          std::string_view localPath);
+    bool initStreamDirect(stream::InputStream& stream, rand::UUID assetId, std::string_view localPath);
 
     /**
      * @brief Releases stale bundles
@@ -62,12 +61,12 @@ public:
     void performPostMountAutoload();
 
 private:
-    std::recursive_mutex mutex;
-    Repository& repo;
-    std::string path;
-    Manifest manifest;
+    std::recursive_mutex                          mutex;
+    Repository&                                   repo;
+    std::string                                   path;
+    Manifest                                      manifest;
     std::unordered_map<rand::UUID, MountedBundle> mountedBundles;
-    std::vector<MountedBundle*> bundlesToAutoload;
+    std::vector<MountedBundle*>                   bundlesToAutoload;
 
     MountedBundle* getBundle(rand::UUID uuid);
 

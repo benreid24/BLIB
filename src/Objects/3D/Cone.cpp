@@ -10,23 +10,35 @@ namespace o3d
 {
 Cone::Cone() { physicsShapeSettings.SetEmbedded(); }
 
-Cone::Cone(engine::World& world, float height, float radius, unsigned int pointCount,
-           const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId)
+Cone::Cone(
+    engine::World&                  world,
+    float                           height,
+    float                           radius,
+    unsigned int                    pointCount,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+)
 : Cone() {
     create(world, height, radius, pointCount, material, materialPipelineId);
 }
 
-void Cone::create(engine::World& world, float height, float radius, unsigned int pointCount,
-                  const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+void Cone::create(
+    engine::World&                  world,
+    float                           height,
+    float                           radius,
+    unsigned int                    pointCount,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     DrawableObject3D::createWithMaterial(world, materialPipelineId, material);
     component().create(world.engine().renderer(), pointCount * 4 + 1, pointCount * 6);
 
     const float h  = height * 0.5f;
     const float pc = static_cast<float>(pointCount);
-    auto& vb       = component().gpuBuffer.vertices();
+    auto&       vb = component().gpuBuffer.vertices();
 
     unsigned int ii = 0;
-    auto& ib        = component().gpuBuffer.indices();
+    auto&        ib = component().gpuBuffer.indices();
 
     const auto makePoint = [pc, radius, h](unsigned int i) -> glm::vec3 {
         const float r = static_cast<float>(i) / pc * 2.f * math::Pi;
@@ -61,9 +73,11 @@ void Cone::create(engine::World& world, float height, float radius, unsigned int
     }
 
     // preprocessing
-    rc::prim::Vertex3D::computeTBN(component().gpuBuffer.vertices().data(),
-                                   component().gpuBuffer.indices().data(),
-                                   component().gpuBuffer.indices().size());
+    rc::prim::Vertex3D::computeTBN(
+        component().gpuBuffer.vertices().data(),
+        component().gpuBuffer.indices().data(),
+        component().gpuBuffer.indices().size()
+    );
 
     component().gpuBuffer.queueTransfer();
 

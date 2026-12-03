@@ -43,9 +43,14 @@ public:
      * @param heightScale The scale to apply to the parallax map
      * @param shininess The shininess parameter of the texture
      */
-    Material(const res::TextureRef& diffuse, const res::TextureRef& specular,
-             const res::TextureRef& normal, const res::TextureRef& parallax,
-             float heightScale = 0.f, float shininess = DefaultShininess);
+    Material(
+        const res::TextureRef& diffuse,
+        const res::TextureRef& specular,
+        const res::TextureRef& normal,
+        const res::TextureRef& parallax,
+        float                  heightScale = 0.f,
+        float                  shininess   = DefaultShininess
+    );
 
     /**
      * @brief Destroys the material
@@ -97,8 +102,8 @@ private:
     res::TextureRef normalMap;
     res::TextureRef specularMap;
     res::TextureRef parallaxMap;
-    float shininess;
-    float heightScale;
+    float           shininess;
+    float           heightScale;
 };
 
 } // namespace mat

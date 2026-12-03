@@ -26,8 +26,8 @@ struct KeyframeVector {
         CubicSpline     = aiAnimInterpolation_Cubic_Spline
     };
 
-    double time;
-    glm::vec3 value;
+    double        time;
+    glm::vec3     value;
     Interpolation interpolation;
 
     /**
@@ -51,9 +51,12 @@ template<>
 struct ReflectedObject<mdl::KeyframeVector> {
     inline static const auto spec = makeSpec<mdl::KeyframeVector>(
         "KeyframeVector",
-        memberList(defineMember(1, "time", &mdl::KeyframeVector::time),
-                   defineMember(2, "value", &mdl::KeyframeVector::value),
-                   defineMember(3, "interpolation", &mdl::KeyframeVector::interpolation)));
+        memberList(
+            defineMember(1, "time", &mdl::KeyframeVector::time),
+            defineMember(2, "value", &mdl::KeyframeVector::value),
+            defineMember(3, "interpolation", &mdl::KeyframeVector::interpolation)
+        )
+    );
 };
 } // namespace refl
 

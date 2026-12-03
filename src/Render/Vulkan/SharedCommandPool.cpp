@@ -45,9 +45,9 @@ SharedCommandBuffer SharedCommandPool::createBuffer(VkCommandBufferUsageFlags fl
     allocInfo.commandPool        = pool.current();
     allocInfo.commandBufferCount = 1;
 
-    auto& alloc                    = allocations.emplace_back();
+    auto&            alloc         = allocations.emplace_back();
     VkCommandBuffer& commandBuffer = alloc.buffer;
-    VkFence& fence                 = alloc.fence;
+    VkFence&         fence         = alloc.fence;
     alloc.pool                     = pool.current();
 
     VkFenceCreateInfo fenceInfo{};

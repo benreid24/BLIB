@@ -85,7 +85,7 @@ public:
     T poolSize() const;
 
 private:
-    T totalSize;
+    T                  totalSize;
     std::vector<Range> freeRanges;
 };
 

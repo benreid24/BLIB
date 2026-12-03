@@ -37,9 +37,7 @@ float Icon::getRotation() const { return rotation; }
 
 sf::Vector2f Icon::minimumRequisition() const { return ogSize; }
 
-rdr::Component* Icon::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Icon>(*this);
-}
+rdr::Component* Icon::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Icon>(*this); }
 
 void Icon::setFillAcquisition(bool f, bool m) {
     fillAcq    = f;
@@ -48,9 +46,9 @@ void Icon::setFillAcquisition(bool f, bool m) {
 }
 
 void Icon::onAcquisition() {
-if (fillAcq) {
-    size.x = getAcquisition().size.x;
-    size.y = getAcquisition().size.y;
+    if (fillAcq) {
+        size.x = getAcquisition().size.x;
+        size.y = getAcquisition().size.y;
 
         if (maintainAR) {
             const float ar = ogSize.x / ogSize.y;

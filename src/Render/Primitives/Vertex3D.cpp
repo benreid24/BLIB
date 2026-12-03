@@ -35,10 +35,10 @@ void Vertex3D::computeSingleTBN(Vertex3D& v1, Vertex3D& v2, Vertex3D& v3) {
     const glm::vec3 edge2  = v3.pos - v1.pos;
     const glm::vec3 normal = glm::normalize(glm::cross(edge1, edge2));
 
-    glm::vec3 tangent;
+    glm::vec3       tangent;
     const glm::vec2 deltaUV1 = v2.texCoord - v1.texCoord;
     const glm::vec2 deltaUV2 = v3.texCoord - v1.texCoord;
-    const float det          = deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y;
+    const float     det      = deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y;
 
     if (std::abs(det) >= 0.0001f) {
         const float f = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y);

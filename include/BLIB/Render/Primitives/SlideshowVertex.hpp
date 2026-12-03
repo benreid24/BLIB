@@ -17,8 +17,8 @@ namespace prim
  * @ingroup Renderer
  */
 struct SlideshowVertex {
-    glm::vec3 pos;
-    glm::vec4 color;
+    glm::vec3     pos;
+    glm::vec4     color;
     std::uint32_t slideshowIndex;
 
     /**

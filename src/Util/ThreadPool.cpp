@@ -17,9 +17,13 @@ public:
     void operator()() {
         try {
             task();
-        } catch (const std::exception& e) {
+        }
+        catch (const std::exception& e) {
             BL_LOG_ERROR << "Exception in thread pool task: " << e.what();
-        } catch (...) { BL_LOG_ERROR << "Unknown exception in thread pool task"; }
+        }
+        catch (...) {
+            BL_LOG_ERROR << "Unknown exception in thread pool task";
+        }
     }
 
 private:
@@ -39,9 +43,7 @@ bool ThreadPool::start(unsigned int wc) {
 
     BL_LOG_INFO << "Thread pool starting with " << wc << " workers";
 
-    for (unsigned int i = 0; i < wc; ++i) {
-        workers.emplace_back(std::bind(&ThreadPool::worker, this));
-    }
+    for (unsigned int i = 0; i < wc; ++i) { workers.emplace_back(std::bind(&ThreadPool::worker, this)); }
 
     return true;
 }
@@ -50,7 +52,7 @@ bool ThreadPool::running() const { return !workers.empty() && !shuttingDown.load
 
 void ThreadPool::drain() {
     std::unique_lock lock(taskMutex);
-    const auto isDrained = [this]() { return tasks.empty() && inFlightCount.load() == 0; };
+    const auto       isDrained = [this]() { return tasks.empty() && inFlightCount.load() == 0; };
     if (!isDrained()) { taskDoneCv.wait(lock, isDrained); }
 }
 
@@ -87,7 +89,7 @@ std::future<void> ThreadPool::queueTask(Task&& task) {
     if (shuttingDown.load()) { return {}; } // in case of race
 
     auto& t = tasks.emplace(TaskWrapper(std::forward<Task>(task)));
-    auto f  = t.get_future();
+    auto  f = t.get_future();
     lock.unlock();
     taskQueuedCv.notify_one();
 

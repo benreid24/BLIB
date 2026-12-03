@@ -21,7 +21,7 @@ namespace gui
 class Notebook : public Container {
 public:
     typedef std::shared_ptr<Notebook> Ptr;
-    typedef std::function<void()> PageChangedCb;
+    typedef std::function<void()>     PageChangedCb;
 
     virtual ~Notebook() = default;
 
@@ -51,8 +51,13 @@ public:
         /// Callback to trigger when the page is closed
         PageChangedCb onClose;
 
-        Page(const std::string& name, const Button::Ptr& label, const Element::Ptr& content,
-             const PageChangedCb& onOpen, const PageChangedCb& onClose);
+        Page(
+            const std::string&   name,
+            const Button::Ptr&   label,
+            const Element::Ptr&  content,
+            const PageChangedCb& onOpen,
+            const PageChangedCb& onClose
+        );
     };
 
     /**
@@ -72,8 +77,12 @@ public:
      * @param onClose Callback to trigger when this page is left
      */
     void addPage(
-        const std::string& name, const std::string& title, const Element::Ptr& content,
-        const PageChangedCb& onOpen = []() {}, const PageChangedCb& onClose = []() {});
+        const std::string&   name,
+        const std::string&   title,
+        const Element::Ptr&  content,
+        const PageChangedCb& onOpen  = []() {},
+        const PageChangedCb& onClose = []() {}
+    );
 
     /**
      * @brief Returns the active page itself
@@ -195,20 +204,20 @@ protected:
     virtual bool propagateEvent(const Event& event) override;
 
 private:
-    Box::Ptr tabArea;
-    std::list<Page> pages;
+    Box::Ptr                                                   tabArea;
+    std::list<Page>                                            pages;
     std::unordered_map<std::string, std::list<Page>::iterator> pageMap;
-    Page* activePage;
-    sf::FloatRect tabAcquisition;
-    float maxWidth;
-    float scroll;
+    Page*                                                      activePage;
+    sf::FloatRect                                              tabAcquisition;
+    float                                                      maxWidth;
+    float                                                      scroll;
 
-    void makePageActiveDirect(Page* page);
-    void onMove();
+    void                      makePageActiveDirect(Page* page);
+    void                      onMove();
     std::list<Page>::iterator getIterator(unsigned int i);
-    sf::FloatRect contentArea() const;
-    void constrainScroll();
-    void updateTabBoxes();
+    sf::FloatRect             contentArea() const;
+    void                      constrainScroll();
+    void                      updateTabBoxes();
 };
 
 } // namespace gui

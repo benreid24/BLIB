@@ -18,35 +18,35 @@ Outline3DTask::Outline3DTask()
 , registry(nullptr)
 , scene(nullptr) {
     assetTags.outputs.emplace_back(
-        rg::TaskOutput({rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
-                       {rg::TaskOutput::CreatedByOtherTask, rg::TaskOutput::CreatedExternally},
-                       {rg::TaskOutput::Shared},
-                       rg::TaskOutput::Last,
-                       {rg::TaskIds::ForwardRenderTransparentTask}));
+        rg::TaskOutput(
+            {rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
+            {rg::TaskOutput::CreatedByOtherTask, rg::TaskOutput::CreatedExternally},
+            {rg::TaskOutput::Shared},
+            rg::TaskOutput::Last,
+            {rg::TaskIds::ForwardRenderTransparentTask}
+        )
+    );
 }
 
 void Outline3DTask::create(const rg::InitContext& ctx) {
     registry = &ctx.engine.ecs();
     scene    = ctx.scene;
 
-    auto& descriptorSets   = *ctx.target.getDescriptorSetCache(scene);
-    vk::Pipeline* standard = &ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::Outline3D);
-    vk::Pipeline* skinned =
-        &ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::Outline3DSkinned);
+    auto&         descriptorSets = *ctx.target.getDescriptorSetCache(scene);
+    vk::Pipeline* standard       = &ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::Outline3D);
+    vk::Pipeline* skinned        = &ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::Outline3DSkinned);
     standardPipeline.init(standard, descriptorSets);
     skinnedPipeline.init(skinned, descriptorSets);
 
     // load outlines that were added before this call
-    ecs::Transaction<ecs::tx::EntityUnlocked, ecs::tx::ComponentRead<com::Rendered, com::Outline>>
-        tx(ctx.engine.ecs());
+    ecs::Transaction<ecs::tx::EntityUnlocked, ecs::tx::ComponentRead<com::Rendered, com::Outline>> tx(ctx.engine.ecs());
     ctx.engine.ecs().getAllComponents<com::Outline>().forEach(
         [this, &tx](ecs::Entity entity, com::Outline& outline) {
             com::Rendered* rendered = registry->getComponent<com::Rendered>(entity, tx);
-            if (rendered && rendered->getScene() == scene) {
-                addObject(entity, rendered, &outline);
-            }
+            if (rendered && rendered->getScene() == scene) { addObject(entity, rendered, &outline); }
         },
-        tx);
+        tx
+    );
 
     subscribe(ctx.engine.ecs().getSignalChannel());
 }
@@ -59,27 +59,33 @@ void Outline3DTask::execute(const rg::ExecutionContext& ctx, rg::Asset* output) 
     FramebufferAsset* fb = dynamic_cast<FramebufferAsset*>(output);
     if (!fb) { throw std::runtime_error("Got invalid output for outline task"); }
 
-    scene::SceneRenderContext sceneCtx(ctx.commandBuffer,
-                                       ctx.observerIndex,
-                                       fb->getViewport(),
-                                       cfg::RenderPhases::Outline,
-                                       fb->getRenderPassId(),
-                                       ctx.renderingToRenderTexture);
+    scene::SceneRenderContext sceneCtx(
+        ctx.commandBuffer,
+        ctx.observerIndex,
+        fb->getViewport(),
+        cfg::RenderPhases::Outline,
+        fb->getRenderPassId(),
+        ctx.renderingToRenderTexture
+    );
 
     const auto pushConstants = [&sceneCtx](const Outlined& obj, VkPipelineLayout layout) {
         float localScale = obj.outline->getThickness();
-        vkCmdPushConstants(sceneCtx.getCommandBuffer(),
-                           layout,
-                           VK_SHADER_STAGE_VERTEX_BIT,
-                           0,
-                           sizeof(float),
-                           &localScale);
-        vkCmdPushConstants(sceneCtx.getCommandBuffer(),
-                           layout,
-                           VK_SHADER_STAGE_FRAGMENT_BIT,
-                           16,
-                           sizeof(glm::vec4),
-                           &obj.outline->getColor());
+        vkCmdPushConstants(
+            sceneCtx.getCommandBuffer(),
+            layout,
+            VK_SHADER_STAGE_VERTEX_BIT,
+            0,
+            sizeof(float),
+            &localScale
+        );
+        vkCmdPushConstants(
+            sceneCtx.getCommandBuffer(),
+            layout,
+            VK_SHADER_STAGE_FRAGMENT_BIT,
+            16,
+            sizeof(glm::vec4),
+            &obj.outline->getColor()
+        );
     };
 
     VkPipelineLayout standardLayout = standardPipeline.getPipelineLayout().rawLayout();
@@ -121,9 +127,7 @@ void Outline3DTask::update(float) {
 
 void Outline3DTask::process(const ecs::event::ComponentAdded<com::Outline>& event) {
     com::Rendered* rendered = registry->getComponent<com::Rendered>(event.entity);
-    if (rendered && rendered->getScene() == scene) {
-        addObject(event.entity, rendered, &event.component);
-    }
+    if (rendered && rendered->getScene() == scene) { addObject(event.entity, rendered, &event.component); }
 }
 
 void Outline3DTask::process(const ecs::event::ComponentAdded<com::Rendered>& event) {
@@ -133,32 +137,23 @@ void Outline3DTask::process(const ecs::event::ComponentAdded<com::Rendered>& eve
     }
 }
 
-void Outline3DTask::process(const ecs::event::ComponentRemoved<com::Outline>& event) {
-    removeObject(event.entity);
-}
+void Outline3DTask::process(const ecs::event::ComponentRemoved<com::Outline>& event) { removeObject(event.entity); }
 
-void Outline3DTask::process(const ecs::event::ComponentRemoved<com::Rendered>& event) {
-    removeObject(event.entity);
-}
+void Outline3DTask::process(const ecs::event::ComponentRemoved<com::Rendered>& event) { removeObject(event.entity); }
 
 void Outline3DTask::addObject(ecs::Entity entity, com::Rendered* drawable, com::Outline* outline) {
-    vk::Pipeline* pipeline =
-        drawable->getComponent()->getCurrentPipeline()->getPipeline(cfg::RenderPhases::Outline);
+    vk::Pipeline* pipeline = drawable->getComponent()->getCurrentPipeline()->getPipeline(cfg::RenderPhases::Outline);
     if (pipeline == standardPipeline.getGraphicsPipeline()) {
         auto& list = drawable->getUpdateSpeed() == UpdateSpeed::Dynamic ? outlinedObjectsDynamic :
                                                                           outlinedObjectsStatic;
         list.emplace_back(Outlined{.drawable = drawable, .outline = outline});
     }
     else if (pipeline == skinnedPipeline.getGraphicsPipeline()) {
-        auto& list = drawable->getUpdateSpeed() == UpdateSpeed::Dynamic ?
-                         outlinedSkinnedObjectsDynamic :
-                         outlinedSkinnedObjectsStatic;
+        auto& list = drawable->getUpdateSpeed() == UpdateSpeed::Dynamic ? outlinedSkinnedObjectsDynamic :
+                                                                          outlinedSkinnedObjectsStatic;
         list.emplace_back(Outlined{.drawable = drawable, .outline = outline});
     }
-    else {
-        BL_LOG_WARN << "Entity has outline but is using pipeline that does not support it: "
-                    << entity;
-    }
+    else { BL_LOG_WARN << "Entity has outline but is using pipeline that does not support it: " << entity; }
 }
 
 void Outline3DTask::removeObject(ecs::Entity entity) {

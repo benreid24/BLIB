@@ -9,21 +9,17 @@ namespace math
 namespace
 {
 float cachedCos[1440];
-bool cosAvail = false;
+bool  cosAvail = false;
 float cachedSin[1440];
-bool sinAvail = false;
+bool  sinAvail = false;
 
 void cacheCos() {
-    for (unsigned int i = 0; i < 1440; ++i) {
-        cachedCos[i] = std::cos(degreesToRadians(static_cast<float>(i) / 4.f));
-    }
+    for (unsigned int i = 0; i < 1440; ++i) { cachedCos[i] = std::cos(degreesToRadians(static_cast<float>(i) / 4.f)); }
     cosAvail = true;
 }
 
 void cacheSin() {
-    for (unsigned int i = 0; i < 1440; ++i) {
-        cachedSin[i] = std::sin(degreesToRadians(static_cast<float>(i) / 4.f));
-    }
+    for (unsigned int i = 0; i < 1440; ++i) { cachedSin[i] = std::sin(degreesToRadians(static_cast<float>(i) / 4.f)); }
     sinAvail = true;
 }
 } // namespace

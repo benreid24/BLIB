@@ -19,7 +19,7 @@ namespace lgt
 struct alignas(16) PointLight3D {
     alignas(16) glm::vec3 pos;
     Attenuation attenuation;
-    Color3D color;
+    Color3D     color;
 
     /**
      * @brief Initializes to sane defaults

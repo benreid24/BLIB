@@ -7,8 +7,8 @@ namespace bl
 namespace rc
 {
 const sf::VideoMode WindowSettings::DefaultVideoMode({1920, 1080}, 32);
-const std::string WindowSettings::DefaultWindowTitle = "BLIB Engine Window";
-const sf::Vector2f WindowSettings::DefaultViewSize(0.f, 0.f);
+const std::string   WindowSettings::DefaultWindowTitle = "BLIB Engine Window";
+const sf::Vector2f  WindowSettings::DefaultViewSize(0.f, 0.f);
 
 WindowSettings::WindowSettings()
 : sfWindowTitle(DefaultWindowTitle)
@@ -71,24 +71,19 @@ WindowSettings& WindowSettings::withVSyncEnabled(bool enabled) {
 }
 
 WindowSettings& WindowSettings::fromConfig(const std::string& prefix) {
-    sfWindowTitle =
-        engine::Configuration::getOrDefault<std::string>(prefix + TitleKey, sfWindowTitle);
-    windowMode.size.x =
-        engine::Configuration::getOrDefault<unsigned int>(prefix + WidthKey, windowMode.size.x);
-    windowMode.size.y =
-        engine::Configuration::getOrDefault<unsigned int>(prefix + HeightKey, windowMode.size.y);
-    windowMode.bitsPerPixel = engine::Configuration::getOrDefault<unsigned int>(
-        prefix + BitDepthKey, windowMode.bitsPerPixel);
-    sfWindowStyle =
-        engine::Configuration::getOrDefault<unsigned int>(prefix + StyleKey, sfWindowStyle);
-    windowState = engine::Configuration::getOrDefault<unsigned int>(prefix + StateKey, windowState);
-    letterBoxVal = engine::Configuration::getOrDefault<bool>(prefix + LetterboxKey, letterBoxVal);
-    iconPath     = engine::Configuration::getOrDefault<std::string>(prefix + IconKey, iconPath);
-    viewSize.x   = engine::Configuration::getOrDefault<float>(prefix + ViewWidthKey, viewSize.x);
-    viewSize.y   = engine::Configuration::getOrDefault<float>(prefix + ViewHeightKey, viewSize.y);
-    vsync        = engine::Configuration::getOrDefault<bool>(prefix + VSyncKey, vsync);
-    syncOverlay =
-        engine::Configuration::getOrDefault<bool>(prefix + SyncOverlaySizeKey, syncOverlay);
+    sfWindowTitle     = engine::Configuration::getOrDefault<std::string>(prefix + TitleKey, sfWindowTitle);
+    windowMode.size.x = engine::Configuration::getOrDefault<unsigned int>(prefix + WidthKey, windowMode.size.x);
+    windowMode.size.y = engine::Configuration::getOrDefault<unsigned int>(prefix + HeightKey, windowMode.size.y);
+    windowMode.bitsPerPixel =
+        engine::Configuration::getOrDefault<unsigned int>(prefix + BitDepthKey, windowMode.bitsPerPixel);
+    sfWindowStyle = engine::Configuration::getOrDefault<unsigned int>(prefix + StyleKey, sfWindowStyle);
+    windowState   = engine::Configuration::getOrDefault<unsigned int>(prefix + StateKey, windowState);
+    letterBoxVal  = engine::Configuration::getOrDefault<bool>(prefix + LetterboxKey, letterBoxVal);
+    iconPath      = engine::Configuration::getOrDefault<std::string>(prefix + IconKey, iconPath);
+    viewSize.x    = engine::Configuration::getOrDefault<float>(prefix + ViewWidthKey, viewSize.x);
+    viewSize.y    = engine::Configuration::getOrDefault<float>(prefix + ViewHeightKey, viewSize.y);
+    vsync         = engine::Configuration::getOrDefault<bool>(prefix + VSyncKey, vsync);
+    syncOverlay   = engine::Configuration::getOrDefault<bool>(prefix + SyncOverlaySizeKey, syncOverlay);
 
     return *this;
 }

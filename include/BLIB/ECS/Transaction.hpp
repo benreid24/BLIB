@@ -22,7 +22,11 @@ namespace tx
  *
  * @ingroup ECS
  */
-enum EntityContext { EntityUnlocked = 0, EntityRead = 1, EntityWrite = 2 };
+enum EntityContext {
+    EntityUnlocked = 0,
+    EntityRead     = 1,
+    EntityWrite    = 2
+};
 
 /**
  * @brief Deduction helper to use to create transactions to read certain types of components
@@ -144,8 +148,10 @@ private:
 
 } // namespace txp
 
-template<tx::EntityContext EntityCtx, typename TComponentRead = tx::ComponentRead<>,
-         typename TComponentWrite = tx::ComponentWrite<>>
+template<
+    tx::EntityContext EntityCtx,
+    typename TComponentRead  = tx::ComponentRead<>,
+    typename TComponentWrite = tx::ComponentWrite<>>
 class Transaction {};
 
 /**
@@ -181,8 +187,9 @@ public:
      * @param tx The source transaction
      */
     template<tx::EntityContext OtherEntityCtx, typename... TOtherReads, typename... TOtherWrites>
-    Transaction(const Transaction<OtherEntityCtx, tx::ComponentRead<TOtherReads...>,
-                                  tx::ComponentWrite<TOtherWrites...>>& tx);
+    Transaction(
+        const Transaction<OtherEntityCtx, tx::ComponentRead<TOtherReads...>, tx::ComponentWrite<TOtherWrites...>>& tx
+    );
 
     /**
      * @brief Unlocks the affected portions of the ECS, ending the transaction
@@ -204,25 +211,26 @@ private:
 };
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
-Transaction<EntityCtx, tx::ComponentRead<TReadComs...>,
-            tx::ComponentWrite<TWriteComs...>>::Transaction(Registry& registry)
+Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::
+    Transaction(Registry& registry)
 : EntityBase(registry)
 , txp::TransactionComponentRead<TReadComs>(registry)...
 , txp::TransactionComponentWrite<TWriteComs>(registry)... {}
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
-Transaction<EntityCtx, tx::ComponentRead<TReadComs...>,
-            tx::ComponentWrite<TWriteComs...>>::Transaction(util::ReadWriteLock& lock)
+Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::
+    Transaction(util::ReadWriteLock& lock)
 : EntityBase()
 , txp::TransactionComponentRead<TReadComs>(lock)...
 , txp::TransactionComponentWrite<TWriteComs>(lock)... {
-    static_assert(EntityCtx == tx::EntityUnlocked,
-                  "Transaction constructed from component lock but requires entity lock too");
+    static_assert(
+        EntityCtx == tx::EntityUnlocked,
+        "Transaction constructed from component lock but requires entity lock too"
+    );
 }
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
-void Transaction<EntityCtx, tx::ComponentRead<TReadComs...>,
-                 tx::ComponentWrite<TWriteComs...>>::unlock() {
+void Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::unlock() {
     if (!unlocked) {
         unlocked = true;
         EntityBase::unlock();
@@ -232,30 +240,30 @@ void Transaction<EntityCtx, tx::ComponentRead<TReadComs...>,
 }
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
-bool Transaction<EntityCtx, tx::ComponentRead<TReadComs...>,
-                 tx::ComponentWrite<TWriteComs...>>::isLocked() const {
+bool Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::isLocked() const {
     return !unlocked;
 }
 
 template<tx::EntityContext EntityCtx, typename... TReadComs, typename... TWriteComs>
 template<tx::EntityContext OtherEntityCtx, typename... TOtherReads, typename... TOtherWrites>
-Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::
-    Transaction(const Transaction<OtherEntityCtx, tx::ComponentRead<TOtherReads...>,
-                                  tx::ComponentWrite<TOtherWrites...>>& tx)
+Transaction<EntityCtx, tx::ComponentRead<TReadComs...>, tx::ComponentWrite<TWriteComs...>>::Transaction(
+    const Transaction<OtherEntityCtx, tx::ComponentRead<TOtherReads...>, tx::ComponentWrite<TOtherWrites...>>& tx
+)
 : EntityBase(tx)
 , txp::TransactionComponentRead<TReadComs>(tx)...
 , txp::TransactionComponentWrite<TWriteComs>(tx)... {
-    static_assert(EntityCtx <= OtherEntityCtx,
-                  "Source transaction must have same or greater entity ctx");
+    static_assert(EntityCtx <= OtherEntityCtx, "Source transaction must have same or greater entity ctx");
 
     static_assert(
-        util::VariadicSetsContained<util::Variadic<TReadComs...>,
-                                    util::Variadic<TOtherReads..., TOtherWrites...>>::value,
-        "Read components must be contained by source transaction read + write sets");
+        util::VariadicSetsContained<util::Variadic<TReadComs...>, util::Variadic<TOtherReads..., TOtherWrites...>>::
+            value,
+        "Read components must be contained by source transaction read + write sets"
+    );
 
-    static_assert(util::VariadicSetsContained<util::Variadic<TWriteComs...>,
-                                              util::Variadic<TOtherWrites...>>::value,
-                  "Write components must be contained by source transaction write set");
+    static_assert(
+        util::VariadicSetsContained<util::Variadic<TWriteComs...>, util::Variadic<TOtherWrites...>>::value,
+        "Write components must be contained by source transaction write set"
+    );
 }
 
 } // namespace ecs

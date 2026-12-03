@@ -91,8 +91,8 @@ protected:
     }
 
 private:
-    std::uint16_t lastRefreshVersion;
-    std::uint16_t lastParentVersion;
+    std::uint16_t         lastRefreshVersion;
+    std::uint16_t         lastParentVersion;
     ParentAwareVersioned* lastParent;
 };
 

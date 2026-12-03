@@ -84,12 +84,12 @@ public:
     bool loadGroup(Group& group);
 
 private:
-    stream::InputStream fileInput;
+    stream::InputStream  fileInput;
     stream::InputStream& input;
-    bool valid;
+    bool                 valid;
 
     const std::string filename;
-    int currentLine;
+    int               currentLine;
 
     bool isValid() const;
 

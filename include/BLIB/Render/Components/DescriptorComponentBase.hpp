@@ -98,8 +98,8 @@ protected:
 
 private:
     sr::EntityComponentShaderResourceBase* descriptorSet;
-    scene::Key sceneKey;
-    bool dirty;
+    scene::Key                             sceneKey;
+    bool                                   dirty;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -110,12 +110,13 @@ DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::DescriptorComponentB
 , dirty(false) {
     static_assert(
         std::is_base_of_v<DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>, TCom>,
-        "Descriptor component must inherit DescriptorComponentBase");
+        "Descriptor component must inherit DescriptorComponentBase"
+    );
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::link(
-    sr::EntityComponentShaderResourceBase* set, scene::Key k) {
+void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::
+    link(sr::EntityComponentShaderResourceBase* set, scene::Key k) {
 #ifdef BLIB_DEBUG
     if (descriptorSet != nullptr && descriptorSet != set) {
         BL_LOG_ERROR << "Component is used in more than one descriptor set component module";

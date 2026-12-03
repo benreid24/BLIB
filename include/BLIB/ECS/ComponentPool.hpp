@@ -42,17 +42,17 @@ public:
     virtual ~ComponentPoolBase() = default;
 
 protected:
-    std::mutex removalQueueMutex;
+    std::mutex                  removalQueueMutex;
     mutable util::ReadWriteLock poolLock;
 
     ComponentPoolBase(std::uint16_t index)
     : ComponentIndex(index) {}
 
-    virtual void fireRemoveEventOnly(Entity entity)            = 0;
+    virtual void  fireRemoveEventOnly(Entity entity)           = 0;
     virtual void* remove(Entity entity, bool fireEvent = true) = 0;
     virtual void* queueRemove(Entity entity)                   = 0;
-    virtual void flushRemovals()                               = 0;
-    virtual void clear()                                       = 0;
+    virtual void  flushRemovals()                              = 0;
+    virtual void  clear()                                      = 0;
 
     virtual void onParentSet(Entity child, Entity parent)     = 0;
     virtual void onParentRemove(Entity parent, Entity orphan) = 0;
@@ -115,8 +115,7 @@ public:
      * @param cb The handler for each component. Takes the entity id and the component
      */
     template<typename TCallback>
-    void forEach(const TCallback& cb,
-                 const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
+    void forEach(const TCallback& cb, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
 
 private:
     static constexpr std::size_t DefaultCapacity = 64;
@@ -124,7 +123,7 @@ private:
 
     struct Entry {
         Entity owner;
-        T component;
+        T      component;
 
         template<typename... TArgs>
         Entry(Entity owner, TArgs&&... args)
@@ -134,11 +133,11 @@ private:
 
     using TStorage = plf::colony<Entry>;
 
-    Registry& owner;
-    TStorage storage;
-    std::vector<T*> entityToComponent;
-    std::vector<typename TStorage::iterator> entityToIter;
-    std::vector<Entity> queuedRemovals;
+    Registry&                                                          owner;
+    TStorage                                                           storage;
+    std::vector<T*>                                                    entityToComponent;
+    std::vector<typename TStorage::iterator>                           entityToIter;
+    std::vector<Entity>                                                queuedRemovals;
     sig::Emitter<event::ComponentAdded<T>, event::ComponentRemoved<T>> emitter;
 
     ComponentPool(Registry& owner, std::uint16_t index);
@@ -146,21 +145,29 @@ private:
 
     void preAdd(Entity entity);
     void postAdd(Entity entity, typename TStorage::iterator it);
-    T* add(Entity entity, const T& component,
-           const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&);
-    T* add(Entity entity, T&& component,
-           const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&);
+    T*   add(
+        Entity   entity,
+        const T& component,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&
+    );
+    T* add(
+        Entity entity,
+        T&&    component,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&
+    );
     template<typename... TArgs>
-    T* emplace(Entity ent,
-               const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&,
-               TArgs&&... args);
+    T* emplace(
+        Entity ent,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&,
+        TArgs&&... args
+    );
 
-    virtual void fireRemoveEventOnly(Entity entity) override;
+    virtual void  fireRemoveEventOnly(Entity entity) override;
     virtual void* remove(Entity entity, bool fireEvent = true) override;
-    void* doRemoveLocked(Entity entity, bool fireEvent = true);
+    void*         doRemoveLocked(Entity entity, bool fireEvent = true);
     virtual void* queueRemove(Entity entity) override;
-    virtual void flushRemovals() override;
-    virtual void clear() override;
+    virtual void  flushRemovals() override;
+    virtual void  clear() override;
 
     virtual void onParentSet(Entity child, Entity parent) override {
         constexpr bool needsLock = IsParentAware || IsChildAware;
@@ -188,7 +195,7 @@ private:
         if (!parentCom) { return; }
         T* childCom = get(child);
         if (childCom) {
-            auto& c       = parentCom->children;
+            auto&      c  = parentCom->children;
             const auto it = std::find(c.begin(), c.end(), childCom);
             if (it == c.end()) { parentCom->children.emplace_back(childCom); }
         }
@@ -219,7 +226,7 @@ private:
         }
         T* com = get(orphan);
         if (com) {
-            auto& c       = pcom->children;
+            auto&      c  = pcom->children;
             const auto it = std::find(c.begin(), c.end(), com);
             if (it != c.end()) { c.erase(it); }
         }
@@ -270,9 +277,8 @@ void ComponentPool<T>::preAdd(Entity ent) {
 }
 
 template<typename T>
-T* ComponentPool<T>::add(
-    Entity ent, const T& c,
-    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
+T* ComponentPool<T>::
+    add(Entity ent, const T& c, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
     preAdd(ent);
     auto it = storage.emplace(ent, c);
     postAdd(ent, it);
@@ -280,9 +286,8 @@ T* ComponentPool<T>::add(
 }
 
 template<typename T>
-T* ComponentPool<T>::add(
-    Entity ent, T&& c,
-    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
+T* ComponentPool<
+    T>::add(Entity ent, T&& c, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
     preAdd(ent);
     auto it = storage.emplace(ent, std::forward<T>(c));
     postAdd(ent, it);
@@ -292,8 +297,10 @@ T* ComponentPool<T>::add(
 template<typename T>
 template<typename... TArgs>
 T* ComponentPool<T>::emplace(
-    Entity ent, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&,
-    TArgs&&... args) {
+    Entity ent,
+    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&,
+    TArgs&&... args
+) {
     preAdd(ent);
     auto it = storage.emplace(ent, std::forward<TArgs>(args)...);
     postAdd(ent, it);
@@ -306,9 +313,9 @@ void ComponentPool<T>::fireRemoveEventOnly(Entity ent) {
 
     // determine if present
     const std::uint64_t entIndex = ent.getIndex();
-    if (entIndex >= entityToComponent.size()) return;
+    if (entIndex >= entityToComponent.size()) { return; }
     T* com = entityToComponent[entIndex];
-    if (com == nullptr) return;
+    if (com == nullptr) { return; }
 
     // send event
     emitter.template emit<event::ComponentRemoved<T>>({ent, *com});
@@ -324,9 +331,9 @@ template<typename T>
 void* ComponentPool<T>::doRemoveLocked(Entity ent, bool fireEvent) {
     // determine if present
     const std::uint64_t entIndex = ent.getIndex();
-    if (entIndex >= entityToComponent.size()) return nullptr;
+    if (entIndex >= entityToComponent.size()) { return nullptr; }
     T* com = entityToComponent[entIndex];
-    if (com == nullptr) return nullptr;
+    if (com == nullptr) { return nullptr; }
 
     // send event
     if (fireEvent) { emitter.template emit<event::ComponentRemoved<T>>({ent, *com}); }
@@ -341,10 +348,10 @@ void* ComponentPool<T>::doRemoveLocked(Entity ent, bool fireEvent) {
 template<typename T>
 void* ComponentPool<T>::queueRemove(Entity entity) {
     util::ReadWriteLock::ReadScopeGuard readLock(poolLock);
-    std::unique_lock lock(removalQueueMutex);
+    std::unique_lock                    lock(removalQueueMutex);
 
     const std::uint64_t entIndex = entity.getIndex();
-    if (entIndex >= entityToComponent.size()) return nullptr;
+    if (entIndex >= entityToComponent.size()) { return nullptr; }
     T* com = entityToComponent[entIndex];
     if (com != nullptr) {
         queuedRemovals.emplace_back(entity);
@@ -357,7 +364,7 @@ void* ComponentPool<T>::queueRemove(Entity entity) {
 
 template<typename T>
 void ComponentPool<T>::flushRemovals() {
-    std::unique_lock lock(removalQueueMutex);
+    std::unique_lock                     lock(removalQueueMutex);
     util::ReadWriteLock::WriteScopeGuard writeLock(poolLock);
 
     for (const Entity& ent : queuedRemovals) { doRemoveLocked(ent, false); }
@@ -369,9 +376,7 @@ void ComponentPool<T>::clear() {
     util::ReadWriteLock::WriteScopeGuard lock(poolLock);
 
     // send events
-    for (Entry& entry : storage) {
-        emitter.template emit<event::ComponentRemoved<T>>({entry.owner, entry.component});
-    }
+    for (Entry& entry : storage) { emitter.template emit<event::ComponentRemoved<T>>({entry.owner, entry.component}); }
 
     // clear storage
     storage.clear();
@@ -383,18 +388,15 @@ void ComponentPool<T>::clear() {
 template<typename T>
 template<typename TCallback>
 void ComponentPool<T>::forEach(const TCallback& cb) {
-    static_assert(std::is_invocable<TCallback, Entity, T&>::value,
-                  "Visitor signature is void(Entity, T&)");
+    static_assert(std::is_invocable<TCallback, Entity, T&>::value, "Visitor signature is void(Entity, T&)");
 
     forEach(cb, Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>(poolLock));
 }
 
 template<typename T>
 template<typename TCallback>
-void ComponentPool<T>::forEach(const TCallback& cb,
-                               const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>&) {
-    static_assert(std::is_invocable<TCallback, Entity, T&>::value,
-                  "Visitor signature is void(Entity, T&)");
+void ComponentPool<T>::forEach(const TCallback& cb, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>&) {
+    static_assert(std::is_invocable<TCallback, Entity, T&>::value, "Visitor signature is void(Entity, T&)");
 
     for (Entry& entry : storage) { cb(entry.owner, entry.component); }
 }
@@ -405,8 +407,7 @@ T* ComponentPool<T>::get(Entity ent) {
 }
 
 template<typename T>
-T* ComponentPool<T>::get(Entity entity,
-                         const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>&) {
+T* ComponentPool<T>::get(Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>&) {
     const std::uint64_t entIndex = entity.getIndex();
     if (entIndex < entityToComponent.size()) { return entityToComponent[entIndex]; }
     return nullptr;

@@ -9,17 +9,13 @@ namespace ds
 
 SetWriteHelper::SetWriteHelper() {}
 
-void SetWriteHelper::hintWriteCount(std::size_t writeCount) {
-    setWrites.reserve(setWrites.size() + writeCount);
-}
+void SetWriteHelper::hintWriteCount(std::size_t writeCount) { setWrites.reserve(setWrites.size() + writeCount); }
 
 void SetWriteHelper::hintBufferInfoCount(std::size_t bufferInfoCount) {
     const VkDescriptorBufferInfo* base = bufferInfos.data();
     bufferInfos.reserve(bufferInfos.size() + bufferInfoCount);
     if (base != bufferInfos.data()) {
-        for (auto& write : setWrites) {
-            write.pBufferInfo = bufferInfos.data() + (write.pBufferInfo - base);
-        }
+        for (auto& write : setWrites) { write.pBufferInfo = bufferInfos.data() + (write.pBufferInfo - base); }
     }
 }
 
@@ -27,9 +23,7 @@ void SetWriteHelper::hintImageInfoCount(std::size_t imageInfoCount) {
     const VkDescriptorImageInfo* base = imageInfos.data();
     imageInfos.reserve(imageInfos.size() + imageInfoCount);
     if (base != imageInfos.data()) {
-        for (auto& write : setWrites) {
-            write.pImageInfo = imageInfos.data() + (write.pImageInfo - base);
-        }
+        for (auto& write : setWrites) { write.pImageInfo = imageInfos.data() + (write.pImageInfo - base); }
     }
 }
 
@@ -45,12 +39,10 @@ VkWriteDescriptorSet& SetWriteHelper::getNewSetWrite(VkDescriptorSet set) {
 
 VkDescriptorBufferInfo& SetWriteHelper::getNewBufferInfo() {
     const VkDescriptorBufferInfo* base = bufferInfos.data();
-    VkDescriptorBufferInfo& info       = bufferInfos.emplace_back(VkDescriptorBufferInfo{});
+    VkDescriptorBufferInfo&       info = bufferInfos.emplace_back(VkDescriptorBufferInfo{});
     if (base != bufferInfos.data()) {
         for (auto& write : setWrites) {
-            if (write.pBufferInfo != nullptr) {
-                write.pBufferInfo = bufferInfos.data() + (write.pBufferInfo - base);
-            }
+            if (write.pBufferInfo != nullptr) { write.pBufferInfo = bufferInfos.data() + (write.pBufferInfo - base); }
         }
     }
     return info;
@@ -58,12 +50,10 @@ VkDescriptorBufferInfo& SetWriteHelper::getNewBufferInfo() {
 
 VkDescriptorImageInfo& SetWriteHelper::getNewImageInfo() {
     const VkDescriptorImageInfo* base = imageInfos.data();
-    VkDescriptorImageInfo& info       = imageInfos.emplace_back(VkDescriptorImageInfo{});
+    VkDescriptorImageInfo&       info = imageInfos.emplace_back(VkDescriptorImageInfo{});
     if (base != imageInfos.data()) {
         for (auto& write : setWrites) {
-            if (write.pImageInfo != nullptr) {
-                write.pImageInfo = imageInfos.data() + (write.pImageInfo - base);
-            }
+            if (write.pImageInfo != nullptr) { write.pImageInfo = imageInfos.data() + (write.pImageInfo - base); }
         }
     }
     return info;

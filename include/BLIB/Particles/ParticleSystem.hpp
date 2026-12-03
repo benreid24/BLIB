@@ -102,16 +102,14 @@ public:
     void removeAllSystems();
 
 private:
-    engine::Engine* engine;
-    std::mutex mutex;
-    util::ThreadPool* engineThreadpool;
-    std::unordered_map<std::type_index, std::unique_ptr<ParticleManagerBase>> singleSystems;
-    std::unordered_map<std::type_index, std::vector<std::unique_ptr<ParticleManagerBase>>>
-        multiSystems;
+    engine::Engine*                                                                        engine;
+    std::mutex                                                                             mutex;
+    util::ThreadPool*                                                                      engineThreadpool;
+    std::unordered_map<std::type_index, std::unique_ptr<ParticleManagerBase>>              singleSystems;
+    std::unordered_map<std::type_index, std::vector<std::unique_ptr<ParticleManagerBase>>> multiSystems;
 
     virtual void init(engine::Engine& engine) override;
-    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual,
-                        float realResidual) override;
+    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual, float realResidual) override;
     virtual void earlyCleanup() override;
 };
 

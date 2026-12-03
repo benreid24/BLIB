@@ -7,13 +7,11 @@ namespace bl
 {
 namespace gui
 {
-RadioButton::Ptr RadioButton::create(const std::string& text, const std::string& name,
-                                     Group* radioGroup) {
+RadioButton::Ptr RadioButton::create(const std::string& text, const std::string& name, Group* radioGroup) {
     return create(Label::create(text), name, radioGroup);
 }
 
-RadioButton::Ptr RadioButton::create(const Element::Ptr& child, const std::string& name,
-                                     Group* radioGroup) {
+RadioButton::Ptr RadioButton::create(const Element::Ptr& child, const std::string& name, Group* radioGroup) {
     return Ptr(new RadioButton(child, name, radioGroup));
 }
 
@@ -24,7 +22,7 @@ RadioButton::RadioButton(const Element::Ptr& child, const std::string& n, Group*
 , rgroup(radioGroup ? radioGroup : &myGroup) {
     rgroup->buttons.push_back(this);
     getSignal(Event::ValueChanged).willAlwaysCall([this](const Event&, Element*) {
-        if (getValue()) rgroup->setActiveButton(this);
+        if (getValue()) { rgroup->setActiveButton(this); }
     });
 }
 
@@ -51,13 +49,13 @@ RadioButton* RadioButton::Group::getActiveButton() { return active; }
 
 void RadioButton::Group::setActiveButton(RadioButton* but) {
     for (RadioButton* b : buttons) {
-        if (b != but) b->setValue(false);
+        if (b != but) { b->setValue(false); }
     }
     active = but;
 }
 
 void RadioButton::Group::removeButton(RadioButton* but) {
-    if (but == active) active = nullptr;
+    if (but == active) { active = nullptr; }
     for (unsigned int i = 0; i < buttons.size(); ++i) {
         if (buttons[i] == but) {
             buttons.erase(buttons.begin() + i);
@@ -68,7 +66,7 @@ void RadioButton::Group::removeButton(RadioButton* but) {
     if (but == owner && buttons.size() > 1) {
         RadioButton* newOwner = owner;
         for (RadioButton* b : buttons) {
-            if (newOwner != owner) break;
+            if (newOwner != owner) { break; }
             newOwner = b;
         }
         if (newOwner != owner) {

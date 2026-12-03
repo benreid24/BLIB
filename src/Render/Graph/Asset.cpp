@@ -32,8 +32,7 @@ Asset* Asset::getDependency(std::string_view depTag) {
     for (unsigned int i = 0; i < depTags.size(); ++i) {
         if (depTags[i] == depTag) {
             if (i < dependencies.size()) { return &dependencies[i].get(); }
-            BL_LOG_ERROR << "Dependency tag " << depTag
-                         << " not found in dependencies, but was registered";
+            BL_LOG_ERROR << "Dependency tag " << depTag << " not found in dependencies, but was registered";
             return nullptr;
         }
     }
@@ -49,9 +48,7 @@ bool Asset::create(const InitContext& ctx, GraphAssetPool* pool) {
         dependencies.reserve(depTags.size());
         for (const auto& depTag : depTags) {
             AssetRef dep = pool->getAssetForAsset(depTag, "");
-            if (!dep.valid()) {
-                BL_LOG_ERROR << "Failed to find dependency asset with tag: " << depTag;
-            }
+            if (!dep.valid()) { BL_LOG_ERROR << "Failed to find dependency asset with tag: " << depTag; }
             dep->create(ctx, pool);
             dependencies.emplace_back(dep);
         }

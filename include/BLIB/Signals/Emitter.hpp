@@ -102,14 +102,14 @@ public:
     bool isConnected() const;
 
 private:
-    bool connected;
+    bool                             connected;
     std::tuple<Stream<TSignals>*...> streams;
 
-    void registerWithStreams();
-    void replaceStreamRegistrations(Emitter* other);
-    void removeStreamRegistrations();
+    void                                               registerWithStreams();
+    void                                               replaceStreamRegistrations(Emitter* other);
+    void                                               removeStreamRegistrations();
     std::array<priv::StreamBase*, sizeof...(TSignals)> getStreams();
-    virtual void disconnectForStreamDesctruction() override;
+    virtual void                                       disconnectForStreamDesctruction() override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -166,8 +166,7 @@ void Emitter<TSignals...>::connect(Channel& channel) {
     }
 
     connected = true;
-    std::apply([&channel](Stream<TSignals>*&... s) { ((s = channel.getStream<TSignals>()), ...); },
-               streams);
+    std::apply([&channel](Stream<TSignals>*&... s) { ((s = channel.getStream<TSignals>()), ...); }, streams);
     registerWithStreams();
 }
 
@@ -211,7 +210,7 @@ void Emitter<TSignals...>::removeStreamRegistrations() {
 template<typename... TSignals>
 std::array<priv::StreamBase*, sizeof...(TSignals)> Emitter<TSignals...>::getStreams() {
     std::array<priv::StreamBase*, sizeof...(TSignals)> result{};
-    unsigned int i = 0;
+    unsigned int                                       i = 0;
     std::apply([&result, &i](Stream<TSignals>*... s) { ((result[i++] = s), ...); }, streams);
     return result;
 }
@@ -231,8 +230,10 @@ void Emitter<TSignals...>::emit(const T& signal) {
             stream->signal(signal);
         }
         else {
-            static_assert(std::disjunction_v<std::is_same<T, TSignals>...>,
-                          "Signal type not found in Emitter's signal types");
+            static_assert(
+                std::disjunction_v<std::is_same<T, TSignals>...>,
+                "Signal type not found in Emitter's signal types"
+            );
         }
     }
     else { BL_LOG_DEBUG << "Emitter signaled without a channel connection"; }
@@ -247,8 +248,10 @@ void Emitter<TSignals...>::emitSynchronized(const T& signal) {
             stream->signalSynchronized(signal);
         }
         else {
-            static_assert(std::disjunction_v<std::is_same<T, TSignals>...>,
-                          "Signal type not found in Emitter's signal types");
+            static_assert(
+                std::disjunction_v<std::is_same<T, TSignals>...>,
+                "Signal type not found in Emitter's signal types"
+            );
         }
     }
     else { BL_LOG_DEBUG << "Emitter signaled without a channel connection"; }

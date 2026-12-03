@@ -60,7 +60,7 @@ public:
     T* getDescriptorSet();
 
 private:
-    InitContext ctx;
+    InitContext                                                                       ctx;
     std::unordered_map<DescriptorSetFactory*, std::unique_ptr<DescriptorSetInstance>> cache;
 };
 

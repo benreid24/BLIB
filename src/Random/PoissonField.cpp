@@ -9,32 +9,28 @@ namespace rand
 {
 namespace
 {
-constexpr unsigned int SampleCount = 30;
-constexpr float RadiansPerSample = 2.f * 3.14159265358979323846f / static_cast<float>(SampleCount);
+constexpr unsigned int SampleCount      = 30;
+constexpr float        RadiansPerSample = 2.f * 3.14159265358979323846f / static_cast<float>(SampleCount);
 } // namespace
 
-PoissonField::PoissonField(const glm::vec2& size, float minDistance) {
-    generate(size, minDistance);
-}
+PoissonField::PoissonField(const glm::vec2& size, float minDistance) { generate(size, minDistance); }
 
-PoissonField::PoissonField(const glm::vec2& size, float minDistance, Seed& seed) {
-    generate(size, minDistance, seed);
-}
+PoissonField::PoissonField(const glm::vec2& size, float minDistance, Seed& seed) { generate(size, minDistance, seed); }
 
-void PoissonField::generate(const glm::vec2& size, float r) {
-    generate(size, r, Random::getSeed());
-}
+void PoissonField::generate(const glm::vec2& size, float r) { generate(size, r, Random::getSeed()); }
 
 void PoissonField::generate(const glm::vec2& size, float r, Seed& seed) {
-    const float cellSize                = r / std::sqrt(2.f);
+    const float        cellSize         = r / std::sqrt(2.f);
     const unsigned int estimatedSamples = std::ceil(size.x / r) * std::ceil(size.y / r);
 
     samplePoints.clear();
     samplePoints.reserve(estimatedSamples);
 
-    ctr::Vector2D<std::int32_t> spatialMap(static_cast<unsigned int>(std::ceil(size.x / cellSize)),
-                                           static_cast<unsigned int>(std::ceil(size.y / cellSize)),
-                                           -1);
+    ctr::Vector2D<std::int32_t> spatialMap(
+        static_cast<unsigned int>(std::ceil(size.x / cellSize)),
+        static_cast<unsigned int>(std::ceil(size.y / cellSize)),
+        -1
+    );
     std::vector<std::uint32_t> activeList;
     activeList.reserve(estimatedSamples);
 
@@ -54,9 +50,7 @@ void PoissonField::generate(const glm::vec2& size, float r, Seed& seed) {
     };
 
     const auto checkNewPoint = [this, &spatialMap, &size, cellSize, r](const glm::vec2& point) {
-        if (point.x < 0.f || point.x >= size.x || point.y < 0.f || point.y >= size.y) {
-            return false;
-        }
+        if (point.x < 0.f || point.x >= size.x || point.y < 0.f || point.y >= size.y) { return false; }
 
         const unsigned int ix   = static_cast<int>(point.x / cellSize);
         const unsigned int iy   = static_cast<int>(point.y / cellSize);
@@ -81,7 +75,7 @@ void PoissonField::generate(const glm::vec2& size, float r, Seed& seed) {
 
     while (!activeList.empty()) {
         const unsigned int activeIndex = seed.getInt<unsigned int>(0, activeList.size() - 1);
-        const glm::vec2& activePoint   = samplePoints[activeList[activeIndex]];
+        const glm::vec2&   activePoint = samplePoints[activeList[activeIndex]];
 
         bool added = false;
         for (unsigned int i = 0; i < SampleCount; ++i) {

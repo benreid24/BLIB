@@ -45,8 +45,7 @@ public:
      *              present
      * @param matchGroup Which match group to use for the token data. Defaults to entire match
      */
-    void addTokenType(Node::Type type, const std::string& regex,
-                      MatchGroup matchGroup = EntireMatch);
+    void addTokenType(Node::Type type, const std::string& regex, MatchGroup matchGroup = EntireMatch);
 
     /**
      * @brief Specify a character that disables/enables the skipper when encountered
@@ -86,13 +85,13 @@ public:
     std::vector<Node::Ptr> tokenize(Stream& input, std::string* err = nullptr) const;
 
 private:
-    ISkipper::Ptr skipper;
-    std::unordered_map<std::string, std::pair<std::regex, Node::Type>> matchers;
-    std::unordered_map<std::string, unsigned int> matchGroups;
-    std::unordered_map<std::string, std::list<std::string>> ambiguous;
+    ISkipper::Ptr                                                                   skipper;
+    std::unordered_map<std::string, std::pair<std::regex, Node::Type>>              matchers;
+    std::unordered_map<std::string, unsigned int>                                   matchGroups;
+    std::unordered_map<std::string, std::list<std::string>>                         ambiguous;
     std::unordered_map<Node::Type, std::vector<std::pair<std::string, Node::Type>>> kwords;
-    std::vector<char> togglers;
-    std::vector<std::pair<std::string, char>> escapeSequences;
+    std::vector<char>                                                               togglers;
+    std::vector<std::pair<std::string, char>>                                       escapeSequences;
 
     void recomputeAmbiguous();
 };

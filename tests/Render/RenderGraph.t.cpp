@@ -176,17 +176,16 @@ struct ShadowMapTask : public TestTask {
         EXPECT_NE(dynamic_cast<ShadowLights*>(&assets.requiredInputs[1]->asset.get()), nullptr);
     }
 
-    virtual void onExecute() override {
-        dynamic_cast<ShadowMap*>(&assets.outputs[0]->asset.get())->rendered = true;
-    }
+    virtual void onExecute() override { dynamic_cast<ShadowMap*>(&assets.outputs[0]->asset.get())->rendered = true; }
 };
 
 struct SceneRenderTask : public TestTask {
     SceneRenderTask()
     : TestTask("SceneRenderTask") {
-        assetTags.outputs.emplace_back(
-            TaskOutput({AssetTags::RenderedSceneOutput, AssetTags::FinalFrameOutput},
-                       {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally}));
+        assetTags.outputs.emplace_back(TaskOutput(
+            {AssetTags::RenderedSceneOutput, AssetTags::FinalFrameOutput},
+            {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally}
+        ));
         assetTags.requiredInputs.emplace_back(AssetTags::SceneInput);
         assetTags.optionalInputs.emplace_back(ShadowMapTag);
     }
@@ -227,12 +226,14 @@ struct PostFXTask : public TestTask {
     : TestTask("PostFXTask")
     , executedAt(-1)
     , counter(counter) {
-        assetTags.outputs.emplace_back(
-            TaskOutput({AssetTags::PostFXOutput, AssetTags::FinalFrameOutput},
-                       {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally},
-                       {TaskOutput::Exclusive, TaskOutput::Shared}));
-        assetTags.requiredInputs.emplace_back(TaskInput(
-            {AssetTags::RenderedSceneOutput, AssetTags::PostFXOutput}, rg::TaskInput::Exclusive));
+        assetTags.outputs.emplace_back(TaskOutput(
+            {AssetTags::PostFXOutput, AssetTags::FinalFrameOutput},
+            {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally},
+            {TaskOutput::Exclusive, TaskOutput::Shared}
+        ));
+        assetTags.requiredInputs.emplace_back(
+            TaskInput({AssetTags::RenderedSceneOutput, AssetTags::PostFXOutput}, rg::TaskInput::Exclusive)
+        );
     }
 
     virtual void onGraphInit() override {
@@ -251,12 +252,9 @@ struct PostFXTask : public TestTask {
         ASSERT_EQ(assets.requiredInputs.size(), 1);
         ASSERT_TRUE(assets.requiredInputs[0]->asset.valid());
         if (assets.requiredInputs[0]->asset->getTag() == AssetTags::RenderedSceneOutput) {
-            EXPECT_NE(dynamic_cast<SceneRenderOutput*>(&assets.requiredInputs[0]->asset.get()),
-                      nullptr);
+            EXPECT_NE(dynamic_cast<SceneRenderOutput*>(&assets.requiredInputs[0]->asset.get()), nullptr);
         }
-        else {
-            EXPECT_NE(dynamic_cast<PostFXOutput*>(&assets.requiredInputs[0]->asset.get()), nullptr);
-        }
+        else { EXPECT_NE(dynamic_cast<PostFXOutput*>(&assets.requiredInputs[0]->asset.get()), nullptr); }
     }
 
     virtual void onExecute() override {
@@ -265,13 +263,9 @@ struct PostFXTask : public TestTask {
             *counter += 1;
         }
         if (assets.requiredInputs[0]->asset->getTag() == AssetTags::RenderedSceneOutput) {
-            EXPECT_TRUE(
-                dynamic_cast<SceneRenderOutput*>(&assets.requiredInputs[0]->asset.get())->rendered);
+            EXPECT_TRUE(dynamic_cast<SceneRenderOutput*>(&assets.requiredInputs[0]->asset.get())->rendered);
         }
-        else {
-            EXPECT_TRUE(
-                dynamic_cast<PostFXOutput*>(&assets.requiredInputs[0]->asset.get())->rendered);
-        }
+        else { EXPECT_TRUE(dynamic_cast<PostFXOutput*>(&assets.requiredInputs[0]->asset.get())->rendered); }
 
         if (assets.outputs[0]->asset->getTag() == AssetTags::FinalFrameOutput) {
             dynamic_cast<Swapframe*>(&assets.outputs[0]->asset.get())->rendered = true;
@@ -279,16 +273,17 @@ struct PostFXTask : public TestTask {
         else { dynamic_cast<PostFXOutput*>(&assets.outputs[0]->asset.get())->rendered = true; }
     }
 
-    int executedAt;
+    int  executedAt;
     int* counter;
 };
 
 struct PostFXBloomTask : public TestTask {
     PostFXBloomTask()
     : TestTask("PostFXBloomTask") {
-        assetTags.outputs.emplace_back(
-            TaskOutput({AssetTags::PostFXOutput, AssetTags::FinalFrameOutput},
-                       {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally}));
+        assetTags.outputs.emplace_back(TaskOutput(
+            {AssetTags::PostFXOutput, AssetTags::FinalFrameOutput},
+            {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally}
+        ));
         assetTags.requiredInputs.emplace_back(TaskInput{AssetTags::RenderedSceneOutput});
         assetTags.requiredInputs.emplace_back(TaskInput{AssetTags::BloomColorAttachmentPair});
     }
@@ -302,12 +297,14 @@ struct PostFXBloomTask : public TestTask {
         ASSERT_EQ(assets.requiredInputs.size(), 2);
         ASSERT_TRUE(assets.requiredInputs[0]->asset.valid());
         ASSERT_TRUE(assets.requiredInputs[1]->asset.valid());
-        ASSERT_TRUE(assets.requiredInputs[0]->asset->getTag() == AssetTags::RenderedSceneOutput ||
-                    assets.requiredInputs[0]->asset->getTag() ==
-                        AssetTags::BloomColorAttachmentPair);
-        ASSERT_TRUE(assets.requiredInputs[1]->asset->getTag() == AssetTags::RenderedSceneOutput ||
-                    assets.requiredInputs[1]->asset->getTag() ==
-                        AssetTags::BloomColorAttachmentPair);
+        ASSERT_TRUE(
+            assets.requiredInputs[0]->asset->getTag() == AssetTags::RenderedSceneOutput
+            || assets.requiredInputs[0]->asset->getTag() == AssetTags::BloomColorAttachmentPair
+        );
+        ASSERT_TRUE(
+            assets.requiredInputs[1]->asset->getTag() == AssetTags::RenderedSceneOutput
+            || assets.requiredInputs[1]->asset->getTag() == AssetTags::BloomColorAttachmentPair
+        );
     }
 
     virtual void onExecute() override {}
@@ -316,8 +313,7 @@ struct PostFXBloomTask : public TestTask {
 struct BloomTask : public TestTask {
     BloomTask()
     : TestTask("BloomTask") {
-        assetTags.outputs.emplace_back(
-            TaskOutput(AssetTags::BloomColorAttachmentPair, TaskOutput::CreatedByTask));
+        assetTags.outputs.emplace_back(TaskOutput(AssetTags::BloomColorAttachmentPair, TaskOutput::CreatedByTask));
         assetTags.requiredInputs.emplace_back(TaskInput{AssetTags::RenderedSceneOutput});
     }
 
@@ -329,8 +325,7 @@ struct BloomTask : public TestTask {
 
         ASSERT_EQ(assets.requiredInputs.size(), 1);
         ASSERT_TRUE(assets.requiredInputs[0]->asset.valid());
-        EXPECT_NE(dynamic_cast<SceneRenderOutput*>(&assets.requiredInputs[0]->asset.get()),
-                  nullptr);
+        EXPECT_NE(dynamic_cast<SceneRenderOutput*>(&assets.requiredInputs[0]->asset.get()), nullptr);
     }
 
     virtual void onExecute() override {}
@@ -341,8 +336,9 @@ struct ExternalSharingTask : public TestTask {
     : TestTask("ExternalSharingTask")
     , counter(counter)
     , executedAtCount(10000) {
-        assetTags.outputs.emplace_back(TaskOutput(
-            AssetTags::FinalFrameOutput, TaskOutput::CreatedExternally, TaskOutput::Shared, order));
+        assetTags.outputs.emplace_back(
+            TaskOutput(AssetTags::FinalFrameOutput, TaskOutput::CreatedExternally, TaskOutput::Shared, order)
+        );
         assetTags.requiredInputs.emplace_back(TaskInput{AssetTags::SceneInput});
     }
 
@@ -360,7 +356,7 @@ struct ExternalSharingTask : public TestTask {
     virtual void onExecute() override { executedAtCount = counter++; }
 
     int& counter;
-    int executedAtCount;
+    int  executedAtCount;
 };
 
 struct SharedTaskForExclusive : public TestTask {
@@ -368,11 +364,12 @@ struct SharedTaskForExclusive : public TestTask {
     : TestTask("SharedTaskForExclusive")
     , counter(counter)
     , executedAtCount(10000) {
-        assetTags.outputs.emplace_back(
-            TaskOutput({AssetTags::RenderedSceneOutput, AssetTags::FinalFrameOutput},
-                       {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally},
-                       {TaskOutput::Shared},
-                       order));
+        assetTags.outputs.emplace_back(TaskOutput(
+            {AssetTags::RenderedSceneOutput, AssetTags::FinalFrameOutput},
+            {TaskOutput::CreatedByTask, TaskOutput::CreatedExternally},
+            {TaskOutput::Shared},
+            order
+        ));
     }
 
     virtual void onGraphInit() override { graphInit = true; }
@@ -387,7 +384,7 @@ struct SharedTaskForExclusive : public TestTask {
     }
 
     int& counter;
-    int executedAtCount;
+    int  executedAtCount;
 };
 
 struct ExclusivelySharedTask : public TestTask {
@@ -395,12 +392,13 @@ struct ExclusivelySharedTask : public TestTask {
     : TestTask("ExclusivelySharedTask")
     , counter(counter)
     , executedAtCount(10000) {
-        assetTags.outputs.emplace_back(
-            TaskOutput({AssetTags::RenderedSceneOutput, AssetTags::FinalFrameOutput},
-                       {TaskOutput::CreatedByOtherTask, TaskOutput::CreatedExternally},
-                       {TaskOutput::Shared},
-                       order,
-                       {"SharedTaskForExclusive"}));
+        assetTags.outputs.emplace_back(TaskOutput(
+            {AssetTags::RenderedSceneOutput, AssetTags::FinalFrameOutput},
+            {TaskOutput::CreatedByOtherTask, TaskOutput::CreatedExternally},
+            {TaskOutput::Shared},
+            order,
+            {"SharedTaskForExclusive"}
+        ));
     }
 
     virtual void onGraphInit() override { graphInit = true; }
@@ -408,7 +406,7 @@ struct ExclusivelySharedTask : public TestTask {
     virtual void onExecute() override { executedAtCount = counter++; }
 
     int& counter;
-    int executedAtCount;
+    int  executedAtCount;
 };
 
 } // namespace
@@ -422,8 +420,8 @@ TEST(RenderGraph, BasicSceneRender) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
     SceneRenderTask* task = graph.putTask<SceneRenderTask>();
 
@@ -441,8 +439,8 @@ TEST(RenderGraph, SceneWithPostFX) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
     graph.putTask<SceneRenderTask>();
     graph.putTask<PostFXTask>();
@@ -461,8 +459,8 @@ TEST(RenderGraph, SceneWithPostFXAndShadows) {
     pool.putAsset<ShadowLights>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
     graph.putTask<SceneRenderTask>();
     graph.putTask<PostFXTask>();
@@ -482,8 +480,8 @@ TEST(RenderGraph, SceneWithPostFXChainAndShadows) {
     pool.putAsset<ShadowLights>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
     graph.putTask<SceneRenderTask>();
     graph.putTask<PostFXTask>();
@@ -504,7 +502,7 @@ TEST(RenderGraph, MultipleGraphsSharedAssets) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
+    Renderer       renderer(engine, {});
 
     RenderGraph graph1(engine, renderer, pool, nullptr, nullptr);
     RenderGraph graph2(engine, renderer, pool, nullptr, nullptr);
@@ -532,8 +530,8 @@ TEST(RenderGraph, TasksSharingInputs) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
     graph.putTask<SceneRenderTask>();
     graph.putTask<PostFXBloomTask>();
@@ -552,12 +550,12 @@ TEST(RenderGraph, TasksSharingExternalInputsAndOutputs) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
-    int counter = 0;
-    auto* task1 = graph.putTask<ExternalSharingTask>(TaskOutput::First, counter);
-    auto* task2 = graph.putTask<ExternalSharingTask>(TaskOutput::Last, counter);
+    int   counter = 0;
+    auto* task1   = graph.putTask<ExternalSharingTask>(TaskOutput::First, counter);
+    auto* task2   = graph.putTask<ExternalSharingTask>(TaskOutput::Last, counter);
 
     graph.execute(nullptr, 0, false);
     EXPECT_TRUE(swapframe->rendered);
@@ -575,13 +573,13 @@ TEST(RenderGraph, TaskSharedOnlyOutput) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
-    int counter = 0;
-    auto* task2 = graph.putTask<ExclusivelySharedTask>(TaskOutput::Last, counter);
-    auto* task1 = graph.putTask<SharedTaskForExclusive>(TaskOutput::First, counter);
-    auto* task3 = graph.putTask<PostFXTask>(&counter);
+    int   counter = 0;
+    auto* task2   = graph.putTask<ExclusivelySharedTask>(TaskOutput::Last, counter);
+    auto* task1   = graph.putTask<SharedTaskForExclusive>(TaskOutput::First, counter);
+    auto* task3   = graph.putTask<PostFXTask>(&counter);
 
     graph.execute(nullptr, 0, false);
     EXPECT_TRUE(swapframe->rendered);
@@ -600,12 +598,12 @@ TEST(RenderGraph, TaskSharedOnlyOutputExternal) {
     Swapframe* swapframe = pool.putAsset<Swapframe>();
 
     engine::Engine engine(engine::Settings{});
-    Renderer renderer(engine, {});
-    RenderGraph graph(engine, renderer, pool, nullptr, nullptr);
+    Renderer       renderer(engine, {});
+    RenderGraph    graph(engine, renderer, pool, nullptr, nullptr);
 
-    int counter = 0;
-    auto* task2 = graph.putTask<ExclusivelySharedTask>(TaskOutput::Last, counter);
-    auto* task1 = graph.putTask<SharedTaskForExclusive>(TaskOutput::First, counter);
+    int   counter = 0;
+    auto* task2   = graph.putTask<ExclusivelySharedTask>(TaskOutput::Last, counter);
+    auto* task1   = graph.putTask<SharedTaskForExclusive>(TaskOutput::First, counter);
 
     graph.execute(nullptr, 0, false);
     EXPECT_TRUE(swapframe->rendered);

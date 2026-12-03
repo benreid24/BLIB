@@ -93,8 +93,7 @@ public:
      * @param destPos Offset into the texture to copy the new content
      * @param source Region from the source to copy
      */
-    void update(const sf::Image& content, const glm::u32vec2& destPos = {0, 0},
-                const sf::IntRect& source = {});
+    void update(const sf::Image& content, const glm::u32vec2& destPos = {0, 0}, const sf::IntRect& source = {});
 
     /**
      * @brief Updates the content of the texture from the given image. Performs no bounds validation
@@ -103,8 +102,11 @@ public:
      * @param destPos Offset into the texture to copy the new content
      * @param source Region from the source to copy
      */
-    void update(as::TypedRef<asi::ImagePayload> content, const glm::u32vec2& destPos = {0, 0},
-                const sf::IntRect& source = {});
+    void update(
+        as::TypedRef<asi::ImagePayload> content,
+        const glm::u32vec2&             destPos = {0, 0},
+        const sf::IntRect&              source  = {}
+    );
 
     /**
      * @brief Updates the sampler that this texture uses
@@ -156,27 +158,26 @@ public:
 private:
     // base data
     res::TexturePool* parent;
-    Type type;
-    TextureOptions createOptions;
-    Image image;
-    VkImageView currentView;
-    bool hasTransparency;
+    Type              type;
+    TextureOptions    createOptions;
+    Image             image;
+    VkImageView       currentView;
+    bool              hasTransparency;
 
     // transfer data
-    const sf::Image* altImg;
+    const sf::Image*                altImg;
     as::TypedRef<asi::ImagePayload> transferImg;
-    sf::Image localImage;
-    glm::u32vec2 destPos;
-    sf::IntRect source;
+    sf::Image                       localImage;
+    glm::u32vec2                    destPos;
+    sf::IntRect                     source;
 
-    void create(Type type, const glm::u32vec2& size, const TextureOptions& options);
-    void createFromContentsAndQueue(Type type, const TextureOptions& options);
-    virtual void executeTransfer(VkCommandBuffer commandBuffer,
-                                 tfr::TransferContext& transferEngine) override;
-    void cleanup();
-    void reset();
-    void updateTrans(const sf::Image& data);
-    void updateDescriptors();
+    void         create(Type type, const glm::u32vec2& size, const TextureOptions& options);
+    void         createFromContentsAndQueue(Type type, const TextureOptions& options);
+    virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& transferEngine) override;
+    void         cleanup();
+    void         reset();
+    void         updateTrans(const sf::Image& data);
+    void         updateDescriptors();
 
     friend class res::TexturePool;
 };
@@ -189,9 +190,7 @@ inline VkImageView Texture::getView() const { return image.getView(); }
 
 inline VkFormat Texture::getFormat() const { return image.getFormat(); }
 
-inline glm::u32vec2 Texture::rawSize() const {
-    return {image.getSize().width, image.getSize().height};
-}
+inline glm::u32vec2 Texture::rawSize() const { return {image.getSize().width, image.getSize().height}; }
 
 inline glm::vec2 Texture::size() const { return glm::vec2(rawSize()); }
 

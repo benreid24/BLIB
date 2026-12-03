@@ -9,45 +9,37 @@ namespace bl
 namespace gui
 {
 Event Event::fromSFML(const sf::Event& event, const sf::Vector2f& pos) {
-    return event.visit(util::Visitor{
-        [&pos](const sf::Event::MouseMoved&) { return Event(Event::MouseMoved, pos); },
-        [](const sf::Event::MouseLeft&) {
-            return Event(Event::MouseOutsideWindow, sf::Vector2f(-1000000.f, -100000000.f));
-        },
-        [&pos](const sf::Event::TextEntered& e) {
-            return Event(Event::TextEntered, e.unicode, pos);
-        },
-        [&pos](const sf::Event::KeyPressed& ke) { return Event(Event::KeyPressed, ke, pos); },
-        [&pos](const sf::Event::KeyReleased& ke) {
-            auto kpCopy = sf::Event::KeyPressed(
-                ke.code, ke.scancode, ke.alt, ke.control, ke.shift, ke.system);
-            return Event(Event::KeyReleased, kpCopy, pos);
-        },
-        [&pos](const sf::Event::MouseWheelScrolled& e) {
-            return Event(Event::Scrolled, e.delta, pos);
-        },
-        [&pos](const sf::Event::MouseButtonPressed& e) {
-            if (e.button == sf::Mouse::Button::Left) { return Event(Event::LeftMousePressed, pos); }
-            else if (e.button == sf::Mouse::Button::Right) {
-                return Event(Event::RightMousePressed, pos);
+    return event.visit(
+        util::Visitor{
+            [&pos](const sf::Event::MouseMoved&) { return Event(Event::MouseMoved, pos); },
+            [](const sf::Event::MouseLeft&) {
+                return Event(Event::MouseOutsideWindow, sf::Vector2f(-1000000.f, -100000000.f));
+            },
+            [&pos](const sf::Event::TextEntered& e) { return Event(Event::TextEntered, e.unicode, pos); },
+            [&pos](const sf::Event::KeyPressed& ke) { return Event(Event::KeyPressed, ke, pos); },
+            [&pos](const sf::Event::KeyReleased& ke) {
+                auto kpCopy = sf::Event::KeyPressed(ke.code, ke.scancode, ke.alt, ke.control, ke.shift, ke.system);
+                return Event(Event::KeyReleased, kpCopy, pos);
+            },
+            [&pos](const sf::Event::MouseWheelScrolled& e) { return Event(Event::Scrolled, e.delta, pos); },
+            [&pos](const sf::Event::MouseButtonPressed& e) {
+                if (e.button == sf::Mouse::Button::Left) { return Event(Event::LeftMousePressed, pos); }
+                else if (e.button == sf::Mouse::Button::Right) { return Event(Event::RightMousePressed, pos); }
+                BL_LOG_ERROR << "gui::Event: Unknown mouse button: " << static_cast<int>(e.button);
+                return Event(Event::Unknown, pos);
+            },
+            [&pos](const sf::Event::MouseButtonReleased& e) {
+                if (e.button == sf::Mouse::Button::Left) { return Event(Event::LeftMouseReleased, pos); }
+                else if (e.button == sf::Mouse::Button::Right) { return Event(Event::RightMouseReleased, pos); }
+                BL_LOG_ERROR << "gui::Event: Unknown mouse button: " << static_cast<int>(e.button);
+                return Event(Event::Unknown, pos);
+            },
+            [](const auto&) {
+                // Handle all other unsupported event types
+                return Event(Event::Unknown);
             }
-            BL_LOG_ERROR << "gui::Event: Unknown mouse button: " << static_cast<int>(e.button);
-            return Event(Event::Unknown, pos);
-        },
-        [&pos](const sf::Event::MouseButtonReleased& e) {
-            if (e.button == sf::Mouse::Button::Left) {
-                return Event(Event::LeftMouseReleased, pos);
-            }
-            else if (e.button == sf::Mouse::Button::Right) {
-                return Event(Event::RightMouseReleased, pos);
-            }
-            BL_LOG_ERROR << "gui::Event: Unknown mouse button: " << static_cast<int>(e.button);
-            return Event(Event::Unknown, pos);
-        },
-        [](const auto&) {
-            // Handle all other unsupported event types
-            return Event(Event::Unknown);
-        }});
+        }
+    );
 }
 
 Event::Event(Type type)

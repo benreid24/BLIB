@@ -63,14 +63,12 @@ Settings& Settings::withAssetsPath(std::string_view path) {
 }
 
 Settings& Settings::fromConfig() {
-    updateTime = Configuration::getOrDefault<float>(UpdatePeriodKey, updateTime);
-    maxFps     = Configuration::getOrDefault<float>(MaxFpsKey, maxFps);
-    allowVariableInterval =
-        Configuration::getOrDefault<bool>(VariableTimestepKey, allowVariableInterval);
-    loggingFps = Configuration::getOrDefault<bool>(LogFpsKey, loggingFps);
+    updateTime            = Configuration::getOrDefault<float>(UpdatePeriodKey, updateTime);
+    maxFps                = Configuration::getOrDefault<float>(MaxFpsKey, maxFps);
+    allowVariableInterval = Configuration::getOrDefault<bool>(VariableTimestepKey, allowVariableInterval);
+    loggingFps            = Configuration::getOrDefault<bool>(LogFpsKey, loggingFps);
 
-    if (Configuration::getOrDefault<bool>(RendererCreateKey, false) ||
-        rendererSettings.has_value()) {
+    if (Configuration::getOrDefault<bool>(RendererCreateKey, false) || rendererSettings.has_value()) {
         if (!rendererSettings.has_value()) { rendererSettings.emplace(); }
         rendererSettings.value().fromConfig(RendererPrefix);
     }
@@ -100,9 +98,7 @@ bool Settings::createRenderer() const { return rendererSettings.has_value(); }
 
 bool Settings::logFps() const { return loggingFps; }
 
-const std::optional<rc::CreationSettings>& Settings::getRendererCreationSettings() const {
-    return rendererSettings;
-}
+const std::optional<rc::CreationSettings>& Settings::getRendererCreationSettings() const { return rendererSettings; }
 
 std::string_view Settings::assetsPath() const { return assetsDir; }
 

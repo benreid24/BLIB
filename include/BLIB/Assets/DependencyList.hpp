@@ -21,8 +21,10 @@ class Asset;
  * @tparam DepPolicy The dependency policy for this dependency
  * @ingroup Assets
  */
-template<typename T = Payload, LoadPolicy Policy = LoadPolicy::Eager,
-         DependencyPolicy DepPolicy = DependencyPolicy::Required>
+template<
+    typename T                 = Payload,
+    LoadPolicy       Policy    = LoadPolicy::Eager,
+    DependencyPolicy DepPolicy = DependencyPolicy::Required>
 class DependencyList : public detail::DependencyListBase {
 public:
     static_assert(std::is_base_of<Payload, T>::value, "T must be a Payload type");
@@ -99,12 +101,22 @@ private:
             if constexpr (Policy == LoadPolicy::Manual) {
                 BL_LOG_ERROR
                     << "Attempted to access dependency that is not loaded with Manual load policy: "
-                    << ref.getAsset().getUUID().toString() << " (" << tag << "-" << i
+                    << ref.getAsset().getUUID().toString()
+                    << " ("
+                    << tag
+                    << "-"
+                    << i
                     << "). Attempting auto-load";
             }
             if (!ref->load()) {
-                BL_LOG_ERROR << "Failed to load dependency: " << ref.getAsset().getUUID().toString()
-                             << " (" << tag << "-" << i << ")";
+                BL_LOG_ERROR
+                    << "Failed to load dependency: "
+                    << ref.getAsset().getUUID().toString()
+                    << " ("
+                    << tag
+                    << "-"
+                    << i
+                    << ")";
             }
         }
     }

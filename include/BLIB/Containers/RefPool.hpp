@@ -20,9 +20,9 @@ struct TypeDeducer {};
 
 template<typename T>
 struct Payload {
-    RefPool<T>* owner;
+    RefPool<T>*        owner;
     std::unique_ptr<T> value;
-    unsigned int refCount;
+    unsigned int       refCount;
 
     template<typename U, typename... TArgs>
     Payload(RefPool<T>* owner, TypeDeducer<U>, TArgs&&... args)
@@ -234,7 +234,7 @@ public:
     }
 
 private:
-    TDerived* value;
+    TDerived*         value;
     priv::Payload<T>* payload;
 
     Ref(priv::Payload<T>* payload)
@@ -329,8 +329,7 @@ void RefPool<T>::release(priv::Payload<T>* value) {
 template<typename T>
 template<typename... TArgs>
 inline Ref<T> RefPool<T>::emplace(TArgs&&... args) {
-    auto& created =
-        storage.emplace_back(this, priv::TypeDeducer<T>(), std::forward<TArgs>(args)...);
+    auto& created = storage.emplace_back(this, priv::TypeDeducer<T>(), std::forward<TArgs>(args)...);
     return Ref<T>(&created);
 }
 
@@ -339,8 +338,7 @@ template<typename TDerived, typename... TArgs>
 inline Ref<T, TDerived> RefPool<T>::emplaceDerived(TArgs&&... args) {
     static_assert(std::is_base_of_v<T, TDerived>, "TDerived must derive from T");
 
-    auto& created =
-        storage.emplace_back(this, priv::TypeDeducer<TDerived>(), std::forward<TArgs>(args)...);
+    auto& created = storage.emplace_back(this, priv::TypeDeducer<TDerived>(), std::forward<TArgs>(args)...);
     return Ref<T, TDerived>(&created);
 }
 

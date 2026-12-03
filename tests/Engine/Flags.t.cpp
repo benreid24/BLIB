@@ -10,13 +10,17 @@ namespace unittest
 {
 struct FlagTestEngine {
     engine::Flags flags;
-    void clear() { flags.clear(); }
+    void          clear() { flags.clear(); }
 };
 
 TEST(EngineFlags, FlagSet) {
-    FlagTestEngine engine;
+    FlagTestEngine                   engine;
     const std::array<Flags::Flag, 4> allFlags{
-        Flags::Terminate, Flags::PopState, Flags::_priv_PushState, Flags::_priv_ReplaceState};
+        Flags::Terminate,
+        Flags::PopState,
+        Flags::_priv_PushState,
+        Flags::_priv_ReplaceState
+    };
 
     for (const Flags::Flag flag : allFlags) {
         EXPECT_FALSE(engine.flags.active(engine::Flags::Flag(flag)));
@@ -25,9 +29,7 @@ TEST(EngineFlags, FlagSet) {
     }
 
     engine.clear();
-    for (const Flags::Flag flag : allFlags) {
-        EXPECT_FALSE(engine.flags.active(engine::Flags::Flag(flag)));
-    }
+    for (const Flags::Flag flag : allFlags) { EXPECT_FALSE(engine.flags.active(engine::Flags::Flag(flag))); }
 }
 
 } // namespace unittest

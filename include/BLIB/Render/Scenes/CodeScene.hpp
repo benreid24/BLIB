@@ -99,22 +99,20 @@ public:
     lgt::Scene2DLighting& getLighting() { return lighting; }
 
 private:
-    const RenderCallback renderCallback;
-    SceneObjectStorage<CodeSceneObject> objects;
-    lgt::Scene2DLighting lighting;
+    const RenderCallback                    renderCallback;
+    SceneObjectStorage<CodeSceneObject>     objects;
+    lgt::Scene2DLighting                    lighting;
     sig::Emitter<event::SceneObjectRemoved> emitter;
 
-    virtual void renderOpaqueObjects(scene::SceneRenderContext& context) override;
-    virtual void renderTransparentObjects(scene::SceneRenderContext& context) override;
+    virtual void                         renderOpaqueObjects(scene::SceneRenderContext& context) override;
+    virtual void                         renderTransparentObjects(scene::SceneRenderContext& context) override;
     virtual std::unique_ptr<cam::Camera> createDefaultCamera() override;
-    virtual void setDefaultNearAndFarPlanes(cam::Camera& camera) const override;
-    virtual SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object,
-                               UpdateSpeed updateFreq) override;
-    virtual void doBatchChange(const BatchChange& change,
-                               mat::MaterialPipeline* ogPipeline) override;
-    virtual void doObjectRemoval(SceneObject* object, mat::MaterialPipeline* pipeline) override;
-    virtual void doRegisterObserver(RenderTarget* target, std::uint32_t observerIndex) override;
-    virtual void doUnregisterObserver(RenderTarget* target, std::uint32_t observerIndex) override;
+    virtual void                         setDefaultNearAndFarPlanes(cam::Camera& camera) const override;
+    virtual SceneObject* doAdd(ecs::Entity entity, rcom::DrawableBase& object, UpdateSpeed updateFreq) override;
+    virtual void         doBatchChange(const BatchChange& change, mat::MaterialPipeline* ogPipeline) override;
+    virtual void         doObjectRemoval(SceneObject* object, mat::MaterialPipeline* pipeline) override;
+    virtual void         doRegisterObserver(RenderTarget* target, std::uint32_t observerIndex) override;
+    virtual void         doUnregisterObserver(RenderTarget* target, std::uint32_t observerIndex) override;
 };
 
 } // namespace scene

@@ -35,11 +35,9 @@ public:
     virtual ~SceneSync() = default;
 
 private:
-    ecs::Registry& registry;
-    sig::Router<ecs::event::ComponentAdded<com::Rendered>,
-                ecs::event::ComponentRemoved<com::Rendered>>
-        ecsRouter;
-    sig::Router<rc::event::SceneObjectRemoved, rc::event::SceneDestroyed> renderRouter;
+    ecs::Registry&                                                                                      registry;
+    sig::Router<ecs::event::ComponentAdded<com::Rendered>, ecs::event::ComponentRemoved<com::Rendered>> ecsRouter;
+    sig::Router<rc::event::SceneObjectRemoved, rc::event::SceneDestroyed>                               renderRouter;
 
     SceneSync(ecs::Registry& registry);
     void handleComponentAdd(const ecs::event::ComponentAdded<com::Rendered>& event);

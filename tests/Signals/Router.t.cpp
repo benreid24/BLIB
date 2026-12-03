@@ -8,17 +8,17 @@ namespace sig
 namespace unittest
 {
 TEST(Router, HappyPath) {
-    Channel channel;
+    Channel             channel;
     Emitter<int, float> emitter;
-    Router<int, float> router;
+    Router<int, float>  router;
 
     emitter.connect(channel);
     router.subscribe(channel);
 
-    int intSignal     = 42;
+    int   intSignal   = 42;
     float floatSignal = 3.14f;
-    bool intCalled    = false;
-    bool floatCalled  = false;
+    bool  intCalled   = false;
+    bool  floatCalled = false;
     router.route<int>([&intCalled](const int& signal) {
         EXPECT_EQ(signal, 42);
         intCalled = true;

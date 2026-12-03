@@ -38,8 +38,8 @@ struct SceneObject {
      */
     void updateRefToThis();
 
-    ecs::Entity entity;
-    Key sceneKey;
+    ecs::Entity         entity;
+    Key                 sceneKey;
     rcom::DrawableBase* component;
 };
 

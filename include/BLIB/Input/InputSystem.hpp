@@ -91,17 +91,17 @@ public:
     void loadFromConfig();
 
 private:
-    engine::Engine& engine;
-    InputConfiguration controlTemplate;
+    engine::Engine&                     engine;
+    InputConfiguration                  controlTemplate;
     std::vector<std::unique_ptr<Actor>> actors;
-    glm::vec2 mouseVector;
-    bool mouseCaptured;
+    glm::vec2                           mouseVector;
+    bool                                mouseCaptured;
 
     virtual void process(const sf::Event& event) override;
 
     Actor& addActor();
-    void removeActor(unsigned int i);
-    void resetControls();
+    void   removeActor(unsigned int i);
+    void   resetControls();
 
     friend class engine::Engine;
 };

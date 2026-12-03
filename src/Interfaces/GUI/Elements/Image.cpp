@@ -6,9 +6,7 @@ namespace bl
 {
 namespace gui
 {
-Image::Ptr Image::create(as::TypedRef<asi::ImagePayload> texture) {
-    return Ptr(new Image(texture));
-}
+Image::Ptr Image::create(as::TypedRef<asi::ImagePayload> texture) { return Ptr(new Image(texture)); }
 
 Image::Ptr Image::create(const sf::Image& texture) { return Ptr(new Image(texture)); }
 
@@ -69,15 +67,13 @@ sf::Vector2f Image::minimumRequisition() const {
     return size.value_or(sf::Vector2f(texture->getSize().x, texture->getSize().y));
 }
 
-rdr::Component* Image::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Image>(*this);
-}
+rdr::Component* Image::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Image>(*this); }
 
 void Image::setScale() {
     const sf::Vector2f origSize(texture->getSize().x, texture->getSize().y);
     const sf::Vector2f acqPos(getAcquisition().position.x, getAcquisition().position.y);
     const sf::Vector2f acqSize(getAcquisition().size.x, getAcquisition().size.y);
-    sf::Vector2f imgSize = size.value_or(origSize);
+    sf::Vector2f       imgSize = size.value_or(origSize);
     if (fillAcq) {
         imgSize.x = getAcquisition().size.x;
         imgSize.y = getAcquisition().size.y;

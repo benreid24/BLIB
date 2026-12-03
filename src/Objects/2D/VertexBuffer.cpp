@@ -19,8 +19,7 @@ void VertexBuffer::create(engine::World& world, unsigned int vc, rc::res::Textur
 void VertexBuffer::scaleToSize(const glm::vec2& size) {
     const sf::FloatRect bounds = getLocalBounds();
 
-    getTransform().setScale((bounds.size.x - bounds.position.x) / size.x,
-                            (bounds.size.y - bounds.position.y) / size.y);
+    getTransform().setScale((bounds.size.x - bounds.position.x) / size.x, (bounds.size.y - bounds.position.y) / size.y);
 }
 
 void VertexBuffer::ensureLocalSizeUpdated() {
@@ -33,7 +32,7 @@ sf::FloatRect VertexBuffer::getLocalBounds() const {
 
     constexpr float MinF = std::numeric_limits<float>::min();
     constexpr float MaxF = std::numeric_limits<float>::max();
-    sf::FloatRect bounds({MaxF, MaxF}, {MinF, MinF});
+    sf::FloatRect   bounds({MaxF, MaxF}, {MinF, MinF});
 
     for (unsigned int i = 0; i < component().getSize(); ++i) {
         const auto& v     = component()[i];

@@ -67,14 +67,14 @@ public:
 
 private:
     unsigned int pointCount;
-    float radius;
-    bool hasColorOverride;
-    rc::Color centerColor;
-    rc::Color edgeColor;
+    float        radius;
+    bool         hasColorOverride;
+    rc::Color    centerColor;
+    rc::Color    edgeColor;
 
     virtual unsigned int getVertexCount() const override;
-    virtual void populateVertex(unsigned int index, rc::prim::Vertex& vertex) override;
-    virtual rc::Color getCenterColor(const rc::Color& avgColor) const override;
+    virtual void         populateVertex(unsigned int index, rc::prim::Vertex& vertex) override;
+    virtual rc::Color    getCenterColor(const rc::Color& avgColor) const override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

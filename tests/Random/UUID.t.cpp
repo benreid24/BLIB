@@ -17,11 +17,11 @@ TEST(UUID, ManualConstructToString) {
     // part1: 0x1cd26c7a94304735
     // part2: 0xaea7b02fe89463b8
 
-    const std::uint64_t part1  = 0x1cd26c7a94304735ULL;
-    const std::uint64_t part2  = 0xaea7b02fe89463b8ULL;
-    const std::string expected = "1cd26c7a-9430-4735-aea7-b02fe89463b8";
+    const std::uint64_t part1    = 0x1cd26c7a94304735ULL;
+    const std::uint64_t part2    = 0xaea7b02fe89463b8ULL;
+    const std::string   expected = "1cd26c7a-9430-4735-aea7-b02fe89463b8";
 
-    UUID uuid(part1, part2);
+    UUID              uuid(part1, part2);
     const std::string result = uuid.toString();
 
     EXPECT_EQ(result, expected);
@@ -30,29 +30,29 @@ TEST(UUID, ManualConstructToString) {
 }
 
 TEST(UUID, ManualConstructToStringAllZeros) {
-    const std::uint64_t part1  = 0x0000000000000000ULL;
-    const std::uint64_t part2  = 0x0000000000000000ULL;
-    const std::string expected = "00000000-0000-0000-0000-000000000000";
+    const std::uint64_t part1    = 0x0000000000000000ULL;
+    const std::uint64_t part2    = 0x0000000000000000ULL;
+    const std::string   expected = "00000000-0000-0000-0000-000000000000";
 
-    UUID uuid(part1, part2);
+    UUID              uuid(part1, part2);
     const std::string result = uuid.toString();
 
     EXPECT_EQ(result, expected);
 }
 
 TEST(UUID, ManualConstructToStringAllOnes) {
-    const std::uint64_t part1  = 0xffffffffffffffffULL;
-    const std::uint64_t part2  = 0xffffffffffffffffULL;
-    const std::string expected = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+    const std::uint64_t part1    = 0xffffffffffffffffULL;
+    const std::uint64_t part2    = 0xffffffffffffffffULL;
+    const std::string   expected = "ffffffff-ffff-ffff-ffff-ffffffffffff";
 
-    UUID uuid(part1, part2);
+    UUID              uuid(part1, part2);
     const std::string result = uuid.toString();
 
     EXPECT_EQ(result, expected);
 }
 
 TEST(UUID, StringConstructToNumbers) {
-    const std::string input           = "1cd26c7a-9430-4735-aea7-b02fe89463b8";
+    const std::string   input         = "1cd26c7a-9430-4735-aea7-b02fe89463b8";
     const std::uint64_t expectedPart1 = 0x1cd26c7a94304735ULL;
     const std::uint64_t expectedPart2 = 0xaea7b02fe89463b8ULL;
 
@@ -63,7 +63,7 @@ TEST(UUID, StringConstructToNumbers) {
 }
 
 TEST(UUID, StringConstructUppercase) {
-    const std::string input           = "1CD26C7A-9430-4735-AEA7-B02FE89463B8";
+    const std::string   input         = "1CD26C7A-9430-4735-AEA7-B02FE89463B8";
     const std::uint64_t expectedPart1 = 0x1cd26c7a94304735ULL;
     const std::uint64_t expectedPart2 = 0xaea7b02fe89463b8ULL;
 
@@ -74,7 +74,7 @@ TEST(UUID, StringConstructUppercase) {
 }
 
 TEST(UUID, StringConstructMixedCase) {
-    const std::string input           = "1Cd26C7a-9430-4735-AeA7-B02fE89463b8";
+    const std::string   input         = "1Cd26C7a-9430-4735-AeA7-B02fE89463b8";
     const std::uint64_t expectedPart1 = 0x1cd26c7a94304735ULL;
     const std::uint64_t expectedPart2 = 0xaea7b02fe89463b8ULL;
 
@@ -225,19 +225,18 @@ TEST(UUID, UnorderedMapUsage) {
 
 TEST(UUID, GenerateUniqueness) {
     std::unordered_set<UUID> generatedUuids;
-    const int numUuids = 10000;
+    const int                numUuids = 10000;
 
     for (int i = 0; i < numUuids; ++i) {
         UUID uuid = UUID::generate();
-        EXPECT_TRUE(generatedUuids.insert(uuid).second)
-            << "Duplicate UUID generated at iteration " << i;
+        EXPECT_TRUE(generatedUuids.insert(uuid).second) << "Duplicate UUID generated at iteration " << i;
     }
 
     EXPECT_EQ(generatedUuids.size(), static_cast<size_t>(numUuids));
 }
 
 TEST(UUID, StringFormatValidation) {
-    UUID uuid(0x1234567890abcdefULL, 0xfedcba0987654321ULL);
+    UUID              uuid(0x1234567890abcdefULL, 0xfedcba0987654321ULL);
     const std::string str = uuid.toString();
 
     // Check length

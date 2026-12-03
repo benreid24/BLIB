@@ -135,8 +135,8 @@ public:
     void startFrame();
 
 private:
-    AssetFactory& factory;
-    RenderTarget* observer;
+    AssetFactory&                                                             factory;
+    RenderTarget*                                                             observer;
     std::unordered_map<std::string_view, std::vector<std::unique_ptr<Asset>>> assets;
 };
 

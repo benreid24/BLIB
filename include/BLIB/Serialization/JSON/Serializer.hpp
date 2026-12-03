@@ -44,9 +44,9 @@ using ::bl::stream::StreamUtil;
  * @tparam Helper for specializations, ignore
  * @ingroup JSON
  */
-template<typename T,
-         bool = (std::is_integral_v<T> || std::is_enum_v<T> || std::is_floating_point_v<T>) &&
-                !std::is_same_v<T, bool>>
+template<
+    typename T,
+    bool = (std::is_integral_v<T> || std::is_enum_v<T> || std::is_floating_point_v<T>) && !std::is_same_v<T, bool>>
 struct Serializer {
     /**
      * @brief Deserializes the given object from the json tree
@@ -101,8 +101,8 @@ struct Serializer {
      * @param tabSize Spaces to indent per level
      * @param currentIndent Current level of indentation in spaces
      */
-    static void serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize,
-                                unsigned int currentIndent = 0);
+    static void
+    serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize, unsigned int currentIndent = 0);
 };
 
 /**
@@ -124,9 +124,9 @@ struct SerializerChecked {
         try {
             Serializer<T>::deserialize(result, value);
             return true;
-        } catch (const SerializationError& e) {
-            BL_LOG_ERROR << "Failed to deserialize type " << refl::getNameSafe<T>() << ": "
-                         << e.what();
+        }
+        catch (const SerializationError& e) {
+            BL_LOG_ERROR << "Failed to deserialize type " << refl::getNameSafe<T>() << ": " << e.what();
             return false;
         }
     }
@@ -143,9 +143,9 @@ struct SerializerChecked {
         try {
             Serializer<T>::deserializeFrom(value, name, result);
             return true;
-        } catch (const SerializationError& e) {
-            BL_LOG_ERROR << "Failed to deserialize type " << refl::getNameSafe<T>() << ": "
-                         << e.what();
+        }
+        catch (const SerializationError& e) {
+            BL_LOG_ERROR << "Failed to deserialize type " << refl::getNameSafe<T>() << ": " << e.what();
             return false;
         }
     }
@@ -162,9 +162,9 @@ struct SerializerChecked {
         try {
             Serializer<T>::deserializeStream(stream, result);
             return true;
-        } catch (const SerializationError& e) {
-            BL_LOG_ERROR << "Failed to deserialize type " << refl::getNameSafe<T>() << ": "
-                         << e.what();
+        }
+        catch (const SerializationError& e) {
+            BL_LOG_ERROR << "Failed to deserialize type " << refl::getNameSafe<T>() << ": " << e.what();
             return false;
         }
     }
@@ -178,9 +178,9 @@ struct SerializerChecked {
     static Value serialize(const T& value) {
         try {
             return Serializer<T>::serialize(value);
-        } catch (const SerializationError& e) {
-            BL_LOG_ERROR << "Failed to serialize type " << refl::getNameSafe<T>() << ": "
-                         << e.what();
+        }
+        catch (const SerializationError& e) {
+            BL_LOG_ERROR << "Failed to serialize type " << refl::getNameSafe<T>() << ": " << e.what();
             return Value();
         }
     }
@@ -197,9 +197,9 @@ struct SerializerChecked {
         try {
             Serializer<T>::serializeInto(result, name, value);
             return true;
-        } catch (const SerializationError& e) {
-            BL_LOG_ERROR << "Failed to serialize type " << refl::getNameSafe<T>() << ": "
-                         << e.what();
+        }
+        catch (const SerializationError& e) {
+            BL_LOG_ERROR << "Failed to serialize type " << refl::getNameSafe<T>() << ": " << e.what();
             return false;
         }
     }
@@ -214,14 +214,18 @@ struct SerializerChecked {
      * @param currentIndent Current level of indentation in spaces
      * @return True on success, false on error
      */
-    static bool serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize,
-                                unsigned int currentIndent = 0) {
+    static bool serializeStream(
+        stream::OutputStream& stream,
+        const T&              value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent = 0
+    ) {
         try {
             Serializer<T>::serializeStream(stream, value, tabSize, currentIndent);
             return true;
-        } catch (const SerializationError& e) {
-            BL_LOG_ERROR << "Failed to serialize type " << refl::getNameSafe<T>() << ": "
-                         << e.what();
+        }
+        catch (const SerializationError& e) {
+            BL_LOG_ERROR << "Failed to serialize type " << refl::getNameSafe<T>() << ": " << e.what();
             return false;
         }
     }
@@ -235,8 +239,7 @@ namespace priv
 template<typename T>
 struct Serializer {
     template<typename F>
-    static void deserializeFrom(const Value& val, const std::string& name, T& result,
-                                F deserialize) {
+    static void deserializeFrom(const Value& val, const std::string& name, T& result, F deserialize) {
         const auto* og = val.getAsGroup();
         if (og == nullptr) { throw SerializationError("JSON value was not object type: " + name); }
         const auto* f = og->getField(name);
@@ -246,9 +249,7 @@ struct Serializer {
 
     template<typename F>
     static void serializeInto(Group& group, const std::string& name, const T& val, F serialize) {
-        if (group.hasField(name)) {
-            BL_LOG_WARN << "Type " << typeid(T).name() << " has duplicate field " << name;
-        }
+        if (group.hasField(name)) { BL_LOG_WARN << "Type " << typeid(T).name() << " has duplicate field " << name; }
         group.addField(name, serialize(val));
     }
 };
@@ -267,18 +268,18 @@ struct Serializer<T, false> {
             const auto* g = value.getAsGroup();
             if (g == nullptr) { throw SerializationError("JSON value was not object type"); }
             detail::deserializeVisitor(*g, result);
-        } catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
+        }
+        catch (const SerializationError& e) {
+            throw SerializationError(e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
     }
 
     static void deserializeFrom(const Value& val, const std::string& name, T& result) {
         try {
             priv::Serializer<T>::deserializeFrom(val, name, result, &deserialize);
-        } catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
+        }
+        catch (const SerializationError& e) {
+            throw SerializationError(e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
     }
 
@@ -287,28 +288,28 @@ struct Serializer<T, false> {
     static void serializeInto(Group& result, const std::string& name, const T& val) {
         try {
             priv::Serializer<T>::serializeInto(result, name, val, &serialize);
-        } catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
+        }
+        catch (const SerializationError& e) {
+            throw SerializationError(e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
         }
     }
 
     static void deserializeStream(stream::InputStream& stream, T& result) {
         try {
             detail::deserializeStreamVisitor(stream, result);
-        } catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
+        }
+        catch (const SerializationError& e) {
+            throw SerializationError(e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
     }
 
-    static void serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize,
-                                unsigned int currentIndent) {
+    static void
+    serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize, unsigned int currentIndent) {
         try {
             detail::serializeStreamVisitor(stream, value, tabSize, currentIndent);
-        } catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
+        }
+        catch (const SerializationError& e) {
+            throw SerializationError(e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
         }
     }
 };
@@ -333,16 +334,14 @@ struct Serializer<bool, false> {
 
     static void deserializeStream(stream::InputStream& stream, bool& result) {
         json::Loader loader(stream);
-        if (!loader.loadBool(result)) {
-            throw SerializationError("Failed to read boolean from stream");
-        }
+        if (!loader.loadBool(result)) { throw SerializationError("Failed to read boolean from stream"); }
     }
 
-    static void serializeStream(stream::OutputStream& stream, bool value, unsigned int,
-                                unsigned int) {
+    static void serializeStream(stream::OutputStream& stream, bool value, unsigned int, unsigned int) {
         try {
             stream << (value ? "true" : "false");
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON boolean value to stream";
             throw SerializationError(e, message);
         }
@@ -376,10 +375,8 @@ struct Serializer<T, true> {
 
     static void deserializeStream(stream::InputStream& stream, T& result) {
         json::Loader loader(stream);
-        Value v(0);
-        if (!loader.loadNumeric(v)) {
-            throw SerializationError("Failed to read numeric from stream");
-        }
+        Value        v(0);
+        if (!loader.loadNumeric(v)) { throw SerializationError("Failed to read numeric from stream"); }
         if constexpr (std::is_enum_v<T>) {
             const long t = v.getNumericAsInteger();
             result       = static_cast<T>(t);
@@ -392,23 +389,16 @@ struct Serializer<T, true> {
         try {
             if constexpr (std::is_enum_v<T>) {
                 using U = std::underlying_type_t<T>;
-                if constexpr (std::is_same_v<U, std::uint8_t>) {
-                    stream << static_cast<unsigned int>(value);
-                }
-                else if constexpr (std::is_same_v<U, std::int8_t>) {
-                    stream << static_cast<int>(value);
-                }
+                if constexpr (std::is_same_v<U, std::uint8_t>) { stream << static_cast<unsigned int>(value); }
+                else if constexpr (std::is_same_v<U, std::int8_t>) { stream << static_cast<int>(value); }
                 else { stream << static_cast<U>(value); }
             }
             else if constexpr (std::is_floating_point_v<T>) { stream << std::fixed << value; }
-            else if constexpr (std::is_same_v<T, std::uint8_t>) {
-                stream << static_cast<unsigned int>(value);
-            }
-            else if constexpr (std::is_same_v<T, std::int8_t>) {
-                stream << static_cast<int>(value);
-            }
+            else if constexpr (std::is_same_v<T, std::uint8_t>) { stream << static_cast<unsigned int>(value); }
+            else if constexpr (std::is_same_v<T, std::int8_t>) { stream << static_cast<int>(value); }
             else { stream << value; }
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON numeric value to stream";
             throw SerializationError(e, message);
         }
@@ -444,8 +434,8 @@ struct Serializer<U*, false> {
         Serializer<U>::deserializeStream(stream, *result);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const T value, unsigned int tabSize,
-                                unsigned int currentIndent) {
+    static void
+    serializeStream(stream::OutputStream& stream, const T value, unsigned int tabSize, unsigned int currentIndent) {
         if (!value) { throw SerializationError("Cannot serialize null pointer"); }
         Serializer<U>::serializeStream(stream, *value, tabSize, currentIndent);
     }
@@ -471,13 +461,10 @@ struct Serializer<std::string, false> {
 
     static void deserializeStream(stream::InputStream& stream, std::string& result) {
         json::Loader loader(stream);
-        if (!loader.loadString(result)) {
-            throw SerializationError("Failed to read string from stream");
-        }
+        if (!loader.loadString(result)) { throw SerializationError("Failed to read string from stream"); }
     }
 
-    static void serializeStream(stream::OutputStream& stream, const std::string& value,
-                                unsigned int, unsigned int) {
+    static void serializeStream(stream::OutputStream& stream, const std::string& value, unsigned int, unsigned int) {
         try {
             stream << '"';
             for (const char c : value) {
@@ -497,7 +484,8 @@ struct Serializer<std::string, false> {
                 }
             }
             stream << '"';
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON string value to stream";
             throw SerializationError(e, message);
         }
@@ -510,9 +498,7 @@ struct Serializer<U[N], false> {
         if (result == nullptr) { throw SerializationError("Cannot deserialize into null array"); }
         const List* r = v.getAsList();
         if (r == nullptr) { throw SerializationError("JSON value was not array type"); }
-        if (r->size() != N) {
-            throw SerializationError("JSON array size did not match expected fixed array size");
-        }
+        if (r->size() != N) { throw SerializationError("JSON array size did not match expected fixed array size"); }
         for (std::size_t i = 0; i < N; ++i) { Serializer<U>::deserialize(result[i], r->at(i)); }
     }
 
@@ -523,9 +509,7 @@ struct Serializer<U[N], false> {
     static Value serialize(const U* val) {
         List result;
         result.reserve(N);
-        for (std::size_t i = 0; i < N; ++i) {
-            result.emplace_back(Serializer<U>::serialize(val[i]));
-        }
+        for (std::size_t i = 0; i < N; ++i) { result.emplace_back(Serializer<U>::serialize(val[i])); }
         return {result};
     }
 
@@ -546,12 +530,10 @@ struct Serializer<U[N], false> {
             StreamUtil::skipWhitespace(stream);
             switch (stream.get()) {
             case ',':
-                if (i >= N) {
-                    throw SerializationError("Too many JSON array elements for fixed array");
-                }
+                if (i >= N) { throw SerializationError("Too many JSON array elements for fixed array"); }
                 break;
             case ']':
-                if (i == N) return;
+                if (i == N) { return; }
                 throw SerializationError("Too few JSON array elements for fixed array");
             default:
                 throw SerializationError("Invalid JSON array separator");
@@ -560,24 +542,25 @@ struct Serializer<U[N], false> {
         throw SerializationError("Expected closing ']' for JSON array");
     }
 
-    static void serializeStream(stream::OutputStream& stream, const U* value, unsigned int tabSize,
-                                unsigned int currentIndent) {
+    static void
+    serializeStream(stream::OutputStream& stream, const U* value, unsigned int tabSize, unsigned int currentIndent) {
         if (value == nullptr) { throw SerializationError("Cannot serialize null array"); }
         try {
             stream << "[";
-            if (tabSize > 0) stream << "\n";
+            if (tabSize > 0) { stream << "\n"; }
 
             const unsigned int sc = currentIndent + tabSize;
             for (unsigned int i = 0; i < N; ++i) {
                 StreamUtil::writeRepeated(stream, ' ', sc);
                 Serializer<U>::serializeStream(stream, value[i], tabSize, sc);
-                if (i < N - 1) stream << ",";
-                if (tabSize > 0) stream << '\n';
+                if (i < N - 1) { stream << ","; }
+                if (tabSize > 0) { stream << '\n'; }
             }
 
             StreamUtil::writeRepeated(stream, ' ', currentIndent);
             stream << ']';
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON array value to stream";
             throw SerializationError(e, message);
         }
@@ -591,9 +574,7 @@ struct Serializer<std::array<U, N>, false> {
     static void deserialize(T& result, const Value& v) {
         const List* r = v.getAsList();
         if (r == nullptr) { throw SerializationError("JSON value was not array type"); }
-        if (r->size() != N) {
-            throw SerializationError("JSON array size did not match expected std::array size");
-        }
+        if (r->size() != N) { throw SerializationError("JSON array size did not match expected std::array size"); }
         for (std::size_t i = 0; i < N; ++i) { Serializer<U>::deserialize(result[i], r->at(i)); }
     }
 
@@ -604,9 +585,7 @@ struct Serializer<std::array<U, N>, false> {
     static Value serialize(const T& val) {
         List result;
         result.reserve(N);
-        for (std::size_t i = 0; i < N; ++i) {
-            result.emplace_back(Serializer<U>::serialize(val[i]));
-        }
+        for (std::size_t i = 0; i < N; ++i) { result.emplace_back(Serializer<U>::serialize(val[i])); }
         return {result};
     }
 
@@ -626,12 +605,10 @@ struct Serializer<std::array<U, N>, false> {
             StreamUtil::skipWhitespace(stream);
             switch (stream.get()) {
             case ',':
-                if (i >= N) {
-                    throw SerializationError("Too many JSON array elements for std::array");
-                }
+                if (i >= N) { throw SerializationError("Too many JSON array elements for std::array"); }
                 break;
             case ']':
-                if (i == N) return;
+                if (i == N) { return; }
                 throw SerializationError("Too few JSON array elements for std::array");
             default:
                 throw SerializationError("Invalid JSON array separator");
@@ -640,23 +617,24 @@ struct Serializer<std::array<U, N>, false> {
         throw SerializationError("Expected closing ']' for JSON array");
     }
 
-    static void serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize,
-                                unsigned int currentIndent) {
+    static void
+    serializeStream(stream::OutputStream& stream, const T& value, unsigned int tabSize, unsigned int currentIndent) {
         try {
             stream << "[";
-            if (tabSize > 0) stream << "\n";
+            if (tabSize > 0) { stream << "\n"; }
 
             const unsigned int sc = currentIndent + tabSize;
             for (unsigned int i = 0; i < N; ++i) {
                 StreamUtil::writeRepeated(stream, ' ', sc);
                 Serializer<U>::serializeStream(stream, value[i], tabSize, sc);
-                if (i < N - 1) stream << ",";
-                if (tabSize > 0) stream << '\n';
+                if (i < N - 1) { stream << ","; }
+                if (tabSize > 0) { stream << '\n'; }
             }
 
             StreamUtil::writeRepeated(stream, ' ', currentIndent);
             stream << ']';
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             throw SerializationError(e, "Failed to write JSON array value to stream");
         }
     }
@@ -668,9 +646,7 @@ struct Serializer<std::vector<U>, false> {
         const List* r = v.getAsList();
         if (r == nullptr) { throw SerializationError("JSON value was not array type"); }
         result.resize(r->size());
-        for (unsigned int i = 0; i < r->size(); ++i) {
-            Serializer<U>::deserialize(result[i], r->at(i));
-        }
+        for (unsigned int i = 0; i < r->size(); ++i) { Serializer<U>::deserialize(result[i], r->at(i)); }
     }
 
     static void deserializeFrom(const Value& val, const std::string& name, std::vector<U>& result) {
@@ -713,23 +689,28 @@ struct Serializer<std::vector<U>, false> {
         throw SerializationError("Unexpected end of stream while reading JSON array");
     }
 
-    static void serializeStream(stream::OutputStream& stream, const std::vector<U>& value,
-                                unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream& stream,
+        const std::vector<U>& value,
+        unsigned int          tabSize,
+        unsigned int          currentIndent
+    ) {
         try {
             stream << "[";
-            if (tabSize > 0) stream << "\n";
+            if (tabSize > 0) { stream << "\n"; }
 
             const unsigned int sc = currentIndent + tabSize;
             for (unsigned int i = 0; i < value.size(); ++i) {
                 StreamUtil::writeRepeated(stream, ' ', sc);
                 Serializer<U>::serializeStream(stream, value[i], tabSize, sc);
-                if (i < value.size() - 1) stream << ",";
-                if (tabSize > 0) stream << '\n';
+                if (i < value.size() - 1) { stream << ","; }
+                if (tabSize > 0) { stream << '\n'; }
             }
 
             StreamUtil::writeRepeated(stream, ' ', currentIndent);
             stream << ']';
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON array value to stream";
             throw SerializationError(e, message);
         }
@@ -748,8 +729,7 @@ struct Serializer<std::unordered_set<U>, false> {
         }
     }
 
-    static void deserializeFrom(const Value& val, const std::string& name,
-                                std::unordered_set<U>& result) {
+    static void deserializeFrom(const Value& val, const std::string& name, std::unordered_set<U>& result) {
         priv::Serializer<std::unordered_set<U>>::deserializeFrom(val, name, result, &deserialize);
     }
 
@@ -760,8 +740,7 @@ struct Serializer<std::unordered_set<U>, false> {
         return {result};
     }
 
-    static void serializeInto(Group& result, const std::string& name,
-                              const std::unordered_set<U>& value) {
+    static void serializeInto(Group& result, const std::string& name, const std::unordered_set<U>& value) {
         priv::Serializer<std::unordered_set<U>>::serializeInto(result, name, value, &serialize);
     }
 
@@ -787,25 +766,30 @@ struct Serializer<std::unordered_set<U>, false> {
         throw SerializationError("Unexpected end of stream while reading JSON array");
     }
 
-    static void serializeStream(stream::OutputStream& stream, const std::unordered_set<U>& value,
-                                unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream&        stream,
+        const std::unordered_set<U>& value,
+        unsigned int                 tabSize,
+        unsigned int                 currentIndent
+    ) {
         try {
             stream << "[";
-            if (tabSize > 0) stream << "\n";
+            if (tabSize > 0) { stream << "\n"; }
 
             const unsigned int sc = currentIndent + tabSize;
-            unsigned int i        = 0;
+            unsigned int       i  = 0;
             for (const U& val : value) {
                 StreamUtil::writeRepeated(stream, ' ', sc);
                 Serializer<U>::serializeStream(stream, val, tabSize, sc);
-                if (i < value.size() - 1) stream << ",";
-                if (tabSize > 0) stream << '\n';
+                if (i < value.size() - 1) { stream << ","; }
+                if (tabSize > 0) { stream << '\n'; }
                 ++i;
             }
 
             StreamUtil::writeRepeated(stream, ' ', sc);
             stream << ']';
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON array value to stream";
             throw SerializationError(e, message);
         }
@@ -825,56 +809,51 @@ struct Serializer<std::unordered_map<std::string, U>, false> {
         }
     }
 
-    static void deserializeFrom(const Value& val, const std::string& name,
-                                std::unordered_map<std::string, U>& result) {
-        priv::Serializer<std::unordered_map<std::string, U>>::deserializeFrom(
-            val, name, result, &deserialize);
+    static void deserializeFrom(const Value& val, const std::string& name, std::unordered_map<std::string, U>& result) {
+        priv::Serializer<std::unordered_map<std::string, U>>::deserializeFrom(val, name, result, &deserialize);
     }
 
     static Value serialize(const std::unordered_map<std::string, U>& value) {
         Group result;
-        for (const auto& p : value) {
-            result.addField(p.first, Serializer<U>::serialize(p.second));
-        }
+        for (const auto& p : value) { result.addField(p.first, Serializer<U>::serialize(p.second)); }
         return {result};
     }
 
-    static void serializeInto(Group& result, const std::string& name,
-                              const std::unordered_map<std::string, U>& value) {
-        priv::Serializer<std::unordered_map<std::string, U>>::serializeInto(
-            result, name, value, &serialize);
+    static void serializeInto(Group& result, const std::string& name, const std::unordered_map<std::string, U>& value) {
+        priv::Serializer<std::unordered_map<std::string, U>>::serializeInto(result, name, value, &serialize);
     }
 
-    static void deserializeStream(stream::InputStream& stream,
-                                  std::unordered_map<std::string, U>& result) {
+    static void deserializeStream(stream::InputStream& stream, std::unordered_map<std::string, U>& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read JSON map value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read JSON map value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream,
-                                const std::unordered_map<std::string, U>& value,
-                                unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream&                     stream,
+        const std::unordered_map<std::string, U>& value,
+        unsigned int                              tabSize,
+        unsigned int                              currentIndent
+    ) {
         try {
             stream << "{";
-            if (tabSize > 0) stream << "\n";
+            if (tabSize > 0) { stream << "\n"; }
 
             const unsigned int sc = tabSize + currentIndent;
-            unsigned int i        = 0;
+            unsigned int       i  = 0;
             for (const auto& pair : value) {
                 StreamUtil::writeRepeated(stream, ' ', sc);
                 stream << '"' << pair.first << "\": ";
                 Serializer<U>::serializeStream(stream, pair.second, tabSize, sc);
-                if (i < value.size() - 1) stream << ',';
-                if (tabSize > 0) stream << "\n";
+                if (i < value.size() - 1) { stream << ','; }
+                if (tabSize > 0) { stream << "\n"; }
                 ++i;
             }
             StreamUtil::writeRepeated(stream, ' ', currentIndent);
             stream << "}";
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON map value to stream";
             throw SerializationError(e, message);
         }
@@ -883,11 +862,11 @@ struct Serializer<std::unordered_map<std::string, U>, false> {
 
 template<typename U, typename V>
 struct Serializer<std::unordered_map<U, V>, false> {
-    static constexpr bool IsIntegral = std::is_integral_v<U> || std::is_enum_v<U>;
-    static constexpr bool IsString   = std::is_same_v<U, std::string>;
-    static constexpr bool IsStringCompat =
-        std::is_constructible_v<U, std::string> && std::is_convertible_v<std::string, U>;
-    using T = util::UnderlyingTypeT<U>;
+    static constexpr bool IsIntegral     = std::is_integral_v<U> || std::is_enum_v<U>;
+    static constexpr bool IsString       = std::is_same_v<U, std::string>;
+    static constexpr bool IsStringCompat = std::is_constructible_v<U, std::string>
+                                        && std::is_convertible_v<std::string, U>;
+    using T                              = util::UnderlyingTypeT<U>;
     static_assert(IsIntegral || IsString || IsStringCompat, "Map must have integer or string keys");
 
     static U keyFromString(const std::string& s) {
@@ -907,59 +886,57 @@ struct Serializer<std::unordered_map<U, V>, false> {
         if (group == nullptr) { throw SerializationError("JSON value was not object type"); }
         const Group& g = *group;
         for (const std::string& field : g.getFields()) {
-            const U k = keyFromString(field);
-            auto it   = result.try_emplace(k).first;
+            const U k  = keyFromString(field);
+            auto    it = result.try_emplace(k).first;
             Serializer<V>::deserialize(it->second, *g.getField(field));
         }
     }
 
-    static void deserializeFrom(const Value& val, const std::string& name,
-                                std::unordered_map<U, V>& result) {
-        priv::Serializer<std::unordered_map<U, V>>::deserializeFrom(
-            val, name, result, &deserialize);
+    static void deserializeFrom(const Value& val, const std::string& name, std::unordered_map<U, V>& result) {
+        priv::Serializer<std::unordered_map<U, V>>::deserializeFrom(val, name, result, &deserialize);
     }
 
     static Value serialize(const std::unordered_map<U, V>& value) {
         Group result;
-        for (const auto& p : value) {
-            result.addField(keyToString(p.first), Serializer<V>::serialize(p.second));
-        }
+        for (const auto& p : value) { result.addField(keyToString(p.first), Serializer<V>::serialize(p.second)); }
         return {result};
     }
 
-    static void serializeInto(Group& result, const std::string& name,
-                              const std::unordered_map<U, V>& value) {
+    static void serializeInto(Group& result, const std::string& name, const std::unordered_map<U, V>& value) {
         priv::Serializer<std::unordered_map<U, V>>::serializeInto(result, name, value, &serialize);
     }
 
     static void deserializeStream(stream::InputStream& stream, std::unordered_map<U, V>& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read JSON map value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read JSON map value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const std::unordered_map<U, V>& value,
-                                unsigned int tabSize, unsigned int currentIndent) {
+    static void serializeStream(
+        stream::OutputStream&           stream,
+        const std::unordered_map<U, V>& value,
+        unsigned int                    tabSize,
+        unsigned int                    currentIndent
+    ) {
         try {
             stream << "{";
-            if (tabSize > 0) stream << "\n";
+            if (tabSize > 0) { stream << "\n"; }
 
             const unsigned int sc = tabSize + currentIndent;
-            unsigned int i        = 0;
+            unsigned int       i  = 0;
             for (const auto& pair : value) {
                 StreamUtil::writeRepeated(stream, ' ', sc);
                 stream << '"' << keyToString(pair.first) << "\": ";
                 Serializer<V>::serializeStream(stream, pair.second, tabSize, sc);
-                if (i < value.size() - 1) stream << ',';
-                if (tabSize > 0) stream << "\n";
+                if (i < value.size() - 1) { stream << ','; }
+                if (tabSize > 0) { stream << "\n"; }
                 ++i;
             }
             StreamUtil::writeRepeated(stream, ' ', currentIndent);
             stream << "}";
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON map value to stream";
             throw SerializationError(e, message);
         }
@@ -1007,28 +984,26 @@ struct Serializer<glm::mat<C, R, T, Q>, false> {
 
     static void deserializeStream(stream::InputStream& stream, M& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read JSON matrix value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read JSON matrix value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const M& value, unsigned int,
-                                unsigned int) {
+    static void serializeStream(stream::OutputStream& stream, const M& value, unsigned int, unsigned int) {
         try {
             stream << "[ ";
             for (unsigned int i = 0; i < C; ++i) {
-                if (i > 0) stream << ", ";
+                if (i > 0) { stream << ", "; }
                 stream << "[ ";
                 for (unsigned int j = 0; j < R; ++j) {
-                    if (j > 0) stream << ", ";
+                    if (j > 0) { stream << ", "; }
                     S::serializeStream(stream, value[i][j], 0, 0);
                 }
                 stream << " ]";
             }
             stream << " ]";
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write JSON matrix value to stream";
             throw SerializationError(e, message);
         }
@@ -1073,9 +1048,7 @@ struct Serializer<script::Value, false> {
         g.addField("value", v);
 
         Group props;
-        for (const auto& prop : value.allProperties()) {
-            props.addField(prop.first, serialize(prop.second.deref()));
-        }
+        for (const auto& prop : value.allProperties()) { props.addField(prop.first, serialize(prop.second.deref())); }
         g.addField("props", props);
 
         return {g};
@@ -1102,16 +1075,12 @@ struct Serializer<script::Value, false> {
             break;
 
         case script::PrimitiveValue::TInteger:
-            if (!v->getAsInteger() && !v->getAsFloat()) {
-                throw SerializationError("JSON value was not numeric type");
-            }
+            if (!v->getAsInteger() && !v->getAsFloat()) { throw SerializationError("JSON value was not numeric type"); }
             result.value() = v->getNumericAsInteger();
             break;
 
         case script::PrimitiveValue::TFloat:
-            if (!v->getAsInteger() && !v->getAsFloat()) {
-                throw SerializationError("JSON value was not numeric type");
-            }
+            if (!v->getAsInteger() && !v->getAsFloat()) { throw SerializationError("JSON value was not numeric type"); }
             result.value() = v->getNumericAsFloat();
             break;
 
@@ -1154,19 +1123,17 @@ struct Serializer<script::Value, false> {
 
     static void deserializeStream(stream::InputStream& stream, script::Value& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read script value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read script value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const script::Value& value,
-                                unsigned int, unsigned int) {
+    static void serializeStream(stream::OutputStream& stream, const script::Value& value, unsigned int, unsigned int) {
         const Value val = serialize(value);
         try {
             stream << val;
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write script value to stream";
             throw SerializationError(e, message);
         }
@@ -1182,9 +1149,7 @@ struct Serializer<ctr::Vector2D<U>, false> {
         List data;
         data.reserve(v.getHeight() * v.getWidth());
         for (unsigned int x = 0; x < v.getWidth(); ++x) {
-            for (unsigned int y = 0; y < v.getHeight(); ++y) {
-                data.emplace_back(Serializer<U>::serialize(v(x, y)));
-            }
+            for (unsigned int y = 0; y < v.getHeight(); ++y) { data.emplace_back(Serializer<U>::serialize(v(x, y))); }
         }
         g.addField("data", {data});
         return {g};
@@ -1201,47 +1166,40 @@ struct Serializer<ctr::Vector2D<U>, false> {
         const Value* w    = g.getField("w");
         const Value* h    = g.getField("h");
         const Value* data = g.getField("data");
-        if (!w || !h || !data) {
-            throw SerializationError("JSON Vector2D value missing required fields");
-        }
-        if (w->getType() != Value::Type::Integer || h->getType() != Value::Type::Integer ||
-            data->getType() != Value::Type::List) {
+        if (!w || !h || !data) { throw SerializationError("JSON Vector2D value missing required fields"); }
+        if (w->getType() != Value::Type::Integer
+            || h->getType() != Value::Type::Integer
+            || data->getType() != Value::Type::List) {
             throw SerializationError("JSON Vector2D fields had invalid types");
         }
         const unsigned int mx = *w->getAsInteger();
         const unsigned int my = *h->getAsInteger();
-        const List& d         = *data->getAsList();
-        if (d.size() != mx * my) {
-            throw SerializationError("JSON Vector2D data size did not match dimensions");
-        }
+        const List&        d  = *data->getAsList();
+        if (d.size() != mx * my) { throw SerializationError("JSON Vector2D data size did not match dimensions"); }
         result.setSize(mx, my);
         for (unsigned int x = 0; x < mx; ++x) {
-            for (unsigned int y = 0; y < my; ++y) {
-                Serializer<U>::deserialize(result(x, y), d[x * my + y]);
-            }
+            for (unsigned int y = 0; y < my; ++y) { Serializer<U>::deserialize(result(x, y), d[x * my + y]); }
         }
     }
 
-    static void deserializeFrom(const Value& val, const std::string& key,
-                                ctr::Vector2D<U>& result) {
+    static void deserializeFrom(const Value& val, const std::string& key, ctr::Vector2D<U>& result) {
         priv::Serializer<ctr::Vector2D<U>>::deserializeFrom(val, key, result, &deserialize);
     }
 
     static void deserializeStream(stream::InputStream& stream, ctr::Vector2D<U>& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read Vector2D value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read Vector2D value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const ctr::Vector2D<U>& value,
-                                unsigned int, unsigned int) {
+    static void
+    serializeStream(stream::OutputStream& stream, const ctr::Vector2D<U>& value, unsigned int, unsigned int) {
         const Value val = serialize(value);
         try {
             stream << val;
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write Vector2D value to stream";
             throw SerializationError(e, message);
         }
@@ -1277,12 +1235,11 @@ public:
         if (index >= sizeof...(Ts)) { throw SerializationError("JSON variant index out of range"); }
 
         static const std::tuple<Helper<Ts>...> helperTuple(Helper<Ts>{}...);
-        static const HelperBase* helpers[] = {&std::get<Helper<Ts>>(helperTuple)...};
+        static const HelperBase*               helpers[] = {&std::get<Helper<Ts>>(helperTuple)...};
         helpers[index]->deserialize(*d, result);
     }
 
-    static void deserializeFrom(const Value& val, const std::string& name,
-                                std::variant<Ts...>& result) {
+    static void deserializeFrom(const Value& val, const std::string& name, std::variant<Ts...>& result) {
         priv::Serializer<std::variant<Ts...>>::deserializeFrom(val, name, result, &deserialize);
     }
 
@@ -1298,26 +1255,24 @@ public:
         return {result};
     }
 
-    static void serializeInto(Group& result, const std::string& name,
-                              const std::variant<Ts...>& value) {
+    static void serializeInto(Group& result, const std::string& name, const std::variant<Ts...>& value) {
         priv::Serializer<std::variant<Ts...>>::serializeInto(result, name, value, &serialize);
     }
 
     static void deserializeStream(stream::InputStream& stream, std::variant<Ts...>& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read variant value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read variant value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const std::variant<Ts...>& value,
-                                unsigned int, unsigned int) {
+    static void
+    serializeStream(stream::OutputStream& stream, const std::variant<Ts...>& value, unsigned int, unsigned int) {
         const Value val = serialize(value);
         try {
             stream << val;
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write variant value to stream";
             throw SerializationError(e, message);
         }
@@ -1330,8 +1285,9 @@ struct Serializer<sf::Image, false> {
         const auto data = image.saveToMemory("png");
         if (!data) { throw SerializationError("Failed to encode image as PNG"); }
 
-        return Value(util::Base64::encode(
-            std::span<const char>(reinterpret_cast<const char*>(data->data()), data->size())));
+        return Value(
+            util::Base64::encode(std::span<const char>(reinterpret_cast<const char*>(data->data()), data->size()))
+        );
     }
 
     static void serializeInto(Group& g, const std::string& key, const sf::Image& val) {
@@ -1342,9 +1298,7 @@ struct Serializer<sf::Image, false> {
         const std::string* data = val.getAsString();
         if (!data) { throw SerializationError("JSON value was not string type"); }
         std::vector<char> decoded;
-        if (!util::Base64::decode(*data, decoded)) {
-            throw SerializationError("Failed to decode base64 image data");
-        }
+        if (!util::Base64::decode(*data, decoded)) { throw SerializationError("Failed to decode base64 image data"); }
         if (!result.loadFromMemory(decoded.data(), decoded.size())) {
             throw SerializationError("Failed to decode image bytes");
         }
@@ -1354,12 +1308,12 @@ struct Serializer<sf::Image, false> {
         priv::Serializer<sf::Image>::deserializeFrom(val, key, result, &deserialize);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const sf::Image& value, unsigned int,
-                                unsigned int) {
+    static void serializeStream(stream::OutputStream& stream, const sf::Image& value, unsigned int, unsigned int) {
         const Value encoded = serialize(value);
         try {
             stream << encoded;
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write image value to stream";
             throw SerializationError(e, message);
         }
@@ -1367,10 +1321,8 @@ struct Serializer<sf::Image, false> {
 
     static void deserializeStream(stream::InputStream& stream, sf::Image& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read image value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read image value from stream"); }
         deserialize(result, val);
     }
 };
@@ -1409,22 +1361,19 @@ struct Serializer<std::optional<T>, false> {
         Serializer<T>::deserialize(*result, *v);
     }
 
-    static void deserializeFrom(const Value& val, const std::string& key,
-                                std::optional<T>& result) {
+    static void deserializeFrom(const Value& val, const std::string& key, std::optional<T>& result) {
         priv::Serializer<std::optional<T>>::deserializeFrom(val, key, result, &deserialize);
     }
 
     static void deserializeStream(stream::InputStream& stream, std::optional<T>& result) {
         json::Loader loader(stream);
-        Value val(0);
-        if (!loader.loadValue(val)) {
-            throw SerializationError("Failed to read optional value from stream");
-        }
+        Value        val(0);
+        if (!loader.loadValue(val)) { throw SerializationError("Failed to read optional value from stream"); }
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const std::optional<T>& value,
-                                unsigned int, unsigned int) {
+    static void
+    serializeStream(stream::OutputStream& stream, const std::optional<T>& value, unsigned int, unsigned int) {
         try {
             stream << "{ ";
             stream << "\"has_value\": " << (value.has_value() ? "true" : "false");
@@ -1433,7 +1382,8 @@ struct Serializer<std::optional<T>, false> {
                 Serializer<T>::serializeStream(stream, *value, 0, 0);
             }
             stream << " }";
-        } catch (const stream::StreamError& e) {
+        }
+        catch (const stream::StreamError& e) {
             const std::string message = "Failed to write optional value to stream";
             throw SerializationError(e, message);
         }

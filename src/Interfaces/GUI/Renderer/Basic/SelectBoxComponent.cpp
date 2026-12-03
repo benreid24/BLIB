@@ -32,9 +32,7 @@ void SelectBoxComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorSelfConstrained);
 }
 
-void SelectBoxComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void SelectBoxComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void SelectBoxComponent::doSceneRemove() { box.removeFromScene(); }
 

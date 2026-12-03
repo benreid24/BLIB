@@ -16,7 +16,7 @@ namespace sys
 namespace
 {
 constexpr unsigned int FrameMemory = 16 * 1024 * 1024; // 16 MB
-constexpr float NominalDt          = 1.f / 60.f;       // 60 Hz
+constexpr float        NominalDt   = 1.f / 60.f;       // 60 Hz
 
 void joltLog(const char* fmt, ...) {
     va_list args;
@@ -66,18 +66,14 @@ void Physics3D::update(std::mutex&, float dt, float, float, float) {
         if (world) { world->drainPhysicsQueues(); }
     }
 
-    for (engine::World3D* world : firstTickWorlds) {
-        world->getPhysicsSystem().OptimizeBroadPhase();
-    }
+    for (engine::World3D* world : firstTickWorlds) { world->getPhysicsSystem().OptimizeBroadPhase(); }
     firstTickWorlds.clear();
 
     const unsigned int multipleOf60FPS = std::ceil(dt / NominalDt);
-    const unsigned int collisionSteps =
-        std::max(multipleOf60FPS * jolt::Constants::CollisionStepsPer60FPS, 1u);
+    const unsigned int collisionSteps  = std::max(multipleOf60FPS * jolt::Constants::CollisionStepsPer60FPS, 1u);
     for (engine::World3D* world : activePhysicsSystems) {
         if (!world) { continue; }
-        world->getPhysicsSystem().Update(
-            dt, collisionSteps, &*joltFrameAllocator, &jobSystem.value());
+        world->getPhysicsSystem().Update(dt, collisionSteps, &*joltFrameAllocator, &jobSystem.value());
     }
 
     physicsComponents->forEach([dt](ecs::Entity, com::Physics3D& p) { p.writebackTransform(dt); });
@@ -112,8 +108,8 @@ void Physics3D::addBroadphaseLayer(com::Physics3D::BroadphaseLayer layer, const 
     broadphaseLayerInterface.addBroadphaseLayer(layer, name);
 }
 
-void Physics3D::setObjectLayerToBroadphaseMapping(com::Physics3D::ObjectLayer layer,
-                                                  com::Physics3D::BroadphaseLayer broadphase) {
+void Physics3D::
+    setObjectLayerToBroadphaseMapping(com::Physics3D::ObjectLayer layer, com::Physics3D::BroadphaseLayer broadphase) {
     broadphaseLayerInterface.setObjectLayerBroadphase(layer, broadphase);
     objectVsBroadphaseFilter.update(objectLayerFilter, broadphaseLayerInterface);
 }

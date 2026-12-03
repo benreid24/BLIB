@@ -7,8 +7,7 @@ namespace bl
 {
 namespace com
 {
-Physics2D::Physics2D(sys::Physics2D& system, ecs::Entity owner, Transform2D& transform,
-                     b2BodyId bodyId)
+Physics2D::Physics2D(sys::Physics2D& system, ecs::Entity owner, Transform2D& transform, b2BodyId bodyId)
 : system(&system)
 , entity(owner)
 , transform(&transform)
@@ -35,9 +34,7 @@ void Physics2D::teleport(const glm::vec2& position, float angle, bool cv) {
         }
 
         const float scale = system->getWorldToBoxScale(entity);
-        b2Body_SetTransform(bodyId,
-                            {position.x * scale, position.y * scale},
-                            b2MakeRot(math::degreesToRadians(angle)));
+        b2Body_SetTransform(bodyId, {position.x * scale, position.y * scale}, b2MakeRot(math::degreesToRadians(angle)));
         b2Body_SetAwake(bodyId, true);
     }
 }
@@ -65,7 +62,7 @@ float Physics2D::scalePhysicToWorld(float physics) {
 void Physics2D::clampLinearVelocity(float maxVelocity) {
     if (system) {
         maxVelocity         = scaleWorldToPhysics(maxVelocity);
-        auto vel            = b2Body_GetLinearVelocity(bodyId);
+        auto        vel     = b2Body_GetLinearVelocity(bodyId);
         const float magSqrd = vel.x * vel.x + vel.y * vel.y;
         if (magSqrd > maxVelocity * maxVelocity) {
             const float mag = std::sqrt(magSqrd);

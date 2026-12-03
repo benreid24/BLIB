@@ -42,7 +42,7 @@ public:
 
 private:
     std::vector<std::function<void()>> tasks;
-    bool armed;
+    bool                               armed;
 };
 
 } // namespace util

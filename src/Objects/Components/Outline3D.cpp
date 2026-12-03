@@ -41,7 +41,8 @@ void Outline3D::removeOutline(std::uint32_t spec) {
     }
     if (drawable) {
         drawable->setPipelineSpecialization(
-            spec != std::numeric_limits<std::uint32_t>::max() ? spec : returnSpecialization);
+            spec != std::numeric_limits<std::uint32_t>::max() ? spec : returnSpecialization
+        );
     }
 }
 

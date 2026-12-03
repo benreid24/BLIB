@@ -13,17 +13,21 @@ namespace rc
 {
 namespace res
 {
-GlobalDescriptors::GlobalDescriptors(engine::Engine& engine, Renderer& renderer,
-                                     TexturePool& texturePool, MaterialPool& materialPool)
+GlobalDescriptors::
+    GlobalDescriptors(engine::Engine& engine, Renderer& renderer, TexturePool& texturePool, MaterialPool& materialPool)
 : engine(engine)
 , renderer(renderer)
 , texturePool(texturePool)
 , materialPool(materialPool)
 , accumulatedTimings{} {}
 
-void GlobalDescriptors::bindDescriptors(VkCommandBuffer cb, VkPipelineBindPoint bindPoint,
-                                        VkPipelineLayout pipelineLayout, std::uint32_t setIndex,
-                                        bool forRt) {
+void GlobalDescriptors::bindDescriptors(
+    VkCommandBuffer     cb,
+    VkPipelineBindPoint bindPoint,
+    VkPipelineLayout    pipelineLayout,
+    std::uint32_t       setIndex,
+    bool                forRt
+) {
     const VkDescriptorSet ds = forRt ? rtDescriptorSets.current() : descriptorSets.current();
     vkCmdBindDescriptorSets(cb, bindPoint, pipelineLayout, setIndex, 1, &ds, 0, nullptr);
 }
@@ -31,12 +35,14 @@ void GlobalDescriptors::bindDescriptors(VkCommandBuffer cb, VkPipelineBindPoint 
 void GlobalDescriptors::init() {
     auto& vulkanState = renderer.vulkanState();
 
-    VkDescriptorSetLayoutBinding setBindings[6] = {texturePool.getTextureLayoutBinding(),
-                                                   materialPool.getLayoutBinding(),
-                                                   texturePool.getCubemapLayoutBinding(),
-                                                   {},
-                                                   {},
-                                                   {}};
+    VkDescriptorSetLayoutBinding setBindings[6] = {
+        texturePool.getTextureLayoutBinding(),
+        materialPool.getLayoutBinding(),
+        texturePool.getCubemapLayoutBinding(),
+        {},
+        {},
+        {}
+    };
 
     VkDescriptorSetLayoutBinding& frameDataBinding = setBindings[3];
     frameDataBinding.descriptorCount               = 1;
@@ -60,14 +66,13 @@ void GlobalDescriptors::init() {
     dynamicSettingsBinding.pImmutableSamplers            = 0;
 
     // create descriptor layout
-    constexpr std::size_t NBindings = std::size(setBindings);
+    constexpr std::size_t           NBindings = std::size(setBindings);
     VkDescriptorSetLayoutCreateInfo descriptorCreateInfo{};
     descriptorCreateInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
     descriptorCreateInfo.bindingCount = NBindings;
     descriptorCreateInfo.pBindings    = setBindings;
-    if (VK_SUCCESS !=
-        vkCreateDescriptorSetLayout(
-            vulkanState.getDevice(), &descriptorCreateInfo, nullptr, &descriptorSetLayout)) {
+    if (VK_SUCCESS
+        != vkCreateDescriptorSetLayout(vulkanState.getDevice(), &descriptorCreateInfo, nullptr, &descriptorSetLayout)) {
         throw std::runtime_error("Failed to create texture pool descriptor set layout");
     }
 
@@ -83,8 +88,7 @@ void GlobalDescriptors::init() {
         }
         if (!poolSize) { poolSize = &poolSizes.emplace_back(VkDescriptorPoolSize{}); }
         poolSize->type = setBindings[i].descriptorType;
-        poolSize->descriptorCount +=
-            setBindings[i].descriptorCount * cfg::Limits::MaxConcurrentFrames * 2;
+        poolSize->descriptorCount += setBindings[i].descriptorCount * cfg::Limits::MaxConcurrentFrames * 2;
     }
 
     VkDescriptorPoolCreateInfo poolCreate{};
@@ -92,8 +96,7 @@ void GlobalDescriptors::init() {
     poolCreate.maxSets       = 2 * cfg::Limits::MaxConcurrentFrames;
     poolCreate.poolSizeCount = poolSizes.size();
     poolCreate.pPoolSizes    = poolSizes.data();
-    if (VK_SUCCESS !=
-        vkCreateDescriptorPool(vulkanState.getDevice(), &poolCreate, nullptr, &descriptorPool)) {
+    if (VK_SUCCESS != vkCreateDescriptorPool(vulkanState.getDevice(), &poolCreate, nullptr, &descriptorPool)) {
         throw std::runtime_error("Failed to create texture descriptor pool");
     }
 
@@ -114,8 +117,7 @@ void GlobalDescriptors::init() {
     // write descriptor set with texture and material pools
     unsigned int i = 0;
     descriptorSets.init(vulkanState, [&i, &allocatedSets](auto& set) { set = allocatedSets[i++]; });
-    rtDescriptorSets.init(vulkanState,
-                          [&i, &allocatedSets](auto& set) { set = allocatedSets[i++]; });
+    rtDescriptorSets.init(vulkanState, [&i, &allocatedSets](auto& set) { set = allocatedSets[i++]; });
 
     texturePool.init(descriptorSets, rtDescriptorSets);
     materialPool.init(descriptorSets, rtDescriptorSets);
@@ -126,7 +128,7 @@ void GlobalDescriptors::init() {
     frameTimeResource       = pool.getShaderResourceWithKey(sri::FrameDataUniformResourceKey);
     dynamicSettingsResource = pool.getShaderResourceWithKey(sri::DynamicSettingsUniformResourceKey);
     ds::SetWriteHelper writer;
-    const auto writeGlobalsSet = [this, &writer](VkDescriptorSet set, std::uint32_t i, bool forRt) {
+    const auto         writeGlobalsSet = [this, &writer](VkDescriptorSet set, std::uint32_t i, bool forRt) {
         // frame data
         auto& frameDataBufferInfo  = writer.getNewBufferInfo();
         frameDataBufferInfo.buffer = frameTimeResource->getBuffer().getRawBuffer(i);
@@ -143,9 +145,8 @@ void GlobalDescriptors::init() {
         // settings
         auto& settingsBufferInfo  = writer.getNewBufferInfo();
         settingsBufferInfo.buffer = settingsResource->getBuffer().getCurrentFrameRawBuffer();
-        settingsBufferInfo.offset =
-            forRt ? settingsResource->getBuffer().getAlignedElementSize() : 0;
-        settingsBufferInfo.range = settingsResource->getBuffer().getAlignedElementSize();
+        settingsBufferInfo.offset = forRt ? settingsResource->getBuffer().getAlignedElementSize() : 0;
+        settingsBufferInfo.range  = settingsResource->getBuffer().getAlignedElementSize();
 
         auto& settingsWrite           = writer.getNewSetWrite(set);
         settingsWrite.descriptorCount = 1;
@@ -155,12 +156,10 @@ void GlobalDescriptors::init() {
         settingsWrite.descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
         // dynamic settings
-        auto& dynamicSettingsBufferInfo = writer.getNewBufferInfo();
-        dynamicSettingsBufferInfo.buffer =
-            dynamicSettingsResource->getBuffer().getCurrentFrameBuffer().getBuffer();
+        auto& dynamicSettingsBufferInfo  = writer.getNewBufferInfo();
+        dynamicSettingsBufferInfo.buffer = dynamicSettingsResource->getBuffer().getCurrentFrameBuffer().getBuffer();
         dynamicSettingsBufferInfo.offset = 0;
-        dynamicSettingsBufferInfo.range =
-            dynamicSettingsResource->getBuffer().getTotalAlignedSize();
+        dynamicSettingsBufferInfo.range  = dynamicSettingsResource->getBuffer().getTotalAlignedSize();
 
         auto& dynamicSettingsWrite           = writer.getNewSetWrite(set);
         dynamicSettingsWrite.descriptorCount = 1;
@@ -177,11 +176,9 @@ void GlobalDescriptors::init() {
     frameTimeResource->getBuffer().setCopyFullRange(true);
 
     i = 0;
-    descriptorSets.visit(
-        [&writeGlobalsSet, &i](VkDescriptorSet set) { writeGlobalsSet(set, i++, false); });
+    descriptorSets.visit([&writeGlobalsSet, &i](VkDescriptorSet set) { writeGlobalsSet(set, i++, false); });
     i = 0;
-    rtDescriptorSets.visit(
-        [&writeGlobalsSet, &i](VkDescriptorSet set) { writeGlobalsSet(set, i++, true); });
+    rtDescriptorSets.visit([&writeGlobalsSet, &i](VkDescriptorSet set) { writeGlobalsSet(set, i++, true); });
     writer.performWrite(vulkanState.getDevice());
     updateSettings(renderer.getSettings());
 }
@@ -195,8 +192,7 @@ void GlobalDescriptors::cleanup() {
 }
 
 void GlobalDescriptors::onFrameStart() {
-    texturePool.onFrameStart(
-        descriptorWriter, descriptorSets.current(), rtDescriptorSets.current());
+    texturePool.onFrameStart(descriptorWriter, descriptorSets.current(), rtDescriptorSets.current());
     materialPool.onFrameStart();
     descriptorWriter.performWrite(renderer.vulkanState().getDevice());
     accumulatedTimings.realFrameDt = frameTimer.restart().asSeconds();
@@ -206,8 +202,7 @@ void GlobalDescriptors::onFrameStart() {
     accumulatedTimings = {};
 }
 
-void GlobalDescriptors::notifyUpdateTick(float dt, float realDt, float residual,
-                                         float realResidual) {
+void GlobalDescriptors::notifyUpdateTick(float dt, float realDt, float residual, float realResidual) {
     accumulatedTimings.dt += dt;
     accumulatedTimings.realDt += realDt;
     accumulatedTimings.residual     = residual;

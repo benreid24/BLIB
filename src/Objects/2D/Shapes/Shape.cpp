@@ -10,8 +10,7 @@ namespace s2d
 {
 namespace
 {
-glm::vec3 computeIntersect(const glm::vec3& p1, const glm::vec3& d1, const glm::vec3& p2,
-                           const glm::vec3& d2) {
+glm::vec3 computeIntersect(const glm::vec3& p1, const glm::vec3& d1, const glm::vec3& p2, const glm::vec3& d2) {
     const float b = (d1.x * (p2.y - p1.y) - d1.y * (p2.x - p1.x)) / (d1.y * d2.x - d1.x * d2.y);
     return {p2.x + d2.x * b, p2.y + d2.y * b, 0.f};
 }
@@ -52,20 +51,20 @@ rc::Color Shape::getCenterColor(const rc::Color& avgColor) const { return avgCol
 
 std::uint32_t Shape::calculateRequiredVertices() const {
     const std::uint32_t pointCount = getVertexCount();
-    const bool hasOutline          = outlineThickness != 0.f;
+    const bool          hasOutline = outlineThickness != 0.f;
     return pointCount * (hasOutline ? 3 : 1) + 1;
 }
 
 std::uint32_t Shape::calculateRequiredIndices() const {
-    const bool hasOutline          = outlineThickness != 0.f;
+    const bool          hasOutline = outlineThickness != 0.f;
     const std::uint32_t pointCount = getVertexCount();
-    return pointCount * (hasOutline ? 5 : 3)    // shape points
-           + (hasOutline ? pointCount * 4 : 0); // outline points
+    return pointCount * (hasOutline ? 5 : 3)  // shape points
+         + (hasOutline ? pointCount * 4 : 0); // outline points
 }
 
 void Shape::update(rc::prim::Vertex* vertices, std::uint32_t* indices) {
     // determine required vertex and index counts
-    const bool hasOutline                 = outlineThickness != 0.f;
+    const bool          hasOutline        = outlineThickness != 0.f;
     const std::uint32_t pointCount        = getVertexCount();
     const std::uint32_t vertexCount       = calculateRequiredVertices();
     const std::uint32_t outlineStartIndex = pointCount + 1;
@@ -73,9 +72,7 @@ void Shape::update(rc::prim::Vertex* vertices, std::uint32_t* indices) {
     // set colors for all points
     for (unsigned int i = 0; i < outlineStartIndex; ++i) { vertices[i].color = fillColor; }
     if (hasOutline) {
-        for (unsigned int i = outlineStartIndex; i < vertexCount; ++i) {
-            vertices[i].color = outlineColor;
-        }
+        for (unsigned int i = outlineStartIndex; i < vertexCount; ++i) { vertices[i].color = outlineColor; }
     }
 
     // populate shape vertices
@@ -124,18 +121,18 @@ void Shape::update(rc::prim::Vertex* vertices, std::uint32_t* indices) {
                 [this, &centerPos](const glm::vec3& cur, const glm::vec3& cmp) -> glm::vec3 {
                 const glm::vec3 center = (cur + cmp) / 2.f;
                 const glm::vec3 dir    = center - centerPos;
-                const float len        = glm::length(dir);
+                const float     len    = glm::length(dir);
                 return centerPos + dir * ((len + outlineThickness) / len);
             };
 
-            const glm::vec3& prevPoint = vertices[i == 0 ? pointCount : i].pos;
-            const glm::vec3& curPoint  = vertices[i + 1].pos;
-            const glm::vec3& nextPoint = vertices[i == pointCount - 1 ? 1 : i + 2].pos;
-            const glm::vec3 prevCenter = computeExtrudedCenterPoint(curPoint, prevPoint);
-            const glm::vec3 nextCenter = computeExtrudedCenterPoint(curPoint, nextPoint);
-            const glm::vec3 prevDir    = prevPoint - curPoint;
-            const glm::vec3 nextDir    = nextPoint - curPoint;
-            outer.pos                  = computeIntersect(prevCenter, prevDir, nextCenter, nextDir);
+            const glm::vec3& prevPoint  = vertices[i == 0 ? pointCount : i].pos;
+            const glm::vec3& curPoint   = vertices[i + 1].pos;
+            const glm::vec3& nextPoint  = vertices[i == pointCount - 1 ? 1 : i + 2].pos;
+            const glm::vec3  prevCenter = computeExtrudedCenterPoint(curPoint, prevPoint);
+            const glm::vec3  nextCenter = computeExtrudedCenterPoint(curPoint, nextPoint);
+            const glm::vec3  prevDir    = prevPoint - curPoint;
+            const glm::vec3  nextDir    = nextPoint - curPoint;
+            outer.pos                   = computeIntersect(prevCenter, prevDir, nextCenter, nextDir);
         }
 
         // populate outline indices

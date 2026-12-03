@@ -28,7 +28,13 @@ struct GraphicsSettings {
     };
 
     /// Presets for SSAO
-    enum struct SSAO { None, Low, Medium, High, Ultra };
+    enum struct SSAO {
+        None,
+        Low,
+        Medium,
+        High,
+        Ultra
+    };
 
     /// Settings that control HDR tone mapping auto exposure
     struct AutoHdrSettings {
@@ -50,25 +56,25 @@ struct GraphicsSettings {
      */
     GraphicsSettings();
 
-    float gamma;
-    bool hdrEnabled;
-    float exposure;
-    bool autoHdrEnabled;
-    AutoHdrSettings autoHdrSettings;
-    bool bloomEnabled;
-    float bloomThreshold;
+    float                                              gamma;
+    bool                                               hdrEnabled;
+    float                                              exposure;
+    bool                                               autoHdrEnabled;
+    AutoHdrSettings                                    autoHdrSettings;
+    bool                                               bloomEnabled;
+    float                                              bloomThreshold;
     std::array<float, cfg::Limits::MaxBloomFilterSize> bloomFilters;
-    std::uint32_t bloomFilterSize;
-    std::uint32_t bloomPasses;
-    VkExtent2D shadowMapResolution;
-    float shadowMapDepthBiasConstantFactor;
-    float shadowMapDepthBiasSlopeFactor;
-    float shadowMapDepthBiasClamp;
-    AntiAliasing antiAliasing;
-    SSAO ssao;
-    float ssaoRadius;
-    float ssaoBias;
-    float ssaoExponent;
+    std::uint32_t                                      bloomFilterSize;
+    std::uint32_t                                      bloomPasses;
+    VkExtent2D                                         shadowMapResolution;
+    float                                              shadowMapDepthBiasConstantFactor;
+    float                                              shadowMapDepthBiasSlopeFactor;
+    float                                              shadowMapDepthBiasClamp;
+    AntiAliasing                                       antiAliasing;
+    SSAO                                               ssao;
+    float                                              ssaoRadius;
+    float                                              ssaoBias;
+    float                                              ssaoExponent;
 
     /**
      * @brief Loads the renderer settings from the global engine config

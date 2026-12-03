@@ -22,7 +22,10 @@ public:
     virtual ~Separator() = default;
 
     /// Direction the separator should be in
-    enum Direction { Horizontal, Vertical };
+    enum Direction {
+        Horizontal,
+        Vertical
+    };
 
     /**
      * @brief Create a new separator in the given direction
@@ -41,9 +44,7 @@ public:
     /**
      * @brief Convenience method to get the thickness of the separator
      */
-    float getThickness() const {
-        return renderSettings().outlineThickness.value_or(DefaultThickness);
-    }
+    float getThickness() const { return renderSettings().outlineThickness.value_or(DefaultThickness); }
 
 protected:
     /**

@@ -81,7 +81,7 @@ public:
 
 private:
     std::variant<CustomCB, parser::Node::Ptr> data;
-    std::optional<std::vector<std::string>> params;
+    std::optional<std::vector<std::string>>   params;
 };
 
 } // namespace script

@@ -26,8 +26,10 @@ namespace scene
  */
 template<typename T>
 class SceneObjectECSAdaptor {
-    static_assert(std::is_same_v<T, SceneObject> || std::is_base_of_v<SceneObject, T>,
-                  "T must be SceneObject or derived from SceneObject");
+    static_assert(
+        std::is_same_v<T, SceneObject> || std::is_base_of_v<SceneObject, T>,
+        "T must be SceneObject or derived from SceneObject"
+    );
 
 public:
     /**
@@ -74,7 +76,7 @@ public:
 private:
     struct Mapping {
         util::IdAllocatorUnbounded<std::uint32_t> indexAlloc;
-        std::vector<ecs::Entity> entityMap;
+        std::vector<ecs::Entity>                  entityMap;
 
         Mapping()
         : indexAlloc(32) {
@@ -97,8 +99,8 @@ private:
     };
 
     ecs::Registry& registry;
-    Mapping mapStatic;
-    Mapping mapDynamic;
+    Mapping        mapStatic;
+    Mapping        mapDynamic;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -121,11 +123,11 @@ SceneObjectECSAdaptor<T>::~SceneObjectECSAdaptor() {
 
 template<typename T>
 T* SceneObjectECSAdaptor<T>::allocate(UpdateSpeed updateFreq, ecs::Entity entity) {
-    Mapping& bucket       = updateFreq == UpdateSpeed::Static ? mapStatic : mapDynamic;
-    const std::uint32_t i = bucket.alloc(entity);
-    T* object             = registry.emplaceComponent<T>(entity);
-    object->sceneKey      = Key{updateFreq, i};
-    object->entity        = entity;
+    Mapping&            bucket = updateFreq == UpdateSpeed::Static ? mapStatic : mapDynamic;
+    const std::uint32_t i      = bucket.alloc(entity);
+    T*                  object = registry.emplaceComponent<T>(entity);
+    object->sceneKey           = Key{updateFreq, i};
+    object->entity             = entity;
     return object;
 }
 

@@ -157,26 +157,30 @@ public:
 
 private:
     bl::obj::o2d::Text& owner;
-    sf::String content;
-    sf::String wordWrappedContent;
-    std::uint32_t style;
-    rc::Color fillColor;
-    rc::Color outlineColor;
-    unsigned int fontSize;
-    unsigned int outlineThickness;
-    float letterSpacingFactor;
-    float lineSpacingFactor;
-    float cachedLineHeight;
+    sf::String          content;
+    sf::String          wordWrappedContent;
+    std::uint32_t       style;
+    rc::Color           fillColor;
+    rc::Color           outlineColor;
+    unsigned int        fontSize;
+    unsigned int        outlineThickness;
+    float               letterSpacingFactor;
+    float               lineSpacingFactor;
+    float               cachedLineHeight;
 
-    glm::vec2 cachedPos;
+    glm::vec2     cachedPos;
     sf::FloatRect cachedBounds;
 
-    std::uint32_t refreshVertices(as::TypedRef<asi::FontPayload> font, rc::prim::Vertex* vertices,
-                                  glm::vec2& cornerPos);
-    glm::vec2 advanceCharacterPos(as::TypedRef<asi::FontPayload> font, glm::vec2 pos,
-                                  std::uint32_t curChar, std::uint32_t prevChar) const;
+    std::uint32_t
+              refreshVertices(as::TypedRef<asi::FontPayload> font, rc::prim::Vertex* vertices, glm::vec2& cornerPos);
+    glm::vec2 advanceCharacterPos(
+        as::TypedRef<asi::FontPayload> font,
+        glm::vec2                      pos,
+        std::uint32_t                  curChar,
+        std::uint32_t                  prevChar
+    ) const;
     const sf::FloatRect& getBounds() const;
-    glm::vec2 findCharacterPos(as::TypedRef<asi::FontPayload> font, unsigned int index) const;
+    glm::vec2            findCharacterPos(as::TypedRef<asi::FontPayload> font, unsigned int index) const;
 
     friend class bl::obj::o2d::Text;
 };

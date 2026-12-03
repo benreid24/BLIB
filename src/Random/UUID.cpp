@@ -14,18 +14,20 @@ namespace rand
 namespace
 {
 std::uint64_t byteSwap64(std::uint64_t value) {
-    return ((value & 0x00000000000000FFULL) << 56) | ((value & 0x000000000000FF00ULL) << 40) |
-           ((value & 0x0000000000FF0000ULL) << 24) | ((value & 0x00000000FF000000ULL) << 8) |
-           ((value & 0x000000FF00000000ULL) >> 8) | ((value & 0x0000FF0000000000ULL) >> 24) |
-           ((value & 0x00FF000000000000ULL) >> 40) | ((value & 0xFF00000000000000ULL) >> 56);
+    return ((value & 0x00000000000000FFULL) << 56)
+         | ((value & 0x000000000000FF00ULL) << 40)
+         | ((value & 0x0000000000FF0000ULL) << 24)
+         | ((value & 0x00000000FF000000ULL) << 8)
+         | ((value & 0x000000FF00000000ULL) >> 8)
+         | ((value & 0x0000FF0000000000ULL) >> 24)
+         | ((value & 0x00FF000000000000ULL) >> 40)
+         | ((value & 0xFF00000000000000ULL) >> 56);
 }
 } // namespace
 
 UUID UUID::generate() {
-    std::uint64_t part1 =
-        rand::Random::get<std::uint64_t>(0, std::numeric_limits<std::uint64_t>::max());
-    std::uint64_t part2 =
-        rand::Random::get<std::uint64_t>(0, std::numeric_limits<std::uint64_t>::max());
+    std::uint64_t part1 = rand::Random::get<std::uint64_t>(0, std::numeric_limits<std::uint64_t>::max());
+    std::uint64_t part2 = rand::Random::get<std::uint64_t>(0, std::numeric_limits<std::uint64_t>::max());
     return UUID(part1, part2);
 }
 
@@ -76,7 +78,7 @@ UUID::UUID(std::string_view str)
 
     std::uint64_t temp1 = 0;
     std::uint64_t temp2 = 0;
-    std::size_t idx     = 0;
+    std::size_t   idx   = 0;
     for (std::size_t i = 0; i < 16; ++i) {
         if (idx == 8 || idx == 13 || idx == 18 || idx == 23) { ++idx; }
 

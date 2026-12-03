@@ -27,24 +27,21 @@ public:
     virtual ~DemoState() = default;
 
 private:
-    bl::rand::UUID list1Id;
-    bl::rand::UUID list2Id;
-    bl::rand::UUID list3Id;
-    bl::rand::UUID biglistId;
+    bl::rand::UUID      list1Id;
+    bl::rand::UUID      list2Id;
+    bl::rand::UUID      list3Id;
+    bl::rand::UUID      biglistId;
     AudioSystem::Handle loopedSound;
 
-    Step step;
+    Step  step;
     float timeRemaining = 0.f;
 
     virtual const char* name() const override { return "DemoState"; }
 
     virtual void activate(bl::engine::Engine& engine) override {
-        auto song1 =
-            engine.assets().getAssetFromSourcePath<bl::asi::MusicPayload>("resources/song1.ogg");
-        auto song2 =
-            engine.assets().getAssetFromSourcePath<bl::asi::MusicPayload>("resources/song2.ogg");
-        auto song3 =
-            engine.assets().getAssetFromSourcePath<bl::asi::MusicPayload>("resources/song3.ogg");
+        auto song1 = engine.assets().getAssetFromSourcePath<bl::asi::MusicPayload>("resources/song1.ogg");
+        auto song2 = engine.assets().getAssetFromSourcePath<bl::asi::MusicPayload>("resources/song2.ogg");
+        auto song3 = engine.assets().getAssetFromSourcePath<bl::asi::MusicPayload>("resources/song3.ogg");
 
         auto list1 = engine.assets().createAsset<bl::asi::PlaylistPayload>("list1");
         list1->addSong(song1.getUUID());
@@ -79,7 +76,7 @@ private:
         if (timeRemaining <= 0.f) {
             switch (step) {
             case Step::PlayingBiglist: {
-                auto asset = engine.assets().getTypedAsset<bl::asi::PlaylistPayload>(list1Id);
+                auto                asset       = engine.assets().getTypedAsset<bl::asi::PlaylistPayload>(list1Id);
                 AudioSystem::Handle list1Handle = AudioSystem::getOrLoadPlaylist(asset);
                 AudioSystem::pushPlaylist(list1Handle);
                 step          = Step::PlayingList1;
@@ -88,8 +85,7 @@ private:
             }
             case Step::PlayingList1: {
                 BL_LOG_INFO << "Playing sound";
-                auto sound = engine.assets().getAssetFromSourcePath<bl::asi::SoundPayload>(
-                    "resources/thunder.wav");
+                auto sound = engine.assets().getAssetFromSourcePath<bl::asi::SoundPayload>("resources/thunder.wav");
                 AudioSystem::Handle thunder = AudioSystem::getOrLoadSound(sound);
                 AudioSystem::playSound(thunder);
                 step          = Step::PlayingThunder;
@@ -98,8 +94,7 @@ private:
             }
             case Step::PlayingThunder: {
                 BL_LOG_INFO << "Playing looped sound";
-                auto sound = engine.assets().getAssetFromSourcePath<bl::asi::SoundPayload>(
-                    "resources/gameSave.wav");
+                auto sound  = engine.assets().getAssetFromSourcePath<bl::asi::SoundPayload>("resources/gameSave.wav");
                 loopedSound = AudioSystem::getOrLoadSound(sound);
                 AudioSystem::playSound(loopedSound, -1.f, true);
                 step          = Step::PlayingLoopSound;
@@ -129,7 +124,7 @@ private:
             }
             case Step::StoppedLoop: {
                 BL_LOG_INFO << "Playing another playlist with push";
-                auto asset = engine.assets().getTypedAsset<bl::asi::PlaylistPayload>(list2Id);
+                auto                asset       = engine.assets().getTypedAsset<bl::asi::PlaylistPayload>(list2Id);
                 AudioSystem::Handle list2Handle = AudioSystem::getOrLoadPlaylist(asset);
                 AudioSystem::pushPlaylist(list2Handle);
                 step          = Step::PlayingList2;
@@ -138,7 +133,7 @@ private:
             }
             case Step::PlayingList2: {
                 BL_LOG_INFO << "Replacing current playlist with another";
-                auto asset = engine.assets().getTypedAsset<bl::asi::PlaylistPayload>(list3Id);
+                auto                asset       = engine.assets().getTypedAsset<bl::asi::PlaylistPayload>(list3Id);
                 AudioSystem::Handle list3Handle = AudioSystem::getOrLoadPlaylist(asset);
                 AudioSystem::replacePlaylist(list3Handle);
                 step          = Step::PlayingList3;
@@ -157,13 +152,15 @@ private:
 
 int main() {
     bl::logging::Config::configureOutput(std::cout, bl::logging::Config::Debug);
-    const bl::engine::Settings engineSettings =
-        bl::engine::Settings().withRenderer(bl::rc::CreationSettings().withWindowSettings(
+    const bl::engine::Settings engineSettings = bl::engine::Settings().withRenderer(
+        bl::rc::CreationSettings().withWindowSettings(
             bl::rc::WindowSettings()
                 .withVideoMode(sf::VideoMode({1920, 1080}, 32))
                 .withStyle(sf::Style::Close | sf::Style::Titlebar | sf::Style::Resize)
                 .withTitle("Audio Demo")
-                .withLetterBoxOnResize(true)));
+                .withLetterBoxOnResize(true)
+        )
+    );
     bl::engine::Engine engine(engineSettings);
 
     engine.run(std::make_shared<DemoState>());

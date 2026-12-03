@@ -27,9 +27,9 @@ public:
      *
      */
     enum Style {
-        Titlebar    = 1 << 0, /// Set if the window should have a title bar
-        CloseButton = 1 << 1, /// Set if the window should have a close button in the corner
-        Moveable    = 1 << 2, /// Set if the window can be moved by dragging
+        Titlebar    = 1 << 0,                           /// Set if the window should have a title bar
+        CloseButton = 1 << 1,                           /// Set if the window should have a close button in the corner
+        Moveable    = 1 << 2,                           /// Set if the window can be moved by dragging
         Default     = Titlebar | CloseButton | Moveable /// Default style
     };
 
@@ -42,8 +42,12 @@ public:
      * @param style The style to render with
      * @param position The position to create the window at
      */
-    static Ptr create(const Packer::Ptr& packer, const std::string& title = "",
-                      Style style = Default, const sf::Vector2f& position = {250.f, 150.f});
+    static Ptr create(
+        const Packer::Ptr&  packer,
+        const std::string&  title    = "",
+        Style               style    = Default,
+        const sf::Vector2f& position = {250.f, 150.f}
+    );
 
     /**
      * @brief Destroy the Window object
@@ -124,8 +128,7 @@ protected:
      * @param style The style to render with
      * @param position The position to create the window at
      */
-    Window(const Packer::Ptr& packer, const std::string& title, Style style,
-           const sf::Vector2f& position);
+    Window(const Packer::Ptr& packer, const std::string& title, Style style, const sf::Vector2f& position);
 
     /**
      * @brief Returns size required by children elements plus the titlebar
@@ -156,20 +159,20 @@ protected:
     virtual bool propagateEvent(const Event& event) override;
 
 private:
-    const bool moveable;
-    float titlebarHeight;
-    Box::Ptr titlebar;
-    Box::Ptr leftTitleSide, rightTitleSide;
-    Box::Ptr elementArea;
-    Label::Ptr title;
+    const bool  moveable;
+    float       titlebarHeight;
+    Box::Ptr    titlebar;
+    Box::Ptr    leftTitleSide, rightTitleSide;
+    Box::Ptr    elementArea;
+    Label::Ptr  title;
     Button::Ptr closeButton;
 
     void handleDrag(const Event& drag);
     void closed();
 
-    float computeTitleHeight() const;
-    float computeTitleWidth() const;
-    virtual void onAcquisition() override;
+    float         computeTitleHeight() const;
+    float         computeTitleWidth() const;
+    virtual void  onAcquisition() override;
     virtual float getDepthBias() const override;
 };
 

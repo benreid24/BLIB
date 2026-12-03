@@ -24,7 +24,10 @@ class Actor;
 class MovementControl {
 public:
     /// @brief The type of input that drives the control
-    enum struct Type { Joystick, Triggers };
+    enum struct Type {
+        Joystick,
+        Triggers
+    };
 
     /**
      * @brief Config storage for movement defined by four directional triggers
@@ -177,7 +180,7 @@ private:
 
     Type type;
     union {
-        Joystick joystick;
+        Joystick  joystick;
         KeyConfig keys;
     };
 

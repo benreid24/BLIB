@@ -78,7 +78,7 @@ public:
 
 private:
     Scene2DLighting* owner;
-    std::uint32_t index;
+    std::uint32_t    index;
 
     Light2D(Scene2DLighting& owner, std::uint32_t i);
 

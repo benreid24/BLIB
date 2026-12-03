@@ -14,10 +14,14 @@ namespace rgi
 {
 DeferredRenderTask::DeferredRenderTask()
 : Task(rg::TaskIds::DeferredRenderTask) {
-    assetTags.outputs.emplace_back(rg::TaskOutput(rg::AssetTags::GBuffer,
-                                                  rg::TaskOutput::CreatedByTask,
-                                                  {rg::TaskOutput::Shared},
-                                                  rg::TaskOutput::First));
+    assetTags.outputs.emplace_back(
+        rg::TaskOutput(
+            rg::AssetTags::GBuffer,
+            rg::TaskOutput::CreatedByTask,
+            {rg::TaskOutput::Shared},
+            rg::TaskOutput::First
+        )
+    );
 
     assetTags.requiredInputs.emplace_back(rg::AssetTags::SceneInput);
 }
@@ -35,12 +39,14 @@ void DeferredRenderTask::execute(const rg::ExecutionContext& ctx, rg::Asset* out
     FramebufferAsset* fb = dynamic_cast<FramebufferAsset*>(output);
     if (!fb) { throw std::runtime_error("Got invalid output for deferred renderer"); }
 
-    scene::SceneRenderContext sceneCtx(ctx.commandBuffer,
-                                       ctx.observerIndex,
-                                       fb->getViewport(),
-                                       cfg::RenderPhases::Deferred,
-                                       fb->getRenderPassId(),
-                                       ctx.renderingToRenderTexture);
+    scene::SceneRenderContext sceneCtx(
+        ctx.commandBuffer,
+        ctx.observerIndex,
+        fb->getViewport(),
+        cfg::RenderPhases::Deferred,
+        fb->getRenderPassId(),
+        ctx.renderingToRenderTexture
+    );
     scene->scene->renderOpaqueObjects(sceneCtx);
 }
 

@@ -91,11 +91,9 @@ template<typename TProvider>
 MultiAsset<T, N>::MultiAsset(std::string_view tag, bool terminal, TProvider& provider)
 : Asset(tag, terminal) {
     for (auto& a : assets) {
-        Asset* newAsset = provider.create(tag);
-        T* singleAsset  = dynamic_cast<T*>(newAsset);
-        if (!singleAsset) {
-            throw std::runtime_error("MultiAssetProvider must be used with MultiAsset");
-        }
+        Asset* newAsset    = provider.create(tag);
+        T*     singleAsset = dynamic_cast<T*>(newAsset);
+        if (!singleAsset) { throw std::runtime_error("MultiAssetProvider must be used with MultiAsset"); }
         a.reset(singleAsset);
     }
 }

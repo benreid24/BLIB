@@ -31,8 +31,7 @@ namespace obj
  */
 template<typename TCom>
 class DrawableObject : public Object {
-    static_assert(std::is_base_of_v<rc::rcom::DrawableBase, TCom>,
-                  "TCom must derive from DrawableBase");
+    static_assert(std::is_base_of_v<rc::rcom::DrawableBase, TCom>, "TCom must derive from DrawableBase");
 
 public:
     /**
@@ -147,8 +146,7 @@ protected:
      * @param ...args Arguments to the component's constructor
      */
     template<typename... TArgs>
-    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId,
-                            TArgs&&... args);
+    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId, TArgs&&... args);
 
     /**
      * @brief Creates the ECS entity and drawable component using specific material parameters. Will
@@ -161,8 +159,12 @@ protected:
      * @param ...args Arguments to the component's constructor
      */
     template<typename... TArgs>
-    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId,
-                            const bl::rc::res::MaterialRef& material, TArgs&&... args);
+    void createWithMaterial(
+        engine::World&                  world,
+        std::uint32_t                   materialPipelineId,
+        const bl::rc::res::MaterialRef& material,
+        TArgs&&... args
+    );
 
     /**
      * @brief Creates the component for the drawable. Must only be called after entity creation
@@ -196,9 +198,9 @@ protected:
     void setRequiresComponentOnSelf(bool require);
 
 private:
-    TCom* handle;
+    TCom*                  handle;
     com::MaterialInstance* materialInstance;
-    bool isNoHandleError;
+    bool                   isNoHandleError;
 
     template<typename U>
     friend class DrawableObject;
@@ -217,9 +219,11 @@ DrawableObject<TCom>::DrawableObject()
 
 template<typename TCom>
 DrawableObject<TCom>::~DrawableObject() {
-    if (exists() && component().getSceneRef().scene && component().getSceneRef().object &&
-        entityIsDeletedOnDestruction() &&
-        engine::HeaderHelpers::getPhase(engine()) == engine::Phase::Running) {
+    if (exists()
+        && component().getSceneRef().scene
+        && component().getSceneRef().object
+        && entityIsDeletedOnDestruction()
+        && engine::HeaderHelpers::getPhase(engine()) == engine::Phase::Running) {
         removeFromScene();
     }
 }
@@ -282,32 +286,29 @@ template<typename TCom>
 void DrawableObject<TCom>::flash(float onPeriod, float offPeriod) {
     if (component().getSceneRef().object) { doFlash(onPeriod, offPeriod); }
     else {
-        engine().renderer().getCleanupManager().add(
-            [this, onPeriod, offPeriod]() { retryFlash(onPeriod, offPeriod); });
+        engine().renderer().getCleanupManager().add([this, onPeriod, offPeriod]() { retryFlash(onPeriod, offPeriod); });
     }
 }
 
 template<typename TCom>
 void DrawableObject<TCom>::retryFlash(float onPeriod, float offPeriod) {
     if (component().getSceneRef().object) { doFlash(onPeriod, offPeriod); }
-    else {
-        BL_LOG_WARN << "Failed to flash object (" << entity()
-                    << ") Not in scene after delayed retry";
-    }
+    else { BL_LOG_WARN << "Failed to flash object (" << entity() << ") Not in scene after delayed retry"; }
 }
 
 template<typename TCom>
 void DrawableObject<TCom>::initMaterial() {
-    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
-        entity(), engine().renderer(), component());
+    materialInstance =
+        engine().ecs().template emplaceComponent<com::MaterialInstance>(entity(), engine().renderer(), component());
     component().init(materialInstance);
 }
 
 template<typename TCom>
 void DrawableObject<TCom>::doFlash(float onPeriod, float offPeriod) {
     // swap off/on period because we have hidden toggle instead of visible toggle
-    engine().ecs().template emplaceComponent<com::Toggler>(
-        entity(), offPeriod, onPeriod, handle->getVisibleFlagForToggler());
+    engine()
+        .ecs()
+        .template emplaceComponent<com::Toggler>(entity(), offPeriod, onPeriod, handle->getVisibleFlagForToggler());
 }
 
 template<typename TCom>
@@ -321,9 +322,7 @@ void DrawableObject<TCom>::resetFlash() {
 
 template<typename TCom>
 void DrawableObject<TCom>::stopFlashing() {
-    if (entity() != ecs::InvalidEntity) {
-        engine().ecs().template removeComponent<com::Toggler>(entity());
-    }
+    if (entity() != ecs::InvalidEntity) { engine().ecs().template removeComponent<com::Toggler>(entity()); }
 }
 
 template<typename TCom>
@@ -339,36 +338,39 @@ void DrawableObject<TCom>::setRequiresComponentOnSelf(bool require) {
 
 template<typename TCom>
 template<typename... TArgs>
-void DrawableObject<TCom>::createWithMaterial(engine::World& world,
-                                              std::uint32_t materialPipelineId, TArgs&&... args) {
+void DrawableObject<TCom>::createWithMaterial(engine::World& world, std::uint32_t materialPipelineId, TArgs&&... args) {
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
-    handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(),
-                                                                  std::forward<TArgs>(args)...);
-    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
-        entity(), engine().renderer(), component(), materialPipelineId);
+    handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
+    materialInstance = engine()
+                           .ecs()
+                           .template emplaceComponent<
+                               com::MaterialInstance>(entity(), engine().renderer(), component(), materialPipelineId);
     component().init(materialInstance);
 }
 
 template<typename TCom>
 template<typename... TArgs>
-void DrawableObject<TCom>::createWithMaterial(engine::World& world,
-                                              std::uint32_t materialPipelineId,
-                                              const bl::rc::res::MaterialRef& material,
-                                              TArgs&&... args) {
+void DrawableObject<TCom>::createWithMaterial(
+    engine::World&                  world,
+    std::uint32_t                   materialPipelineId,
+    const bl::rc::res::MaterialRef& material,
+    TArgs&&... args
+) {
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
-    handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(),
-                                                                  std::forward<TArgs>(args)...);
-    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
-        entity(), engine().renderer(), component(), materialPipelineId, material);
+    handle = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
+    materialInstance =
+        engine()
+            .ecs()
+            .template emplaceComponent<
+                com::MaterialInstance>(entity(), engine().renderer(), component(), materialPipelineId, material);
     component().init(materialInstance);
 }
 
 template<typename TCom>
 template<typename... TArgs>
-void DrawableObject<TCom>::createComponentOnly(engine::World& world, ecs::Entity existing,
-                                               TArgs&&... args) {
+void DrawableObject<TCom>::createComponentOnly(engine::World& world, ecs::Entity existing, TArgs&&... args) {
     if (handle != nullptr) { destroy(); }
     createFromExistingEntity(world, existing);
     handle = engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
@@ -380,8 +382,7 @@ template<typename... TArgs>
 void DrawableObject<TCom>::create(engine::World& world, TArgs&&... args) {
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
-    handle = world.engine().ecs().template emplaceComponent<TCom>(entity(),
-                                                                  std::forward<TArgs>(args)...);
+    handle = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
     initMaterial();
 }
 

@@ -58,8 +58,7 @@ public:
      * @param transaction The transaction to use to synchronize access
      * @return Entity The new entity id
      */
-    Entity createEntity(unsigned int worldIndex, Flags flags,
-                        const Transaction<tx::EntityWrite>& transaction);
+    Entity createEntity(unsigned int worldIndex, Flags flags, const Transaction<tx::EntityWrite>& transaction);
 
     /**
      * @brief Returns whether or not the given entity exists
@@ -114,8 +113,7 @@ public:
      * @param transaction The transaction to use to synchronize access
      * @return The number of destroyed entities, not counting freed resource entities
      */
-    unsigned int destroyAllEntitiesWithFlags(Flags flags,
-                                             const Transaction<tx::EntityRead>& transaction);
+    unsigned int destroyAllEntitiesWithFlags(Flags flags, const Transaction<tx::EntityRead>& transaction);
 
     /**
      * @brief Destroys all entities in the given world
@@ -132,8 +130,7 @@ public:
      * @param transaction The transaction to use to synchronize access
      * @return The number of destroyed entities
      */
-    unsigned int destroyEntitiesInWorld(unsigned int index,
-                                        const Transaction<tx::EntityRead>& transaction);
+    unsigned int destroyEntitiesInWorld(unsigned int index, const Transaction<tx::EntityRead>& transaction);
 
     /**
      * @brief Destroys all entities with the WorldObject flag
@@ -170,8 +167,7 @@ public:
      * @param parent The parent of the given entity
      * @param transaction The transaction to use to synchronize access
      */
-    void setEntityParent(Entity child, Entity parent,
-                         const Transaction<tx::EntityRead>& transaction);
+    void setEntityParent(Entity child, Entity parent, const Transaction<tx::EntityRead>& transaction);
 
     /**
      * @brief Removes the parent of the given entity, if any
@@ -263,8 +259,7 @@ public:
      * @param user The entity using the resource
      * @param transaction The transaction to use to synchronize access
      */
-    void addDependency(Entity resource, Entity user,
-                       const Transaction<tx::EntityRead>& transaction);
+    void addDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction);
 
     /**
      * @brief Removes the given dependency. Will destroy the resource if a prior call to
@@ -283,8 +278,7 @@ public:
      * @param user The entity using the resource
      * @param transaction The transaction to use to synchronize access
      */
-    void removeDependency(Entity resource, Entity user,
-                          const Transaction<tx::EntityRead>& transaction);
+    void removeDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction);
 
     /**
      * @brief Calls removeDependency() and then destroys the resource if nothing else depends on it.
@@ -305,8 +299,11 @@ public:
      * @param user The entity using the resource
      * @param transaction The transaction to use to synchronize access
      */
-    void removeDependencyAndDestroyIfPossible(Entity resource, Entity user,
-                                              const Transaction<tx::EntityRead>& transaction);
+    void removeDependencyAndDestroyIfPossible(
+        Entity                             resource,
+        Entity                             user,
+        const Transaction<tx::EntityRead>& transaction
+    );
 
     /**
      * @brief Returns whether or not the given entity is depended on by other entities
@@ -347,8 +344,10 @@ public:
      */
     template<typename T>
     T* addComponent(
-        Entity entity, const T& value,
-        const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& transaction);
+        Entity                                                                         entity,
+        const T&                                                                       value,
+        const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& transaction
+    );
 
     /**
      * @brief Adds a new component of the given type to the given entity
@@ -372,8 +371,10 @@ public:
      */
     template<typename T>
     T* addComponent(
-        Entity entity, T&& value,
-        const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& transaction);
+        Entity                                                                         entity,
+        T&&                                                                            value,
+        const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& transaction
+    );
 
     /**
      * @brief Constructs the given component in-place for the given entity
@@ -399,9 +400,10 @@ public:
      */
     template<typename T, typename... TArgs>
     T* emplaceComponentWithTx(
-        Entity entity,
+        Entity                                                                         entity,
         const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& transaction,
-        TArgs&&... args);
+        TArgs&&... args
+    );
 
     /**
      * @brief Retrieves the given component belonging to the given entity
@@ -422,8 +424,7 @@ public:
      * @return T* Pointer to the entity's component or nullptr if not present
      */
     template<typename T>
-    T* getComponent(Entity entity,
-                    const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
+    T* getComponent(Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
 
     /**
      * @brief Returns whether or not the entity has the given component
@@ -444,8 +445,7 @@ public:
      * @return True if the entity has the component, false otherwise
      */
     template<typename T>
-    bool hasComponent(Entity entity,
-                      const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
+    bool hasComponent(Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction);
 
     /**
      * @brief Removes the given component from the given entity
@@ -464,8 +464,10 @@ public:
      * @param transaction The transaction to use to synchronize access
      */
     template<typename T>
-    void removeComponent(Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>,
-                                                          tx::ComponentWrite<T>>& transaction);
+    void removeComponent(
+        Entity                                                                             entity,
+        const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>& transaction
+    );
 
     /**
      * @brief Returns an iterable component pool for the given component type
@@ -498,9 +500,9 @@ public:
      */
     template<typename TRequire, typename TOptional = Optional<>>
     ComponentSet<TRequire, TOptional> getComponentSet(
-        Entity entity,
-        const Transaction<tx::EntityUnlocked, typename Tags<TRequire, TOptional>::ReadTx>&
-            transaction);
+        Entity                                                                             entity,
+        const Transaction<tx::EntityUnlocked, typename Tags<TRequire, TOptional>::ReadTx>& transaction
+    );
 
     /**
      * @brief Fetches or creates a view that returns an iterable set of entities that contain the
@@ -524,39 +526,44 @@ public:
 
 private:
     // entity id management
-    mutable std::recursive_mutex entityLock;
+    mutable std::recursive_mutex              entityLock;
     util::IdAllocatorUnbounded<std::uint32_t> entityAllocator;
-    std::vector<ComponentMask::SimpleMask> entityMasks;
-    std::vector<std::uint16_t> entityVersions;
-    std::vector<Flags> entityFlags;
-    std::vector<std::uint8_t> entityWorlds;
+    std::vector<ComponentMask::SimpleMask>    entityMasks;
+    std::vector<std::uint16_t>                entityVersions;
+    std::vector<Flags>                        entityFlags;
+    std::vector<std::uint8_t>                 entityWorlds;
 
     // entity relationships
-    ParentGraph parentGraph;
+    ParentGraph                            parentGraph;
     std::vector<ParentDestructionBehavior> parentDestructionBehaviors;
-    DependencyGraph dependencyGraph;
-    std::vector<bool> markedForRemoval;
+    DependencyGraph                        dependencyGraph;
+    std::vector<bool>                      markedForRemoval;
 
     // components
-    std::vector<ComponentPoolBase*> componentPools;
+    std::vector<ComponentPoolBase*>                                         componentPools;
     std::unordered_map<std::type_index, std::unique_ptr<ComponentPoolBase>> poolMap;
 
     // views
-    std::mutex viewMutex;
+    std::mutex                                   viewMutex;
     std::vector<std::unique_ptr<priv::ViewBase>> views;
 
     // signals
     sig::Channel signalChannel;
-    sig::Emitter<event::EntityCreated, event::EntityDependencyAdded, event::EntityDependencyRemoved,
-                 event::EntityDestroyed, event::EntityParentRemoved, event::EntityParentSet>
+    sig::Emitter<
+        event::EntityCreated,
+        event::EntityDependencyAdded,
+        event::EntityDependencyRemoved,
+        event::EntityDestroyed,
+        event::EntityParentRemoved,
+        event::EntityParentSet>
         emitter;
 
     // deletion traversal & queue
     struct {
         std::recursive_mutex mutex;
-        std::vector<Entity> toVisit;
-        std::vector<Entity> toUnparent;
-        std::vector<Entity> toRemove;
+        std::vector<Entity>  toVisit;
+        std::vector<Entity>  toUnparent;
+        std::vector<Entity>  toRemove;
     } deletionState;
 
     template<typename T>
@@ -605,43 +612,44 @@ namespace ecs
 {
 template<typename T>
 T* Registry::addComponent(Entity ent, const T& val) {
-    return addComponent<T>(
-        ent, val, Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
+    return addComponent<T>(ent, val, Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
 }
 
 template<typename T>
 T* Registry::addComponent(
-    Entity entity, const T& value,
-    const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& tx) {
+    Entity                                                                         entity,
+    const T&                                                                       value,
+    const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& tx
+) {
     if (!entityExists(entity)) {
         BL_LOG_WARN << "Adding component to invalid entity: " << entity;
         return nullptr;
     }
     auto& pool = getPool<T>();
-    T* nc      = pool.add(entity, value, tx);
+    T*    nc   = pool.add(entity, value, tx);
     finishComponentAdd<T>(entity, pool.ComponentIndex);
     return nc;
 }
 
 template<typename T>
 T* Registry::addComponent(Entity ent, T&& val) {
-    return addComponent<T>(
-        ent,
-        std::forward<T>(val),
-        Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
+    return addComponent<
+        T>(ent, std::forward<T>(val), Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
 }
 
 template<typename T>
 T* Registry::addComponent(
-    Entity entity, T&& value,
-    const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& tx) {
+    Entity                                                                         entity,
+    T&&                                                                            value,
+    const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& tx
+) {
     if (!entityExists(entity)) {
         BL_LOG_WARN << "Adding component to invalid entity: " << entity;
         return nullptr;
     }
 
     auto& pool = getPool<T>();
-    T* nc      = pool.add(entity, value, tx);
+    T*    nc   = pool.add(entity, value, tx);
     finishComponentAdd<T>(entity, pool.ComponentIndex);
     return nc;
 }
@@ -651,27 +659,29 @@ T* Registry::emplaceComponent(Entity ent, TArgs&&... args) {
     return emplaceComponentWithTx<T, TArgs...>(
         ent,
         Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this),
-        std::forward<TArgs>(args)...);
+        std::forward<TArgs>(args)...
+    );
 }
 
 template<typename T, typename... TArgs>
 T* Registry::emplaceComponentWithTx(
-    Entity entity,
+    Entity                                                                         entity,
     const Transaction<tx::EntityRead, tx::ComponentRead<>, tx::ComponentWrite<T>>& tx,
-    TArgs&&... args) {
+    TArgs&&... args
+) {
     if (!entityExists(entity)) {
         BL_LOG_WARN << "Adding component to invalid entity: " << entity;
         return nullptr;
     }
     auto& pool = getPool<T>();
-    T* nc      = pool.emplace(entity, tx, std::forward<TArgs>(args)...);
+    T*    nc   = pool.emplace(entity, tx, std::forward<TArgs>(args)...);
     finishComponentAdd<T>(entity, pool.ComponentIndex);
     return nc;
 }
 
 template<typename T>
 void Registry::finishComponentAdd(Entity ent, unsigned int cIndex) {
-    ComponentMask::SimpleMask& mask        = entityMasks[ent.getIndex()];
+    ComponentMask::SimpleMask&      mask   = entityMasks[ent.getIndex()];
     const ComponentMask::SimpleMask ogMask = mask;
     ComponentMask::add(mask, cIndex);
     for (auto& view : views) {
@@ -702,8 +712,7 @@ T* Registry::getComponent(Entity ent) {
 }
 
 template<typename T>
-T* Registry::getComponent(
-    Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction) {
+T* Registry::getComponent(Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction) {
     return getPool<T>().get(entity, transaction);
 }
 
@@ -713,25 +722,22 @@ bool Registry::hasComponent(Entity ent) {
 }
 
 template<typename T>
-bool Registry::hasComponent(
-    Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction) {
+bool Registry::hasComponent(Entity entity, const Transaction<tx::EntityUnlocked, tx::ComponentRead<T>>& transaction) {
     return getComponent<T>(entity, transaction) != nullptr;
 }
 
 template<typename T>
 void Registry::removeComponent(Entity ent) {
-    return removeComponent<T>(
-        ent, Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
+    return removeComponent<T>(ent, Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>(*this));
 }
 
 template<typename T>
-void Registry::removeComponent(
-    Entity ent,
-    const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
+void Registry::
+    removeComponent(Entity ent, const Transaction<tx::EntityUnlocked, tx::ComponentRead<>, tx::ComponentWrite<T>>&) {
     if (!entityExistsLocked(ent)) { return; }
 
-    auto& pool   = getPool<T>();
-    const auto i = ent.getIndex();
+    auto&      pool = getPool<T>();
+    const auto i    = ent.getIndex();
     if (i >= entityMasks.size()) { return; }
     ComponentMask::SimpleMask& mask = entityMasks[i];
     if (!ComponentMask::contains(mask, pool.ComponentIndex)) { return; }
@@ -752,9 +758,7 @@ void Registry::removeComponent(
     // do remove
     void* com = pool.queueRemove(ent);
     for (auto& view : views) {
-        if (ComponentMask::contains(view->mask.required, pool.ComponentIndex)) {
-            view->removeEntity(ent);
-        }
+        if (ComponentMask::contains(view->mask.required, pool.ComponentIndex)) { view->removeEntity(ent); }
         else if (ComponentMask::contains(view->mask.optional, pool.ComponentIndex)) {
             view->nullEntityComponent(ent, com);
         }
@@ -774,9 +778,9 @@ ComponentSet<TRequire, TOptional> Registry::getComponentSet(Entity ent) {
 
 template<typename TRequire, typename TOptional>
 inline ComponentSet<TRequire, TOptional> Registry::getComponentSet(
-    Entity entity,
-    const Transaction<tx::EntityUnlocked, typename Tags<TRequire, TOptional>::ReadTx>&
-        transaction) {
+    Entity                                                                             entity,
+    const Transaction<tx::EntityUnlocked, typename Tags<TRequire, TOptional>::ReadTx>& transaction
+) {
     return ComponentSet<TRequire, TOptional>(*this, entity, transaction);
 }
 
@@ -788,7 +792,7 @@ View<TRequire, TOptional, TExclude>* Registry::getOrCreateView() {
     // find existing view
     const std::type_index viewId = typeid(TView);
     for (auto& view : views) {
-        if (view->id == viewId) return static_cast<TView*>(view.get());
+        if (view->id == viewId) { return static_cast<TView*>(view.get()); }
     }
 
     // create new view
@@ -799,12 +803,14 @@ View<TRequire, TOptional, TExclude>* Registry::getOrCreateView() {
 template<typename T>
 ComponentPool<T>& Registry::getPool() {
     const std::type_index tid = typeid(T);
-    auto it                   = poolMap.find(tid);
+    auto                  it  = poolMap.find(tid);
     if (it == poolMap.end()) {
 #ifdef BLIB_DEBUG
         if (poolMap.size() >= ComponentMask::MaxComponentTypeCount) {
-            BL_LOG_CRITICAL << "Maximum component types reached with component: " << tid.name()
-                            << ". Specify BLIB_ECS_USE_WIDE_MASK to increase max allowed.";
+            BL_LOG_CRITICAL
+                << "Maximum component types reached with component: "
+                << tid.name()
+                << ". Specify BLIB_ECS_USE_WIDE_MASK to increase max allowed.";
             std::exit(1);
         }
 #endif
@@ -821,9 +827,7 @@ template<typename TRequire, typename TOptional, typename TExclude>
 void Registry::populateView(View<TRequire, TOptional, TExclude>& view) {
     for (std::uint32_t i = 0; i < entityAllocator.endId(); ++i) {
         if (entityAllocator.isAllocated(i)) {
-            if (view.mask.passes(entityMasks[i])) {
-                view.tryAddEntity(Entity(i, entityVersions[i]));
-            }
+            if (view.mask.passes(entityMasks[i])) { view.tryAddEntity(Entity(i, entityVersions[i])); }
         }
     }
 }
@@ -850,8 +854,7 @@ inline Entity Registry::getEntityParent(Entity child, const Transaction<tx::Enti
     return parentGraph.getParent(child);
 }
 
-inline ctr::IndexMappedList<std::uint32_t, Entity>::Range Registry::getEntityChildren(
-    Entity parent) {
+inline ctr::IndexMappedList<std::uint32_t, Entity>::Range Registry::getEntityChildren(Entity parent) {
     return parentGraph.getChildren(parent);
 }
 

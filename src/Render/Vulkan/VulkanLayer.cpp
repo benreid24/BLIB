@@ -32,15 +32,20 @@ constexpr std::array<const char*, 4> RequiredDeviceExtensions{
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_EXT_DEPTH_CLIP_ENABLE_EXTENSION_NAME,
     VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME,
-    VK_KHR_UNIFORM_BUFFER_STANDARD_LAYOUT_EXTENSION_NAME};
-constexpr std::array<const char*, 2> OptionalDeviceExtensions{VK_KHR_MAINTENANCE_4_EXTENSION_NAME,
-                                                              VK_EXT_DEBUG_UTILS_EXTENSION_NAME};
+    VK_KHR_UNIFORM_BUFFER_STANDARD_LAYOUT_EXTENSION_NAME
+};
+constexpr std::array<const char*, 2> OptionalDeviceExtensions{
+    VK_KHR_MAINTENANCE_4_EXTENSION_NAME,
+    VK_EXT_DEBUG_UTILS_EXTENSION_NAME
+};
 
 #ifdef BLIB_DEBUG
-VKAPI_ATTR VkBool32 VKAPI_CALL
-debugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
-              VkDebugUtilsMessageTypeFlagsEXT messageType,
-              const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData, void*) {
+VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
+    VkDebugUtilsMessageSeverityFlagBitsEXT      messageSeverity,
+    VkDebugUtilsMessageTypeFlagsEXT             messageType,
+    const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
+    void*
+) {
     const char* mtypeStr = "Unknown";
     switch (messageType) {
     case VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT:
@@ -83,15 +88,15 @@ bool deviceHasRequiredExtensions(VkPhysicalDevice device, const char* name) {
     vkCheck(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, nullptr));
 
     std::vector<VkExtensionProperties> availableExtensions(extensionCount);
-    vkCheck(vkEnumerateDeviceExtensionProperties(
-        device, nullptr, &extensionCount, availableExtensions.data()));
+    vkCheck(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, availableExtensions.data()));
 
     for (const char* ext : RequiredDeviceExtensions) {
-        if (std::find_if(availableExtensions.begin(),
-                         availableExtensions.end(),
-                         [ext](const VkExtensionProperties& c) {
-                             return strcmp(c.extensionName, ext) == 0;
-                         }) == availableExtensions.end()) {
+        if (std::find_if(
+                availableExtensions.begin(),
+                availableExtensions.end(),
+                [ext](const VkExtensionProperties& c) { return strcmp(c.extensionName, ext) == 0; }
+            )
+            == availableExtensions.end()) {
             BL_LOG_WARN << name << " is missing required extension " << ext;
             return false;
         }
@@ -105,16 +110,16 @@ int scoreDeviceForOptionalExtensions(VkPhysicalDevice device, const char* name) 
     vkCheck(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, nullptr));
 
     std::vector<VkExtensionProperties> availableExtensions(extensionCount);
-    vkCheck(vkEnumerateDeviceExtensionProperties(
-        device, nullptr, &extensionCount, availableExtensions.data()));
+    vkCheck(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, availableExtensions.data()));
 
     int score = 0;
     for (const char* ext : OptionalDeviceExtensions) {
-        if (std::find_if(availableExtensions.begin(),
-                         availableExtensions.end(),
-                         [ext](const VkExtensionProperties& c) {
-                             return strcmp(c.extensionName, ext) == 0;
-                         }) == availableExtensions.end()) {
+        if (std::find_if(
+                availableExtensions.begin(),
+                availableExtensions.end(),
+                [ext](const VkExtensionProperties& c) { return strcmp(c.extensionName, ext) == 0; }
+            )
+            == availableExtensions.end()) {
             BL_LOG_WARN << name << " is missing optional extension " << ext;
         }
         else { score += 500; }
@@ -136,9 +141,13 @@ bool deviceSupportsAtomicAdd(VkPhysicalDevice device) {
     return atomicFloatFeatures.shaderBufferFloat32AtomicAdd == VK_TRUE;
 }
 
-int scorePhysicalDevice(VkPhysicalDevice device, const VkPhysicalDeviceProperties& deviceProperties,
-                        const VkPhysicalDeviceFeatures& deviceFeatures,
-                        const QueueFamilyLocator& queueFamilies, VkSurfaceKHR surface) {
+int scorePhysicalDevice(
+    VkPhysicalDevice                  device,
+    const VkPhysicalDeviceProperties& deviceProperties,
+    const VkPhysicalDeviceFeatures&   deviceFeatures,
+    const QueueFamilyLocator&         queueFamilies,
+    VkSurfaceKHR                      surface
+) {
     // requirements
     if (!deviceFeatures.geometryShader) { return -1; }
     if (!deviceFeatures.samplerAnisotropy) { return -1; }
@@ -176,9 +185,7 @@ void VulkanLayer::init() {
 #ifdef BLIB_DEBUG
     setupDebugMessenger();
 #endif
-    if (!window.createVulkanSurface(instance, surface)) {
-        throw std::runtime_error("Failed to create Vulkan surface");
-    }
+    if (!window.createVulkanSurface(instance, surface)) { throw std::runtime_error("Failed to create Vulkan surface"); }
     pickPhysicalDevice();
     createLogicalDevice();
     createVmaAllocator();
@@ -197,14 +204,12 @@ void VulkanLayer::cleanup() {
     device = nullptr;
 }
 
-void VulkanLayer::incrementFrame() {
-    currentFrame = (currentFrame + 1) % cfg::Limits::MaxConcurrentFrames;
-}
+void VulkanLayer::incrementFrame() { currentFrame = (currentFrame + 1) % cfg::Limits::MaxConcurrentFrames; }
 
 void VulkanLayer::createInstance() {
     // app info
-    const std::string appName = engine::Configuration::getOrDefault<std::string>(
-        engine::Settings::AppNameKey, std::string(engine::Settings::DefaultAppName));
+    const std::string appName = engine::Configuration::getOrDefault<
+        std::string>(engine::Settings::AppNameKey, std::string(engine::Settings::DefaultAppName));
     VkApplicationInfo appInfo{};
     appInfo.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     appInfo.pApplicationName   = appName.c_str();
@@ -221,8 +226,8 @@ void VulkanLayer::createInstance() {
 // validation layers
 #ifdef BLIB_DEBUG
     std::vector<VkLayerProperties> validLayers;
-    std::vector<const char*> validationLayers;
-    std::uint32_t layerCount = 0;
+    std::vector<const char*>       validationLayers;
+    std::uint32_t                  layerCount = 0;
     if (vkEnumerateInstanceLayerProperties(&layerCount, 0) != VK_SUCCESS) {
         throw std::runtime_error("Failed to enumerate validation layers");
     }
@@ -248,9 +253,7 @@ void VulkanLayer::createInstance() {
     std::vector<VkExtensionProperties> extensions(extensionCount);
     vkCheck(vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, extensions.data()));
     std::unordered_set<std::string> extensionsSet;
-    for (const VkExtensionProperties& ext : extensions) {
-        extensionsSet.emplace(ext.extensionName);
-    }
+    for (const VkExtensionProperties& ext : extensions) { extensionsSet.emplace(ext.extensionName); }
 
     // required extensions
     std::vector<const char*> requiredExtentions = RenderWindow::getRequiredInstanceExtensions();
@@ -287,16 +290,15 @@ void VulkanLayer::createInstance() {
 void VulkanLayer::setupDebugMessenger() {
     VkDebugUtilsMessengerCreateInfoEXT createInfo{};
     createInfo.sType           = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
-    createInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
-                                 VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
-                                 VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
-    createInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
-                             VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
-                             VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
+    createInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT
+                               | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
+                               | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+    createInfo.messageType     = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
+                               | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+                               | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
     createInfo.pfnUserCallback = debugCallback;
 
-    auto func = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
-        instance, "vkCreateDebugUtilsMessengerEXT");
+    auto func = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
     if (func != nullptr) {
         if (func(instance, &createInfo, nullptr, &debugMessenger) != VK_SUCCESS) {
             throw std::runtime_error("Failed to create debug messenger");
@@ -312,9 +314,7 @@ void VulkanLayer::createSurface(CleanupManager& cleanupManager) {
             vkDestroySurfaceKHR(instance, surface, nullptr);
         });
     }
-    if (!window.createVulkanSurface(instance, surface)) {
-        throw std::runtime_error("Failed to create Vulkan surface");
-    }
+    if (!window.createVulkanSurface(instance, surface)) { throw std::runtime_error("Failed to create Vulkan surface"); }
 }
 
 void VulkanLayer::pickPhysicalDevice() {
@@ -327,34 +327,29 @@ void VulkanLayer::pickPhysicalDevice() {
     int pscore = -1;
     for (const auto& device : devices) {
         VkPhysicalDeviceProperties deviceProperties;
-        VkPhysicalDeviceFeatures deviceFeatures;
+        VkPhysicalDeviceFeatures   deviceFeatures;
         vkGetPhysicalDeviceProperties(device, &deviceProperties);
         vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
 
         QueueFamilyLocator queueFamilies;
         queueFamilies.populate(device, surface);
 
-        const int s =
-            scorePhysicalDevice(device, deviceProperties, deviceFeatures, queueFamilies, surface);
+        const int s = scorePhysicalDevice(device, deviceProperties, deviceFeatures, queueFamilies, surface);
         if (s >= pscore) {
             physicalDevice = device;
             pscore         = s;
         }
     }
 
-    if (pscore < 0 || physicalDevice == VK_NULL_HANDLE) {
-        throw std::runtime_error("Failed to find a suitable GPU");
-    }
+    if (pscore < 0 || physicalDevice == VK_NULL_HANDLE) { throw std::runtime_error("Failed to find a suitable GPU"); }
 
     vkGetPhysicalDeviceFeatures(physicalDevice, &physicalDeviceFeatures);
     vkGetPhysicalDeviceProperties(physicalDevice, &physicalDeviceProperties);
 
     std::uint32_t extensionCount = 0;
-    vkCheck(
-        vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &extensionCount, nullptr));
+    vkCheck(vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &extensionCount, nullptr));
     availableExtensions.resize(extensionCount);
-    vkCheck(vkEnumerateDeviceExtensionProperties(
-        physicalDevice, nullptr, &extensionCount, availableExtensions.data()));
+    vkCheck(vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &extensionCount, availableExtensions.data()));
 }
 
 void VulkanLayer::createLogicalDevice() {
@@ -363,9 +358,8 @@ void VulkanLayer::createLogicalDevice() {
 
     // queue(s) info
     std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;
-    std::set<std::uint32_t> uniqueQueueFamilies = {indices.graphicsFamily.value(),
-                                                   indices.presentFamily.value()};
-    const float queuePriorities[]               = {1.f};
+    std::set<std::uint32_t> uniqueQueueFamilies = {indices.graphicsFamily.value(), indices.presentFamily.value()};
+    const float             queuePriorities[]   = {1.f};
     queueCreateInfos.reserve(uniqueQueueFamilies.size());
     for (std::uint32_t queueIndex : uniqueQueueFamilies) {
         queueCreateInfos.emplace_back();
@@ -378,14 +372,13 @@ void VulkanLayer::createLogicalDevice() {
 
     // required features
     VkPhysicalDeviceFeatures deviceFeatures{};
-    deviceFeatures.geometryShader = VK_TRUE; // TODO - disable point shadows instead of requiring?
+    deviceFeatures.geometryShader    = VK_TRUE; // TODO - disable point shadows instead of requiring?
     deviceFeatures.samplerAnisotropy = VK_TRUE;
-    deviceFeatures.wideLines =
-        physicalDeviceProperties.limits.lineWidthRange[1] > 1.f ? VK_TRUE : VK_FALSE;
+    deviceFeatures.wideLines         = physicalDeviceProperties.limits.lineWidthRange[1] > 1.f ? VK_TRUE : VK_FALSE;
     deviceFeatures.sampleRateShading = physicalDeviceFeatures.sampleRateShading;
 
     VkPhysicalDeviceVulkan12Features vulkan12Features{};
-    vulkan12Features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+    vulkan12Features.sType                       = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     vulkan12Features.uniformBufferStandardLayout = VK_TRUE;
 
     // extension features
@@ -443,9 +436,8 @@ void VulkanLayer::createVmaAllocator() {
     createInfo.instance         = instance;
     createInfo.device           = device;
     createInfo.physicalDevice   = physicalDevice;
-    createInfo.vulkanApiVersion = extensionIsAvailable(VK_KHR_MAINTENANCE_4_EXTENSION_NAME) ?
-                                      VK_API_VERSION_1_3 :
-                                      VK_API_VERSION_1_2;
+    createInfo.vulkanApiVersion = extensionIsAvailable(VK_KHR_MAINTENANCE_4_EXTENSION_NAME) ? VK_API_VERSION_1_3 :
+                                                                                              VK_API_VERSION_1_2;
     createInfo.pVulkanFunctions = &funcs;
 
     vmaCreateAllocator(&createInfo, &vmaAllocator);
@@ -469,8 +461,7 @@ VkCommandPool VulkanLayer::createCommandPool(VkCommandPoolCreateFlags flags) {
 
 #ifdef BLIB_DEBUG
 void VulkanLayer::cleanupDebugMessenger() {
-    auto func = (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
-        instance, "vkDestroyDebugUtilsMessengerEXT");
+    auto func = (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(instance, "vkDestroyDebugUtilsMessengerEXT");
     if (func != nullptr) { func(instance, debugMessenger, nullptr); }
 }
 #endif
@@ -479,8 +470,7 @@ std::uint32_t VulkanLayer::findMemoryType(uint32_t typeFilter, VkMemoryPropertyF
     VkPhysicalDeviceMemoryProperties memProperties;
     vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
     for (std::uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
-        if ((typeFilter & (1 << i)) &&
-            (memProperties.memoryTypes[i].propertyFlags & properties) == properties) {
+        if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags & properties) == properties) {
             return i;
         }
     }
@@ -488,18 +478,17 @@ std::uint32_t VulkanLayer::findMemoryType(uint32_t typeFilter, VkMemoryPropertyF
     throw std::runtime_error("failed to find suitable memory type!");
 }
 
-VkFormat VulkanLayer::findSupportedFormat(const std::initializer_list<VkFormat>& candidates,
-                                          VkImageTiling tiling, VkFormatFeatureFlags features) {
+VkFormat VulkanLayer::findSupportedFormat(
+    const std::initializer_list<VkFormat>& candidates,
+    VkImageTiling                          tiling,
+    VkFormatFeatureFlags                   features
+) {
     for (VkFormat format : candidates) {
         VkFormatProperties props;
         vkGetPhysicalDeviceFormatProperties(physicalDevice, format, &props);
 
-        if (tiling == VK_IMAGE_TILING_LINEAR &&
-            (props.linearTilingFeatures & features) == features) {
-            return format;
-        }
-        else if (tiling == VK_IMAGE_TILING_OPTIMAL &&
-                 (props.optimalTilingFeatures & features) == features) {
+        if (tiling == VK_IMAGE_TILING_LINEAR && (props.linearTilingFeatures & features) == features) { return format; }
+        else if (tiling == VK_IMAGE_TILING_OPTIMAL && (props.optimalTilingFeatures & features) == features) {
             return format;
         }
     }
@@ -511,30 +500,35 @@ VkFormat VulkanLayer::findDepthFormat() {
     return findSupportedFormat(
         {VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D32_SFLOAT},
         VK_IMAGE_TILING_OPTIMAL,
-        VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT);
+        VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT
+    );
 }
 
 VkFormat VulkanLayer::findShadowMapFormat() {
-    return findSupportedFormat({VK_FORMAT_D32_SFLOAT,
-                                VK_FORMAT_D32_SFLOAT_S8_UINT,
-                                VK_FORMAT_D24_UNORM_S8_UINT,
-                                VK_FORMAT_D16_UNORM},
-                               VK_IMAGE_TILING_OPTIMAL,
-                               VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT &
-                                   VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
+    return findSupportedFormat(
+        {VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_D16_UNORM},
+        VK_IMAGE_TILING_OPTIMAL,
+        VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT
+    );
 }
 
 VkFormat VulkanLayer::findHighPrecisionFormat() {
     return findSupportedFormat(
         {VK_FORMAT_R32G32B32A32_SFLOAT, VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_R8G8B8A8_UNORM},
         VK_IMAGE_TILING_OPTIMAL,
-        VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
+        VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT
+    );
 }
 
-void VulkanLayer::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
-                               VmaAllocationCreateFlags allocFlags,
-                               VkMemoryPropertyFlags properties, VkBuffer* buffer,
-                               VmaAllocation* vmaAlloc, VmaAllocationInfo* vmaAllocInfo) {
+void VulkanLayer::createBuffer(
+    VkDeviceSize             size,
+    VkBufferUsageFlags       usage,
+    VmaAllocationCreateFlags allocFlags,
+    VkMemoryPropertyFlags    properties,
+    VkBuffer*                buffer,
+    VmaAllocation*           vmaAlloc,
+    VmaAllocationInfo*       vmaAllocInfo
+) {
     std::unique_lock lock(bufferAllocMutex);
 
     VkBufferCreateInfo bufferInfo{};
@@ -551,19 +545,31 @@ void VulkanLayer::createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
     vkCheck(vmaCreateBuffer(vmaAllocator, &bufferInfo, &allocInfo, buffer, vmaAlloc, vmaAllocInfo));
 }
 
-VkResult VulkanLayer::createBuffer(const VkBufferCreateInfo& bufferParams,
-                                   const VmaAllocationCreateInfo& allocInfo, VkBuffer& outputBuffer,
-                                   VmaAllocation& outputAlloc, VmaAllocationInfo* outputAllocInfo) {
+VkResult VulkanLayer::createBuffer(
+    const VkBufferCreateInfo&      bufferParams,
+    const VmaAllocationCreateInfo& allocInfo,
+    VkBuffer&                      outputBuffer,
+    VmaAllocation&                 outputAlloc,
+    VmaAllocationInfo*             outputAllocInfo
+) {
     std::unique_lock lock(bufferAllocMutex);
-    return vmaCreateBuffer(
-        vmaAllocator, &bufferParams, &allocInfo, &outputBuffer, &outputAlloc, outputAllocInfo);
+    return vmaCreateBuffer(vmaAllocator, &bufferParams, &allocInfo, &outputBuffer, &outputAlloc, outputAllocInfo);
 }
 
-void VulkanLayer::createImage(std::uint32_t width, std::uint32_t height, std::uint32_t layerCount,
-                              VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage,
-                              VkImageCreateFlags imageFlags, VkMemoryPropertyFlags properties,
-                              VkImage* image, VmaAllocation* vmaAlloc,
-                              VmaAllocationInfo* vmaAllocInfo, VmaAllocationCreateFlags flags) {
+void VulkanLayer::createImage(
+    std::uint32_t            width,
+    std::uint32_t            height,
+    std::uint32_t            layerCount,
+    VkFormat                 format,
+    VkImageTiling            tiling,
+    VkImageUsageFlags        usage,
+    VkImageCreateFlags       imageFlags,
+    VkMemoryPropertyFlags    properties,
+    VkImage*                 image,
+    VmaAllocation*           vmaAlloc,
+    VmaAllocationInfo*       vmaAllocInfo,
+    VmaAllocationCreateFlags flags
+) {
     std::unique_lock lock(imageAllocMutex);
 
     VkImageCreateInfo imageInfo{};
@@ -598,10 +604,16 @@ VkResult VulkanLayer::submitCommandBuffer(const VkSubmitInfo& submitInfo, VkFenc
     return r;
 }
 
-void VulkanLayer::transitionImageLayout(VkCommandBuffer commandBuffer, VkImage image,
-                                        VkImageLayout oldLayout, VkImageLayout newLayout,
-                                        std::uint32_t layerCount, VkImageAspectFlags aspect,
-                                        std::uint32_t baseMipLevel, std::uint32_t mipLevelCount) {
+void VulkanLayer::transitionImageLayout(
+    VkCommandBuffer    commandBuffer,
+    VkImage            image,
+    VkImageLayout      oldLayout,
+    VkImageLayout      newLayout,
+    std::uint32_t      layerCount,
+    VkImageAspectFlags aspect,
+    std::uint32_t      baseMipLevel,
+    std::uint32_t      mipLevelCount
+) {
     VkImageMemoryBarrier barrier{};
     barrier.sType               = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
     barrier.oldLayout           = oldLayout;
@@ -619,8 +631,7 @@ void VulkanLayer::transitionImageLayout(VkCommandBuffer commandBuffer, VkImage i
     VkPipelineStageFlags sourceStage;
     VkPipelineStageFlags destinationStage;
 
-    if (oldLayout == VK_IMAGE_LAYOUT_UNDEFINED &&
-        newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
+    if (oldLayout == VK_IMAGE_LAYOUT_UNDEFINED && newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
         barrier.srcAccessMask = 0;
         barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
 
@@ -650,17 +661,17 @@ void VulkanLayer::transitionImageLayout(VkCommandBuffer commandBuffer, VkImage i
         sourceStage      = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
         destinationStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
     }
-    else if (newLayout == VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL &&
-             oldLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
+    else if (
+        newLayout == VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
+        && oldLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+    ) {
         barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
-                                VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-        sourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-        destinationStage =
-            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+        barrier.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT
+                              | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        sourceStage           = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        destinationStage      = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
     }
-    else if (newLayout == VK_IMAGE_LAYOUT_PRESENT_SRC_KHR &&
-             oldLayout == VK_IMAGE_LAYOUT_UNDEFINED) {
+    else if (newLayout == VK_IMAGE_LAYOUT_PRESENT_SRC_KHR && oldLayout == VK_IMAGE_LAYOUT_UNDEFINED) {
         barrier.srcAccessMask = 0;
         barrier.dstAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
         sourceStage           = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
@@ -668,14 +679,18 @@ void VulkanLayer::transitionImageLayout(VkCommandBuffer commandBuffer, VkImage i
     }
     else { throw std::invalid_argument("Unsupported layout transition"); }
 
-    vkCmdPipelineBarrier(
-        commandBuffer, sourceStage, destinationStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
+    vkCmdPipelineBarrier(commandBuffer, sourceStage, destinationStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
 }
 
-VkImageView VulkanLayer::createImageView(VkImage image, VkFormat format,
-                                         VkImageAspectFlags aspectFlags, std::uint32_t layerCount,
-                                         VkImageViewType viewType, std::uint32_t mipLevels,
-                                         std::uint32_t baseMipLevel) {
+VkImageView VulkanLayer::createImageView(
+    VkImage            image,
+    VkFormat           format,
+    VkImageAspectFlags aspectFlags,
+    std::uint32_t      layerCount,
+    VkImageViewType    viewType,
+    std::uint32_t      mipLevels,
+    std::uint32_t      baseMipLevel
+) {
     VkImageViewCreateInfo viewInfo{};
     viewInfo.sType                           = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     viewInfo.image                           = image;
@@ -712,9 +727,7 @@ bool VulkanLayer::extensionIsAvailable(const char* ext) const {
     return false;
 }
 
-const VkPhysicalDeviceProperties& VulkanLayer::getPhysicalDeviceProperties() {
-    return *globalDeviceProperties;
-}
+const VkPhysicalDeviceProperties& VulkanLayer::getPhysicalDeviceProperties() { return *globalDeviceProperties; }
 
 VkImageAspectFlags VulkanLayer::guessImageAspect(VkFormat, VkImageUsageFlags usage) {
     if (usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) { return VK_IMAGE_ASPECT_DEPTH_BIT; }

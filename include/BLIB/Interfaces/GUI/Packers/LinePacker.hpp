@@ -27,7 +27,10 @@ public:
      * @brief Which direction to pack elements
      *
      */
-    enum Direction { Vertical, Horizontal };
+    enum Direction {
+        Vertical,
+        Horizontal
+    };
 
     /**
      * @brief Controls if the packing starts on the top/left, or if it is aligned with the
@@ -50,8 +53,8 @@ public:
      * @param start Which side to pack from
      *
      */
-    static Packer::Ptr create(Direction dir = Horizontal, float spacing = 2,
-                              SpaceMode mode = Compact, PackStart start = LeftAlign);
+    static Packer::Ptr
+    create(Direction dir = Horizontal, float spacing = 2, SpaceMode mode = Compact, PackStart start = LeftAlign);
 
     /**
      * @brief Reports the minimum requisition of the element list given
@@ -67,8 +70,7 @@ public:
      * @param acquisition Region to pack into. Always at least as big as getRequisition()
      * @param elements The elements to pack
      */
-    virtual void pack(const sf::FloatRect& acquisition,
-                      const std::vector<Element::Ptr>& elements) override;
+    virtual void pack(const sf::FloatRect& acquisition, const std::vector<Element::Ptr>& elements) override;
 
     /**
      * @brief Destroy the Line Packer
@@ -80,7 +82,7 @@ private:
     const Direction dir;
     const SpaceMode mode;
     const PackStart start;
-    const float spacing;
+    const float     spacing;
 
     LinePacker(Direction dir, int spacing, SpaceMode mode, PackStart start);
 };

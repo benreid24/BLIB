@@ -15,13 +15,9 @@ RenderPassCache::RenderPassCache(Renderer& r)
 
 void RenderPassCache::cleanup() { cache.clear(); }
 
-vk::RenderPass& RenderPassCache::createRenderPass(std::uint32_t id,
-                                                  vk::RenderPassParameters&& sceneParams) {
-    const auto insertResult =
-        cache.try_emplace(id, id, renderer, std::forward<vk::RenderPassParameters>(sceneParams));
-    if (!insertResult.second) {
-        BL_LOG_WARN << "Duplicate creation of render pass with id: " << id;
-    }
+vk::RenderPass& RenderPassCache::createRenderPass(std::uint32_t id, vk::RenderPassParameters&& sceneParams) {
+    const auto insertResult = cache.try_emplace(id, id, renderer, std::forward<vk::RenderPassParameters>(sceneParams));
+    if (!insertResult.second) { BL_LOG_WARN << "Duplicate creation of render pass with id: " << id; }
     return insertResult.first->second;
 }
 
@@ -126,12 +122,12 @@ void RenderPassCache::addDefaults() {
 
     // do not write depth buffer until prior use is done
     VkSubpassDependency depthDependency{};
-    depthDependency.srcSubpass = VK_SUBPASS_EXTERNAL;
-    depthDependency.dstSubpass = 0;
-    depthDependency.srcStageMask =
-        VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-    depthDependency.dstStageMask =
-        VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    depthDependency.srcSubpass      = VK_SUBPASS_EXTERNAL;
+    depthDependency.dstSubpass      = 0;
+    depthDependency.srcStageMask    = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT
+                                    | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    depthDependency.dstStageMask    = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT
+                                    | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
     depthDependency.srcAccessMask   = 0;
     depthDependency.dstAccessMask   = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
     depthDependency.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
@@ -143,7 +139,8 @@ void RenderPassCache::addDefaults() {
         vk::RenderPassParameters::SubPass()
             .withAttachment(0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
             .withDepthAttachment(1, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
-            .build());
+            .build()
+    );
     standardParams.addSubpassDependency(postPassRenderCompleteDep);
     standardParams.addSubpassDependency(prePassRenderDoneDep);
     standardParams.addSubpassDependency(blockComputeReads);
@@ -172,7 +169,8 @@ void RenderPassCache::addDefaults() {
         vk::RenderPassParameters::SubPass()
             .withAttachment(0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
             .withDepthAttachment(1, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
-            .build());
+            .build()
+    );
     swapchainParams.addSubpassDependency(prePassRenderDoneDep);
     swapchainParams.addSubpassDependency(depthDependency);
     swapchainParams.withMSAABehavior(MSAA::UseSettings | MSAA::ResolveAttachments);
@@ -181,13 +179,12 @@ void RenderPassCache::addDefaults() {
 
     vk::RenderPassParameters bloomParams;
     bloomParams.addAttachment(standardColorAttachment);
-    bloomParams.addSubpass(vk::RenderPassParameters::SubPass()
-                               .withAttachment(0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
-                               .build());
+    bloomParams.addSubpass(
+        vk::RenderPassParameters::SubPass().withAttachment(0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL).build()
+    );
     bloomParams.addSubpassDependency(postPassRenderCompleteDep);
     bloomParams.addSubpassDependency(prePassRenderDoneDep);
-    bloomParams.withSemanticAttachmentFormat(
-        0, vk::SemanticTextureFormat::SFloatR16G16B16A16); // always HDR
+    bloomParams.withSemanticAttachmentFormat(0, vk::SemanticTextureFormat::SFloatR16G16B16A16); // always HDR
     bloomParams.withDebugName("BloomPass");
     createRenderPass(cfg::RenderPassIds::BloomPass, bloomParams.build());
 
@@ -195,9 +192,9 @@ void RenderPassCache::addDefaults() {
     ssaoAttachment.format                  = vk::CommonTextureFormats::SingleChannelUnorm8;
     vk::RenderPassParameters ssaoParams;
     ssaoParams.addAttachment(ssaoAttachment);
-    ssaoParams.addSubpass(vk::RenderPassParameters::SubPass()
-                              .withAttachment(0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
-                              .build());
+    ssaoParams.addSubpass(
+        vk::RenderPassParameters::SubPass().withAttachment(0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL).build()
+    );
     ssaoParams.addSubpassDependency(postPassRenderCompleteDep);
     ssaoParams.addSubpassDependency(prePassRenderDoneDep);
     ssaoParams.withDebugName("SSAOPass");
@@ -218,7 +215,8 @@ void RenderPassCache::addDefaults() {
     shadowMapParams.addSubpass(
         vk::RenderPassParameters::SubPass()
             .withDepthAttachment(0, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
-            .build());
+            .build()
+    );
     shadowMapParams.addSubpassDependency(shadowMapInputDependency);
     shadowMapParams.addSubpassDependency(shadowMapOutputDependency);
     shadowMapParams.withDebugName("ShadowMapPass");
@@ -237,7 +235,8 @@ void RenderPassCache::addDefaults() {
             .withAttachment(2, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
             .withAttachment(3, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
             .withDepthAttachment(4, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
-            .build());
+            .build()
+    );
     deferredObjectParams.addSubpassDependency(prePassRenderDoneDep);
     deferredObjectParams.addSubpassDependency(postPassRenderCompleteDep);
     deferredObjectParams.addSubpassDependency(shadowMapInputDependency);
@@ -245,10 +244,8 @@ void RenderPassCache::addDefaults() {
     deferredObjectParams.withMSAABehavior(MSAA::UseSettings);
     deferredObjectParams.withSemanticAttachmentFormat(0, vk::SemanticTextureFormat::Color);
     deferredObjectParams.withSemanticAttachmentFormat(1, vk::SemanticTextureFormat::Color);
-    deferredObjectParams.withSemanticAttachmentFormat(
-        2, vk::SemanticTextureFormat::HighPrecisionColor);
-    deferredObjectParams.withSemanticAttachmentFormat(
-        3, vk::SemanticTextureFormat::HighPrecisionColor);
+    deferredObjectParams.withSemanticAttachmentFormat(2, vk::SemanticTextureFormat::HighPrecisionColor);
+    deferredObjectParams.withSemanticAttachmentFormat(3, vk::SemanticTextureFormat::HighPrecisionColor);
     deferredObjectParams.withDebugName("DeferredGBufferPass");
     createRenderPass(cfg::RenderPassIds::DeferredObjectPass, deferredObjectParams.build());
 }

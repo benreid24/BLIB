@@ -45,8 +45,7 @@ public:
      * @param transform The transform of the entity
      * @param character The physics character of the entity
      */
-    NavmeshPhysicsPather(const Navmesh& navmesh, const Transform3D& transform,
-                         Physics3DCharacter& character);
+    NavmeshPhysicsPather(const Navmesh& navmesh, const Transform3D& transform, Physics3DCharacter& character);
 
     /**
      * @brief Finds the path to the given destination and stores it
@@ -64,11 +63,11 @@ public:
     void update(float dt);
 
 private:
-    const Navmesh* navmesh;
-    const Transform3D* transform;
-    Physics3DCharacter* character;
+    const Navmesh*         navmesh;
+    const Transform3D*     transform;
+    Physics3DCharacter*    character;
     std::vector<dtPolyRef> path;
-    unsigned int currentPoly;
+    unsigned int           currentPoly;
 };
 
 } // namespace com

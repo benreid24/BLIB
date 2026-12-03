@@ -38,10 +38,10 @@ Container::Container()
 }
 
 bool Container::releaseFocus(const Element* requester) {
-    if (!Element::releaseFocus(requester)) return false;
+    if (!Element::releaseFocus(requester)) { return false; }
 
     for (Element::Ptr& e : children) {
-        if (!e->releaseFocus(requester)) return false;
+        if (!e->releaseFocus(requester)) { return false; }
     }
     return true;
 }
@@ -81,7 +81,7 @@ void Container::removeChild(const Element* child) { toRemove.push_back(child); }
 
 void Container::clearChildren(bool immediate) {
     clearFlag = true;
-    if (immediate) update(0.f);
+    if (immediate) { update(0.f); }
 }
 
 bool Container::propagateEvent(const Event& event) {
@@ -99,7 +99,7 @@ bool Container::propagateEvent(const Event& event) {
 }
 
 bool Container::handleScroll(const Event& event) {
-    if (!getAcquisition().contains(event.mousePosition())) return false;
+    if (!getAcquisition().contains(event.mousePosition())) { return false; }
 
     for (Element* e : zorder) {
         if (e->handleScroll(event)) { return true; }
@@ -140,7 +140,7 @@ void Container::update(float dt) {
 
 bool Container::receivesOutOfBoundsEvents() const {
     for (const auto& c : children) {
-        if (c->receivesOutOfBoundsEvents()) return true;
+        if (c->receivesOutOfBoundsEvents()) { return true; }
     }
     return false;
 }
@@ -155,7 +155,7 @@ void Container::assignDepths() {
 
     float d = 0.f;
     for (auto rit = zorder.rbegin(); rit != zorder.rend(); ++rit) {
-        Element* child      = *rit;
+        Element*   child    = *rit;
         const bool isWindow = dynamic_cast<Window*>(child) != nullptr;
 
         d -= isWindow ? WindowBias : 0.5f;

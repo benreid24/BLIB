@@ -23,15 +23,13 @@ Entity Registry::createEntity(unsigned int worldIndex, Flags flags) {
     return createEntity(worldIndex, flags, Transaction<tx::EntityWrite>(*this));
 }
 
-Entity Registry::createEntity(unsigned int worldIndex, Flags flags,
-                              const Transaction<tx::EntityWrite>&) {
-    const std::uint64_t index = entityAllocator.allocate();
-    std::uint64_t version     = 1;
+Entity Registry::createEntity(unsigned int worldIndex, Flags flags, const Transaction<tx::EntityWrite>&) {
+    const std::uint64_t index   = entityAllocator.allocate();
+    std::uint64_t       version = 1;
     if (index + 1 > entityMasks.size()) {
         entityMasks.resize(index + 1, ComponentMask::EmptyMask);
         entityVersions.resize(index + 1, 1);
-        parentDestructionBehaviors.resize(index + 1,
-                                          ParentDestructionBehavior::DestroyedWithParent);
+        parentDestructionBehaviors.resize(index + 1, ParentDestructionBehavior::DestroyedWithParent);
         entityFlags.resize(index + 1, Flags::None);
         entityWorlds.resize(index + 1, 0);
     }
@@ -62,9 +60,7 @@ bool Registry::entityExistsLocked(Entity ent) const {
     return entityAllocator.isAllocated(index) && entityVersions[index] == ent.getVersion();
 }
 
-bool Registry::destroyEntity(Entity start) {
-    return destroyEntity(start, Transaction<tx::EntityRead>(*this));
-}
+bool Registry::destroyEntity(Entity start) { return destroyEntity(start, Transaction<tx::EntityRead>(*this)); }
 
 bool Registry::destroyEntity(Entity start, const Transaction<tx::EntityRead>& tx) {
     if (!entityExists(start, tx)) { return false; }
@@ -86,7 +82,7 @@ bool Registry::queueEntityDestroy(Entity start) {
     }
 
     // determine list of entities to remove due to parenting and dependencies
-    std::unique_lock deleteLock(deletionState.mutex);
+    std::unique_lock     deleteLock(deletionState.mutex);
     std::vector<Entity>& toRemove   = deletionState.toRemove;
     std::vector<Entity>& toVisit    = deletionState.toVisit;
     std::vector<Entity>& toUnparent = deletionState.toUnparent;
@@ -106,13 +102,11 @@ bool Registry::queueEntityDestroy(Entity start) {
         ++entityVersions[visiting.getIndex()];
 
         // send events now
-        const std::uint32_t index            = visiting.getIndex();
-        const ComponentMask::SimpleMask mask = entityMasks[index];
+        const std::uint32_t             index = visiting.getIndex();
+        const ComponentMask::SimpleMask mask  = entityMasks[index];
         emitter.emit<event::EntityDestroyed>({visiting});
         for (ComponentPoolBase* pool : componentPools) {
-            if (ComponentMask::has(mask, pool->ComponentIndex)) {
-                pool->fireRemoveEventOnly(visiting);
-            }
+            if (ComponentMask::has(mask, pool->ComponentIndex)) { pool->fireRemoveEventOnly(visiting); }
         }
 
         // add marked dependencies
@@ -120,9 +114,7 @@ bool Registry::queueEntityDestroy(Entity start) {
             dependencyGraph.removeDependency(resource, visiting);
             if (!dependencyGraph.hasDependencies(resource)) {
                 const std::uint32_t i = resource.getIndex();
-                if (i < markedForRemoval.size() && markedForRemoval[i]) {
-                    toVisit.emplace_back(resource);
-                }
+                if (i < markedForRemoval.size() && markedForRemoval[i]) { toVisit.emplace_back(resource); }
             }
         }
 
@@ -152,8 +144,8 @@ bool Registry::queueEntityDestroy(Entity start) {
 void Registry::doEntityDestroyLocked(Entity ent) {
     removeEntityParentLocked(ent, true);
 
-    const std::uint32_t index            = ent.getIndex();
-    const ComponentMask::SimpleMask mask = entityMasks[index];
+    const std::uint32_t             index = ent.getIndex();
+    const ComponentMask::SimpleMask mask  = entityMasks[index];
 
     // reset metadata
     entityAllocator.release(index);
@@ -194,8 +186,7 @@ unsigned int Registry::destroyAllEntitiesWithFlags(Flags flags) {
     return destroyAllEntitiesWithFlags(flags, Transaction<tx::EntityRead>(*this));
 }
 
-unsigned int Registry::destroyEntitiesInWorld(unsigned int worldIndex,
-                                              const Transaction<tx::EntityRead>&) {
+unsigned int Registry::destroyEntitiesInWorld(unsigned int worldIndex, const Transaction<tx::EntityRead>&) {
     unsigned int destroyed = 0;
     for (std::uint32_t i = 0; i < entityWorlds.size(); ++i) {
         if (entityAllocator.isAllocated(i) && entityWorlds[i] == worldIndex) {
@@ -206,12 +197,9 @@ unsigned int Registry::destroyEntitiesInWorld(unsigned int worldIndex,
     return destroyed;
 }
 
-unsigned int Registry::destroyAllWorldEntities() {
-    return destroyAllEntitiesWithFlags(Flags::WorldObject);
-}
+unsigned int Registry::destroyAllWorldEntities() { return destroyAllEntitiesWithFlags(Flags::WorldObject); }
 
-unsigned int Registry::destroyAllEntitiesWithFlags(Flags flags,
-                                                   const Transaction<tx::EntityRead>&) {
+unsigned int Registry::destroyAllEntitiesWithFlags(Flags flags, const Transaction<tx::EntityRead>&) {
     unsigned int destroyed = 0;
     for (std::uint32_t i = 0; i < entityFlags.size(); ++i) {
         if (entityAllocator.isAllocated(i)) {
@@ -286,9 +274,7 @@ void Registry::setEntityParent(Entity child, Entity parent, const Transaction<tx
     emitter.emit<event::EntityParentSet>({parent, child});
 }
 
-void Registry::removeEntityParent(Entity child) {
-    removeEntityParent(child, Transaction<tx::EntityRead>(*this));
-}
+void Registry::removeEntityParent(Entity child) { removeEntityParent(child, Transaction<tx::EntityRead>(*this)); }
 
 void Registry::removeEntityParent(Entity child, const Transaction<tx::EntityRead>&) {
     removeEntityParentLocked(child, false);
@@ -319,8 +305,11 @@ void Registry::addDependency(Entity resource, Entity user) {
 
 void Registry::addDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>&) {
     if (!entityExistsLocked(resource) || !entityExistsLocked(user)) {
-        BL_LOG_ERROR << "Tried to add bad dependency (entities do not exist). Resource: "
-                     << resource << ". User: " << user;
+        BL_LOG_ERROR
+            << "Tried to add bad dependency (entities do not exist). Resource: "
+            << resource
+            << ". User: "
+            << user;
         return;
     }
 
@@ -333,11 +322,13 @@ void Registry::removeDependency(Entity resource, Entity user) {
     removeDependency(resource, user, Transaction<tx::EntityRead>(*this));
 }
 
-void Registry::removeDependency(Entity resource, Entity user,
-                                const Transaction<tx::EntityRead>& transaction) {
+void Registry::removeDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction) {
     if (!entityExistsLocked(resource) || !entityExistsLocked(user)) {
-        BL_LOG_ERROR << "Tried to remove bad dependency (entities do not exist). Resource: "
-                     << resource << ". User: " << user;
+        BL_LOG_ERROR
+            << "Tried to remove bad dependency (entities do not exist). Resource: "
+            << resource
+            << ". User: "
+            << user;
         return;
     }
 
@@ -357,8 +348,8 @@ void Registry::removeDependencyAndDestroyIfPossible(Entity resource, Entity user
     removeDependencyAndDestroyIfPossible(resource, user, Transaction<tx::EntityRead>(*this));
 }
 
-void Registry::removeDependencyAndDestroyIfPossible(
-    Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction) {
+void Registry::
+    removeDependencyAndDestroyIfPossible(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction) {
     removeDependency(resource, user, transaction);
     if (entityExists(resource, transaction)) {
         if (!isDependedOn(resource, transaction)) { destroyEntity(resource, transaction); }
@@ -380,8 +371,7 @@ void Registry::markEntityForRemoval(Entity ent) {
     markedForRemoval[i] = true;
 }
 
-void Registry::setEntityParentDestructionBehavior(Entity entity,
-                                                  ParentDestructionBehavior behavior) {
+void Registry::setEntityParentDestructionBehavior(Entity entity, ParentDestructionBehavior behavior) {
     const std::uint32_t i = entity.getIndex();
     if (i < parentDestructionBehaviors.size()) { parentDestructionBehaviors[i] = behavior; }
     else { BL_LOG_ERROR << "Cannot set behavior on invalid entity: " << entity; }

@@ -73,10 +73,15 @@ public:
      * @param renderPass Optional render pass to use in place of the pass the fb was created with
      * @param clearOnRestart If true, clears the framebuffer on restart of the render pass
      */
-    void beginRender(VkCommandBuffer commandBuffer, const VkRect2D& region,
-                     const VkClearValue* clearColors, std::uint32_t clearColorCount,
-                     bool setViewport = true, VkRenderPass renderPass = nullptr,
-                     bool clearOnRestart = false);
+    void beginRender(
+        VkCommandBuffer     commandBuffer,
+        const VkRect2D&     region,
+        const VkClearValue* clearColors,
+        std::uint32_t       clearColorCount,
+        bool                setViewport    = true,
+        VkRenderPass        renderPass     = nullptr,
+        bool                clearOnRestart = false
+    );
 
     /**
      * @brief Ends the render pass
@@ -91,12 +96,12 @@ public:
     const vk::AttachmentSet& getAttachmentSet() const { return *target; }
 
 private:
-    Renderer* renderer;
-    const RenderPass* renderPass;
+    Renderer*                renderer;
+    const RenderPass*        renderPass;
     const vk::AttachmentSet* target;
-    VkFramebuffer framebuffer;
-    VkImageView cachedAttachment;
-    unsigned int renderStartCount;
+    VkFramebuffer            framebuffer;
+    VkImageView              cachedAttachment;
+    unsigned int             renderStartCount;
 };
 
 } // namespace vk

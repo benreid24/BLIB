@@ -20,9 +20,9 @@ GridPacker::GridPacker(WrapRule r, Direction d, float pad, unsigned int s)
 
 sf::Vector2f GridPacker::getRequisition(const std::vector<Element::Ptr>& elements) {
     sf::Vector2f req(0, 0);
-    auto measure = [&req](Element::Ptr, const sf::FloatRect& area) {
-        if (req.x < area.position.x + area.size.x) req.x = area.position.x + area.size.x;
-        if (req.y < area.position.y + area.size.y) req.y = area.position.y + area.size.y;
+    auto         measure = [&req](Element::Ptr, const sf::FloatRect& area) {
+        if (req.x < area.position.x + area.size.x) { req.x = area.position.x + area.size.x; }
+        if (req.y < area.position.y + area.size.y) { req.y = area.position.y + area.size.y; }
     };
     doPack({}, elements, measure);
     return req;
@@ -32,14 +32,17 @@ void GridPacker::pack(const sf::FloatRect& area, const std::vector<Element::Ptr>
     doPack(area, elements, &Packer::packElementIntoSpace);
 }
 
-void GridPacker::doPack(const sf::FloatRect& area, const std::vector<Element::Ptr>& elements,
-                        const std::function<void(Element::Ptr, const sf::FloatRect&)>& packCb) {
+void GridPacker::doPack(
+    const sf::FloatRect&                                           area,
+    const std::vector<Element::Ptr>&                               elements,
+    const std::function<void(Element::Ptr, const sf::FloatRect&)>& packCb
+) {
     sf::Vector2f pos(area.position.x, area.position.y);
     unsigned int pcount = 0;
     sf::Vector2f mreq;
 
     for (unsigned int i = 0; i < elements.size(); ++i) {
-        if (!elements[i]->packable()) continue;
+        if (!elements[i]->packable()) { continue; }
 
         // Pack
         const sf::Vector2f req = elements[i]->getRequisition();

@@ -61,9 +61,10 @@ void SSAOBufferShaderResource::populateAndTransfer() {
     params.sampleCount = getSampleCount(settings->getSSAO());
     for (std::uint32_t i = 0; i < params.sampleCount; ++i) {
         // make random unit vector with positive z (facing outside of surface)
-        glm::vec3 s(rand::Random::get<float>(-1.f, 1.f),
-                    rand::Random::get<float>(-1.f, 1.f),
-                    rand::Random::get<float>(0.f, 1.f));
+        glm::vec3
+            s(rand::Random::get<float>(-1.f, 1.f),
+              rand::Random::get<float>(-1.f, 1.f),
+              rand::Random::get<float>(0.f, 1.f));
         s = glm::normalize(s);
 
         // scale by random factor
@@ -80,8 +81,8 @@ void SSAOBufferShaderResource::populateAndTransfer() {
     // create random noise rotation vectors
     for (std::uint32_t x = 0; x < 4; ++x) {
         for (std::uint32_t y = 0; y < 4; ++y) {
-            params.randomRotations[x][y] = glm::vec4(
-                rand::Random::get<float>(-1.f, 1.f), rand::Random::get<float>(-1.f, 1.f), 0.f, 0.f);
+            params.randomRotations[x][y] =
+                glm::vec4(rand::Random::get<float>(-1.f, 1.f), rand::Random::get<float>(-1.f, 1.f), 0.f, 0.f);
         }
     }
 

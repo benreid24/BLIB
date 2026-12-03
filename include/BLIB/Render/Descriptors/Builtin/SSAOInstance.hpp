@@ -16,9 +16,11 @@ namespace dsi
  *
  * @ingroup Renderer
  */
-using SSAOBindings =
-    ds::Bindings<ds::BufferBinding<sri::SSAOBufferShaderResource, sri::SSAOBufferShaderResourceKey,
-                                   sr::StoreKey::Global, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER>>;
+using SSAOBindings = ds::Bindings<ds::BufferBinding<
+    sri::SSAOBufferShaderResource,
+    sri::SSAOBufferShaderResourceKey,
+    sr::StoreKey::Global,
+    VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER>>;
 
 /**
  * @brief The descriptor set containing the SSAO parameters

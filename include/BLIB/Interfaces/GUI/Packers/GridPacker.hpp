@@ -63,8 +63,7 @@ public:
      * @param acquisition The region to pack into
      * @param elements The elements to pack
      */
-    virtual void pack(const sf::FloatRect& acquisition,
-                      const std::vector<Element::Ptr>& elements) override;
+    virtual void pack(const sf::FloatRect& acquisition, const std::vector<Element::Ptr>& elements) override;
 
     /**
      * @brief Destroy the Grid Packer
@@ -73,17 +72,23 @@ public:
     virtual ~GridPacker() = default;
 
 private:
-    enum WrapRule { FixedAmount, Dynamic };
+    enum WrapRule {
+        FixedAmount,
+        Dynamic
+    };
 
-    const WrapRule rule;
-    const Direction dir;
-    const float padding;
+    const WrapRule     rule;
+    const Direction    dir;
+    const float        padding;
     const unsigned int size;
 
     GridPacker(WrapRule rule, Direction dir, float padding, unsigned int s);
 
-    void doPack(const sf::FloatRect& area, const std::vector<Element::Ptr>& elements,
-                const std::function<void(Element::Ptr, const sf::FloatRect&)>& packCb);
+    void doPack(
+        const sf::FloatRect&                                           area,
+        const std::vector<Element::Ptr>&                               elements,
+        const std::function<void(Element::Ptr, const sf::FloatRect&)>& packCb
+    );
 };
 
 } // namespace gui

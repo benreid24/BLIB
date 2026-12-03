@@ -16,7 +16,7 @@ CanvasComponent::CanvasComponent()
 void CanvasComponent::setVisible(bool v) { img.setHidden(!v); }
 
 void CanvasComponent::onElementUpdated() {
-    Canvas& owner            = getOwnerAs<Canvas>();
+    Canvas&            owner = getOwnerAs<Canvas>();
     const sf::Vector2f sfpos = pos + owner.getOffset();
     img.getTransform().setPosition({sfpos.x, sfpos.y});
     img.getTransform().setScale({owner.getScale().x, owner.getScale().y});
@@ -40,8 +40,7 @@ rc::vk::RenderTexture& CanvasComponent::getRenderTexture() { return *texture; }
 void CanvasComponent::doCreate(engine::World& world, rdr::Renderer&) {
     Canvas& owner = getOwnerAs<Canvas>();
 
-    texture = world.engine().renderer().createRenderTexture(
-        {owner.getTextureSize().x, owner.getTextureSize().y});
+    texture = world.engine().renderer().createRenderTexture({owner.getTextureSize().x, owner.getTextureSize().y});
     if (owner.getScene().isValid()) {
         texture->pushScene(owner.getScene());
         if (owner.getCamera()) { texture->setCamera(std::move(owner.getCamera())); }
@@ -51,9 +50,7 @@ void CanvasComponent::doCreate(engine::World& world, rdr::Renderer&) {
     img.create(world, texture->getTexture());
 }
 
-void CanvasComponent::doSceneAdd(rc::Overlay* overlay) {
-    img.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void CanvasComponent::doSceneAdd(rc::Overlay* overlay) { img.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void CanvasComponent::doSceneRemove() { img.removeFromScene(); }
 

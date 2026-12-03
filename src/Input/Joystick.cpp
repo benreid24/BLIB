@@ -19,8 +19,8 @@ std::string vertInvKey(const std::string& prefix) { return prefix + ".vertical.i
 glm::vec2 Joystick::read(unsigned int joystick) const {
     float x = sf::Joystick::getAxisPosition(joystick, horizontalAxis);
     float y = sf::Joystick::getAxisPosition(joystick, verticalAxis);
-    if (horizontalInverted) x = -x;
-    if (verticalInverted) y = -y;
+    if (horizontalInverted) { x = -x; }
+    if (verticalInverted) { y = -y; }
     return glm::normalize(glm::vec2{x, y});
 }
 
@@ -29,12 +29,12 @@ bool Joystick::process(const sf::Event& event) {
     if (jm) {
         if (jm->axis == horizontalAxis) {
             cachedPosition.x = jm->position;
-            if (horizontalInverted) cachedPosition.x = -cachedPosition.x;
+            if (horizontalInverted) { cachedPosition.x = -cachedPosition.x; }
             return true;
         }
         else if (jm->axis == verticalAxis) {
             cachedPosition.y = jm->position;
-            if (verticalInverted) cachedPosition.y = -cachedPosition.y;
+            if (verticalInverted) { cachedPosition.y = -cachedPosition.y; }
             return true;
         }
     }
@@ -45,9 +45,7 @@ std::string Joystick::toString() const {
     return Joystick::axisToString(horizontalAxis) + " / " + Joystick::axisToString(verticalAxis);
 }
 
-std::string Joystick::axisToString(sf::Joystick::Axis a) {
-    return Encoder::toString(Encoder::ControlInfo(a));
-}
+std::string Joystick::axisToString(sf::Joystick::Axis a) { return Encoder::toString(Encoder::ControlInfo(a)); }
 
 void Joystick::saveToConfig(const std::string& prefix) const {
     bl::engine::Configuration::set<std::string>(horKey(prefix), axisToString(horizontalAxis));
@@ -61,17 +59,14 @@ void Joystick::loadFromConfig(const std::string& prefix) {
     if (!hc.empty()) {
         const Encoder::ControlInfo c = Encoder::fromString(hc);
         if (c.type == Encoder::ControlInfo::JoystickAxis) { horizontalAxis = c.joystickAxis; }
-        horizontalInverted =
-            bl::engine::Configuration::getOrDefault<bool>(horInvKey(prefix), horizontalInverted);
+        horizontalInverted = bl::engine::Configuration::getOrDefault<bool>(horInvKey(prefix), horizontalInverted);
     }
 
-    const std::string vc =
-        bl::engine::Configuration::getOrDefault<std::string>(vertKey(prefix), "");
+    const std::string vc = bl::engine::Configuration::getOrDefault<std::string>(vertKey(prefix), "");
     if (!vc.empty()) {
         const Encoder::ControlInfo c = Encoder::fromString(vc);
         if (c.type == Encoder::ControlInfo::JoystickAxis) { verticalAxis = c.joystickAxis; }
-        verticalInverted =
-            bl::engine::Configuration::getOrDefault<bool>(vertInvKey(prefix), verticalInverted);
+        verticalInverted = bl::engine::Configuration::getOrDefault<bool>(vertInvKey(prefix), verticalInverted);
     }
 }
 

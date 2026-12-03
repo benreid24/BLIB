@@ -17,17 +17,14 @@ DepthBuffer::DepthBuffer()
 , cleared(false) {}
 
 void DepthBuffer::doCreate(const rg::InitContext& ctx) {
-    buffer = ctx.getShaderResourceStore(sr::StoreKey::Observer)
-                 .getShaderResourceWithKey(sri::DepthBufferResourceKey);
+    buffer = ctx.getShaderResourceStore(sr::StoreKey::Observer).getShaderResourceWithKey(sri::DepthBufferResourceKey);
 }
 
 void DepthBuffer::onResize(glm::u32vec2) {
     // noop
 }
 
-void DepthBuffer::setSizeMode(sri::DepthBufferShaderResource::SizeMode m) {
-    buffer->setSizeMode(m);
-}
+void DepthBuffer::setSizeMode(sri::DepthBufferShaderResource::SizeMode m) { buffer->setSizeMode(m); }
 
 void DepthBuffer::clear(VkCommandBuffer commandBuffer) { buffer->clear(commandBuffer); }
 

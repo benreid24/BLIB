@@ -9,26 +9,28 @@ namespace gui
 {
 namespace
 {
-sf::Clock timer;
+sf::Clock       timer;
 constexpr float DoubleClick = 1.25f;
 
 constexpr float IconSize = 25.f;
 const sf::Color FolderColor(40, 40, 240);
 } // namespace
 
-FilePicker::FilePicker(const std::string& rootdir, const std::vector<std::string>& extensions,
-                       const ChooseCb& onChoose, const CancelCb& onCancel)
+FilePicker::FilePicker(
+    const std::string&              rootdir,
+    const std::vector<std::string>& extensions,
+    const ChooseCb&                 onChoose,
+    const CancelCb&                 onCancel
+)
 : root(rootdir)
 , extensions(extensions)
 , onChoose(onChoose) {
     window = Window::create(LinePacker::create(LinePacker::Vertical, 4), "File picker");
     window->setRequisition({500, 600});
-    window->getSignal(Event::Closed).willAlwaysCall([onCancel](const Event&, Element*) {
-        onCancel();
-    });
+    window->getSignal(Event::Closed).willAlwaysCall([onCancel](const Event&, Element*) { onCancel(); });
 
-    Box::Ptr controlRow = Box::create(LinePacker::create(LinePacker::Horizontal, 6));
-    Button::Ptr upBut   = Button::create("Up");
+    Box::Ptr    controlRow = Box::create(LinePacker::create(LinePacker::Horizontal, 6));
+    Button::Ptr upBut      = Button::create("Up");
     upBut->getSignal(Event::LeftClicked).willAlwaysCall([this](const Event&, Element*) {
         if (!path.empty()) {
             path.pop_back();
@@ -52,21 +54,27 @@ FilePicker::FilePicker(const std::string& rootdir, const std::vector<std::string
             const std::string f    = util::FileUtil::joinPath(buildPath(), fileEntry->getInput());
             const std::string full = util::FileUtil::joinPath(root, f);
             if (util::FileUtil::exists(full)) {
-                if (dialog::tinyfd_messageBox("Delete File?",
-                                              std::string("Delete file `" + full + "`?").c_str(),
-                                              "yesno",
-                                              "question",
-                                              0) == 1) {
+                if (dialog::tinyfd_messageBox(
+                        "Delete File?",
+                        std::string("Delete file `" + full + "`?").c_str(),
+                        "yesno",
+                        "question",
+                        0
+                    )
+                    == 1) {
                     util::FileUtil::deleteFile(full);
                     populateFiles();
                 }
             }
             else if (util::FileUtil::directoryExists(full)) {
-                if (dialog::tinyfd_messageBox("Delete Folder?",
-                                              std::string("Delete folder `" + full + "`?").c_str(),
-                                              "yesno",
-                                              "question",
-                                              0) == 1) {
+                if (dialog::tinyfd_messageBox(
+                        "Delete Folder?",
+                        std::string("Delete folder `" + full + "`?").c_str(),
+                        "yesno",
+                        "question",
+                        0
+                    )
+                    == 1) {
                     util::FileUtil::deleteDirectory(full);
                     populateFiles();
                 }
@@ -78,12 +86,10 @@ FilePicker::FilePicker(const std::string& rootdir, const std::vector<std::string
     controlRow->pack(delBut, false, true);
     window->pack(controlRow, true, false);
 
-    Box::Ptr pathRow      = Box::create(LinePacker::create(LinePacker::Horizontal, 4));
+    Box::Ptr    pathRow   = Box::create(LinePacker::create(LinePacker::Horizontal, 4));
     Button::Ptr pathReset = Button::create(util::FileUtil::joinPath(root, " "));
     pathBox               = Box::create(LinePacker::create(LinePacker::Horizontal, 4));
-    pathReset->getSignal(Event::LeftClicked).willAlwaysCall([this](const Event&, Element*) {
-        onClearPath();
-    });
+    pathReset->getSignal(Event::LeftClicked).willAlwaysCall([this](const Event&, Element*) { onClearPath(); });
     pathRow->pack(pathReset, false, true);
     pathRow->pack(pathBox, true, true);
     window->pack(pathRow, true, false);
@@ -99,13 +105,9 @@ FilePicker::FilePicker(const std::string& rootdir, const std::vector<std::string
     Box::Ptr entryRow        = Box::create(LinePacker::create(LinePacker::Horizontal, 6));
     fileEntry                = TextEntry::create(1);
     Button::Ptr chooseButton = Button::create("Select");
-    chooseButton->getSignal(Event::LeftClicked).willAlwaysCall([this](const Event&, Element*) {
-        onChooseClicked();
-    });
+    chooseButton->getSignal(Event::LeftClicked).willAlwaysCall([this](const Event&, Element*) { onChooseClicked(); });
     Button::Ptr cancelButton = Button::create("Cancel");
-    cancelButton->getSignal(Event::LeftClicked).willAlwaysCall([onCancel](const Event&, Element*) {
-        onCancel();
-    });
+    cancelButton->getSignal(Event::LeftClicked).willAlwaysCall([onCancel](const Event&, Element*) { onCancel(); });
     entryRow->pack(Label::create("File:"), false, true);
     entryRow->pack(fileEntry, true, true);
     entryRow->pack(chooseButton, false, true);
@@ -198,11 +200,14 @@ void FilePicker::onChooseClicked() {
 
     if (mode == CreateNew) {
         if (util::FileUtil::exists(filename)) {
-            if (dialog::tinyfd_messageBox("Overwrite file?",
-                                          (filename + " already exists, overwrite?").c_str(),
-                                          "yesno",
-                                          "warning",
-                                          0) != 1) {
+            if (dialog::tinyfd_messageBox(
+                    "Overwrite file?",
+                    (filename + " already exists, overwrite?").c_str(),
+                    "yesno",
+                    "warning",
+                    0
+                )
+                != 1) {
                 return;
             }
         }
@@ -211,8 +216,7 @@ void FilePicker::onChooseClicked() {
     else {
         if (mode == CreateOrPick || util::FileUtil::exists(filename)) { onChoose(localpath); }
         else {
-            dialog::tinyfd_messageBox(
-                "Error", (fileEntry->getInput() + " does not exist").c_str(), "ok", "error", 1);
+            dialog::tinyfd_messageBox("Error", (fileEntry->getInput() + " does not exist").c_str(), "ok", "error", 1);
         }
     }
 }
@@ -231,12 +235,11 @@ void FilePicker::populateFiles() {
     clickedFile   = "";
     fileClickTime = 0.f;
 
-    const std::string p = util::FileUtil::joinPath(root, buildPath());
+    const std::string        p = util::FileUtil::joinPath(root, buildPath());
     std::vector<std::string> files, folders;
     for (const std::string& ext : extensions) {
         std::vector<std::string> f = util::FileUtil::listDirectory(p, ext, false);
-        files.insert(
-            files.end(), std::make_move_iterator(f.begin()), std::make_move_iterator(f.end()));
+        files.insert(files.end(), std::make_move_iterator(f.begin()), std::make_move_iterator(f.end()));
     }
     folders = util::FileUtil::listDirectoryFolders(p);
     for (std::string& f : files) { f = util::FileUtil::getFilename(f); }
@@ -283,11 +286,9 @@ void FilePicker::populateFiles() {
     pathButtons.clear();
 
     for (unsigned int i = 0; i < path.size(); ++i) {
-        Box::Ptr b      = Box::create(LinePacker::create(LinePacker::Horizontal, 4));
+        Box::Ptr    b   = Box::create(LinePacker::create(LinePacker::Horizontal, 4));
         Button::Ptr but = Button::create(path[i]);
-        but->getSignal(Event::LeftClicked).willAlwaysCall([this, i](const Event&, Element*) {
-            onPathClick(i);
-        });
+        but->getSignal(Event::LeftClicked).willAlwaysCall([this, i](const Event&, Element*) { onPathClick(i); });
         b->pack(Label::create(" / "), false, true);
         b->pack(but, false, true);
         pathButtons.push_back(b);

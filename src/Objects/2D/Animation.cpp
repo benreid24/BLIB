@@ -22,14 +22,19 @@ glm::vec2 getSize(as::TypedRef<asi::Animation2DSetPayload> animation) {
 Animation::Animation()
 : Animation2DPlayer(false) {}
 
-Animation::Animation(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation,
-                     bool play, bool forceLoop)
+Animation::
+    Animation(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop)
 : Animation() {
     createWithUniquePlayer(world, animation, play, forceLoop);
 }
 
-Animation::Animation(engine::World& world, ecs::Entity existing,
-                     as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop)
+Animation::Animation(
+    engine::World&                           world,
+    ecs::Entity                              existing,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+)
 : Animation() {
     createWithUniquePlayer(world, existing, animation, play, forceLoop);
 }
@@ -44,9 +49,12 @@ Animation::Animation(engine::World& world, ecs::Entity existing, const Animation
     createWithSharedPlayer(world, existing, player);
 }
 
-void Animation::createWithUniquePlayer(engine::World& world,
-                                       as::TypedRef<asi::Animation2DSetPayload> animation,
-                                       bool play, bool forceLoop) {
+void Animation::createWithUniquePlayer(
+    engine::World&                           world,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+) {
     DrawableObject2D::create(world);
     OverlayScalable::setLocalSize(getSize(animation));
     Animation2DPlayer::create(world, entity(), material(), animation, play, forceLoop);
@@ -54,9 +62,13 @@ void Animation::createWithUniquePlayer(engine::World& world,
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Animation::createWithUniquePlayer(engine::World& world, ecs::Entity existing,
-                                       as::TypedRef<asi::Animation2DSetPayload> animation,
-                                       bool play, bool forceLoop) {
+void Animation::createWithUniquePlayer(
+    engine::World&                           world,
+    ecs::Entity                              existing,
+    as::TypedRef<asi::Animation2DSetPayload> animation,
+    bool                                     play,
+    bool                                     forceLoop
+) {
     DrawableObject2D::createComponentOnly(world, existing);
     OverlayScalable::setLocalSize(getSize(animation));
     Animation2DPlayer::create(world, entity(), material(), animation, play, forceLoop);
@@ -72,8 +84,7 @@ void Animation::createWithSharedPlayer(engine::World& world, const Animation& pl
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Animation::createWithSharedPlayer(engine::World& world, ecs::Entity existing,
-                                       const Animation& player) {
+void Animation::createWithSharedPlayer(engine::World& world, ecs::Entity existing, const Animation& player) {
     DrawableObject2D::createComponentOnly(world, existing);
     OverlayScalable::setLocalSize(player.getLocalSize());
     Animation2DPlayer::create(world, entity(), player.getPlayerEntity(), material());
@@ -81,20 +92,17 @@ void Animation::createWithSharedPlayer(engine::World& world, ecs::Entity existin
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Animation::setAnimationWithUniquePlayer(as::TypedRef<asi::Animation2DSetPayload> animation,
-                                             bool play, bool forceLoop) {
+void Animation::
+    setAnimationWithUniquePlayer(as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop) {
     Animation2DPlayer::createNewPlayer(animation, play, forceLoop);
     component().create(engine(), Animation2DPlayer::getPlayer());
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Animation::scaleToSize(const glm::vec2& size) {
-    getTransform().setScale(size / getLocalSize());
-}
+void Animation::scaleToSize(const glm::vec2& size) { getTransform().setScale(size / getLocalSize()); }
 
 void Animation::ensureLocalSizeUpdated() {
-    if (entity() != ecs::InvalidEntity && component().player &&
-        component().player->getAnimation()) {
+    if (entity() != ecs::InvalidEntity && component().player && component().player->getAnimation()) {
         const auto sf = component().player->getAnimation()->getMaxSize();
         OverlayScalable::setLocalSize({sf.x, sf.y});
     }

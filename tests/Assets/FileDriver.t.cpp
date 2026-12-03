@@ -31,7 +31,7 @@ TEST_F(RepositoryTest, FileDriver) {
         Repository repo(Mode::Editor, AssetDirectory);
 
         as::CreateContext::CreateData createData(sourceFilePath);
-        auto asset = repo.createAsset<asi::FilePayload>("TestFile", createData);
+        auto                          asset = repo.createAsset<asi::FilePayload>("TestFile", createData);
         ASSERT_TRUE(asset.isValid());
         ASSERT_TRUE(repo.exportRepository(BundleDirectory));
         uuid = asset.getUUID();

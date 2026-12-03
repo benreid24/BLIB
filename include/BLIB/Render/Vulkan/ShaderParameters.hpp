@@ -16,9 +16,9 @@ namespace vk
  * @ingroup Renderer
  */
 struct ShaderParameters {
-    std::string path;
+    std::string        path;
     VkShaderStageFlags stage;
-    std::string entrypoint;
+    std::string        entrypoint;
 
     /**
      * @brief Does nothing
@@ -32,8 +32,7 @@ struct ShaderParameters {
      * @param stage The stage of the shader module
      * @param entrypoint The main method in the shader
      */
-    ShaderParameters(const std::string& path, VkShaderStageFlags stage,
-                     const std::string& entrypoint)
+    ShaderParameters(const std::string& path, VkShaderStageFlags stage, const std::string& entrypoint)
     : path(path)
     , stage(stage)
     , entrypoint(entrypoint) {}

@@ -18,8 +18,9 @@ Light2D::Light2D(Scene2DLighting& owner, std::uint32_t i)
 , index(i) {}
 
 bool Light2D::isValid() const {
-    return owner != nullptr && index < Scene2DLighting::MaxLightCount &&
-           owner->allocations[index] < Scene2DLighting::MaxLightCount;
+    return owner != nullptr
+        && index < Scene2DLighting::MaxLightCount
+        && owner->allocations[index] < Scene2DLighting::MaxLightCount;
 }
 
 void Light2D::removeFromScene() {

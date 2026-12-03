@@ -19,10 +19,13 @@ DeferredCompositeTask::DeferredCompositeTask()
 : Task(rg::TaskIds::DeferredCompositeTask)
 , renderer(nullptr) {
     assetTags.outputs.emplace_back(
-        rg::TaskOutput({rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
-                       {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
-                       {rg::TaskOutput::Shared},
-                       rg::TaskOutput::First));
+        rg::TaskOutput(
+            {rg::AssetTags::RenderedSceneOutput, rg::AssetTags::FinalFrameOutput},
+            {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
+            {rg::TaskOutput::Shared},
+            rg::TaskOutput::First
+        )
+    );
     assetTags.requiredInputs.emplace_back(rg::TaskInput(rg::AssetTags::GBuffer));
     assetTags.optionalInputs.emplace_back(rg::TaskInput(rg::AssetTags::SSAOBuffer));
 }
@@ -38,29 +41,29 @@ void DeferredCompositeTask::create(const rg::InitContext& ctx) {
     // create index buffer for the sun
     sunRectBuffer.create(ctx.renderer, 4, 6);
     sunRectBuffer.indices()  = {0, 1, 3, 1, 2, 3};
-    sunRectBuffer.vertices() = {prim::Vertex3D({-1.f, -1.f, 1.0f}, {0.f, 0.f}),
-                                prim::Vertex3D({1.f, -1.f, 1.0f}, {1.f, 0.f}),
-                                prim::Vertex3D({1.f, 1.f, 1.0f}, {1.f, 1.f}),
-                                prim::Vertex3D({-1.f, 1.f, 1.0f}, {0.f, 1.f})};
+    sunRectBuffer.vertices() = {
+        prim::Vertex3D({-1.f, -1.f, 1.0f}, {0.f, 0.f}),
+        prim::Vertex3D({1.f, -1.f, 1.0f}, {1.f, 0.f}),
+        prim::Vertex3D({1.f, 1.f, 1.0f}, {1.f, 1.f}),
+        prim::Vertex3D({-1.f, 1.f, 1.0f}, {0.f, 1.f})
+    };
     sunRectBuffer.queueTransfer(tfr::Transferable::SyncRequirement::Immediate);
 
     // make unit sphere index buffer
     std::vector<prim::Vertex3D> sphereVertices;
-    std::vector<std::uint32_t> sphereIndices;
+    std::vector<std::uint32_t>  sphereIndices;
     obj::o3d::Sphere::makeSphere(1.f, 3, sphereVertices, sphereIndices);
     sphereBuffer.create(ctx.renderer, std::move(sphereVertices), std::move(sphereIndices));
     sphereBuffer.queueTransfer(tfr::Transferable::SyncRequirement::Immediate);
 }
 
 void DeferredCompositeTask::onGraphInit() {
-    FramebufferAsset* input =
-        dynamic_cast<FramebufferAsset*>(&assets.requiredInputs[0]->asset.get());
+    FramebufferAsset* input = dynamic_cast<FramebufferAsset*>(&assets.requiredInputs[0]->asset.get());
     if (!input) { throw std::runtime_error("Got bad input"); }
 
-    const auto sampler   = renderer->samplerCache().noFilterEdgeClamped();
-    const auto setLayout = renderer->descriptorFactoryCache()
-                               .getOrCreateFactory<dsi::InputAttachmentFactory<4>>()
-                               ->getDescriptorLayout();
+    const auto sampler = renderer->samplerCache().noFilterEdgeClamped();
+    const auto setLayout =
+        renderer->descriptorFactoryCache().getOrCreateFactory<dsi::InputAttachmentFactory<4>>()->getDescriptorLayout();
 
     lightingBuffer  = scene->getShaderResources().getShaderResourceWithKey(sri::Scene3DLightingKey);
     sceneDescriptor = target->getDescriptorSet<dsi::Scene3DInstance>(scene);
@@ -70,9 +73,9 @@ void DeferredCompositeTask::onGraphInit() {
 }
 
 void DeferredCompositeTask::execute(const rg::ExecutionContext& ctx, rg::Asset* output) {
-    const auto layout    = pipeline->pipelineLayout().rawLayout();
-    const auto& lighting = lightingBuffer->getBuffer()[0];
-    FramebufferAsset* fb = dynamic_cast<FramebufferAsset*>(output);
+    const auto        layout   = pipeline->pipelineLayout().rawLayout();
+    const auto&       lighting = lightingBuffer->getBuffer()[0];
+    FramebufferAsset* fb       = dynamic_cast<FramebufferAsset*>(output);
     if (!fb) { throw std::runtime_error("Got bad output"); }
 
     // bind sun pipeline & all descriptors
@@ -89,52 +92,54 @@ void DeferredCompositeTask::execute(const rg::ExecutionContext& ctx, rg::Asset* 
 
     // spot lights with shadows
     if (lighting.nSpotShadows > 0) {
-        pipeline->bind(ctx.commandBuffer,
-                       fb->getRenderPassId(),
-                       cfg::SpecializationsLightVolumes::SpotlightShadow);
-        vkCmdDrawIndexed(ctx.commandBuffer,
-                         draw.indexCount,
-                         lighting.nSpotShadows,
-                         draw.indexOffset,
-                         draw.vertexOffset,
-                         0);
+        pipeline->bind(ctx.commandBuffer, fb->getRenderPassId(), cfg::SpecializationsLightVolumes::SpotlightShadow);
+        vkCmdDrawIndexed(
+            ctx.commandBuffer,
+            draw.indexCount,
+            lighting.nSpotShadows,
+            draw.indexOffset,
+            draw.vertexOffset,
+            0
+        );
     }
 
     // spot lights
     if (lighting.nSpotLights > 0) {
-        pipeline->bind(
-            ctx.commandBuffer, fb->getRenderPassId(), cfg::SpecializationsLightVolumes::Spotlight);
-        vkCmdDrawIndexed(ctx.commandBuffer,
-                         draw.indexCount,
-                         lighting.nSpotLights,
-                         draw.indexOffset,
-                         draw.vertexOffset,
-                         0);
+        pipeline->bind(ctx.commandBuffer, fb->getRenderPassId(), cfg::SpecializationsLightVolumes::Spotlight);
+        vkCmdDrawIndexed(
+            ctx.commandBuffer,
+            draw.indexCount,
+            lighting.nSpotLights,
+            draw.indexOffset,
+            draw.vertexOffset,
+            0
+        );
     }
 
     // point lights with shadows
     if (lighting.nPointShadows > 0) {
-        pipeline->bind(ctx.commandBuffer,
-                       fb->getRenderPassId(),
-                       cfg::SpecializationsLightVolumes::PointlightShadow);
-        vkCmdDrawIndexed(ctx.commandBuffer,
-                         draw.indexCount,
-                         lighting.nPointShadows,
-                         draw.indexOffset,
-                         draw.vertexOffset,
-                         0);
+        pipeline->bind(ctx.commandBuffer, fb->getRenderPassId(), cfg::SpecializationsLightVolumes::PointlightShadow);
+        vkCmdDrawIndexed(
+            ctx.commandBuffer,
+            draw.indexCount,
+            lighting.nPointShadows,
+            draw.indexOffset,
+            draw.vertexOffset,
+            0
+        );
     }
 
     // point lights
     if (lighting.nPointLights > 0) {
-        pipeline->bind(
-            ctx.commandBuffer, fb->getRenderPassId(), cfg::SpecializationsLightVolumes::Pointlight);
-        vkCmdDrawIndexed(ctx.commandBuffer,
-                         draw.indexCount,
-                         lighting.nPointLights,
-                         draw.indexOffset,
-                         draw.vertexOffset,
-                         0);
+        pipeline->bind(ctx.commandBuffer, fb->getRenderPassId(), cfg::SpecializationsLightVolumes::Pointlight);
+        vkCmdDrawIndexed(
+            ctx.commandBuffer,
+            draw.indexCount,
+            lighting.nPointLights,
+            draw.indexOffset,
+            draw.vertexOffset,
+            0
+        );
     }
 }
 

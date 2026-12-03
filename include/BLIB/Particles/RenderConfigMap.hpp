@@ -36,9 +36,7 @@ struct RenderConfigDefaults {
  */
 template<typename... TFactories>
 struct RenderConfigDescriptorList {
-    static void addParameters(rc::vk::PipelineParameters& params) {
-        (params.addDescriptorSet<TFactories>(), ...);
-    }
+    static void addParameters(rc::vk::PipelineParameters& params) { (params.addDescriptorSet<TFactories>(), ...); }
 };
 
 /**

@@ -42,19 +42,18 @@ public:
     void add(const Callback& cb);
 
 private:
-    std::mutex mutex;
-    std::atomic_bool isClearing;
+    std::mutex                                                              mutex;
+    std::atomic_bool                                                        isClearing;
     std::array<std::vector<Callback>, cfg::Limits::MaxConcurrentFrames + 1> buckets;
-    std::vector<Callback> addedDuringClear;
-    unsigned int clearIndex;
+    std::vector<Callback>                                                   addedDuringClear;
+    unsigned int                                                            clearIndex;
 
     CleanupManager();
     void flush();
     void onFrameStart();
 
     constexpr unsigned int addIndex() const {
-        return (clearIndex + static_cast<unsigned int>(cfg::Limits::MaxConcurrentFrames)) %
-               buckets.size();
+        return (clearIndex + static_cast<unsigned int>(cfg::Limits::MaxConcurrentFrames)) % buckets.size();
     }
 
     friend class bl::rc::Renderer;

@@ -38,9 +38,9 @@ public:
     void disarm();
 
 private:
-    Registry& registry;
+    Registry&    registry;
     const Entity entity;
-    bool armed;
+    bool         armed;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -51,7 +51,7 @@ inline Cleaner::Cleaner(Registry& registry, Entity entity)
 , armed(true) {}
 
 inline Cleaner::~Cleaner() {
-    if (armed) registry.destroyEntity(entity);
+    if (armed) { registry.destroyEntity(entity); }
 }
 
 inline void Cleaner::disarm() { armed = false; }

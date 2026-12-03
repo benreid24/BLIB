@@ -38,8 +38,12 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    Animation(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation,
-              bool play = false, bool forceLoop = false);
+    Animation(
+        engine::World&                           world,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the animation with its own player on an existing entity
@@ -50,9 +54,13 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    Animation(engine::World& world, ecs::Entity existingEntity,
-              as::TypedRef<asi::Animation2DSetPayload> animation, bool play = false,
-              bool forceLoop = false);
+    Animation(
+        engine::World&                           world,
+        ecs::Entity                              existingEntity,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the animation sharing player state with the given animation
@@ -79,9 +87,12 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    void createWithUniquePlayer(engine::World& world,
-                                as::TypedRef<asi::Animation2DSetPayload> animation,
-                                bool play = false, bool forceLoop = false);
+    void createWithUniquePlayer(
+        engine::World&                           world,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the animation with its own player on an existing entity
@@ -92,9 +103,13 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    void createWithUniquePlayer(engine::World& world, ecs::Entity existingEntity,
-                                as::TypedRef<asi::Animation2DSetPayload> animation,
-                                bool play = false, bool forceLoop = false);
+    void createWithUniquePlayer(
+        engine::World&                           world,
+        ecs::Entity                              existingEntity,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the animation sharing player state with the given animation
@@ -111,8 +126,7 @@ public:
      * @param existingEntity The existing entity to add components to
      * @param player The other animation to share player state with
      */
-    void createWithSharedPlayer(engine::World& world, ecs::Entity existingEntity,
-                                const Animation& player);
+    void createWithSharedPlayer(engine::World& world, ecs::Entity existingEntity, const Animation& player);
 
     /**
      * @brief Sets a new animation source and creates a new dedicated player for it
@@ -121,8 +135,7 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    void setAnimationWithUniquePlayer(as::TypedRef<asi::Animation2DSetPayload> animation, bool play,
-                                      bool forceLoop);
+    void setAnimationWithUniquePlayer(as::TypedRef<asi::Animation2DSetPayload> animation, bool play, bool forceLoop);
 
     /**
      * @brief Helper method to set the scale so that the entity is a certain size

@@ -6,7 +6,7 @@ namespace bl
 namespace serial
 {
 struct Nested {
-    bool boolValue;
+    bool  boolValue;
     float floatValue;
 
     Nested() {}
@@ -23,8 +23,12 @@ namespace refl
 template<>
 struct ReflectedObject<serial::Nested> {
     inline static const auto spec = makeSpec<serial::Nested>(
-        "Nested", memberList(defineMember(1, "bval", &serial::Nested::boolValue),
-                             defineMember(2, "fval", &serial::Nested::floatValue)));
+        "Nested",
+        memberList(
+            defineMember(1, "bval", &serial::Nested::boolValue),
+            defineMember(2, "fval", &serial::Nested::floatValue)
+        )
+    );
 };
 } // namespace refl
 
@@ -37,8 +41,8 @@ struct Data {
     , stringValue(sval)
     , nestedValue(nval) {}
 
-    int intValue;
-    std::string stringValue;
+    int                 intValue;
+    std::string         stringValue;
     std::vector<Nested> nestedValue;
 };
 
@@ -49,9 +53,13 @@ namespace refl
 template<>
 struct ReflectedObject<serial::Data> {
     inline static const auto spec = makeSpec<serial::Data>(
-        "Data", memberList(defineMember(1, "ival", &serial::Data::intValue),
-                           defineMember(2, "sval", &serial::Data::stringValue),
-                           defineMember(3, "nval", &serial::Data::nestedValue)));
+        "Data",
+        memberList(
+            defineMember(1, "ival", &serial::Data::intValue),
+            defineMember(2, "sval", &serial::Data::stringValue),
+            defineMember(3, "nval", &serial::Data::nestedValue)
+        )
+    );
 };
 } // namespace refl
 
@@ -72,10 +80,12 @@ template<>
 struct ReflectedObject<serial::Relaxed> {
     inline static const auto spec = makeSpec<serial::Relaxed>(
         "Relaxed",
-        memberList(defineMember(1, "one", &serial::Relaxed::one),
-                   defineMember(2, "two", &serial::Relaxed::two, serial::Trait::Optional{},
-                                attr::withDefaultValue<int>(56)),
-                   defineMember(3, "three", &serial::Relaxed::three)));
+        memberList(
+            defineMember(1, "one", &serial::Relaxed::one),
+            defineMember(2, "two", &serial::Relaxed::two, serial::Trait::Optional{}, attr::withDefaultValue<int>(56)),
+            defineMember(3, "three", &serial::Relaxed::three)
+        )
+    );
 };
 } // namespace refl
 
@@ -92,7 +102,7 @@ using RelazedSerializer = json::Serializer<Relaxed>;
 } // namespace
 
 TEST(JsonSerializableObject, SingleLevel) {
-    Nested orig(true, 37.5);
+    Nested            orig(true, 37.5);
     const json::Value encoded = NestedSerializer::serialize(orig);
 
     Nested unpacked(false, -5);
@@ -102,7 +112,7 @@ TEST(JsonSerializableObject, SingleLevel) {
 }
 
 TEST(JsonSerializableObject, Nested) {
-    Data data(42, "string", {Nested(true, 37.5), Nested(false, 11)});
+    Data              data(42, "string", {Nested(true, 37.5), Nested(false, 11)});
     const json::Value encoded = DataSerializer::serialize(data);
 
     Data unpacked(343, "notstring", {Nested(false, 101)});
@@ -116,7 +126,7 @@ TEST(JsonSerializableObject, Nested) {
 }
 
 TEST(JsonSerializableObject, DefaultValue) {
-    const std::string json("{\"one\": 5, \"three\": 6}");
+    const std::string   json("{\"one\": 5, \"three\": 6}");
     stream::InputStream input(std::span<const char>(json.c_str(), json.size()));
 
     json::Group data;
@@ -130,9 +140,9 @@ TEST(JsonSerializableObject, DefaultValue) {
 }
 
 TEST(JsonSerializableObject, RequiredField) {
-    const std::string json("{\"one\": 5}");
+    const std::string   json("{\"one\": 5}");
     stream::InputStream ss(std::span<const char>(json.c_str(), json.size()));
-    json::Group data;
+    json::Group         data;
     ASSERT_TRUE(json::loadFromStream(ss, data));
     Relaxed result;
     ASSERT_THROW(RelazedSerializer::deserialize(result, data), SerializationError);
@@ -152,11 +162,11 @@ public:
     float& fF() { return f; }
 
 private:
-    std::string str;
+    std::string   str;
     std::uint32_t u32;
-    std::int16_t nowidth;
-    bool b;
-    float f;
+    std::int16_t  nowidth;
+    bool          b;
+    float         f;
 
     friend struct refl::ReflectedObject<TestyBoi>;
 };
@@ -168,11 +178,14 @@ template<>
 struct ReflectedObject<serial::TestyBoi> {
     inline static const auto spec = makeSpec<serial::TestyBoi>(
         "TestyBoi",
-        memberList(defineMember(1, "str", &serial::TestyBoi::str),
-                   defineMember(2, "u32", &serial::TestyBoi::u32),
-                   defineMember(3, "nowidth", &serial::TestyBoi::nowidth),
-                   defineMember(4, "b", &serial::TestyBoi::b),
-                   defineMember(5, "f", &serial::TestyBoi::f, serial::Trait::Optional{})));
+        memberList(
+            defineMember(1, "str", &serial::TestyBoi::str),
+            defineMember(2, "u32", &serial::TestyBoi::u32),
+            defineMember(3, "nowidth", &serial::TestyBoi::nowidth),
+            defineMember(4, "b", &serial::TestyBoi::b),
+            defineMember(5, "f", &serial::TestyBoi::f, serial::Trait::Optional{})
+        )
+    );
 };
 } // namespace refl
 
@@ -192,11 +205,11 @@ public:
     std::string& newfieldF() { return newfield; }
 
 private:
-    std::string str;
+    std::string   str;
     std::uint32_t u32;
-    std::int16_t nowidth;
-    bool b;
-    std::string newfield;
+    std::int16_t  nowidth;
+    bool          b;
+    std::string   newfield;
 
     friend struct refl::ReflectedObject<TestyBoi2>;
 };
@@ -209,11 +222,14 @@ template<>
 struct ReflectedObject<serial::TestyBoi2> {
     inline static const auto spec = makeSpec<serial::TestyBoi2>(
         "TestyBoi2",
-        memberList(defineMember(1, "str", &serial::TestyBoi2::str),
-                   defineMember(2, "u32", &serial::TestyBoi2::u32),
-                   defineMember(3, "nowidth", &serial::TestyBoi2::nowidth),
-                   defineMember(4, "b", &serial::TestyBoi2::b),
-                   defineMember(6, "f", &serial::TestyBoi2::newfield, serial::Trait::Optional{})));
+        memberList(
+            defineMember(1, "str", &serial::TestyBoi2::str),
+            defineMember(2, "u32", &serial::TestyBoi2::u32),
+            defineMember(3, "nowidth", &serial::TestyBoi2::nowidth),
+            defineMember(4, "b", &serial::TestyBoi2::b),
+            defineMember(6, "f", &serial::TestyBoi2::newfield, serial::Trait::Optional{})
+        )
+    );
 };
 } // namespace refl
 
@@ -233,7 +249,7 @@ TEST(BinarySerializableObject, SerializeObject) {
     ASSERT_NO_THROW(binary::Serializer<TestyBoi>::serialize(stream, boi));
     ASSERT_EQ(stream.getBuffer().size(), binary::Serializer<TestyBoi>::size(boi));
 
-    TestyBoi read;
+    TestyBoi            read;
     stream::InputStream in(stream.getBuffer());
     ASSERT_NO_THROW(binary::Serializer<TestyBoi>::deserialize(in, read));
 
@@ -255,7 +271,7 @@ TEST(BinarySerializableObject, NewReadOld) {
     ASSERT_NO_THROW(binary::Serializer<TestyBoi>::serialize(stream, boi));
     ASSERT_EQ(stream.getBuffer().size(), binary::Serializer<TestyBoi>::size(boi));
 
-    TestyBoi2 read;
+    TestyBoi2           read;
     stream::InputStream in(stream.getBuffer());
     ASSERT_NO_THROW(binary::Serializer<TestyBoi2>::deserialize(in, read));
 
@@ -278,7 +294,7 @@ TEST(BinarySerializableObject, OldReadNew) {
     ASSERT_NO_THROW(binary::Serializer<TestyBoi2>::serialize(stream, boi));
     ASSERT_EQ(stream.getBuffer().size(), binary::Serializer<TestyBoi2>::size(boi));
 
-    TestyBoi read;
+    TestyBoi            read;
     stream::InputStream in(stream.getBuffer());
     ASSERT_NO_THROW(binary::Serializer<TestyBoi>::deserialize(in, read));
 
@@ -299,7 +315,7 @@ TEST(BinarySerializableObject, SerializePackedObject) {
     stream::OutputStream stream(1024);
     ASSERT_NO_THROW(binary::Serializer<TestyBoi>::serializePacked(stream, boi));
 
-    TestyBoi read;
+    TestyBoi            read;
     stream::InputStream in(stream.getBuffer());
     ASSERT_NO_THROW(binary::Serializer<TestyBoi>::deserializePacked(in, read));
 

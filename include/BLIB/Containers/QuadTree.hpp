@@ -84,8 +84,8 @@ public:
 
         private:
             std::vector<Partition*>& leafs;
-            std::size_t leafIndex;
-            std::size_t valueIndex;
+            std::size_t              leafIndex;
+            std::size_t              valueIndex;
 
             Iterator(std::vector<Partition*>& leafs, std::size_t leafIndex, std::size_t valueIndex);
 
@@ -288,9 +288,9 @@ public:
 
 private:
     struct Partition {
-        Partition* parent;
-        Partition* children[4];
-        Area area;
+        Partition*                               parent;
+        Partition*                               children[4];
+        Area                                     area;
         std::vector<std::pair<TCoord, TPayload>> entities;
 
         Partition(Partition* parent);
@@ -305,10 +305,10 @@ private:
     };
 
     static std::size_t index(const Area& area, const TCoord& size);
-    Partition* findLeaf(const TCoord& pos) const;
-    void repartition();
+    Partition*         findLeaf(const TCoord& pos) const;
+    void               repartition();
 
-    Partition* top;
+    Partition*  top;
     std::size_t maxLoad;
 
     static constexpr std::size_t TopLeft     = 0;
@@ -361,14 +361,14 @@ template<typename TCoord, typename TPayload>
 void QuadTree<TCoord, TPayload>::add(const TCoord& pos, const TPayload& val) {
     Partition* current = findLeaf(pos);
     current->entities.emplace_back(pos, val);
-    if (current->entities.size() > maxLoad) current->partitionChildren(maxLoad);
+    if (current->entities.size() > maxLoad) { current->partitionChildren(maxLoad); }
 }
 
 template<typename TCoord, typename TPayload>
 void QuadTree<TCoord, TPayload>::add(const TCoord& pos, TPayload&& val) {
     Partition* current = findLeaf(pos);
     current->entities.emplace_back(pos, std::forward<TPayload>(val));
-    if (current->entities.size() > maxLoad) current->partitionChildren(maxLoad);
+    if (current->entities.size() > maxLoad) { current->partitionChildren(maxLoad); }
 }
 
 template<typename TCoord, typename TPayload>
@@ -391,7 +391,7 @@ bool QuadTree<TCoord, TPayload>::remove(const TCoord& pos) {
     for (unsigned int i = 0; i < p->entities.size(); ++i) {
         if (p->entities[i].first == pos) {
             p->entities.erase(p->entities.begin() + i);
-            if (p->parent) p->parent->tryCollapseChildren(maxLoad);
+            if (p->parent) { p->parent->tryCollapseChildren(maxLoad); }
             return true;
         }
     }
@@ -406,17 +406,15 @@ typename QuadTree<TCoord, TPayload>::ResultSet QuadTree<TCoord, TPayload>::all()
 }
 
 template<typename TCoord, typename TPayload>
-typename QuadTree<TCoord, TPayload>::ResultSet QuadTree<TCoord, TPayload>::getQuad(
-    const TCoord& pos) {
-    ResultSet result;
+typename QuadTree<TCoord, TPayload>::ResultSet QuadTree<TCoord, TPayload>::getQuad(const TCoord& pos) {
+    ResultSet  result;
     Partition* p = findLeaf(pos);
-    if (!p->entities.empty()) result.leafs.push_back(p);
+    if (!p->entities.empty()) { result.leafs.push_back(p); }
     return result;
 }
 
 template<typename TCoord, typename TPayload>
-typename QuadTree<TCoord, TPayload>::ResultSet QuadTree<TCoord, TPayload>::getInArea(
-    const Area& area) {
+typename QuadTree<TCoord, TPayload>::ResultSet QuadTree<TCoord, TPayload>::getInArea(const Area& area) {
     ResultSet result;
     result.leafs.reserve(10);
 
@@ -429,14 +427,12 @@ typename QuadTree<TCoord, TPayload>::ResultSet QuadTree<TCoord, TPayload>::getIn
         toVisit.pop_back();
 
         if (current->isLeaf()) {
-            if (!current->entities.empty()) result.leafs.push_back(current);
+            if (!current->entities.empty()) { result.leafs.push_back(current); }
         }
         else {
             toVisit.reserve(toVisit.size() + 4);
             for (unsigned int i = 0; i < 4; ++i) {
-                if (current->children[i]->area.intersects(area)) {
-                    toVisit.push_back(current->children[i]);
-                }
+                if (current->children[i]->area.intersects(area)) { toVisit.push_back(current->children[i]); }
             }
         }
     }
@@ -454,22 +450,17 @@ void QuadTree<TCoord, TPayload>::clear() {
 template<typename TCoord, typename TPayload>
 std::size_t QuadTree<TCoord, TPayload>::index(const Area& area, const TCoord& pos) {
     if (area.position.x + area.size.x / 2 > pos.x) {
-        if (area.position.y + area.size.y / 2 > pos.y)
-            return TopLeft;
-        else
-            return BottomLeft;
+        if (area.position.y + area.size.y / 2 > pos.y) { return TopLeft; }
+        else { return BottomLeft; }
     }
     else {
-        if (area.position.y + area.size.y / 2 > pos.y)
-            return TopRight;
-        else
-            return BottomRight;
+        if (area.position.y + area.size.y / 2 > pos.y) { return TopRight; }
+        else { return BottomRight; }
     }
 }
 
 template<typename TCoord, typename TPayload>
-typename QuadTree<TCoord, TPayload>::Partition* QuadTree<TCoord, TPayload>::findLeaf(
-    const TCoord& pos) const {
+typename QuadTree<TCoord, TPayload>::Partition* QuadTree<TCoord, TPayload>::findLeaf(const TCoord& pos) const {
     Partition* current = top;
     while (!current->isLeaf()) { current = current->children[index(current->area, pos)]; }
     return current;
@@ -477,7 +468,7 @@ typename QuadTree<TCoord, TPayload>::Partition* QuadTree<TCoord, TPayload>::find
 
 template<typename TCoord, typename TPayload>
 void QuadTree<TCoord, TPayload>::repartition() {
-    ResultSet a       = all();
+    ResultSet  a      = all();
     Partition* oldTop = top;
     top               = new Partition(nullptr, top->area);
     for (Partition* p : a.leafs) {
@@ -536,22 +527,32 @@ QuadTree<TCoord, TPayload>::Partition::~Partition() {
 
 template<typename TCoord, typename TPayload>
 void QuadTree<TCoord, TPayload>::Partition::tryCollapseChildren(std::size_t maxLoad) {
-    const std::size_t load = children[0]->entities.size() + children[1]->entities.size() +
-                             children[2]->entities.size() + children[3]->entities.size();
+    const std::size_t load = children[0]->entities.size()
+                           + children[1]->entities.size()
+                           + children[2]->entities.size()
+                           + children[3]->entities.size();
     if (load <= maxLoad) {
         entities.reserve(load);
-        entities.insert(entities.end(),
-                        std::make_move_iterator(children[0]->entities.begin()),
-                        std::make_move_iterator(children[0]->entities.end()));
-        entities.insert(entities.end(),
-                        std::make_move_iterator(children[1]->entities.begin()),
-                        std::make_move_iterator(children[1]->entities.end()));
-        entities.insert(entities.end(),
-                        std::make_move_iterator(children[2]->entities.begin()),
-                        std::make_move_iterator(children[2]->entities.end()));
-        entities.insert(entities.end(),
-                        std::make_move_iterator(children[3]->entities.begin()),
-                        std::make_move_iterator(children[3]->entities.end()));
+        entities.insert(
+            entities.end(),
+            std::make_move_iterator(children[0]->entities.begin()),
+            std::make_move_iterator(children[0]->entities.end())
+        );
+        entities.insert(
+            entities.end(),
+            std::make_move_iterator(children[1]->entities.begin()),
+            std::make_move_iterator(children[1]->entities.end())
+        );
+        entities.insert(
+            entities.end(),
+            std::make_move_iterator(children[2]->entities.begin()),
+            std::make_move_iterator(children[2]->entities.end())
+        );
+        entities.insert(
+            entities.end(),
+            std::make_move_iterator(children[3]->entities.begin()),
+            std::make_move_iterator(children[3]->entities.end())
+        );
         delete children[0];
         delete children[1];
         delete children[2];
@@ -560,7 +561,7 @@ void QuadTree<TCoord, TPayload>::Partition::tryCollapseChildren(std::size_t maxL
         children[1] = nullptr;
         children[2] = nullptr;
         children[3] = nullptr;
-        if (parent) parent->tryCollapseChildren(maxLoad);
+        if (parent) { parent->tryCollapseChildren(maxLoad); }
     }
 }
 
@@ -572,15 +573,14 @@ void QuadTree<TCoord, TPayload>::Partition::partitionChildren(std::size_t maxLoa
     children[BottomRight] = new Partition(this, area.bottomRight());
 
     for (auto&& pair : entities) {
-        children[QuadTree<TCoord, TPayload>::index(area, pair.first)]->entities.emplace_back(
-            std::move(pair));
+        children[QuadTree<TCoord, TPayload>::index(area, pair.first)]->entities.emplace_back(std::move(pair));
     }
     entities.clear();
 
-    if (children[0]->entities.size() > maxLoad) children[0]->partitionChildren(maxLoad);
-    if (children[1]->entities.size() > maxLoad) children[1]->partitionChildren(maxLoad);
-    if (children[2]->entities.size() > maxLoad) children[2]->partitionChildren(maxLoad);
-    if (children[3]->entities.size() > maxLoad) children[3]->partitionChildren(maxLoad);
+    if (children[0]->entities.size() > maxLoad) { children[0]->partitionChildren(maxLoad); }
+    if (children[1]->entities.size() > maxLoad) { children[1]->partitionChildren(maxLoad); }
+    if (children[2]->entities.size() > maxLoad) { children[2]->partitionChildren(maxLoad); }
+    if (children[3]->entities.size() > maxLoad) { children[3]->partitionChildren(maxLoad); }
 }
 
 template<typename TCoord, typename TPayload>
@@ -591,7 +591,7 @@ bool QuadTree<TCoord, TPayload>::Partition::isLeaf() const {
 template<typename TCoord, typename TPayload>
 void QuadTree<TCoord, TPayload>::Partition::addSelf(std::vector<Partition*>& v) {
     if (isLeaf()) {
-        if (!entities.empty()) v.push_back(this);
+        if (!entities.empty()) { v.push_back(this); }
     }
     else {
         children[0]->addSelf(v);
@@ -643,20 +643,18 @@ typename QuadTree<TCoord, TPayload>::Area QuadTree<TCoord, TPayload>::Area::bott
 }
 
 template<typename TCoord, typename TPayload>
-typename QuadTree<TCoord, TPayload>::ResultSet::Iterator
-QuadTree<TCoord, TPayload>::ResultSet::begin() {
+typename QuadTree<TCoord, TPayload>::ResultSet::Iterator QuadTree<TCoord, TPayload>::ResultSet::begin() {
     return {leafs, 0, 0};
 }
 
 template<typename TCoord, typename TPayload>
-typename QuadTree<TCoord, TPayload>::ResultSet::Iterator
-QuadTree<TCoord, TPayload>::ResultSet::end() {
+typename QuadTree<TCoord, TPayload>::ResultSet::Iterator QuadTree<TCoord, TPayload>::ResultSet::end() {
     return {leafs, leafs.size(), 0};
 }
 
 template<typename TCoord, typename TPayload>
-QuadTree<TCoord, TPayload>::ResultSet::Iterator::Iterator(std::vector<Partition*>& leafs,
-                                                          std::size_t li, std::size_t vi)
+QuadTree<TCoord, TPayload>::ResultSet::Iterator::
+    Iterator(std::vector<Partition*>& leafs, std::size_t li, std::size_t vi)
 : leafs(leafs)
 , leafIndex(li)
 , valueIndex(vi) {}

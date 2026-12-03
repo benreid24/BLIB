@@ -8,13 +8,13 @@ namespace input
 {
 namespace
 {
-std::unordered_map<sf::Keyboard::Key, std::string> keymap;
-std::unordered_map<std::string, sf::Keyboard::Key> strKeymap;
-std::unordered_map<sf::Mouse::Button, std::string> mouseButtonMap;
-std::unordered_map<std::string, sf::Mouse::Button> strMouseButtonMap;
+std::unordered_map<sf::Keyboard::Key, std::string>  keymap;
+std::unordered_map<std::string, sf::Keyboard::Key>  strKeymap;
+std::unordered_map<sf::Mouse::Button, std::string>  mouseButtonMap;
+std::unordered_map<std::string, sf::Mouse::Button>  strMouseButtonMap;
 std::unordered_map<sf::Joystick::Axis, std::string> axisMap;
 std::unordered_map<std::string, sf::Joystick::Axis> strAxisMap;
-bool inited = false;
+bool                                                inited = false;
 
 const std::string VerticalWheelUp      = "Mouse Wheel Up";
 const std::string VerticalWheelDown    = "Mouse Wheel Down";
@@ -36,10 +36,9 @@ void init() {
     // Numbers
     for (int i = 0; i < 10; ++i) {
         const sf::Keyboard::Key row = static_cast<sf::Keyboard::Key>(sf::Keyboard::Key::Num0 + i);
-        const sf::Keyboard::Key pad =
-            static_cast<sf::Keyboard::Key>(sf::Keyboard::Key::Numpad0 + i);
-        keymap[row] = std::to_string(i);
-        keymap[pad] = std::string("Numpad ") + std::to_string(i);
+        const sf::Keyboard::Key pad = static_cast<sf::Keyboard::Key>(sf::Keyboard::Key::Numpad0 + i);
+        keymap[row]                 = std::to_string(i);
+        keymap[pad]                 = std::string("Numpad ") + std::to_string(i);
     }
 
     // Function keys
@@ -117,7 +116,7 @@ void init() {
 } // namespace
 
 Encoder::ControlInfo Encoder::fromString(const std::string& s) {
-    if (!inited) init();
+    if (!inited) { init(); }
 
     const auto keyIt = strKeymap.find(s);
     if (keyIt != strKeymap.end()) { return ControlInfo{keyIt->second}; }
@@ -138,7 +137,7 @@ Encoder::ControlInfo Encoder::fromString(const std::string& s) {
 
     std::string_view view(s);
     if (view.substr(0, JoystickButtonPrefix.size()) == JoystickButtonPrefix) {
-        std::string_view num   = view.substr(JoystickButtonPrefix.size());
+        std::string_view   num = view.substr(JoystickButtonPrefix.size());
         const unsigned int but = std::atoi(std::string(num).c_str());
         if (but >= static_cast<unsigned int>(sf::Joystick::ButtonCount)) { return {}; }
         return ControlInfo{but};
@@ -147,7 +146,7 @@ Encoder::ControlInfo Encoder::fromString(const std::string& s) {
 }
 
 std::string Encoder::toString(const ControlInfo& ctrl) {
-    if (!inited) init();
+    if (!inited) { init(); }
 
     switch (ctrl.type) {
     case ControlInfo::Key:
@@ -155,11 +154,9 @@ std::string Encoder::toString(const ControlInfo& ctrl) {
     case ControlInfo::MouseButton:
         return mouseButtonMap[ctrl.mouseButton];
     case ControlInfo::MouseWheelUp:
-        return ctrl.mouseWheel == sf::Mouse::Wheel::Vertical ? VerticalWheelUp :
-                                                               HorizontalWheelRight;
+        return ctrl.mouseWheel == sf::Mouse::Wheel::Vertical ? VerticalWheelUp : HorizontalWheelRight;
     case ControlInfo::MouseWheelDown:
-        return ctrl.mouseWheel == sf::Mouse::Wheel::Vertical ? VerticalWheelDown :
-                                                               HorizontalWheelLeft;
+        return ctrl.mouseWheel == sf::Mouse::Wheel::Vertical ? VerticalWheelDown : HorizontalWheelLeft;
     case ControlInfo::JoystickAxis:
         return axisMap[ctrl.joystickAxis];
     case ControlInfo::JoystickAxisPositive:

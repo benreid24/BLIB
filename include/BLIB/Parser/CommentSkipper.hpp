@@ -21,8 +21,11 @@ public:
      * @param blockCommentOpen String that opens a block comment
      * @param blockCommentClose String that closes a block comment
      */
-    CommentSkipper(const std::string& lineCommentOpen, const std::string& blockCommentOpen,
-                   const std::string& blockCommentClose);
+    CommentSkipper(
+        const std::string& lineCommentOpen,
+        const std::string& blockCommentOpen,
+        const std::string& blockCommentClose
+    );
 
     /**
      * @brief Destroy the Comment Skipper object
@@ -34,9 +37,11 @@ public:
      * @brief Helper function to create a CommentSkipper wrapped in an ISkipper::Ptr
      * @see CommentSkiper()
      */
-    static ISkipper::Ptr create(const std::string& lineCommentOpen,
-                                const std::string& blockCommentOpen,
-                                const std::string& blockCommentClose);
+    static ISkipper::Ptr create(
+        const std::string& lineCommentOpen,
+        const std::string& blockCommentOpen,
+        const std::string& blockCommentClose
+    );
 
     /**
      * @brief Skips whitespace and comments

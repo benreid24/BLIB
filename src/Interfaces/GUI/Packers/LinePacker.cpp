@@ -22,59 +22,58 @@ sf::Vector2f LinePacker::getRequisition(const std::vector<Element::Ptr>& elems) 
     float md = 0.f;
     float od = 0.f;
     for (const Element::Ptr& e : elems) {
-        if (!e->packable()) continue;
+        if (!e->packable()) { continue; }
 
         const auto req = e->getRequisition();
         if (dir == Vertical) {
             md += req.y;
-            if (req.x > od) od = req.x;
+            if (req.x > od) { od = req.x; }
         }
         else {
             md += req.x;
-            if (req.y > od) od = req.y;
+            if (req.y > od) { od = req.y; }
         }
     }
 
     md += std::max(static_cast<float>((elems.empty() ? 0 : elems.size() - 1)) * spacing, 0.f);
-    if (dir == Vertical) return {od, md};
+    if (dir == Vertical) { return {od, md}; }
     return {md, od};
 }
 
 void LinePacker::pack(const sf::FloatRect& rect, const std::vector<Element::Ptr>& elems) {
-    if (elems.empty()) return;
+    if (elems.empty()) { return; }
 
     sf::Vector2f maxSize;
     sf::Vector2f totalSize;
-    int expanders = 0;
+    int          expanders = 0;
     for (const Element::Ptr& e : elems) {
-        if (!e->packable()) continue;
+        if (!e->packable()) { continue; }
 
         const auto req = e->getRequisition();
-        if (req.x > maxSize.x) maxSize.x = req.x;
-        if (req.y > maxSize.y) maxSize.y = req.y;
-        if (e->expandsHeight() && dir == Vertical) ++expanders;
-        if (e->expandsWidth() && dir == Horizontal) ++expanders;
+        if (req.x > maxSize.x) { maxSize.x = req.x; }
+        if (req.y > maxSize.y) { maxSize.y = req.y; }
+        if (e->expandsHeight() && dir == Vertical) { ++expanders; }
+        if (e->expandsWidth() && dir == Horizontal) { ++expanders; }
         totalSize += req + sf::Vector2f(spacing, spacing);
     }
     const sf::Vector2f freeSpace = rect.size - totalSize;
-    const float extraSpace = expanders > 0.f ? ((dir == Horizontal) ? (freeSpace.x / expanders) :
-                                                                      (freeSpace.y / expanders)) :
-                                               0.f;
+    const float        extraSpace =
+        expanders > 0.f ? ((dir == Horizontal) ? (freeSpace.x / expanders) : (freeSpace.y / expanders)) : 0.f;
 
     sf::Vector2f pos(rect.position.x, rect.position.y);
     if (mode == Compact) {
         auto compSize = [this, &maxSize, &extraSpace, &rect](Element::Ptr e) -> sf::Vector2f {
-            const auto req = e->getRequisition();
+            const auto   req = e->getRequisition();
             sf::Vector2f size(req.x, maxSize.y);
-            if (dir == Vertical) size = {maxSize.x, req.y};
+            if (dir == Vertical) { size = {maxSize.x, req.y}; }
 
             if (dir == Vertical) {
-                if (e->expandsHeight()) size.y += extraSpace;
-                if (e->expandsWidth()) size.x = rect.size.x;
+                if (e->expandsHeight()) { size.y += extraSpace; }
+                if (e->expandsWidth()) { size.x = rect.size.x; }
             }
             if (dir == Horizontal) {
-                if (e->expandsWidth()) size.x += extraSpace;
-                if (e->expandsHeight()) size.y = rect.size.y;
+                if (e->expandsWidth()) { size.x += extraSpace; }
+                if (e->expandsHeight()) { size.y = rect.size.y; }
             }
             return size;
         };
@@ -82,16 +81,14 @@ void LinePacker::pack(const sf::FloatRect& rect, const std::vector<Element::Ptr>
         // Compute start position
         if (start == RightAlign) {
             const sf::Vector2f size = compSize(elems.front());
-            if (dir == Horizontal)
-                pos.x = rect.position.x + rect.size.x - size.x;
-            else
-                pos.y = rect.position.y + rect.size.y - size.y;
+            if (dir == Horizontal) { pos.x = rect.position.x + rect.size.x - size.x; }
+            else { pos.y = rect.position.y + rect.size.y - size.y; }
         }
 
         // Pack elements
         for (unsigned int i = 0; i < elems.size(); ++i) {
             auto& e = elems[i];
-            if (!e->packable()) continue;
+            if (!e->packable()) { continue; }
 
             // Compute size
             const sf::Vector2f size = compSize(e);
@@ -101,16 +98,14 @@ void LinePacker::pack(const sf::FloatRect& rect, const std::vector<Element::Ptr>
 
             // Update position
             if (dir == Horizontal) {
-                if (start == LeftAlign)
-                    pos.x += size.x + spacing;
+                if (start == LeftAlign) { pos.x += size.x + spacing; }
                 else {
                     const sf::Vector2f as = i < elems.size() - 1 ? compSize(elems[i + 1]) : size;
                     pos.x -= as.x + spacing;
                 }
             }
             else {
-                if (start == LeftAlign)
-                    pos.y += size.y + spacing;
+                if (start == LeftAlign) { pos.y += size.y + spacing; }
                 else {
                     const sf::Vector2f as = i < elems.size() - 1 ? compSize(elems[i + 1]) : size;
                     pos.y -= as.y + spacing;
@@ -121,15 +116,13 @@ void LinePacker::pack(const sf::FloatRect& rect, const std::vector<Element::Ptr>
     else if (mode == Uniform) {
         // Compute size
         sf::Vector2f size(rect.size.x, rect.size.y);
-        if (dir == Horizontal)
-            size.x = rect.size.x / elems.size() - spacing;
-        else
-            size.y = rect.size.y / elems.size() - spacing;
+        if (dir == Horizontal) { size.x = rect.size.x / elems.size() - spacing; }
+        else { size.y = rect.size.y / elems.size() - spacing; }
 
         // Compute oversize amount
-        sf::Vector2f oversize(0.f, 0.f);
-        const std::size_t en = elems.size() > 1 ? elems.size() - 1 : 1;
-        const float enf      = static_cast<float>(en);
+        sf::Vector2f      oversize(0.f, 0.f);
+        const std::size_t en  = elems.size() > 1 ? elems.size() - 1 : 1;
+        const float       enf = static_cast<float>(en);
         for (const Element::Ptr& e : elems) {
             const sf::Vector2f req = e->getRequisition();
             if (dir == Horizontal && req.x > size.x) { size.x -= (req.x - size.x) / enf; }
@@ -143,32 +136,26 @@ void LinePacker::pack(const sf::FloatRect& rect, const std::vector<Element::Ptr>
 
         // Compute start position
         if (start == RightAlign && !elems.empty()) {
-            if (dir == Horizontal)
-                pos.x = rect.position.x + rect.size.x - computeElementSize(elems.front()).x;
-            else
-                pos.y = rect.position.y + rect.size.y - computeElementSize(elems.front()).y;
+            if (dir == Horizontal) { pos.x = rect.position.x + rect.size.x - computeElementSize(elems.front()).x; }
+            else { pos.y = rect.position.y + rect.size.y - computeElementSize(elems.front()).y; }
         }
 
         // Pack elements
         float space = 0.f;
         for (const Element::Ptr& e : elems) {
-            if (!e->packable()) continue;
+            if (!e->packable()) { continue; }
 
             const sf::Vector2f eSize = computeElementSize(e);
             packElementIntoSpace(e, {pos, eSize});
 
             // Update position
             if (dir == Horizontal) {
-                if (start == LeftAlign)
-                    pos.x += eSize.x + space;
-                else
-                    pos.x -= eSize.x + space;
+                if (start == LeftAlign) { pos.x += eSize.x + space; }
+                else { pos.x -= eSize.x + space; }
             }
             else {
-                if (start == LeftAlign)
-                    pos.y += eSize.y + space;
-                else
-                    pos.y -= eSize.y + space;
+                if (start == LeftAlign) { pos.y += eSize.y + space; }
+                else { pos.y -= eSize.y + space; }
             }
         }
     }

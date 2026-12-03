@@ -11,9 +11,9 @@
 #include <type_traits>
 
 #ifdef BLIB_MACOS
-#include <GLFW/glfw3.h>
-#define GLFW_EXPOSE_NATIVE_COCOA
-#include <GLFW/glfw3native.h>
+    #include <GLFW/glfw3.h>
+    #define GLFW_EXPOSE_NATIVE_COCOA
+    #include <GLFW/glfw3native.h>
 #endif
 
 namespace bl
@@ -60,8 +60,7 @@ private:
  */
 template<typename SfWindow>
 class Window : private util::NonCopyable {
-    static_assert(std::is_base_of_v<sf::WindowBase, SfWindow>,
-                  "SfWindow should be sf::WindowBase or derived");
+    static_assert(std::is_base_of_v<sf::WindowBase, SfWindow>, "SfWindow should be sf::WindowBase or derived");
 
 public:
     /**
@@ -82,8 +81,7 @@ public:
      * @param style The style of the window
      * @param state Fullscreen or windowed
      */
-    void create(sf::VideoMode mode, const std::string& title, std::uint32_t style,
-                std::uint32_t state);
+    void create(sf::VideoMode mode, const std::string& title, std::uint32_t style, std::uint32_t state);
 
     /**
      * @brief Polls an event from the window
@@ -163,8 +161,7 @@ Window<T>::~Window() {
 }
 
 template<typename T>
-void Window<T>::create(sf::VideoMode mode, const std::string& title, std::uint32_t style,
-                       std::uint32_t state) {
+void Window<T>::create(sf::VideoMode mode, const std::string& title, std::uint32_t style, std::uint32_t state) {
     close();
 
 #ifdef BLIB_MACOS
@@ -177,13 +174,11 @@ void Window<T>::create(sf::VideoMode mode, const std::string& title, std::uint32
     glfwWindowHint(GLFW_BLUE_BITS, colorBits);
     glfwWindowHint(GLFW_ALPHA_BITS, colorBits);
     glfwWindowHint(GLFW_RESIZABLE, (style & sf::Style::Resize) != 0 ? GLFW_TRUE : GLFW_FALSE);
-    glfwWindowHint(GLFW_DECORATED,
-                   (style & (sf::Style::Close | sf::Style::Titlebar)) != 0 ? GLFW_TRUE :
-                                                                             GLFW_FALSE);
+    glfwWindowHint(GLFW_DECORATED, (style & (sf::Style::Close | sf::Style::Titlebar)) != 0 ? GLFW_TRUE : GLFW_FALSE);
     GLFWmonitor* monitor = (style & sf::Style::Fullscreen) != 0 ? glfwGetPrimaryMonitor() : nullptr;
 
     glfwWindow = glfwCreateWindow(mode.width, mode.height, title.c_str(), monitor, nullptr);
-    if (!glfwWindow) return;
+    if (!glfwWindow) { return; }
     sfWindow.create(glfwGetCocoaWindow(glfwWindow));
 #else
     sfWindow.create(mode, title, style, static_cast<sf::State>(state));
@@ -192,7 +187,7 @@ void Window<T>::create(sf::VideoMode mode, const std::string& title, std::uint32
 
 template<typename T>
 std::optional<sf::Event> Window<T>::pollEvent() {
-    if (!isOpen()) return std::nullopt;
+    if (!isOpen()) { return std::nullopt; }
 
 #ifdef BLIB_MACOS
     if (glfwWindowShouldClose(glfwWindow)) {
@@ -205,7 +200,7 @@ std::optional<sf::Event> Window<T>::pollEvent() {
 
 template<typename T>
 std::optional<sf::Event> Window<T>::waitEvent() {
-    if (!isOpen()) return std::nullopt;
+    if (!isOpen()) { return std::nullopt; }
     std::optional<sf::Event> event;
     while (!event.has_value()) {
         sf::sleep(sf::milliseconds(30));
@@ -259,8 +254,8 @@ bool Window<T>::createVulkanSurface(VkInstance instance, VkSurfaceKHR& surface) 
 template<typename T>
 std::vector<const char*> Window<T>::getRequiredInstanceExtensions() {
 #ifdef BLIB_MACOS
-    std::uint32_t extensionCount = 0;
-    const char** exts            = glfwGetRequiredInstanceExtensions(&extensionCount);
+    std::uint32_t            extensionCount = 0;
+    const char**             exts           = glfwGetRequiredInstanceExtensions(&extensionCount);
     std::vector<const char*> result;
     result.resize(extensionCount + 1);
     for (std::uint32_t i = 0; i < extensionCount; ++i) { result[i] = exts[i]; }

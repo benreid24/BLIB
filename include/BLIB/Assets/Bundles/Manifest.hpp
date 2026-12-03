@@ -1,8 +1,8 @@
 #ifndef BLIB_ASSETS_BUNDLES_MANIFEST_HPP
 #define BLIB_ASSETS_BUNDLES_MANIFEST_HPP
 
-#include <BLIB/Reflection/ReflectedObject.hpp>
 #include <BLIB/Random/UUID.hpp>
+#include <BLIB/Reflection/ReflectedObject.hpp>
 #include <string>
 #include <unordered_map>
 
@@ -29,9 +29,8 @@ namespace refl
 {
 template<>
 struct ReflectedObject<as::bdl::Manifest> {
-    inline static const auto spec = makeSpec<as::bdl::Manifest>(
-        "Manifest",
-        memberList(defineMember(1, "assetToBundle", &as::bdl::Manifest::assetToBundle)));
+    inline static const auto spec = makeSpec<
+        as::bdl::Manifest>("Manifest", memberList(defineMember(1, "assetToBundle", &as::bdl::Manifest::assetToBundle)));
 };
 } // namespace refl
 

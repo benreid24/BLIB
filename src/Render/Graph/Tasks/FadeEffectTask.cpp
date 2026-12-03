@@ -17,11 +17,13 @@ FadeEffectTask::FadeEffectTask(float fadeTime, float start, float end)
 : Task(rg::TaskIds::FadeEffectTask)
 , renderer(nullptr) {
     assetTags.outputs.emplace_back(
-        rg::TaskOutput({rg::AssetTags::PostFXOutput, rg::AssetTags::FinalFrameOutput},
-                       {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
-                       {rg::TaskOutput::Exclusive, rg::TaskOutput::Shared}));
-    assetTags.requiredInputs.emplace_back(rg::AssetTags::RenderedSceneOutput,
-                                          rg::TaskInput::Exclusive);
+        rg::TaskOutput(
+            {rg::AssetTags::PostFXOutput, rg::AssetTags::FinalFrameOutput},
+            {rg::TaskOutput::CreatedByTask, rg::TaskOutput::CreatedExternally},
+            {rg::TaskOutput::Exclusive, rg::TaskOutput::Shared}
+        )
+    );
+    assetTags.requiredInputs.emplace_back(rg::AssetTags::RenderedSceneOutput, rg::TaskInput::Exclusive);
 
     fade(fadeTime, start, end);
 }
@@ -50,16 +52,17 @@ void FadeEffectTask::create(const rg::InitContext& ctx) {
     // create index buffer
     indexBuffer.create(ctx.renderer, 4, 6);
     indexBuffer.indices()  = {0, 1, 3, 1, 2, 3};
-    indexBuffer.vertices() = {prim::Vertex({-1.f, -1.f, 1.0f}, {0.f, 0.f}),
-                              prim::Vertex({1.f, -1.f, 1.0f}, {1.f, 0.f}),
-                              prim::Vertex({1.f, 1.f, 1.0f}, {1.f, 1.f}),
-                              prim::Vertex({-1.f, 1.f, 1.0f}, {0.f, 1.f})};
+    indexBuffer.vertices() = {
+        prim::Vertex({-1.f, -1.f, 1.0f}, {0.f, 0.f}),
+        prim::Vertex({1.f, -1.f, 1.0f}, {1.f, 0.f}),
+        prim::Vertex({1.f, 1.f, 1.0f}, {1.f, 1.f}),
+        prim::Vertex({-1.f, 1.f, 1.0f}, {0.f, 1.f})
+    };
     indexBuffer.queueTransfer(tfr::Transferable::SyncRequirement::Immediate);
 }
 
 void FadeEffectTask::onGraphInit() {
-    FramebufferAsset* input =
-        dynamic_cast<FramebufferAsset*>(&assets.requiredInputs[0]->asset.get());
+    FramebufferAsset* input = dynamic_cast<FramebufferAsset*>(&assets.requiredInputs[0]->asset.get());
     if (!input) { throw std::runtime_error("Got bad input"); }
 
     auto& set = *target->getDescriptorSet<dsi::InputAttachmentInstance>(scene);
@@ -72,20 +75,24 @@ void FadeEffectTask::execute(const rg::ExecutionContext& ctx, rg::Asset* output)
 
     fb->beginRender(ctx.commandBuffer, true);
 
-    scene::SceneRenderContext renderCtx(ctx.commandBuffer,
-                                        ctx.observerIndex,
-                                        fb->getViewport(),
-                                        cfg::RenderPhases::PostProcess,
-                                        fb->getRenderPassId(),
-                                        ctx.renderingToRenderTexture);
+    scene::SceneRenderContext renderCtx(
+        ctx.commandBuffer,
+        ctx.observerIndex,
+        fb->getViewport(),
+        cfg::RenderPhases::PostProcess,
+        fb->getRenderPassId(),
+        ctx.renderingToRenderTexture
+    );
 
     pipeline.bind(renderCtx);
-    vkCmdPushConstants(ctx.commandBuffer,
-                       pipeline.getPipelineLayout().rawLayout(),
-                       VK_SHADER_STAGE_FRAGMENT_BIT,
-                       0,
-                       sizeof(float),
-                       &factor);
+    vkCmdPushConstants(
+        ctx.commandBuffer,
+        pipeline.getPipelineLayout().rawLayout(),
+        VK_SHADER_STAGE_FRAGMENT_BIT,
+        0,
+        sizeof(float),
+        &factor
+    );
     indexBuffer.bindAndDraw(ctx.commandBuffer);
 
     fb->finishRender(ctx.commandBuffer);

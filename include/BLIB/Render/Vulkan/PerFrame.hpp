@@ -175,7 +175,7 @@ public:
     const T* rawData() const;
 
 private:
-    VulkanLayer* vs;
+    VulkanLayer*                                    vs;
     std::array<T, cfg::Limits::MaxConcurrentFrames> data;
 };
 

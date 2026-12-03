@@ -123,7 +123,7 @@ public:
 
 private:
     Scene* scene;
-    void* handle;
+    void*  handle;
 
     SceneRef(void* handle);
     void incrementRefCount();

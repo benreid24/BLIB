@@ -61,7 +61,7 @@ TEST(JSON, StringValue) {
 }
 
 TEST(JSON, ListValue) {
-    List list;
+    List  list;
     Value val(list);
     EXPECT_EQ(Value::Type::List, val.getType());
     EXPECT_TRUE(val.getAsList());
@@ -75,7 +75,7 @@ TEST(JSON, GroupValue) {
 }
 
 TEST(JSON, BasicGroup) {
-    const std::string json = "{ \"num\": 123.45, \"str\": \"hello\", \"b\": true }";
+    const std::string   json = "{ \"num\": 123.45, \"str\": \"hello\", \"b\": true }";
     stream::InputStream stream(std::span<const char>(json.data(), json.size()));
 
     Group root;
@@ -91,7 +91,7 @@ TEST(JSON, BasicGroup) {
 }
 
 TEST(JSON, NestedGroup) {
-    const std::string json("{\"grp\":{\"deep\":{\"wogh\":12},\"list\": [1,2,3]}, \"b\": false}");
+    const std::string   json("{\"grp\":{\"deep\":{\"wogh\":12},\"list\": [1,2,3]}, \"b\": false}");
     stream::InputStream stream(std::span<const char>(json.data(), json.size()));
 
     Group root;
@@ -110,7 +110,7 @@ TEST(JSON, NestedGroup) {
 }
 
 TEST(JSON, GroupList) {
-    const std::string json("{\"l\":[{\"name\": 15}]}");
+    const std::string   json("{\"l\":[{\"name\": 15}]}");
     stream::InputStream stream(std::span<const char>(json.data(), json.size()));
 
     Group root;
@@ -126,9 +126,9 @@ TEST(JSON, GroupList) {
 }
 
 TEST(JSON, Files) {
-    const std::string json("{ \"num\": 123.45, \"str\": \"hello\", \"b\": true, \"ls\": [1,2,3] }");
+    const std::string   json("{ \"num\": 123.45, \"str\": \"hello\", \"b\": true, \"ls\": [1,2,3] }");
     stream::InputStream stream(std::span<const char>(json.data(), json.size()));
-    const std::string filename = util::FileUtil::genTempName("json", "json");
+    const std::string   filename = util::FileUtil::genTempName("json", "json");
 
     Group goodRoot;
     ASSERT_TRUE(loadFromStream(stream, goodRoot));

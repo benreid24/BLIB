@@ -27,9 +27,7 @@ std::unique_ptr<cam::Camera> Scene2D::createDefaultCamera() {
     return cam;
 }
 
-void Scene2D::setDefaultNearAndFarPlanes(cam::Camera& cam) const {
-    cam.setNearAndFarPlanes(DefaultNear, -DefaultFar);
-}
+void Scene2D::setDefaultNearAndFarPlanes(cam::Camera& cam) const { cam.setNearAndFarPlanes(DefaultNear, -DefaultFar); }
 
 void Scene2D::useRenderStrategy(rg::Strategy* ns) { strategy = ns; }
 

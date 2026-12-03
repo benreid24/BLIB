@@ -28,15 +28,14 @@ TEST_F(RepositoryTest, SoundDriver) {
     }
 
     sf::SoundBuffer sourceBuffer;
-    ASSERT_TRUE(sourceBuffer.loadFromSamples(sourceSamples.data(),
-                                             SampleCount,
-                                             ChannelCount,
-                                             SampleRate,
-                                             {sf::SoundChannel::Mono}));
+    ASSERT_TRUE(
+        sourceBuffer
+            .loadFromSamples(sourceSamples.data(), SampleCount, ChannelCount, SampleRate, {sf::SoundChannel::Mono})
+    );
 
     rand::UUID uuid;
     {
-        Repository repo(Mode::Editor, AssetDirectory);
+        Repository                     repo(Mode::Editor, AssetDirectory);
         asi::SoundDriver::CreateParams params;
         params.sourceBuffer = &sourceBuffer;
         auto asset          = repo.createAsset<asi::SoundPayload>("TestSound", params);

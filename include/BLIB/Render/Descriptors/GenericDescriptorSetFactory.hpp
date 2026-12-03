@@ -22,10 +22,11 @@ namespace ds
  */
 template<typename TBindings, VkPipelineStageFlags... BindingStages>
 class GenericDescriptorSetFactory : public DescriptorSetFactory {
-    static_assert(priv::IsBindings<TBindings>::value,
-                  "TBindings must be a specialization of the Bindings class");
-    static_assert(sizeof...(BindingStages) == TBindings::NBindings,
-                  "Number of pipeline stages should match number of bindings");
+    static_assert(priv::IsBindings<TBindings>::value, "TBindings must be a specialization of the Bindings class");
+    static_assert(
+        sizeof...(BindingStages) == TBindings::NBindings,
+        "Number of pipeline stages should match number of bindings"
+    );
 
 public:
     /**
@@ -61,7 +62,7 @@ template<typename TBindings, VkPipelineStageFlags... BindingStages>
 void GenericDescriptorSetFactory<TBindings, BindingStages...>::init(engine::Engine&, Renderer& r) {
     renderer = &r;
 
-    TBindings bindingInfo;
+    TBindings                                  bindingInfo;
     bl::rc::vk::DescriptorPool::SetBindingInfo bindings;
     bindings.bindingCount = TBindings::NBindings;
 
@@ -83,8 +84,8 @@ template<typename TBindings, VkPipelineStageFlags... BindingStages>
 std::unique_ptr<DescriptorSetInstance>
 GenericDescriptorSetFactory<TBindings, BindingStages...>::createDescriptorSet() const {
     TBindings bindingInfo;
-    return std::make_unique<GenericDescriptorSetInstance<TBindings>>(
-        *renderer, descriptorSetLayout, bindingInfo.getBindMode(), bindingInfo.getSpeedMode());
+    return std::make_unique<GenericDescriptorSetInstance<
+        TBindings>>(*renderer, descriptorSetLayout, bindingInfo.getBindMode(), bindingInfo.getSpeedMode());
 }
 
 template<typename TBindings, VkPipelineStageFlags... BindingStages>

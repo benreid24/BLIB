@@ -19,7 +19,7 @@ void RadioButtonComponent::onElementUpdated() {
 }
 
 void RadioButtonComponent::onRenderSettingChange() {
-    const RadioButton& owner       = getOwnerAs<RadioButton>();
+    const RadioButton&    owner    = getOwnerAs<RadioButton>();
     const RenderSettings& settings = owner.getRenderSettings();
     circle.setFillColor(settings.fillColor.value_or(sf::Color::White));
     circle.setOutlineColor(settings.outlineColor.value_or(sf::Color::Black));
@@ -52,8 +52,8 @@ void RadioButtonComponent::doSceneRemove() { circle.removeFromScene(); }
 void RadioButtonComponent::handleAcquisition() {
     const RadioButton& owner = getOwnerAs<RadioButton>();
     dummy.setSize({owner.getAcquisition().size.x, owner.getAcquisition().size.y});
-    circle.getTransform().setPosition(glm::vec2(
-        0.f, owner.getAcquisition().size.y * 0.5f - owner.getToggleSize() * 0.5f));
+    circle.getTransform()
+        .setPosition(glm::vec2(0.f, owner.getAcquisition().size.y * 0.5f - owner.getToggleSize() * 0.5f));
     dummy.getTransform().setPosition({owner.getLocalPosition().x, owner.getLocalPosition().y});
 }
 

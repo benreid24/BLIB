@@ -57,8 +57,6 @@ inline std::ostream& operator<<(std::ostream& os, State state) {
  * @param rhs The right hand side of the comparison
  * @return True if lhs is less than rhs, false otherwise
  */
-inline bool operator<(bl::as::State lhs, bl::as::State rhs) {
-    return static_cast<int>(lhs) < static_cast<int>(rhs);
-}
+inline bool operator<(bl::as::State lhs, bl::as::State rhs) { return static_cast<int>(lhs) < static_cast<int>(rhs); }
 
 #endif

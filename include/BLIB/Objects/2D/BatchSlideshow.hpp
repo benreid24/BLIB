@@ -99,18 +99,18 @@ public:
     void commit();
 
 private:
-    engine::Engine* engine;
-    BatchedSlideshows* owner;
-    ecs::Entity playerEntity;
-    com::Transform2D transform;
+    engine::Engine*                                                    engine;
+    BatchedSlideshows*                                                 owner;
+    ecs::Entity                                                        playerEntity;
+    com::Transform2D                                                   transform;
     rc::buf::BatchIndexBufferT<rc::prim::SlideshowVertex>::AllocHandle alloc;
-    bool dirty;
-    bool autoCommit;
-    engine::Systems::TaskHandle updateHandle;
+    bool                                                               dirty;
+    bool                                                               autoCommit;
+    engine::Systems::TaskHandle                                        updateHandle;
 
     com::Animation2DPlayer* validatePlayer(ecs::Entity ent);
-    void addPlayerDep();
-    void removePlayerDep();
+    void                    addPlayerDep();
+    void                    removePlayerDep();
 
     void markDirty();
 };

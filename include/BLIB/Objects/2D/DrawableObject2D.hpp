@@ -62,10 +62,8 @@ protected:
      * @param ...args Arguments to the component's constructor
      */
     template<typename... TArgs>
-    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId,
-                            TArgs&&... args) {
-        DrawableObject<TCom>::createWithMaterial(
-            world, materialPipelineId, std::forward<TArgs>(args)...);
+    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId, TArgs&&... args) {
+        DrawableObject<TCom>::createWithMaterial(world, materialPipelineId, std::forward<TArgs>(args)...);
         OverlayScalable::create(world.engine(), this->entity());
     }
 
@@ -80,10 +78,13 @@ protected:
      * @param ...args Arguments to the component's constructor
      */
     template<typename... TArgs>
-    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId,
-                            const bl::rc::res::MaterialRef& material, TArgs&&... args) {
-        DrawableObject<TCom>::createWithMaterial(
-            world, materialPipelineId, material, std::forward<TArgs>(args)...);
+    void createWithMaterial(
+        engine::World&                  world,
+        std::uint32_t                   materialPipelineId,
+        const bl::rc::res::MaterialRef& material,
+        TArgs&&... args
+    ) {
+        DrawableObject<TCom>::createWithMaterial(world, materialPipelineId, material, std::forward<TArgs>(args)...);
         OverlayScalable::create(world.engine(), this->entity());
     }
 };

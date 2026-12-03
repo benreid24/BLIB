@@ -33,10 +33,10 @@ public:
          * @ingroup Assets
          */
         struct Shard {
-            sf::IntRect source;
-            glm::vec2 offset;
-            glm::vec2 scale;
-            float rotation;
+            sf::IntRect  source;
+            glm::vec2    offset;
+            glm::vec2    scale;
+            float        rotation;
             std::uint8_t alpha;
 
             // computed
@@ -44,11 +44,11 @@ public:
         };
 
         std::vector<Shard> shards;
-        float length;
+        float              length;
 
         // computed
         std::uint32_t shardIndex;
-        glm::vec2 size;
+        glm::vec2     size;
     };
 
     /**
@@ -100,13 +100,13 @@ public:
 
 private:
     as::Dependency<ImagePayload> spritesheet;
-    std::vector<Frame> frames;
-    bool loop;
-    bool centerShards;
+    std::vector<Frame>           frames;
+    bool                         loop;
+    bool                         centerShards;
 
     // derived
     float totalLength;
-    bool slideshow;
+    bool  slideshow;
 
     void computeDerivedData();
     bool isValidSlideshow();
@@ -123,28 +123,37 @@ template<>
 struct ReflectedObject<asi::Animation2DPayload> {
     inline static const auto spec = makeSpec<asi::Animation2DPayload>(
         "Animation2D",
-        memberList(defineMember(1, "frames", &asi::Animation2DPayload::frames),
-                   defineMember(2, "loop", &asi::Animation2DPayload::loop),
-                   defineMember(3, "centerShards", &asi::Animation2DPayload::centerShards)));
+        memberList(
+            defineMember(1, "frames", &asi::Animation2DPayload::frames),
+            defineMember(2, "loop", &asi::Animation2DPayload::loop),
+            defineMember(3, "centerShards", &asi::Animation2DPayload::centerShards)
+        )
+    );
 };
 
 template<>
 struct ReflectedObject<asi::Animation2DPayload::Frame> {
     inline static const auto spec = makeSpec<asi::Animation2DPayload::Frame>(
         "Animation2DFrame",
-        memberList(defineMember(1, "shards", &asi::Animation2DPayload::Frame::shards),
-                   defineMember(2, "length", &asi::Animation2DPayload::Frame::length)));
+        memberList(
+            defineMember(1, "shards", &asi::Animation2DPayload::Frame::shards),
+            defineMember(2, "length", &asi::Animation2DPayload::Frame::length)
+        )
+    );
 };
 
 template<>
 struct ReflectedObject<asi::Animation2DPayload::Frame::Shard> {
     inline static const auto spec = makeSpec<asi::Animation2DPayload::Frame::Shard>(
         "Animation2DFrameShard",
-        memberList(defineMember(1, "source", &asi::Animation2DPayload::Frame::Shard::source),
-                   defineMember(2, "offset", &asi::Animation2DPayload::Frame::Shard::offset),
-                   defineMember(3, "scale", &asi::Animation2DPayload::Frame::Shard::scale),
-                   defineMember(4, "rotation", &asi::Animation2DPayload::Frame::Shard::rotation),
-                   defineMember(5, "alpha", &asi::Animation2DPayload::Frame::Shard::alpha)));
+        memberList(
+            defineMember(1, "source", &asi::Animation2DPayload::Frame::Shard::source),
+            defineMember(2, "offset", &asi::Animation2DPayload::Frame::Shard::offset),
+            defineMember(3, "scale", &asi::Animation2DPayload::Frame::Shard::scale),
+            defineMember(4, "rotation", &asi::Animation2DPayload::Frame::Shard::rotation),
+            defineMember(5, "alpha", &asi::Animation2DPayload::Frame::Shard::alpha)
+        )
+    );
 };
 } // namespace refl
 

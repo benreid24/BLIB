@@ -33,8 +33,8 @@ class GlobalDescriptors;
  */
 class MaterialPool {
 public:
-    static constexpr unsigned int DescriptorSetBindIndex = 1;
-    static constexpr std::uint32_t MaxMaterialCount      = 2048;
+    static constexpr unsigned int  DescriptorSetBindIndex = 1;
+    static constexpr std::uint32_t MaxMaterialCount       = 2048;
 
     /**
      * @brief Creates a new material from all of its parameters
@@ -47,9 +47,14 @@ public:
      * @param shininess The shininess
      * @return A reference to the new material
      */
-    MaterialRef create(const TextureRef& diffuse, const TextureRef& specular,
-                       const TextureRef& normal, const TextureRef& parallax, float heightScale,
-                       float shininess);
+    MaterialRef create(
+        const TextureRef& diffuse,
+        const TextureRef& specular,
+        const TextureRef& normal,
+        const TextureRef& parallax,
+        float             heightScale,
+        float             shininess
+    );
 
     /**
      * @brief Creates or returns an existing material from a texture
@@ -66,8 +71,7 @@ public:
      * @param specular The specular texture the material should use
      * @return A ref to the material
      */
-    MaterialRef getOrCreateFromDiffuseAndSpecular(const TextureRef& diffuse,
-                                                  const TextureRef& specular);
+    MaterialRef getOrCreateFromDiffuseAndSpecular(const TextureRef& diffuse, const TextureRef& specular);
 
     /**
      * @brief Creates or returns an existing material from a diffuse, normal, and parallax texture
@@ -78,9 +82,12 @@ public:
      * @param heightScale The scale to apply to the parallax map
      * @return A ref to the material
      */
-    MaterialRef getOrCreateFromNormalAndParallax(const TextureRef& diffuse,
-                                                 const TextureRef& normal,
-                                                 const TextureRef& parallax, float heightScale);
+    MaterialRef getOrCreateFromNormalAndParallax(
+        const TextureRef& diffuse,
+        const TextureRef& normal,
+        const TextureRef& parallax,
+        float             heightScale
+    );
 
     /**
      * @brief Creates or returns an existing material from a material asset
@@ -111,16 +118,16 @@ private:
     // core data
     std::mutex mutex;
     std::mutex syncQueueMutex;
-    Renderer& renderer;
+    Renderer&  renderer;
 
     // material data
-    std::vector<mat::Material> materials;
+    std::vector<mat::Material>                                      materials;
     buf::BufferSingleDeviceLocalSourcedUBO<mat::MaterialDescriptor> gpuPool;
 
     // management data
-    std::vector<std::uint32_t> refCounts;
+    std::vector<std::uint32_t>       refCounts;
     util::IdAllocator<std::uint32_t> freeIds;
-    std::vector<std::uint32_t> toSync;
+    std::vector<std::uint32_t>       toSync;
 
     // default maps
     TextureRef defaultNormalMap;
@@ -128,19 +135,24 @@ private:
 
     // indexes
     std::vector<std::uint32_t> textureIdToMaterialId;
-    std::unordered_map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t,
-                       util::PairHash<std::uint32_t, std::uint32_t>>
+    std::unordered_map<
+        std::pair<std::uint32_t, std::uint32_t>,
+        std::uint32_t,
+        util::PairHash<std::uint32_t, std::uint32_t>>
         diffuseSpecularToMaterialId;
     std::unordered_map<
-        std::pair<std::uint32_t, std::pair<std::uint32_t, std::uint32_t>>, std::uint32_t,
-        util::PairHash<std::uint32_t, std::pair<std::uint32_t, std::uint32_t>,
-                       std::hash<std::uint32_t>, util::PairHash<std::uint32_t, std::uint32_t>>>
-        normalParallaxToMaterialId;
+        std::pair<std::uint32_t, std::pair<std::uint32_t, std::uint32_t>>,
+        std::uint32_t,
+        util::PairHash<
+            std::uint32_t,
+            std::pair<std::uint32_t, std::uint32_t>,
+            std::hash<std::uint32_t>,
+            util::PairHash<std::uint32_t, std::uint32_t>>>
+                                                  normalParallaxToMaterialId;
     std::unordered_map<rand::UUID, std::uint32_t> materialAssetToId;
 
     MaterialPool(Renderer& renderer);
-    void init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
-              vk::PerFrame<VkDescriptorSet>& rtDescriptorSets);
+    void init(vk::PerFrame<VkDescriptorSet>& descriptorSets, vk::PerFrame<VkDescriptorSet>& rtDescriptorSets);
     void checkLazyInit();
     void cleanup();
     void onFrameStart();

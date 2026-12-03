@@ -24,10 +24,8 @@ public:
 
     virtual void update(Engine& engine, float, float) override {
         if (n) {
-            if (r)
-                engine.replaceState(n);
-            else
-                engine.pushState(n);
+            if (r) { engine.replaceState(n); }
+            else { engine.pushState(n); }
             n.reset();
         }
         else { engine.flags().set(flag); }
@@ -42,9 +40,9 @@ public:
     virtual void deactivate(Engine&) override {}
 
 private:
-    int callCount;
-    State::Ptr n;
-    bool r;
+    int               callCount;
+    State::Ptr        n;
+    bool              r;
     const Flags::Flag flag;
 };
 
@@ -54,7 +52,7 @@ TEST(Engine, Terminate) {
     Engine engine(Settings{});
 
     FlagTestState* state = new FlagTestState(Flags::Terminate);
-    State::Ptr ptr(state);
+    State::Ptr     ptr(state);
     EXPECT_EQ(engine.run(ptr), true);
     EXPECT_EQ(state->timesUpdated(), 1);
     EXPECT_EQ(ptr.use_count(), 2);
@@ -64,7 +62,7 @@ TEST(Engine, PopState) {
     Engine engine(Settings{});
 
     FlagTestState* state = new FlagTestState(Flags::PopState);
-    State::Ptr ptr(state);
+    State::Ptr     ptr(state);
     EXPECT_EQ(engine.run(ptr), true);
     EXPECT_EQ(state->timesUpdated(), 1);
     EXPECT_EQ(ptr.use_count(), 1);
@@ -74,9 +72,9 @@ TEST(Engine, ReplaceState) {
     Engine engine(Settings{});
 
     FlagTestState* second = new FlagTestState(Flags::PopState);
-    State::Ptr secondPtr(second);
+    State::Ptr     secondPtr(second);
     FlagTestState* first = new FlagTestState(Flags::PopState, secondPtr, true);
-    State::Ptr firstPtr(first);
+    State::Ptr     firstPtr(first);
 
     // update1(s) -> pop -> next state -> update2(s) -> pop -> end
     EXPECT_EQ(engine.run(firstPtr), true);
@@ -88,9 +86,9 @@ TEST(Engine, PushState) {
     Engine engine(Settings{});
 
     FlagTestState* second = new FlagTestState(Flags::PopState);
-    State::Ptr secondPtr(second);
+    State::Ptr     secondPtr(second);
     FlagTestState* first = new FlagTestState(Flags::PopState, secondPtr, false);
-    State::Ptr firstPtr(first);
+    State::Ptr     firstPtr(first);
 
     // update1(s) -> push -> next state -> update2(s) -> pop -> update1(s) -> end
     engine.pushState(secondPtr);
@@ -108,7 +106,7 @@ public:
 
     virtual void update(Engine& engine, float dt, float) override {
         times.push_back(dt);
-        if (times.size() >= 10) engine.flags().set(Flags::Terminate);
+        if (times.size() >= 10) { engine.flags().set(Flags::Terminate); }
     }
 
     const std::vector<float>& getTimes() const { return times; }
@@ -128,7 +126,7 @@ TEST(Engine, FixedTimestep) {
     Engine engine(Settings{}.withAllowVariableTimestep(false));
 
     FixedTimestepTestState* state = new FixedTimestepTestState();
-    State::Ptr ptr(state);
+    State::Ptr              ptr(state);
     EXPECT_EQ(engine.run(ptr), true);
 
     for (unsigned int i = 0; i < state->getTimes().size() - 1; ++i) {
@@ -153,15 +151,15 @@ private:
 } // namespace
 
 TEST(Engine, EventsStartShutdownStateChanges) {
-    Engine engine(Settings{});
+    Engine                engine(Settings{});
     std::vector<std::any> events;
-    EventReceiver listener(events);
+    EventReceiver         listener(events);
     listener.subscribe(engine.getSignalChannel());
 
     FlagTestState* second = new FlagTestState(Flags::PopState);
-    State::Ptr secondPtr(second);
+    State::Ptr     secondPtr(second);
     FlagTestState* first = new FlagTestState(Flags::PopState, secondPtr, true);
-    State::Ptr firstPtr(first);
+    State::Ptr     firstPtr(first);
     ASSERT_EQ(engine.run(firstPtr), true);
 
     ASSERT_EQ(events.size(), 3);
@@ -172,13 +170,13 @@ TEST(Engine, EventsStartShutdownStateChanges) {
 }
 
 TEST(Engine, TerminateEvent) {
-    Engine engine(Settings{});
+    Engine                engine(Settings{});
     std::vector<std::any> events;
-    EventReceiver listener(events);
+    EventReceiver         listener(events);
     listener.subscribe(engine.getSignalChannel());
 
     FlagTestState* first = new FlagTestState(Flags::Terminate);
-    State::Ptr firstPtr(first);
+    State::Ptr     firstPtr(first);
     ASSERT_EQ(engine.run(firstPtr), true);
 
     ASSERT_EQ(events.size(), 2);
@@ -219,9 +217,9 @@ private:
 } // namespace
 
 TEST(Engine, TimeElapsedParity) {
-    Engine engine(Settings{});
+    Engine         engine(Settings{});
     TimeTestState* state = new TimeTestState();
-    State::Ptr ptr(state);
+    State::Ptr     ptr(state);
 
     engine.setTimeScale(2.f);
     ASSERT_EQ(engine.run(ptr), 1);

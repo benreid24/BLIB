@@ -68,9 +68,7 @@ public:
      * @param rgba An initializer list containing 3 or 4 channels in rgba order
      */
     Color(std::initializer_list<float> rgba) {
-        if (rgba.size() < 3 || rgba.size() > 4) {
-            throw std::runtime_error("Invalid number of color channels");
-        }
+        if (rgba.size() < 3 || rgba.size() > 4) { throw std::runtime_error("Invalid number of color channels"); }
 
         color.x = *rgba.begin();
         color.y = *(rgba.begin() + 1);
@@ -84,14 +82,14 @@ public:
      * @param rgba An initializer list containing 3 or 4 channels in rgba order
      */
     Color(std::initializer_list<int> rgba) {
-        if (rgba.size() < 3 || rgba.size() > 4) {
-            throw std::runtime_error("Invalid number of color channels");
-        }
+        if (rgba.size() < 3 || rgba.size() > 4) { throw std::runtime_error("Invalid number of color channels"); }
 
-        *this = sf::Color(*rgba.begin(),
-                          *(rgba.begin() + 1),
-                          *(rgba.begin() + 2),
-                          rgba.size() == 4 ? *(rgba.begin() + 3) : 255);
+        *this = sf::Color(
+            *rgba.begin(),
+            *(rgba.begin() + 1),
+            *(rgba.begin() + 2),
+            rgba.size() == 4 ? *(rgba.begin() + 3) : 255
+        );
     }
 
     /**
@@ -231,13 +229,13 @@ struct Serializer<rc::Color> {
 
     static void deserializeStream(stream::InputStream& stream, rc::Color& result) {
         json::Loader loader(stream);
-        Value val(0);
+        Value        val(0);
         loader.loadValue(val);
         deserialize(result, val);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const rc::Color& value,
-                                unsigned int tab, unsigned int indent) {
+    static void
+    serializeStream(stream::OutputStream& stream, const rc::Color& value, unsigned int tab, unsigned int indent) {
         VecSerial::serializeStream(stream, value.toVec4(), tab, indent);
     }
 };

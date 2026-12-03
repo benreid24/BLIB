@@ -131,9 +131,9 @@ protected:
 
 private:
     std::vector<Element::Ptr> children;
-    std::vector<Element*> zorder;
+    std::vector<Element*>     zorder;
     std::list<const Element*> toRemove;
-    bool clearFlag;
+    bool                      clearFlag;
 
     void acquisitionCb();
     void moveCb();

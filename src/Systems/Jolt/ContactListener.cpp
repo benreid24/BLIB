@@ -16,15 +16,19 @@ void ContactListener::init(sig::Channel& channel, JPH::BodyInterface& bodyInterf
     this->bodyInterface = &bodyInterface;
 }
 
-void ContactListener::OnContactAdded(const JPH::Body& body1, const JPH::Body& body2,
-                                     const JPH::ContactManifold&, JPH::ContactSettings&) {
+void ContactListener::
+    OnContactAdded(const JPH::Body& body1, const JPH::Body& body2, const JPH::ContactManifold&, JPH::ContactSettings&) {
     const ecs::Entity entityA = body1.GetUserData();
     const ecs::Entity entityB = body2.GetUserData();
     emitter.emit(CollisionStartedEvent{entityA, body1, entityB, body2});
 }
 
-void ContactListener::OnContactPersisted(const JPH::Body& body1, const JPH::Body& body2,
-                                         const JPH::ContactManifold&, JPH::ContactSettings&) {
+void ContactListener::OnContactPersisted(
+    const JPH::Body& body1,
+    const JPH::Body& body2,
+    const JPH::ContactManifold&,
+    JPH::ContactSettings&
+) {
     const ecs::Entity entityA = body1.GetUserData();
     const ecs::Entity entityB = body2.GetUserData();
     emitter.emit(CollisionPersistedEvent{entityA, body1, entityB, body2});

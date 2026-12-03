@@ -18,7 +18,10 @@ class InputSystem;
  */
 struct DirectionalControl {
     /// @brief The type of input that drives the control
-    enum struct Type { Mouse, Joystick };
+    enum struct Type {
+        Mouse,
+        Joystick
+    };
 
     /**
      * @brief The stored config of the directional control
@@ -30,7 +33,7 @@ struct DirectionalControl {
         };
     };
 
-    Config config;
+    Config    config;
     glm::vec2 normalizedDirection;
 
     /**

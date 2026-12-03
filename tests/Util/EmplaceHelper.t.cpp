@@ -26,7 +26,7 @@ private:
 } // namespace
 
 TEST(EmplaceHelper, Factory) {
-    const int testCode = 5;
+    const int                         testCode = 5;
     std::optional<PrivateConstructor> test;
     test.emplace(EmplaceHelper([testCode]() { return PrivateConstructor::make(testCode); }));
     EXPECT_EQ(test.value().getCode(), testCode);

@@ -35,17 +35,13 @@ void constrainScissor(VkRect2D& scissor, const VkRect2D& limits) {
 
     const int limitRight = limits.offset.x + limits.extent.width;
     if (scissor.offset.x + static_cast<int>(scissor.extent.width) > limitRight) {
-        if (limitRight >= scissor.offset.x) {
-            scissor.extent.width = limitRight - scissor.offset.x;
-        }
+        if (limitRight >= scissor.offset.x) { scissor.extent.width = limitRight - scissor.offset.x; }
         else { scissor.extent.width = 0; }
     }
 
     const int limitBottom = limits.offset.y + limits.extent.height;
     if (scissor.offset.y + static_cast<int>(scissor.extent.height) > limitBottom) {
-        if (limitBottom >= scissor.offset.y) {
-            scissor.extent.height = limitBottom - scissor.offset.y;
-        }
+        if (limitBottom >= scissor.offset.y) { scissor.extent.height = limitBottom - scissor.offset.y; }
         else { scissor.extent.height = 0; }
     }
 }
@@ -64,8 +60,8 @@ void OverlayScalerSystem::init(engine::Engine& engine) {
 
 void OverlayScalerSystem::update(std::mutex&, float, float, float, float) {
     view->forEach([this](Result& row) {
-        com::OverlayScaler* scaler  = row.get<com::OverlayScaler>();
-        com::Transform2D* transform = row.get<com::Transform2D>();
+        com::OverlayScaler* scaler    = row.get<com::OverlayScaler>();
+        com::Transform2D*   transform = row.get<com::Transform2D>();
         if (scaler && scaler->isDirty(transform)) {
             // skip if parent dirty, will be refreshed when parent is
             if (!parentsAllClean(scaler, transform)) { return; }
@@ -86,17 +82,15 @@ void OverlayScalerSystem::refreshObjectAndChildren(rc::ovy::OverlayObject& obj) 
     if (childRow.isValid()) { refreshObjectAndChildren(childRow); }
     else if (childRow.get<rc::ovy::OverlayObject>()) {
         rc::ovy::OverlayObject& obj = *childRow.get<rc::ovy::OverlayObject>();
-        if (obj.overlay && obj.overlayViewport) {
-            obj.cachedScissor = makeScissor(*obj.overlayViewport);
-        }
+        if (obj.overlay && obj.overlayViewport) { obj.cachedScissor = makeScissor(*obj.overlayViewport); }
     }
     else { BL_LOG_ERROR << "Invalid child entity: " << obj.entity; }
 }
 
 void OverlayScalerSystem::refreshEntity(Result& cset) {
-    com::OverlayScaler& scaler  = *cset.get<com::OverlayScaler>();
-    com::Transform2D& transform = *cset.get<com::Transform2D>();
-    rc::ovy::OverlayObject& obj = *cset.get<rc::ovy::OverlayObject>();
+    com::OverlayScaler&     scaler    = *cset.get<com::OverlayScaler>();
+    com::Transform2D&       transform = *cset.get<com::Transform2D>();
+    rc::ovy::OverlayObject& obj       = *cset.get<rc::ovy::OverlayObject>();
 
     scaler.dirty              = false;
     scaler.transformVersion   = transform.getVersion();
@@ -110,14 +104,12 @@ void OverlayScalerSystem::refreshEntity(Result& cset) {
 
     if (!obj.overlayViewport) { return; }
 
-    const VkViewport& viewport = *obj.overlayViewport;
-    glm::vec2 parentSize       = cam::OverlayCamera::getOverlayCoordinateSpace();
-    glm::vec2 parentOrigin(0.f, 0.f);
+    const VkViewport& viewport   = *obj.overlayViewport;
+    glm::vec2         parentSize = cam::OverlayCamera::getOverlayCoordinateSpace();
+    glm::vec2         parentOrigin(0.f, 0.f);
     if (scaler.hasParent()) {
-        parentSize.x =
-            scaler.getParent().cachedObjectBounds.size.x * transform.getParent().getScale().x;
-        parentSize.y =
-            scaler.getParent().cachedObjectBounds.size.y * transform.getParent().getScale().y;
+        parentSize.x = scaler.getParent().cachedObjectBounds.size.x * transform.getParent().getScale().x;
+        parentSize.y = scaler.getParent().cachedObjectBounds.size.y * transform.getParent().getScale().y;
         parentOrigin = scaler.getParent().cachedScaledOrigin;
     }
 
@@ -182,43 +174,45 @@ void OverlayScalerSystem::refreshEntity(Result& cset) {
     updateScissor(cset, xScale, yScale);
 
     // update global size
-    const glm::vec2 pos          = transform.getGlobalPosition();
+    const glm::vec2  pos         = transform.getGlobalPosition();
     const glm::vec2& overlaySize = cam::OverlayCamera::getOverlayCoordinateSpace();
     scaler.cachedTargetRegion    = sf::FloatRect{
-           {viewport.x + viewport.width * pos.x / overlaySize.x,
-            viewport.y + viewport.height * pos.y / overlaySize.y},
-           {viewport.width * (scaler.cachedObjectBounds.size.x * xScale) / overlaySize.x,
-            viewport.height * (scaler.cachedObjectBounds.size.y * yScale) / overlaySize.y}};
+        {viewport.x + viewport.width * pos.x / overlaySize.x, viewport.y + viewport.height * pos.y / overlaySize.y},
+        {viewport.width * (scaler.cachedObjectBounds.size.x * xScale) / overlaySize.x,
+         viewport.height * (scaler.cachedObjectBounds.size.y * yScale) / overlaySize.y}
+    };
 }
 
 void OverlayScalerSystem::updateScissor(Result& cset, float xScale, float yScale) {
-    rc::ovy::OverlayObject& obj = *cset.get<rc::ovy::OverlayObject>();
-    VkRect2D& scissor           = obj.cachedScissor;
-    com::Transform2D& transform = *cset.get<com::Transform2D>();
-    com::OverlayScaler& scaler  = *cset.get<com::OverlayScaler>();
-    const glm::vec2 pos         = transform.getGlobalPosition();
+    rc::ovy::OverlayObject& obj       = *cset.get<rc::ovy::OverlayObject>();
+    VkRect2D&               scissor   = obj.cachedScissor;
+    com::Transform2D&       transform = *cset.get<com::Transform2D>();
+    com::OverlayScaler&     scaler    = *cset.get<com::OverlayScaler>();
+    const glm::vec2         pos       = transform.getGlobalPosition();
 
     switch (scaler.scissorMode) {
     case com::OverlayScaler::ScissorSelf:
     case com::OverlayScaler::ScissorSelfConstrained:
         if (obj.overlayViewport) {
             const VkViewport& viewport = *obj.overlayViewport;
-            const glm::vec2& origin    = transform.getOrigin();
-            const glm::vec2 offset((origin.x - scaler.cachedObjectBounds.position.x) * xScale,
-                                   (origin.y - scaler.cachedObjectBounds.position.y) * yScale);
-            const glm::vec2 corner =
-                (pos - offset) / cam::OverlayCamera::getOverlayCoordinateSpace();
+            const glm::vec2&  origin   = transform.getOrigin();
+            const glm::vec2   offset(
+                (origin.x - scaler.cachedObjectBounds.position.x) * xScale,
+                (origin.y - scaler.cachedObjectBounds.position.y) * yScale
+            );
+            const glm::vec2 corner = (pos - offset) / cam::OverlayCamera::getOverlayCoordinateSpace();
 
-            scissor.offset.x     = viewport.x + viewport.width * corner.x;
-            scissor.offset.y     = viewport.y + viewport.height * corner.y;
-            scissor.extent.width = viewport.width * (scaler.cachedObjectBounds.size.x * xScale) /
-                                   cam::OverlayCamera::getOverlayCoordinateSpace().x;
-            scissor.extent.height = viewport.height * (scaler.cachedObjectBounds.size.y * yScale) /
-                                    cam::OverlayCamera::getOverlayCoordinateSpace().y;
+            scissor.offset.x      = viewport.x + viewport.width * corner.x;
+            scissor.offset.y      = viewport.y + viewport.height * corner.y;
+            scissor.extent.width  = viewport.width
+                                  * (scaler.cachedObjectBounds.size.x * xScale)
+                                  / cam::OverlayCamera::getOverlayCoordinateSpace().x;
+            scissor.extent.height = viewport.height
+                                  * (scaler.cachedObjectBounds.size.y * yScale)
+                                  / cam::OverlayCamera::getOverlayCoordinateSpace().y;
 
             VkRect2D limits = makeScissor(viewport);
-            if (scaler.scissorMode == com::OverlayScaler::ScissorSelfConstrained &&
-                obj.hasParent()) {
+            if (scaler.scissorMode == com::OverlayScaler::ScissorSelfConstrained && obj.hasParent()) {
                 limits = obj.getParent().cachedScissor;
             }
             constrainScissor(scissor, limits);

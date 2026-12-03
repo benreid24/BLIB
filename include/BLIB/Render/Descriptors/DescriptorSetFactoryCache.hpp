@@ -44,8 +44,7 @@ public:
      * @param factory An instance of the factory. May or may not take ownership
      * @return A pointer to the instance of the factory to use
      */
-    DescriptorSetFactory* getOrAddFactory(std::type_index derivedType,
-                                          std::unique_ptr<DescriptorSetFactory>&& factory);
+    DescriptorSetFactory* getOrAddFactory(std::type_index derivedType, std::unique_ptr<DescriptorSetFactory>&& factory);
 
     /**
      * @brief Helper method for fetching or creating a factory without unnecessarily allocating a
@@ -69,8 +68,8 @@ public:
     DescriptorSetFactory* getFactoryThatMakes();
 
 private:
-    engine::Engine& engine;
-    Renderer& renderer;
+    engine::Engine&                                                            engine;
+    Renderer&                                                                  renderer;
     std::unordered_map<std::type_index, std::unique_ptr<DescriptorSetFactory>> cache;
 
     DescriptorSetFactoryCache(engine::Engine& engine, Renderer& renderer);

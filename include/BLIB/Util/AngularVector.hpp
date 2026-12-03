@@ -50,10 +50,8 @@ struct AngularVector {
      * @param cartesianVector The vector to convert to angular coordinates
      */
     AngularVector(const sf::Vector2<T>& cartesianVector)
-    : magnitude(
-          std::sqrt(cartesianVector.x * cartesianVector.x + cartesianVector.y * cartesianVector.y))
-    , angle(std::atan2(cartesianVector.y, cartesianVector.x) * 180 / 3.1415926 +
-            StdToSFMLRotationOffset) {}
+    : magnitude(std::sqrt(cartesianVector.x * cartesianVector.x + cartesianVector.y * cartesianVector.y))
+    , angle(std::atan2(cartesianVector.y, cartesianVector.x) * 180 / 3.1415926 + StdToSFMLRotationOffset) {}
 
     /**
      * @brief Convert the vector to Cartesian coordinates
@@ -62,8 +60,10 @@ struct AngularVector {
      */
     sf::Vector2<T> toCartesian() const {
         const T adjAngle = angle - StdToSFMLRotationOffset;
-        return {magnitude * static_cast<T>(std::cos(adjAngle / 180 * 3.1415926)),
-                magnitude * static_cast<T>(std::sin(adjAngle / 180 * 3.1415926))};
+        return {
+            magnitude * static_cast<T>(std::cos(adjAngle / 180 * 3.1415926)),
+            magnitude * static_cast<T>(std::sin(adjAngle / 180 * 3.1415926))
+        };
     }
 
     /**
@@ -78,20 +78,18 @@ struct AngularVector {
     }
 
     AngularVector& operator=(const AngularVector&) = default;
-    void operator+=(const AngularVector& v) { *this = *this + v; }
-    void operator-=(const AngularVector& v) { *this = *this - v; }
-    void operator+=(const sf::Vector2<T>& v) { *this = *this + v; }
-    void operator-=(const sf::Vector2<T>& v) { *this = *this - v; }
-    void operator*=(T m) { magnitude *= m; }
-    void operator/=(T m) { magnitude /= m; }
+    void           operator+=(const AngularVector& v) { *this = *this + v; }
+    void           operator-=(const AngularVector& v) { *this = *this - v; }
+    void           operator+=(const sf::Vector2<T>& v) { *this = *this + v; }
+    void           operator-=(const sf::Vector2<T>& v) { *this = *this - v; }
+    void           operator*=(T m) { magnitude *= m; }
+    void           operator/=(T m) { magnitude /= m; }
 
     /**
      * @brief Add an AngularVector to this vector
      *
      */
-    AngularVector operator+(const AngularVector& v) {
-        return AngularVector(toCartesian() + v.toCartesian());
-    }
+    AngularVector operator+(const AngularVector& v) { return AngularVector(toCartesian() + v.toCartesian()); }
 
     /**
      * @brief Add a Cartesian vector to this AngularVector
@@ -106,9 +104,7 @@ struct AngularVector {
      * @brief Subtract an AngularVector from this vector
      *
      */
-    AngularVector operator-(const AngularVector& v) {
-        return AngularVector(toCartesian() - v.toCartesian());
-    }
+    AngularVector operator-(const AngularVector& v) { return AngularVector(toCartesian() - v.toCartesian()); }
 
     /**
      * @brief Subtract a Cartesian vector from this vector

@@ -44,10 +44,8 @@ Slider::Slider(Direction d)
     using namespace std::placeholders;
     getSignal(Event::LeftClicked).willAlwaysCall(std::bind(&Slider::clicked, this, _1));
     slider->getSignal(Event::Dragged).willAlwaysCall(std::bind(&Slider::sliderMoved, this, _1));
-    increaseBut->getSignal(Event::LeftClicked)
-        .willAlwaysCall(std::bind(&Slider::incrementValue, this, 1.f));
-    decreaseBut->getSignal(Event::LeftClicked)
-        .willAlwaysCall(std::bind(&Slider::incrementValue, this, -1.f));
+    increaseBut->getSignal(Event::LeftClicked).willAlwaysCall(std::bind(&Slider::incrementValue, this, 1.f));
+    decreaseBut->getSignal(Event::LeftClicked).willAlwaysCall(std::bind(&Slider::incrementValue, this, -1.f));
 
     Element* childs[3] = {increaseBut.get(), decreaseBut.get(), slider.get()};
     registerChildren(childs);
@@ -64,10 +62,8 @@ void Slider::setValue(float v, bool fire) {
 
 void Slider::setSliderSize(float s) {
     sliderSizeRatio = s;
-    if (sliderSizeRatio <= 0.f)
-        sliderSizeRatio = 0.01f;
-    else if (sliderSizeRatio > 1.f)
-        sliderSizeRatio = 1.f;
+    if (sliderSizeRatio <= 0.f) { sliderSizeRatio = 0.01f; }
+    else if (sliderSizeRatio > 1.f) { sliderSizeRatio = 1.f; }
     onAcquisition();
 }
 
@@ -80,23 +76,26 @@ Button::Ptr Slider::getIncreaseButton() { return increaseBut; }
 Button::Ptr Slider::getDecreaseButton() { return decreaseBut; }
 
 sf::Vector2f Slider::minimumRequisition() const {
-    const sf::Vector2f max(
-        std::max(std::max(slider->getAcquisition().size.x, increaseBut->getAcquisition().size.x),
-                 decreaseBut->getAcquisition().size.x),
-        std::max(std::max(slider->getAcquisition().size.y, increaseBut->getAcquisition().size.y),
-                 decreaseBut->getAcquisition().size.y));
-    const sf::Vector2f sum(slider->getAcquisition().size.x + increaseBut->getAcquisition().size.x +
-                               decreaseBut->getAcquisition().size.x,
-                           slider->getAcquisition().size.y + increaseBut->getAcquisition().size.y +
-                               decreaseBut->getAcquisition().size.y);
+    const sf::Vector2f
+        max(std::
+                max(std::max(slider->getAcquisition().size.x, increaseBut->getAcquisition().size.x),
+                    decreaseBut->getAcquisition().size.x),
+            std::
+                max(std::max(slider->getAcquisition().size.y, increaseBut->getAcquisition().size.y),
+                    decreaseBut->getAcquisition().size.y));
+    const sf::Vector2f
+        sum(slider->getAcquisition().size.x
+                + increaseBut->getAcquisition().size.x
+                + decreaseBut->getAcquisition().size.x,
+            slider->getAcquisition().size.y
+                + increaseBut->getAcquisition().size.y
+                + decreaseBut->getAcquisition().size.y);
 
-    if (dir == Horizontal) return {sum.x, max.y};
+    if (dir == Horizontal) { return {sum.x, max.y}; }
     return {max.x, sum.y};
 }
 
-rdr::Component* Slider::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Slider>(*this);
-}
+rdr::Component* Slider::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Slider>(*this); }
 
 void Slider::fireChanged() { fireSignal(Event(Event::ValueChanged, value)); }
 
@@ -114,7 +113,7 @@ void Slider::incrementValue(float incs) {
 }
 
 void Slider::sliderMoved(const Event& drag) {
-    if (drag.type() != Event::Dragged) return;
+    if (drag.type() != Event::Dragged) { return; }
 
     const float dragAmount = dir == Horizontal ? (drag.mousePosition().x - drag.dragStart().x) :
                                                  (drag.mousePosition().y - drag.dragStart().y);
@@ -124,7 +123,7 @@ void Slider::sliderMoved(const Event& drag) {
 }
 
 void Slider::clicked(const Event& click) {
-    if (click.type() != Event::LeftClicked) return;
+    if (click.type() != Event::LeftClicked) { return; }
 
     float pos = 0;
     if (dir == Horizontal) {
@@ -144,29 +143,31 @@ int Slider::calculateFreeSize() const {
     int size = 0;
     if (dir == Horizontal) {
         size = getAcquisition().size.x - slider->getAcquisition().size.x;
-        if (increaseBut->visible()) size -= increaseBut->getAcquisition().size.x;
-        if (decreaseBut->visible()) size -= decreaseBut->getAcquisition().size.x;
+        if (increaseBut->visible()) { size -= increaseBut->getAcquisition().size.x; }
+        if (decreaseBut->visible()) { size -= decreaseBut->getAcquisition().size.x; }
     }
     else {
         size = getAcquisition().size.y - slider->getAcquisition().size.y;
-        if (increaseBut->visible()) size -= increaseBut->getAcquisition().size.y;
-        if (decreaseBut->visible()) size -= decreaseBut->getAcquisition().size.y;
+        if (increaseBut->visible()) { size -= increaseBut->getAcquisition().size.y; }
+        if (decreaseBut->visible()) { size -= decreaseBut->getAcquisition().size.y; }
     }
     return size;
 }
 
 void Slider::onAcquisition() {
-if (value < 0) value = 0;
-if (value > 1) value = 1;
+    if (value < 0) { value = 0; }
+    if (value > 1) { value = 1; }
 
-constexpr float ButPadding = 0.15f;
-const float butSize        = std::min(getAcquisition().size.x, getAcquisition().size.y);
-freeSpace    = (dir == Horizontal) ? getAcquisition().size.x : getAcquisition().size.y;
-    float offset = 0;
+    constexpr float ButPadding = 0.15f;
+    const float     butSize    = std::min(getAcquisition().size.x, getAcquisition().size.y);
+    freeSpace                  = (dir == Horizontal) ? getAcquisition().size.x : getAcquisition().size.y;
+    float offset               = 0;
     if (decreaseBut->visible()) {
         decreaseBut->setChildPadding(butSize * ButPadding, false);
         Packer::manuallyPackElement(
-            decreaseBut, {{getAcquisition().position.x, getAcquisition().position.y}, {butSize, butSize}});
+            decreaseBut,
+            {{getAcquisition().position.x, getAcquisition().position.y}, {butSize, butSize}}
+        );
         offset += butSize;
         freeSpace -= butSize;
     }
@@ -176,7 +177,9 @@ freeSpace    = (dir == Horizontal) ? getAcquisition().size.x : getAcquisition().
         const float y = (dir == Vertical) ? (getAcquisition().size.y - butSize) : (0);
 
         Packer::manuallyPackElement(
-            increaseBut, {{x + getAcquisition().position.x, y + getAcquisition().position.y}, {butSize, butSize}});
+            increaseBut,
+            {{x + getAcquisition().position.x, y + getAcquisition().position.y}, {butSize, butSize}}
+        );
         freeSpace -= butSize;
     }
 
@@ -184,18 +187,23 @@ freeSpace    = (dir == Horizontal) ? getAcquisition().size.x : getAcquisition().
     freeSpace -= sliderSize;
     const float pos = offset + freeSpace * value;
 
-    if (dir == Horizontal)
+    if (dir == Horizontal) {
         Packer::manuallyPackElement(
-            slider, {{pos + getAcquisition().position.x, getAcquisition().position.y}, {sliderSize, butSize}});
-    else
+            slider,
+            {{pos + getAcquisition().position.x, getAcquisition().position.y}, {sliderSize, butSize}}
+        );
+    }
+    else {
         Packer::manuallyPackElement(
-            slider, {{getAcquisition().position.x, pos + getAcquisition().position.y}, {butSize, sliderSize}});
+            slider,
+            {{getAcquisition().position.x, pos + getAcquisition().position.y}, {butSize, sliderSize}}
+        );
+    }
 }
 
 void Slider::updateSliderPos() {
-    const float offset =
-        increaseBut->visible() ? std::min(getAcquisition().size.x, getAcquisition().size.y) : 0.f;
-    const float pos = offset + freeSpace * value;
+    const float offset = increaseBut->visible() ? std::min(getAcquisition().size.x, getAcquisition().size.y) : 0.f;
+    const float pos    = offset + freeSpace * value;
 
     if (dir == Horizontal) { slider->setPosition(getPosition() + sf::Vector2f{pos, 0}); }
     else { slider->setPosition(getPosition() + sf::Vector2f{0, pos}); }
@@ -204,9 +212,9 @@ void Slider::updateSliderPos() {
 bool Slider::propagateEvent(const Event& e) { return sendEventToChildren(e); }
 
 void Slider::constrainValue() {
-    if (std::isnan(value)) value = 0.f;
-    if (value < 0.f) value = 0.f;
-    if (value > 1.f) value = 1.f;
+    if (std::isnan(value)) { value = 0.f; }
+    if (value < 0.f) { value = 0.f; }
+    if (value > 1.f) { value = 1.f; }
 }
 
 void Slider::valueChanged() {

@@ -16,7 +16,8 @@ const std::unordered_map<std::string, Value::Builtin> Value::builtins = {
     std::make_pair("find", &Value::findValue),
     std::make_pair("keys", &Value::keysValue),
     std::make_pair("at", &Value::atValue),
-    std::make_pair("length", &Value::lengthValue)};
+    std::make_pair("length", &Value::lengthValue)
+};
 
 const std::unordered_map<std::string, ReferenceValue> Value::EmptyProps;
 
@@ -26,9 +27,7 @@ Value::Value(const PrimitiveValue& v)
 Value::Value(const Value& v)
 : std::enable_shared_from_this<Value>(v)
 , _value(v._value) {
-    if (v.properties) {
-        properties.reset(new std::unordered_map<std::string, ReferenceValue>(*v.properties));
-    }
+    if (v.properties) { properties.reset(new std::unordered_map<std::string, ReferenceValue>(*v.properties)); }
 }
 
 Value::Value(Value&& v)
@@ -51,13 +50,11 @@ Value& Value::operator=(const PrimitiveValue& v) {
 }
 
 Value& Value::operator=(const Value& val) {
-    const Value& v = val.deref();
-    Value& me      = deref();
+    const Value& v  = val.deref();
+    Value&       me = deref();
 
     me._value = v._value;
-    if (v.properties) {
-        me.properties.reset(new std::unordered_map<std::string, ReferenceValue>(*v.properties));
-    }
+    if (v.properties) { me.properties.reset(new std::unordered_map<std::string, ReferenceValue>(*v.properties)); }
     return *this;
 }
 
@@ -73,12 +70,13 @@ ReferenceValue Value::getRef() const {
     try {
         std::shared_ptr<Value> me = const_cast<Value*>(this)->shared_from_this();
         return ReferenceValue(std::move(me));
-    } catch (std::bad_weak_ptr&) { return ReferenceValue(const_cast<Value*>(this)); }
+    }
+    catch (std::bad_weak_ptr&) {
+        return ReferenceValue(const_cast<Value*>(this));
+    }
 }
 
-Value& Value::deref() {
-    return _value.getType() == PrimitiveValue::TRef ? _value.getAsRef().deref() : *this;
-}
+Value& Value::deref() { return _value.getType() == PrimitiveValue::TRef ? _value.getAsRef().deref() : *this; }
 
 const Value& Value::deref() const {
     return _value.getType() == PrimitiveValue::TRef ? _value.getAsRef().deref() : *this;
@@ -106,9 +104,7 @@ ReferenceValue Value::getProperty(const std::string& name, bool create) {
     if (bit != builtins.end()) { return ReferenceValue((this->*bit->second)()); }
 
     if (!props && !create) { throw Error("Cannot access undefined property '" + name + "'"); }
-    else if (!props) {
-        props.reset(new std::unordered_map<std::string, ReferenceValue>());
-    }
+    else if (!props) { props.reset(new std::unordered_map<std::string, ReferenceValue>()); }
 
     const auto it = props->find(name);
     if (it == props->end()) {
@@ -122,9 +118,7 @@ ReferenceValue Value::getProperty(const std::string& name, bool) const {
     const auto& props = deref().properties;
 
     const auto bit = builtins.find(name);
-    if (bit != builtins.end()) {
-        return ReferenceValue((const_cast<Value*>(this)->*bit->second)());
-    }
+    if (bit != builtins.end()) { return ReferenceValue((const_cast<Value*>(this)->*bit->second)()); }
 
     if (!props) { throw Error("Cannot access undefined property '" + name + "'"); }
 
@@ -134,18 +128,14 @@ ReferenceValue Value::getProperty(const std::string& name, bool) const {
 }
 
 void Value::setProperty(const std::string& name, const ReferenceValue& val) {
-    if (builtins.find(name) != builtins.end()) {
-        throw Error("Cannot write to reserved property '" + name + "'");
-    }
+    if (builtins.find(name) != builtins.end()) { throw Error("Cannot write to reserved property '" + name + "'"); }
 
     auto& props = deref().properties;
     if (!props) { props.reset(new std::unordered_map<std::string, ReferenceValue>()); }
 
     auto it = props->find(name);
     if (it != props->end()) { it->second = val; }
-    else {
-        props->emplace(name, val);
-    }
+    else { props->emplace(name, val); }
 }
 
 const std::unordered_map<std::string, ReferenceValue>& Value::allProperties() const {
@@ -156,11 +146,9 @@ const std::unordered_map<std::string, ReferenceValue>& Value::allProperties() co
 void Value::clear(SymbolTable&, const std::vector<Value>&, Value&) { _value.getAsArray().clear(); }
 
 Value Value::clearValue() {
-    return Value(Function(std::bind(&Value::clear,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(Function(
+        std::bind(&Value::clear, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)
+    ));
 }
 
 void Value::append(SymbolTable&, const std::vector<Value>& args, Value&) {
@@ -170,83 +158,71 @@ void Value::append(SymbolTable&, const std::vector<Value>& args, Value&) {
 }
 
 Value Value::appendValue() {
-    return Value(Function(std::bind(&Value::append,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(Function(
+        std::bind(&Value::append, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)
+    ));
 }
 
 void Value::insert(SymbolTable&, const std::vector<Value>& args, Value&) {
     ArrayValue& arr = _value.getAsArray();
-    if (args.size() < 2) throw Error("insert() requires a position and a list of elements");
+    if (args.size() < 2) { throw Error("insert() requires a position and a list of elements"); }
     const PrimitiveValue& i = args[0].value().deref();
-    if (i.getType() != PrimitiveValue::TInteger)
-        throw Error("First argument of insert() must be Integer");
-    if (i.getAsInt() < 0) throw Error("Position in insert() must be positive");
+    if (i.getType() != PrimitiveValue::TInteger) { throw Error("First argument of insert() must be Integer"); }
+    if (i.getAsInt() < 0) { throw Error("Position in insert() must be positive"); }
 
     const unsigned int j = i.getAsInt();
-    if (j >= arr.size()) throw Error("Position in insert() is out of bounds");
+    if (j >= arr.size()) { throw Error("Position in insert() is out of bounds"); }
 
     arr.insert(arr.begin() + j, args.begin() + 1, args.end());
 }
 
 Value Value::insertValue() {
-    return Value(Function(std::bind(&Value::insert,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(Function(
+        std::bind(&Value::insert, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)
+    ));
 }
 
 void Value::erase(SymbolTable&, const std::vector<Value>& args, Value&) {
     ArrayValue& arr = _value.getAsArray();
-    if (args.size() != 1) throw Error("erase() requires a position");
+    if (args.size() != 1) { throw Error("erase() requires a position"); }
     const PrimitiveValue& i = args[0].value().deref();
-    if (i.getType() != PrimitiveValue::TInteger)
-        throw Error("First argument of erase() must be Numeric");
-    if (i.getAsInt() < 0) throw Error("Position in erase() must be positive");
+    if (i.getType() != PrimitiveValue::TInteger) { throw Error("First argument of erase() must be Numeric"); }
+    if (i.getAsInt() < 0) { throw Error("Position in erase() must be positive"); }
 
     const unsigned int j = i.getAsInt();
-    if (j >= arr.size()) throw Error("Position in erase() is out of bounds");
+    if (j >= arr.size()) { throw Error("Position in erase() is out of bounds"); }
     arr.erase(arr.begin() + j);
 }
 
 Value Value::eraseValue() {
-    return Value(Function(std::bind(&Value::erase,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(Function(
+        std::bind(&Value::erase, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)
+    ));
 }
 
 void Value::resize(SymbolTable&, const std::vector<Value>& args, Value&) {
     static const Value Default;
 
     ArrayValue& arr = _value.getAsArray();
-    if (args.size() != 1 && args.size() != 2)
-        throw Error("resize() expects a size and optional fill value");
+    if (args.size() != 1 && args.size() != 2) { throw Error("resize() expects a size and optional fill value"); }
     const PrimitiveValue& i = args[0].value().deref();
-    if (i.getType() != PrimitiveValue::TInteger)
-        throw Error("First argument of resize() must be Numeric");
-    if (i.getAsInt() < 0) throw Error("Length in resize() must be positive");
+    if (i.getType() != PrimitiveValue::TInteger) { throw Error("First argument of resize() must be Numeric"); }
+    if (i.getAsInt() < 0) { throw Error("Length in resize() must be positive"); }
 
-    const unsigned int len = i.getAsInt();
-    const Value& fill      = args.size() == 2 ? args[1] : Default;
+    const unsigned int len  = i.getAsInt();
+    const Value&       fill = args.size() == 2 ? args[1] : Default;
     arr.resize(len, fill);
 }
 
 Value Value::resizeValue() {
-    return Value(Function(std::bind(&Value::resize,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(Function(
+        std::bind(&Value::resize, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)
+    ));
 }
 
 void Value::find(SymbolTable&, const std::vector<Value>& args, Value& result) {
     ArrayValue& arr = _value.getAsArray();
-    if (args.size() != 1) throw Error("find() takes a single argument");
+    if (args.size() != 1) { throw Error("find() takes a single argument"); }
     for (unsigned int i = 0; i < arr.size(); ++i) {
         if (ScriptImpl::equals(arr[i], args.front())) {
             result = i;
@@ -257,15 +233,13 @@ void Value::find(SymbolTable&, const std::vector<Value>& args, Value& result) {
 }
 
 Value Value::findValue() {
-    return Value(Function(std::bind(&Value::find,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(
+        Function(std::bind(&Value::find, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3))
+    );
 }
 
 void Value::keys(SymbolTable&, const std::vector<Value>& args, Value& result) {
-    if (!args.empty()) throw Error("keys() expects 0 arguments");
+    if (!args.empty()) { throw Error("keys() expects 0 arguments"); }
     ArrayValue keys;
     if (properties) {
         keys.reserve(properties->size());
@@ -275,26 +249,22 @@ void Value::keys(SymbolTable&, const std::vector<Value>& args, Value& result) {
 }
 
 Value Value::keysValue() {
-    return Value(Function(std::bind(&Value::keys,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(
+        Function(std::bind(&Value::keys, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3))
+    );
 }
 
 void Value::at(SymbolTable&, const std::vector<Value>& args, Value& result) {
-    if (args.size() != 1) throw Error("at() takes a single argument");
+    if (args.size() != 1) { throw Error("at() takes a single argument"); }
     const PrimitiveValue& n = args[0].value().deref();
-    if (n.getType() != PrimitiveValue::TString) throw Error("at() expects a String key");
+    if (n.getType() != PrimitiveValue::TString) { throw Error("at() expects a String key"); }
     result = getProperty(n.getAsString(), false);
 }
 
 Value Value::atValue() {
-    return Value(Function(std::bind(&Value::at,
-                                    &deref(),
-                                    std::placeholders::_1,
-                                    std::placeholders::_2,
-                                    std::placeholders::_3)));
+    return Value(
+        Function(std::bind(&Value::at, &deref(), std::placeholders::_1, std::placeholders::_2, std::placeholders::_3))
+    );
 }
 
 Value Value::lengthValue() {

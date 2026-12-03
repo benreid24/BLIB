@@ -71,8 +71,7 @@ void Item::notifyOffset(const glm::vec2& o) {
 
 void Item::updatePosition() {
     if (worldPtr) {
-        com::Transform2D* transform =
-            worldPtr->engine().ecs().getComponent<com::Transform2D>(getEntity());
+        com::Transform2D* transform = worldPtr->engine().ecs().getComponent<com::Transform2D>(getEntity());
         if (transform) { transform->setPosition(position - offset); }
     }
 }

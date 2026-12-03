@@ -57,7 +57,10 @@ namespace rc
  */
 class Renderer : private util::NonCopyable {
 public:
-    enum struct SplitscreenDirection { TopAndBottom, LeftAndRight };
+    enum struct SplitscreenDirection {
+        TopAndBottom,
+        LeftAndRight
+    };
 
     /**
      * @brief Creates a renderer. Should only be called by Engine
@@ -143,8 +146,9 @@ public:
      * @return A handle to the render texture
      */
     vk::RenderTexture::Handle createRenderTexture(
-        const glm::u32vec2& size,
-        vk::SamplerOptions::Type sampler = vk::SamplerOptions::Type::FilteredBorderClamped);
+        const glm::u32vec2&      size,
+        vk::SamplerOptions::Type sampler = vk::SamplerOptions::Type::FilteredBorderClamped
+    );
 
     /**
      * @brief Returns the Vulkan state of the renderer
@@ -324,46 +328,46 @@ public:
     vk::TextureFormatManager& getTextureFormatManager() { return textureFormatManager; }
 
 private:
-    std::mutex renderMutex;
-    engine::Engine& engine;
-    RenderWindow window;
-    float windowScale;
-    Settings settings;
-    sf::Rect<std::uint32_t> renderRegion;
-    vk::VulkanLayer state;
-    vk::SharedCommandPool sharedCommandPool;
-    vk::Swapchain swapchain;
-    res::ShaderModuleCache shaderCache;
-    tfr::TransferEngine transferEngine;
-    vk::DescriptorPool descriptorPool;
-    vk::CleanupManager cleanupManager;
-    vk::TextureFormatManager textureFormatManager;
-    res::GlobalDescriptors globalDescriptors;
-    res::TexturePool textures;
-    res::MaterialPool materials;
-    res::SamplerCache samplers;
-    ds::DescriptorSetFactoryCache descriptorSetFactoryCache;
-    res::RenderPassCache renderPasses;
-    res::PipelineLayoutCache pipelineLayouts;
-    res::PipelineCache pipelines;
-    res::ComputePipelineCache computePipelines;
-    res::MaterialPipelineCache materialPipelines;
-    res::ScenePool scenes;
-    tfr::TextureExporter imageExporter;
-    SplitscreenDirection splitscreenDirection;
-    Observer commonObserver;
-    std::vector<std::unique_ptr<Observer>> observers;
-    std::vector<std::unique_ptr<Observer>> virtualObservers;
-    VkClearValue clearColors[2];
+    std::mutex                                      renderMutex;
+    engine::Engine&                                 engine;
+    RenderWindow                                    window;
+    float                                           windowScale;
+    Settings                                        settings;
+    sf::Rect<std::uint32_t>                         renderRegion;
+    vk::VulkanLayer                                 state;
+    vk::SharedCommandPool                           sharedCommandPool;
+    vk::Swapchain                                   swapchain;
+    res::ShaderModuleCache                          shaderCache;
+    tfr::TransferEngine                             transferEngine;
+    vk::DescriptorPool                              descriptorPool;
+    vk::CleanupManager                              cleanupManager;
+    vk::TextureFormatManager                        textureFormatManager;
+    res::GlobalDescriptors                          globalDescriptors;
+    res::TexturePool                                textures;
+    res::MaterialPool                               materials;
+    res::SamplerCache                               samplers;
+    ds::DescriptorSetFactoryCache                   descriptorSetFactoryCache;
+    res::RenderPassCache                            renderPasses;
+    res::PipelineLayoutCache                        pipelineLayouts;
+    res::PipelineCache                              pipelines;
+    res::ComputePipelineCache                       computePipelines;
+    res::MaterialPipelineCache                      materialPipelines;
+    res::ScenePool                                  scenes;
+    tfr::TextureExporter                            imageExporter;
+    SplitscreenDirection                            splitscreenDirection;
+    Observer                                        commonObserver;
+    std::vector<std::unique_ptr<Observer>>          observers;
+    std::vector<std::unique_ptr<Observer>>          virtualObservers;
+    VkClearValue                                    clearColors[2];
     std::vector<std::unique_ptr<vk::RenderTexture>> renderTextures;
-    rg::AssetFactory assetFactory;
-    sr::ShaderResourceStore globalShaderResources;
-    scene::SceneSync sceneSync;
-    sig::Channel signalChannel;
+    rg::AssetFactory                                assetFactory;
+    sr::ShaderResourceStore                         globalShaderResources;
+    scene::SceneSync                                sceneSync;
+    sig::Channel                                    signalChannel;
 
-    rgi::OverlayRenderStrategy overlayStrategy;
-    rgi::Scene2DRenderStrategy scene2DStrategy;
-    rgi::Scene3DForwardRenderStrategy scene3DForwardStrategy;
+    rgi::OverlayRenderStrategy         overlayStrategy;
+    rgi::Scene2DRenderStrategy         scene2DStrategy;
+    rgi::Scene3DForwardRenderStrategy  scene3DForwardStrategy;
     rgi::Scene3DDeferredRenderStrategy scene3DDeferredStrategy;
 
     bool initialize();
@@ -384,8 +388,8 @@ private:
     void renderFrame();
 
     Observer& addObserver();
-    void removeObserver(unsigned int i);
-    void assignObserverRegions();
+    void      removeObserver(unsigned int i);
+    void      assignObserverRegions();
 
     void waitIdleGPU();
 
@@ -419,9 +423,7 @@ inline res::PipelineLayoutCache& Renderer::pipelineLayoutCache() { return pipeli
 
 inline res::ScenePool& Renderer::scenePool() { return scenes; }
 
-inline ds::DescriptorSetFactoryCache& Renderer::descriptorFactoryCache() {
-    return descriptorSetFactoryCache;
-}
+inline ds::DescriptorSetFactoryCache& Renderer::descriptorFactoryCache() { return descriptorSetFactoryCache; }
 
 inline tfr::TextureExporter& Renderer::textureExporter() { return imageExporter; }
 
@@ -450,9 +452,7 @@ SceneRef RenderTarget::pushScene(TArgs&&... args) {
 
 inline rg::AssetFactory& Renderer::getAssetFactory() { return assetFactory; }
 
-inline sr::ShaderResourceStore& Renderer::getGlobalShaderResources() {
-    return globalShaderResources;
-}
+inline sr::ShaderResourceStore& Renderer::getGlobalShaderResources() { return globalShaderResources; }
 
 inline Settings& Renderer::getSettings() { return settings; }
 
@@ -460,13 +460,9 @@ inline const Settings& Renderer::getSettings() const { return settings; }
 
 inline sig::Channel& Renderer::getSignalChannel() { return signalChannel; }
 
-inline rgi::OverlayRenderStrategy& Renderer::getDefaultOverlayRenderStrategy() {
-    return overlayStrategy;
-}
+inline rgi::OverlayRenderStrategy& Renderer::getDefaultOverlayRenderStrategy() { return overlayStrategy; }
 
-inline rgi::Scene2DRenderStrategy& Renderer::getDefaultScene2DRenderStrategy() {
-    return scene2DStrategy;
-}
+inline rgi::Scene2DRenderStrategy& Renderer::getDefaultScene2DRenderStrategy() { return scene2DStrategy; }
 
 inline rgi::Scene3DForwardRenderStrategy& Renderer::getDefaultScene3DForwardRenderStrategy() {
     return scene3DForwardStrategy;

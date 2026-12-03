@@ -17,10 +17,10 @@ class Transform3D;
  * @ingroup Components
  */
 struct Bone {
-    glm::mat4 nodeBindPoseLocal;
-    glm::mat4 boneOffset;
-    com::Transform3D* transform;
-    std::uint32_t boneIndex;
+    glm::mat4                                       nodeBindPoseLocal;
+    glm::mat4                                       boneOffset;
+    com::Transform3D*                               transform;
+    std::uint32_t                                   boneIndex;
     ctr::StaticVector<const mdl::BoneAnimation*, 4> animations;
 
     /**

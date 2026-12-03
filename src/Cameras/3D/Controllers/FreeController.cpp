@@ -33,9 +33,7 @@ FreeController::FreeController(float maxSpeed, float acceleration, float timeToS
 
 void FreeController::setControlScheme(const ControlScheme& scheme) { controls = scheme; }
 
-void FreeController::subscribeToInput(engine::Player& player) {
-    subscribeToInput(player.getInputActor());
-}
+void FreeController::subscribeToInput(engine::Player& player) { subscribeToInput(player.getInputActor()); }
 
 void FreeController::subscribeToInput(input::Actor& actor) {
     actor.addListener(*this);
@@ -92,18 +90,18 @@ void FreeController::update(float dt) {
     applyVelocity(velocity.z, appliedMovement.z);
 
     // position
-    const glm::vec3 forward = camera().getOrientation().getForwardDir();
-    const glm::vec3 right   = camera().getOrientation().getRightDir();
-    const glm::vec3 up      = camera().getOrientation().getUpDir();
-    glm::vec3 pos           = camera().getPosition();
-    glm::vec3 worldVelocity = right * velocity.x + up * velocity.y + forward * velocity.z;
+    const glm::vec3 forward       = camera().getOrientation().getForwardDir();
+    const glm::vec3 right         = camera().getOrientation().getRightDir();
+    const glm::vec3 up            = camera().getOrientation().getUpDir();
+    glm::vec3       pos           = camera().getPosition();
+    glm::vec3       worldVelocity = right * velocity.x + up * velocity.y + forward * velocity.z;
     pos += worldVelocity * dt * speedFactor;
     speedFactor = 1.f;
     camera().setPosition(pos);
 }
 
-bool FreeController::processControl(const input::Actor& actor, unsigned int activatedControl,
-                                    input::DispatchType eventType, bool) {
+bool FreeController::
+    processControl(const input::Actor& actor, unsigned int activatedControl, input::DispatchType eventType, bool) {
     if (!this->actor || this->actor != &actor) { return false; }
 
     if (activatedControl == controls.movement) {

@@ -91,10 +91,10 @@ public:
 
 private:
     std::stringstream ss;
-    std::istream& stream;
-    int curLine;
-    int curCol;
-    bool isValid;
+    std::istream&     stream;
+    int               curLine;
+    int               curCol;
+    bool              isValid;
 };
 
 } // namespace parser

@@ -4,8 +4,7 @@ namespace bl
 {
 namespace com
 {
-Animation2DPlayer::Animation2DPlayer(as::TypedRef<asi::Animation2DSetPayload> a, bool s, bool p,
-                                     bool l)
+Animation2DPlayer::Animation2DPlayer(as::TypedRef<asi::Animation2DSetPayload> a, bool s, bool p, bool l)
 : forSlideshow(s)
 , animation(a)
 , currentState(0)
@@ -73,9 +72,7 @@ void Animation2DPlayer::update(float dt) {
     }
 }
 
-bool Animation2DPlayer::isLooping() const {
-    return forceLoop ? loop : animation ? animation->isLooping() : false;
-}
+bool Animation2DPlayer::isLooping() const { return forceLoop ? loop : animation ? animation->isLooping() : false; }
 
 } // namespace com
 } // namespace bl

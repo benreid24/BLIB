@@ -23,18 +23,29 @@ namespace base
  * @tparam FallbackMemoryPool Memory pool to use if primary allocation fails
  * @ingroup Renderer
  */
-template<typename T, Alignment Align, VkBufferUsageFlags Usage, VkMemoryPropertyFlags MemoryPool,
-         VmaAllocationCreateFlags AllocFlags      = 0,
-         VkMemoryPropertyFlags FallbackMemoryPool = MemoryPool>
+template<
+    typename T,
+    Alignment                Align,
+    VkBufferUsageFlags       Usage,
+    VkMemoryPropertyFlags    MemoryPool,
+    VmaAllocationCreateFlags AllocFlags         = 0,
+    VkMemoryPropertyFlags    FallbackMemoryPool = MemoryPool>
 class BindableBufferDoubleStaged : public BindableBuffer<T, Align> {
 public:
     /// Type signature for the device local buffers
-    using TDeviceBuffers = BindableBufferDouble<T, Align, Usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-                                                MemoryPool, AllocFlags, FallbackMemoryPool>;
+    using TDeviceBuffers = BindableBufferDouble<
+        T,
+        Align,
+        Usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+        MemoryPool,
+        AllocFlags,
+        FallbackMemoryPool>;
 
     /// Type signature for the staging buffers
     using TStagingBuffers = BindableBufferDouble<
-        T, Align, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+        T,
+        Align,
+        VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT>;
 
@@ -79,9 +90,7 @@ public:
      *
      * @param frameIndex The frame index to get the buffer for
      */
-    virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) override {
-        return deviceBuffers.getBuffer(frameIndex);
-    }
+    virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) override { return deviceBuffers.getBuffer(frameIndex); }
 
     /**
      * @brief Returns the number of elements currently in the buffer
@@ -134,7 +143,7 @@ public:
 
 protected:
     TStagingBuffers stagingBuffers;
-    TDeviceBuffers deviceBuffers;
+    TDeviceBuffers  deviceBuffers;
 
     /**
      * @brief Creates the buffers. Should be called by derived classes if they override it
@@ -153,19 +162,20 @@ protected:
      * @param commandBuffer The command buffer to record into
      * @param ctx The transfer context
      */
-    virtual void executeTransfer(VkCommandBuffer commandBuffer,
-                                 tfr::TransferContext& ctx) override {
+    virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& ctx) override {
         const VkDeviceSize copySize = this->getTotalAlignedSize();
 
         VkBufferCopy copyCmd{};
         copyCmd.dstOffset = 0;
         copyCmd.size      = copySize;
         copyCmd.srcOffset = 0;
-        vkCmdCopyBuffer(commandBuffer,
-                        stagingBuffers.getCurrentFrameRawBuffer(),
-                        deviceBuffers.getCurrentFrameRawBuffer(),
-                        1,
-                        &copyCmd);
+        vkCmdCopyBuffer(
+            commandBuffer,
+            stagingBuffers.getCurrentFrameRawBuffer(),
+            deviceBuffers.getCurrentFrameRawBuffer(),
+            1,
+            &copyCmd
+        );
 
         VkBufferMemoryBarrier bufBarrier{};
         bufBarrier.sType         = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;

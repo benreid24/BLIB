@@ -76,13 +76,13 @@ public:
     std::future<void> queueTask(Task&& task);
 
 private:
-    std::atomic_bool shuttingDown;
-    std::list<std::thread> workers;
+    std::atomic_bool                       shuttingDown;
+    std::list<std::thread>                 workers;
     std::queue<std::packaged_task<void()>> tasks;
-    std::atomic_uint32_t inFlightCount;
-    mutable std::mutex taskMutex;
-    std::condition_variable taskQueuedCv;
-    std::condition_variable_any taskDoneCv;
+    std::atomic_uint32_t                   inFlightCount;
+    mutable std::mutex                     taskMutex;
+    std::condition_variable                taskQueuedCv;
+    std::condition_variable_any            taskDoneCv;
 
     void worker();
 };

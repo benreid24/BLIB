@@ -14,7 +14,9 @@ PipelineLayout::PipelineLayout(Renderer& renderer, LayoutParams&& params)
     std::array<VkDescriptorSetLayout, cfg::Limits::MaxDescriptorSets> descriptorLayouts;
     for (unsigned int i = 0; i < params.descriptorSets.size(); ++i) {
         descriptorSets.emplace_back(renderer.descriptorFactoryCache().getOrAddFactory(
-            params.descriptorSets[i].factoryType, std::move(params.descriptorSets[i].factory)));
+            params.descriptorSets[i].factoryType,
+            std::move(params.descriptorSets[i].factory)
+        ));
         descriptorLayouts[i] = descriptorSets[i]->getDescriptorLayout();
     }
 
@@ -25,29 +27,25 @@ PipelineLayout::PipelineLayout(Renderer& renderer, LayoutParams&& params)
     pipelineLayoutInfo.pSetLayouts            = descriptorLayouts.data();
     pipelineLayoutInfo.pushConstantRangeCount = params.pushConstants.size();
     pipelineLayoutInfo.pPushConstantRanges    = params.pushConstants.data();
-    if (vkCreatePipelineLayout(
-            renderer.vulkanState().getDevice(), &pipelineLayoutInfo, nullptr, &layout) !=
-        VK_SUCCESS) {
+    if (vkCreatePipelineLayout(renderer.vulkanState().getDevice(), &pipelineLayoutInfo, nullptr, &layout)
+        != VK_SUCCESS) {
         throw std::runtime_error("Failed to create pipeline layout");
     }
 }
 
-PipelineLayout::~PipelineLayout() {
-    vkDestroyPipelineLayout(renderer.vulkanState().getDevice(), layout, nullptr);
-}
+PipelineLayout::~PipelineLayout() { vkDestroyPipelineLayout(renderer.vulkanState().getDevice(), layout, nullptr); }
 
 void PipelineLayout::createDescriptorSets(
-    ds::DescriptorSetInstanceCache& cache,
-    std::vector<ds::DescriptorSetInstance*>& descriptors) const {
+    ds::DescriptorSetInstanceCache&          cache,
+    std::vector<ds::DescriptorSetInstance*>& descriptors
+) const {
     descriptors.resize(descriptorSets.size());
     initDescriptorSets(cache, descriptors.data());
 }
 
-std::uint32_t PipelineLayout::initDescriptorSets(ds::DescriptorSetInstanceCache& cache,
-                                                 ds::DescriptorSetInstance** sets) const {
-    for (unsigned int i = 0; i < descriptorSets.size(); ++i) {
-        sets[i] = cache.getDescriptorSet(descriptorSets[i]);
-    }
+std::uint32_t
+PipelineLayout::initDescriptorSets(ds::DescriptorSetInstanceCache& cache, ds::DescriptorSetInstance** sets) const {
+    for (unsigned int i = 0; i < descriptorSets.size(); ++i) { sets[i] = cache.getDescriptorSet(descriptorSets[i]); }
     return descriptorSets.size();
 }
 

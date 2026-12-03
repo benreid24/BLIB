@@ -83,9 +83,9 @@ protected:
 
 private:
     as::TypedRef<asi::Animation2DSetPayload> source;
-    obj::o2d::Animation anim;
-    engine::Engine* enginePtr;
-    rc::Overlay* currentOverlay;
+    obj::o2d::Animation                      anim;
+    engine::Engine*                          enginePtr;
+    rc::Overlay*                             currentOverlay;
 
     void setPosition();
 };

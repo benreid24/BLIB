@@ -79,9 +79,7 @@ Listener<TSignals...>::~Listener() {
 
 template<typename... TSignals>
 void Listener<TSignals...>::subscribe(Channel& channel) {
-    if (isSubscribed()) {
-        BL_LOG_WARN << "Listener already subscribed to a channel, replacing subscription";
-    }
+    if (isSubscribed()) { BL_LOG_WARN << "Listener already subscribed to a channel, replacing subscription"; }
 
     if (channel.isShutdown()) {
         BL_LOG_ERROR << "Cannot subscribe to a shutdown channel";
@@ -93,9 +91,7 @@ void Listener<TSignals...>::subscribe(Channel& channel) {
 
 template<typename... TSignals>
 void Listener<TSignals...>::subscribeDeferred(Channel& channel) {
-    if (isSubscribed()) {
-        BL_LOG_WARN << "Listener already subscribed to a channel, replacing subscription";
-    }
+    if (isSubscribed()) { BL_LOG_WARN << "Listener already subscribed to a channel, replacing subscription"; }
 
     if (channel.isShutdown()) {
         BL_LOG_ERROR << "Cannot subscribe to a shutdown channel";

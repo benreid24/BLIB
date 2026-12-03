@@ -32,9 +32,7 @@ struct Text : public rc::rcom::DrawableBase {
     /**
      * @brief Returns the default material pipeline for rendering
      */
-    virtual std::uint32_t getDefaultMaterialPipelineId() const override {
-        return rc::cfg::MaterialPipelineIds::Text;
-    }
+    virtual std::uint32_t getDefaultMaterialPipelineId() const override { return rc::cfg::MaterialPipelineIds::Text; }
 };
 
 } // namespace com

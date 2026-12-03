@@ -64,12 +64,12 @@ public:
     void drainPhysicsQueues();
 
 private:
-    JPH::PhysicsSystem physicsSystem;
+    JPH::PhysicsSystem         physicsSystem;
     sys::jolt::ContactListener contactListener;
-    std::vector<JPH::BodyID> bodiesToAddAndActivate;
-    std::vector<JPH::BodyID> bodiesToAddNoActivate;
-    std::vector<JPH::BodyID> bodiesToRemove;
-    std::vector<JPH::BodyID> bodiesToDestroy;
+    std::vector<JPH::BodyID>   bodiesToAddAndActivate;
+    std::vector<JPH::BodyID>   bodiesToAddNoActivate;
+    std::vector<JPH::BodyID>   bodiesToRemove;
+    std::vector<JPH::BodyID>   bodiesToDestroy;
 };
 
 } // namespace engine

@@ -99,14 +99,14 @@ public:
 
 private:
     as::TypedRef<asi::PlaylistPayload> asset;
-    std::vector<unsigned int> playOrder;
-    bool _shuffle;
-    bool shuffleOnLoop;
+    std::vector<unsigned int>          playOrder;
+    bool                               _shuffle;
+    bool                               shuffleOnLoop;
 
     as::TypedRef<asi::MusicPayload> current;
-    unsigned int currentIndex;
-    unsigned int startIndex;
-    bool playing, paused;
+    unsigned int                    currentIndex;
+    unsigned int                    startIndex;
+    bool                            playing, paused;
 
     void shuffle();
     bool openMusic(unsigned int i);

@@ -34,12 +34,12 @@ struct OverlayObject
      */
     OverlayObject();
 
-    Overlay* overlay;
+    Overlay*               overlay;
     mat::MaterialPipeline* pipeline;
-    ds::InstanceTable descriptors;
+    ds::InstanceTable      descriptors;
 
     VkViewport* overlayViewport;
-    VkRect2D cachedScissor;
+    VkRect2D    cachedScissor;
 };
 
 } // namespace ovy

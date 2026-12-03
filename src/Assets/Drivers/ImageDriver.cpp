@@ -6,20 +6,20 @@ namespace asi
 {
 ImageDriver::ImageDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool ImageDriver::doCreate(as::CreateContext& ctx, ImagePayload& payload) {
-    if (!ctx.getCustomData().getPath().empty()) {
-        return payload.get().loadFromFile(ctx.getCustomData().getPath());
-    }
+    if (!ctx.getCustomData().getPath().empty()) { return payload.get().loadFromFile(ctx.getCustomData().getPath()); }
 
     const ImagePayload::CreateData* params = ctx.getCustomDataAsMaybe<ImagePayload::CreateData>();
     if (params) {
         if (params->sourceImage) {
-            payload.get().resize(
-                {params->sourceImage->getSize().x, params->sourceImage->getSize().y});
+            payload.get().resize({params->sourceImage->getSize().x, params->sourceImage->getSize().y});
             return payload.get().copy(*params->sourceImage, {});
         }
         else { payload.get().resize({params->width, params->height}, params->fillColor); }

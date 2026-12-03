@@ -67,9 +67,7 @@ public:
      * @param denominator Total odds
      * @return true or false with probability equal to numerator/denominator
      */
-    static bool chance(int numerator, int denominator) {
-        return get<int>(0, denominator) > numerator;
-    }
+    static bool chance(int numerator, int denominator) { return get<int>(0, denominator) > numerator; }
 
     /**
      * @brief Helper function that utilizes the random number generation of this module to shuffle a
@@ -106,7 +104,7 @@ private:
         using result_type = std::uint32_t;
         constexpr static result_type min() { return std::numeric_limits<result_type>::min(); }
         constexpr static result_type max() { return std::numeric_limits<result_type>::max(); }
-        result_type operator()() const { return Random::get<result_type>(min(), max()); }
+        result_type                  operator()() const { return Random::get<result_type>(min(), max()); }
     };
 
     Seed seed;

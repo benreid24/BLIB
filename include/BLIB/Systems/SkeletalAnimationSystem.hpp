@@ -44,8 +44,7 @@ public:
      * @param residual Simulation time, in seconds, not yet accounted for
      * @param realResidual Real time, in seconds, not yet accounted for
      */
-    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual,
-                        float realResidual) override;
+    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual, float realResidual) override;
 
 private:
     ecs::ComponentPool<com::Skeleton>* skeletons;

@@ -29,16 +29,15 @@ void TextEntryComponent::onElementUpdated() {
 
 void TextEntryComponent::onRenderSettingChange() {
     const RenderSettings& settings = getOwnerAs<Element>().getRenderSettings();
-    const rc::Color caratCol       = settings.outlineColor.value_or(sf::Color::Black);
+    const rc::Color       caratCol = settings.outlineColor.value_or(sf::Color::Black);
 
     box.setFillColor(settings.fillColor.value_or(sf::Color::White));
     box.setOutlineColor(caratCol);
     box.setOutlineThickness(-settings.outlineThickness.value_or(1.f));
 
-    auto& sec = text.getSection();
-    as::TypedRef<asi::FontPayload> font =
-        settings.font.value_or(Font::get(engine::Engine::getInstance()->assets()));
-    const unsigned int charSize = settings.characterSize.value_or(Label::DefaultFontSize);
+    auto&                          sec  = text.getSection();
+    as::TypedRef<asi::FontPayload> font = settings.font.value_or(Font::get(engine::Engine::getInstance()->assets()));
+    const unsigned int             charSize = settings.characterSize.value_or(Label::DefaultFontSize);
     text.setFont(font);
     sec.setFillColor(settings.secondaryFillColor.value_or(sf::Color::Black));
     sec.setOutlineColor(settings.secondaryOutlineColor.value_or(sf::Color::Transparent));
@@ -59,15 +58,13 @@ unsigned int TextEntryComponent::findCursorPosition(const sf::Vector2f& overlayP
     if (result.found && result.sectionIndex == 0) { return result.characterIndex; }
 
     // determine clicked line and if at start or end
-    const TextEntry& owner = getOwnerAs<TextEntry>();
-    const glm::vec2 gp     = text.getTransform().getGlobalPosition();
-    const sf::Vector2f lp  = overlayPos - sf::Vector2f(gp.x, gp.y);
-    const float lineHeight = text.getFont()->getLineSpacing(text.getSection().getCharacterSize());
+    const TextEntry&   owner      = getOwnerAs<TextEntry>();
+    const glm::vec2    gp         = text.getTransform().getGlobalPosition();
+    const sf::Vector2f lp         = overlayPos - sf::Vector2f(gp.x, gp.y);
+    const float        lineHeight = text.getFont()->getLineSpacing(text.getSection().getCharacterSize());
 
     if (lp.y < 0.f) { return 0; }
-    if (lp.y > lineHeight * static_cast<float>(owner.getLineCount())) {
-        return owner.getInput().size();
-    }
+    if (lp.y > lineHeight * static_cast<float>(owner.getLineCount())) { return owner.getInput().size(); }
 
     const unsigned int line = std::floor(lp.y / lineHeight) + 1.f;
     if (lp.x < owner.getAcquisition().size.x * 0.5f) { return owner.getLineStartIndex(line); }
@@ -129,33 +126,30 @@ void TextEntryComponent::handleMove() {
 void TextEntryComponent::positionItems() {
     constexpr float Padding = 2.f;
 
-    TextEntry& owner           = getOwnerAs<TextEntry>();
-    const sf::FloatRect& acq   = owner.getAcquisition();
-    const sf::FloatRect bounds = text.getLocalBounds();
-    const glm::vec2 cpos       = text.findCharacterPosition(0, owner.getCursorPosition());
+    TextEntry&           owner  = getOwnerAs<TextEntry>();
+    const sf::FloatRect& acq    = owner.getAcquisition();
+    const sf::FloatRect  bounds = text.getLocalBounds();
+    const glm::vec2      cpos   = text.findCharacterPosition(0, owner.getCursorPosition());
 
     glm::vec2 textOffset(0.f, 0.f);
-    if (((bounds.size.x + bounds.position.x) > acq.size.x ||
-         (bounds.position.y + bounds.size.y) > acq.size.y) &&
-        owner.getCursorPosition() < text.getSection().getString().getSize()) {
-        const glm::vec2 gcpos = cpos + text.getTransform().getLocalPosition();
-        const sf::Glyph& g    = text.getFont()->getGlyph(
+    if (((bounds.size.x + bounds.position.x) > acq.size.x || (bounds.position.y + bounds.size.y) > acq.size.y)
+        && owner.getCursorPosition() < text.getSection().getString().getSize()) {
+        const glm::vec2  gcpos = cpos + text.getTransform().getLocalPosition();
+        const sf::Glyph& g     = text.getFont()->getGlyph(
             text.getSection().getString()[owner.getCursorPosition()],
             text.getSection().getCharacterSize(),
             (text.getSection().getStyle() & sf::Text::Style::Bold) == sf::Text::Style::Bold,
-            text.getSection().getOutlineThickness());
+            text.getSection().getOutlineThickness()
+        );
 
         const float right = acq.size.x - Padding * 2.f;
         if (gcpos.x < 0.f) { textOffset.x = -cpos.x; }
-        else if (cpos.x > right) {
-            textOffset.x = right - cpos.x - g.bounds.size.x - g.advance - CaratWidth;
-        }
+        else if (cpos.x > right) { textOffset.x = right - cpos.x - g.bounds.size.x - g.advance - CaratWidth; }
 
-        const float lineHeight =
-            text.getFont()->getLineSpacing(text.getSection().getCharacterSize());
-        const float y      = static_cast<float>(owner.getCurrentLine()) * lineHeight;
-        const float by     = y + lineHeight;
-        const float bottom = acq.size.y - Padding * 2.f;
+        const float lineHeight = text.getFont()->getLineSpacing(text.getSection().getCharacterSize());
+        const float y          = static_cast<float>(owner.getCurrentLine()) * lineHeight;
+        const float by         = y + lineHeight;
+        const float bottom     = acq.size.y - Padding * 2.f;
         if (y < 0.f) { textOffset.y = -y; }
         else if (by > bottom) { textOffset.y = bottom - by; }
     }

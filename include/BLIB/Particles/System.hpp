@@ -97,11 +97,11 @@ public:
 
 private:
     ctr::FastEraseVector<T> particles;
-    unsigned int target;
-    float rate;
-    float toCreate;
-    bool replace;
-    CreateFunction createFunction;
+    unsigned int            target;
+    float                   rate;
+    float                   toCreate;
+    bool                    replace;
+    CreateFunction          createFunction;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -149,7 +149,7 @@ void System<T>::update(const UpdateFunction& cb, float dt) {
     }
 
     if (target > particleCount()) {
-        toCreate = std::min(toCreate + rate * dt, static_cast<float>(target - particleCount()));
+        toCreate                  = std::min(toCreate + rate * dt, static_cast<float>(target - particleCount()));
         const unsigned int create = std::floor(toCreate);
         toCreate -= create;
 

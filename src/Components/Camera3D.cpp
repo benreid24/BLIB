@@ -14,8 +14,10 @@ Camera3D::Camera3D(engine::Engine& engine, ecs::Entity entity, float fov)
 , transform(engine.ecs().getComponent<Transform3D>(entity))
 , fov(fov) {
     if (!transform) {
-        BL_LOG_WARN << "Camera3D component created for entity " << entity.id
-                    << " but no Transform3D component was found. Creating one";
+        BL_LOG_WARN
+            << "Camera3D component created for entity "
+            << entity.id
+            << " but no Transform3D component was found. Creating one";
         transform = engine.ecs().emplaceComponent<Transform3D>(entity);
     }
 
@@ -25,21 +27,20 @@ Camera3D::Camera3D(engine::Engine& engine, ecs::Entity entity, float fov)
 void Camera3D::setFOV(float f) { fov = f; }
 
 bool Camera3D::makeActive(unsigned int playerIndex) {
-    auto& player       = engine.getPlayer(playerIndex);
-    auto* camRaw       = player.getRenderObserver().getCurrentCamera();
-    cam::Camera3D* cam = dynamic_cast<cam::Camera3D*>(camRaw);
+    auto&          player = engine.getPlayer(playerIndex);
+    auto*          camRaw = player.getRenderObserver().getCurrentCamera();
+    cam::Camera3D* cam    = dynamic_cast<cam::Camera3D*>(camRaw);
     if (!cam) {
         if (camRaw) { return false; }
 
-        engine::World& worldRaw = player.getCurrentWorld();
-        engine::World3D* world  = dynamic_cast<engine::World3D*>(&worldRaw);
+        engine::World&   worldRaw = player.getCurrentWorld();
+        engine::World3D* world    = dynamic_cast<engine::World3D*>(&worldRaw);
         if (!world) { return false; }
 
         player.getRenderObserver().setCamera<cam::Camera3D>();
     }
 
-    cam::c3d::ComponentController* controller =
-        cam->getCurrentController<cam::c3d::ComponentController>();
+    cam::c3d::ComponentController* controller = cam->getCurrentController<cam::c3d::ComponentController>();
     if (!controller) { controller = cam->pushController<cam::c3d::ComponentController>(engine); }
     controller->cameras.push_back(this);
 
@@ -51,17 +52,18 @@ void Camera3D::makeActiveForAllPlayers() {
 }
 
 bool Camera3D::makeInactive(unsigned int playerIndex) {
-    auto& player       = engine.getPlayer(playerIndex);
-    auto* camRaw       = player.getRenderObserver().getCurrentCamera();
-    cam::Camera3D* cam = dynamic_cast<cam::Camera3D*>(camRaw);
+    auto&          player = engine.getPlayer(playerIndex);
+    auto*          camRaw = player.getRenderObserver().getCurrentCamera();
+    cam::Camera3D* cam    = dynamic_cast<cam::Camera3D*>(camRaw);
     if (!cam) { return false; }
 
-    std::vector<cam::c3d::ComponentController*> controllers =
-        cam->getControllers<cam::c3d::ComponentController>();
+    bool                                        result      = false;
+    std::vector<cam::c3d::ComponentController*> controllers = cam->getControllers<cam::c3d::ComponentController>();
     for (cam::c3d::ComponentController* controller : controllers) {
-        controller->removeCamera(*this);
+        result |= controller->removeCamera(*this);
         if (controller->cameras.empty()) { cam->removeController(controller); }
     }
+    return result;
 }
 
 void Camera3D::makeInactiveForAllPlayers() {

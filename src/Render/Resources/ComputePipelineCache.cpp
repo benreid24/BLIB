@@ -18,8 +18,8 @@ ComputePipelineCache::ComputePipelineCache(Renderer& renderer)
 
 void ComputePipelineCache::cleanup() { cache.clear(); }
 
-vk::ComputePipeline& ComputePipelineCache::createPipeline(std::uint32_t pipelineId,
-                                                          vk::ComputePipelineParameters&& params) {
+vk::ComputePipeline&
+ComputePipelineCache::createPipeline(std::uint32_t pipelineId, vk::ComputePipelineParameters&& params) {
     if (cache.find(pipelineId) != cache.end()) {
         throw std::runtime_error("Attempted to create compute pipeline with duplicate id");
     }
@@ -44,21 +44,25 @@ bool ComputePipelineCache::pipelineExists(std::uint32_t pipelineId) const {
 void ComputePipelineCache::createBuiltins() {
     using RenderedSceneSet = dsi::InputAttachmentFactory<1, 0, VK_SHADER_STAGE_COMPUTE_BIT>;
 
-    createPipeline(cfg::ComputePipelineIds::AutoExposureAccumulate,
-                   vk::ComputePipelineParameters()
-                       .withShader(cfg::ShaderIds::AutoExposureAccumulate)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<RenderedSceneSet>()
-                       .addDescriptorSet<dsi::AutoExposureBufferFactory>()
-                       .build());
+    createPipeline(
+        cfg::ComputePipelineIds::AutoExposureAccumulate,
+        vk::ComputePipelineParameters()
+            .withShader(cfg::ShaderIds::AutoExposureAccumulate)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<RenderedSceneSet>()
+            .addDescriptorSet<dsi::AutoExposureBufferFactory>()
+            .build()
+    );
 
-    createPipeline(cfg::ComputePipelineIds::AutoExposureAdjust,
-                   vk::ComputePipelineParameters()
-                       .withShader(cfg::ShaderIds::AutoExposureAdjust)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<RenderedSceneSet>()
-                       .addDescriptorSet<dsi::AutoExposureBufferFactory>()
-                       .build());
+    createPipeline(
+        cfg::ComputePipelineIds::AutoExposureAdjust,
+        vk::ComputePipelineParameters()
+            .withShader(cfg::ShaderIds::AutoExposureAdjust)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<RenderedSceneSet>()
+            .addDescriptorSet<dsi::AutoExposureBufferFactory>()
+            .build()
+    );
 }
 
 } // namespace res

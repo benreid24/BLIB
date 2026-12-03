@@ -18,14 +18,14 @@ TEST(ThreadPool, StartupAndShutdown) {
         EXPECT_FALSE(pool.running());
     };
 
-    auto future       = std::async(test);
+    auto       future = std::async(test);
     const auto result = future.wait_for(std::chrono::milliseconds(750));
     EXPECT_NE(result, std::future_status::timeout);
     if (result == std::future_status::timeout) { std::terminate(); }
 }
 
 TEST(ThreadPool, ExecuteTasks) {
-    ThreadPool pool;
+    ThreadPool           pool;
     std::array<bool, 16> flags;
     flags.fill(false);
 
@@ -62,7 +62,7 @@ TEST(ThreadPool, ShutdownLongRunningTask) {
         EXPECT_FALSE(pool.running());
     };
 
-    auto future       = std::async(test);
+    auto       future = std::async(test);
     const auto result = future.wait_for(std::chrono::milliseconds(1000));
     EXPECT_NE(result, std::future_status::timeout);
     if (result == std::future_status::timeout) { std::terminate(); }
@@ -88,7 +88,7 @@ TEST(ThreadPool, QueueWhileDraining) {
     };
 
     pool.start(2);
-    auto future       = std::async(test);
+    auto       future = std::async(test);
     const auto result = future.wait_for(std::chrono::milliseconds(750));
     EXPECT_NE(result, std::future_status::timeout);
     if (result == std::future_status::timeout) { std::terminate(); }

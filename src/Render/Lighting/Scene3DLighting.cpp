@@ -60,10 +60,9 @@ void Scene3DLighting::setSunDistance(float d) { sunDistance = d; }
 
 void Scene3DLighting::updateSunCameraMatrix() {
     // TODO - set matrices dynamically from camera (or cascaded shadow maps)
-    const float r        = sunDistance * 0.5f;
-    glm::mat4 projection = glm::ortho(-r, r, -r, r, 0.1f, sunDistance * 2.f);
-    glm::mat4 view       = glm::lookAt(
-        sceneCenter - uniform.sun.dir * sunDistance, sceneCenter, cfg::Constants::UpDirection);
+    const float r          = sunDistance * 0.5f;
+    glm::mat4   projection = glm::ortho(-r, r, -r, r, 0.1f, sunDistance * 2.f);
+    glm::mat4 view = glm::lookAt(sceneCenter - uniform.sun.dir * sunDistance, sceneCenter, cfg::Constants::UpDirection);
     uniform.sun.viewProjectionMatrix = projection * view;
 }
 

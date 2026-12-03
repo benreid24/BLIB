@@ -91,7 +91,7 @@ public:
     constexpr bool valid() const;
 
 private:
-    TStorage* storage;
+    TStorage*   storage;
     std::size_t i;
 };
 

@@ -26,7 +26,7 @@ struct Dummy {
     }
 
     ~Dummy() {
-        if (d) *d = true;
+        if (d) { *d = true; }
     }
 
     void set(bool* _d) { d = _d; }
@@ -144,7 +144,7 @@ TEST(ObjectPool, Reuse) {
 
 TEST(ObjectPool, Destructor) {
     ObjectPool<Dummy> pool(ObjectPool<Dummy>::GrowthPolicy::ExpandBuffer, 3);
-    bool dcalls[] = {false, false, false};
+    bool              dcalls[] = {false, false, false};
 
     pool.add({});
     pool.add({});
@@ -193,7 +193,7 @@ TEST(ObjectPool, Shrink) {
 
 TEST(ObjectPool, ShrinkDestructor) {
     ObjectPool<Dummy> pool(ObjectPool<Dummy>::GrowthPolicy::ExpandBuffer, 3);
-    bool dcalls[] = {false, false, false};
+    bool              dcalls[] = {false, false, false};
 
     pool.add({});
     pool.add({});
@@ -222,7 +222,7 @@ TEST(ObjectPool, ShrinkDestructor) {
 
 TEST(ObjectPool, EmplaceAndMove) {
     ObjectPool<Dummy> pool(ObjectPool<Dummy>::GrowthPolicy::FailTerminate, 2);
-    bool dcalls[] = {false, false};
+    bool              dcalls[] = {false, false};
 
     Dummy d(&dcalls[0]);
     pool.add(std::move(d));
@@ -266,7 +266,7 @@ TEST(ObjectPool, Iterate) {
 
 TEST(ObjectPool, FullContinue) {
     ObjectPool<int> pool(ObjectPool<int>::GrowthPolicy::FailContinue, 2);
-    auto it = pool.add(5);
+    auto            it = pool.add(5);
     EXPECT_NE(it, pool.end());
     it = pool.add(5);
     EXPECT_NE(it, pool.end());
@@ -276,7 +276,7 @@ TEST(ObjectPool, FullContinue) {
 
 TEST(ObjectPool, FullTerminate) {
     ObjectPool<int> pool(ObjectPool<int>::GrowthPolicy::FailTerminate, 2);
-    auto it = pool.add(5);
+    auto            it = pool.add(5);
     EXPECT_NE(it, pool.end());
     it = pool.add(5);
     EXPECT_NE(it, pool.end());

@@ -85,9 +85,7 @@ public:
      * @param other The UUID to compare to
      * @return True if the UUIDs are equal, false otherwise
      */
-    bool operator==(const UUID& other) const {
-        return part1 == other.part1 && part2 == other.part2;
-    }
+    bool operator==(const UUID& other) const { return part1 == other.part1 && part2 == other.part2; }
 
     /**
      * @brief Parses the UUID from a string. Only modifies if parsing is successful
@@ -142,7 +140,7 @@ struct Serializer<rand::UUID> {
     }
     static void deserialize(stream::InputStream& input, rand::UUID& uuid) {
         detail::InputStreamWrapper wrapper(input);
-        std::uint64_t part1, part2;
+        std::uint64_t              part1, part2;
         wrapper.read<std::uint64_t>(part1);
         wrapper.read<std::uint64_t>(part2);
         uuid = rand::UUID(part1, part2);
@@ -173,13 +171,12 @@ struct Serializer<rand::UUID> {
 
     static void deserializeStream(stream::InputStream& stream, rand::UUID& result) {
         json::Loader loader(stream);
-        std::string str;
+        std::string  str;
         if (!loader.loadString(str)) { throw SerializationError("Failed to load string for UUID"); }
         result = rand::UUID(str);
     }
 
-    static void serializeStream(stream::OutputStream& stream, const rand::UUID& value, unsigned int,
-                                unsigned int) {
+    static void serializeStream(stream::OutputStream& stream, const rand::UUID& value, unsigned int, unsigned int) {
         Serializer<std::string>::serializeStream(stream, value.toString(), 0, 0);
     }
 };

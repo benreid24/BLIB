@@ -43,10 +43,8 @@ class TexturePool {
 public:
     static constexpr std::uint32_t TextureArrayBindIndex = 0;
     static constexpr std::uint32_t CubemapArrayBindIndex = 2;
-    static constexpr std::uint32_t FirstRenderTextureId =
-        cfg::Limits::MaxTextureCount - cfg::Limits::MaxRenderTextures;
-    static constexpr std::uint32_t ErrorTextureId =
-        cfg::Limits::MaxTextureCount - cfg::Limits::MaxRenderTextures - 1;
+    static constexpr std::uint32_t FirstRenderTextureId = cfg::Limits::MaxTextureCount - cfg::Limits::MaxRenderTextures;
+    static constexpr std::uint32_t ErrorTextureId = cfg::Limits::MaxTextureCount - cfg::Limits::MaxRenderTextures - 1;
 
     /**
      * @brief Creates an empty texture of the given size
@@ -66,8 +64,10 @@ public:
      * @return A reference to the new texture
      */
     TextureRef createRenderTexture(
-        const glm::u32vec2& size, VkFormat format = vk::CommonTextureFormats::SRGBA32Bit,
-        vk::SamplerOptions::Type sampler = vk::SamplerOptions::Type::FilteredBorderClamped);
+        const glm::u32vec2&      size,
+        VkFormat                 format  = vk::CommonTextureFormats::SRGBA32Bit,
+        vk::SamplerOptions::Type sampler = vk::SamplerOptions::Type::FilteredBorderClamped
+    );
 
     /**
      * @brief Creates a new texture from the given contents and sampler
@@ -87,8 +87,7 @@ public:
      * @param options The texture options
      * @return A ref to the new or existing texture
      */
-    TextureRef getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAsset,
-                                const vk::TextureOptions& options = {});
+    TextureRef getOrLoadTexture(as::TypedRef<asi::ImagePayload> imageAsset, const vk::TextureOptions& options = {});
 
     /**
      * @brief Potentially creates a new texture and returns it. The texture contents are loaded from
@@ -99,8 +98,7 @@ public:
      * @param options The texture options
      * @return A ref to the new or existing texture
      */
-    TextureRef getOrLoadTexture(as::TypedRef<asi::TexturePayload> textureAsset,
-                                const vk::TextureOptions& options = {});
+    TextureRef getOrLoadTexture(as::TypedRef<asi::TexturePayload> textureAsset, const vk::TextureOptions& options = {});
 
     /**
      * @brief Potentially creates a new texture and returns it. The texture contents are loaded from
@@ -122,7 +120,8 @@ public:
      */
     TextureRef getOrCreateCubemap(
         as::TypedRef<asi::CubemapPayload> cubemap,
-        vk::SamplerOptions::Type sampler = vk::SamplerOptions::Type::FilteredEdgeClamped);
+        vk::SamplerOptions::Type          sampler = vk::SamplerOptions::Type::FilteredEdgeClamped
+    );
 
     /**
      * @brief Frees all textures that no longer have any valid refs pointing to them
@@ -153,51 +152,49 @@ public:
 
 private:
     // functional data
-    std::mutex mutex;
-    Renderer& renderer;
+    std::mutex       mutex;
+    Renderer&        renderer;
     vk::VulkanLayer& vulkanState;
 
     // core data
     std::vector<vk::Texture> textures;
     std::vector<vk::Texture> cubemaps;
-    sf::Image errorPattern;
-    sf::Image errorPatternCube;
-    vk::Texture errorTexture;
-    vk::Texture errorCubemap;
-    TextureRef blankTexture;
+    sf::Image                errorPattern;
+    sf::Image                errorPatternCube;
+    vk::Texture              errorTexture;
+    vk::Texture              errorCubemap;
+    TextureRef               blankTexture;
 
     // allocation
     std::vector<std::atomic<std::uint32_t>> refCounts;
-    util::IdAllocator<std::uint32_t> freeSlots;
-    util::IdAllocator<std::uint32_t> freeRtSlots;
+    util::IdAllocator<std::uint32_t>        freeSlots;
+    util::IdAllocator<std::uint32_t>        freeRtSlots;
     std::vector<std::atomic<std::uint32_t>> cubemapRefCounts;
-    util::IdAllocator<std::uint32_t> cubemapFreeSlots;
+    util::IdAllocator<std::uint32_t>        cubemapFreeSlots;
 
     // indices
-    std::unordered_map<rand::UUID, std::uint32_t> assetMap;
+    std::unordered_map<rand::UUID, std::uint32_t>       assetMap;
     std::unordered_map<const sf::Image*, std::uint32_t> imageMap;
-    std::unordered_map<rand::UUID, std::uint32_t> cubemapAssetMap;
-    std::vector<rand::UUID> reverseAssetMap;
-    std::vector<const sf::Image*> reverseImageMap;
-    std::vector<rand::UUID> reverseCubemapAssetMap;
+    std::unordered_map<rand::UUID, std::uint32_t>       cubemapAssetMap;
+    std::vector<rand::UUID>                             reverseAssetMap;
+    std::vector<const sf::Image*>                       reverseImageMap;
+    std::vector<rand::UUID>                             reverseCubemapAssetMap;
 
     // dynamics
-    std::vector<vk::Texture*> toRelease;
+    std::vector<vk::Texture*>               toRelease;
     vk::PerFrame<std::vector<vk::Texture*>> queuedUpdates;
 
     TexturePool(Renderer& renderer, vk::VulkanLayer& vulkanState);
-    void init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
-              vk::PerFrame<VkDescriptorSet>& rtDescriptorSets);
+    void init(vk::PerFrame<VkDescriptorSet>& descriptorSets, vk::PerFrame<VkDescriptorSet>& rtDescriptorSets);
     void cleanup();
-    void onFrameStart(ds::SetWriteHelper& setWriter, VkDescriptorSet currentSet,
-                      VkDescriptorSet currentRtSet);
+    void onFrameStart(ds::SetWriteHelper& setWriter, VkDescriptorSet currentSet, VkDescriptorSet currentRtSet);
 
     TextureRef allocateTexture();
     TextureRef allocateCubemap();
-    void queueForRelease(vk::Texture* texture);
-    void releaseUnusedLocked();
-    void doRelease(vk::Texture* texture);
-    void cancelRelease(vk::Texture* texture);
+    void       queueForRelease(vk::Texture* texture);
+    void       releaseUnusedLocked();
+    void       doRelease(vk::Texture* texture);
+    void       cancelRelease(vk::Texture* texture);
 
     void updateTexture(vk::Texture* texture);
     void resetTexture(vk::Texture* texture);

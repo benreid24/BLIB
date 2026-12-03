@@ -38,8 +38,7 @@ struct EditorPaths {
      * @param folderName The name of the folder to parse
      * @return The parsed parts or std::nullopt if parsing fails
      */
-    static std::optional<std::pair<rand::UUID, std::string>> parseAssetFolderName(
-        const std::string& folderName);
+    static std::optional<std::pair<rand::UUID, std::string>> parseAssetFolderName(const std::string& folderName);
 
     /**
      * @brief Returns the path to the asset on disk
@@ -59,8 +58,12 @@ struct EditorPaths {
      * @param assetName The display name of the asset
      * @return The path to the asset on disk
      */
-    static std::string getAssetPath(const std::string& repoRoot, const std::string& assetFolder,
-                                    rand::UUID uuid, const std::string& assetName);
+    static std::string getAssetPath(
+        const std::string& repoRoot,
+        const std::string& assetFolder,
+        rand::UUID         uuid,
+        const std::string& assetName
+    );
 
     /**
      * @brief Returns the path to the directory containing the asset files on disk

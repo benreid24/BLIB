@@ -24,15 +24,15 @@ namespace bl
 namespace as
 {
 struct EditorRuntimeData {
-    std::unordered_map<rand::UUID, as::Asset>* assets;
+    std::unordered_map<rand::UUID, as::Asset>*                                        assets;
     std::unordered_map<std::string, std::unordered_map<std::string, as::SourceLink>>* sourceLinks;
-    std::unordered_map<std::string, rand::UUID>* keyToAsset;
+    std::unordered_map<std::string, rand::UUID>*                                      keyToAsset;
 };
 
 struct GameRuntimeData {
-    std::unordered_map<rand::UUID, as::Asset>* assets;
+    std::unordered_map<rand::UUID, as::Asset>*   assets;
     std::unordered_map<std::string, rand::UUID>* keyToAsset;
-    bdl::Manifest* bundleManifest;
+    bdl::Manifest*                               bundleManifest;
 };
 } // namespace as
 
@@ -42,18 +42,24 @@ template<>
 struct ReflectedObject<as::EditorRuntimeData> {
     inline static const auto spec = makeSpec<as::EditorRuntimeData>(
         "AssetManifest",
-        memberList(defineMember(1, "assets", &as::EditorRuntimeData::assets),
-                   defineMember(2, "sourceLinks", &as::EditorRuntimeData::sourceLinks),
-                   defineMember(3, "keyToAsset", &as::EditorRuntimeData::keyToAsset)));
+        memberList(
+            defineMember(1, "assets", &as::EditorRuntimeData::assets),
+            defineMember(2, "sourceLinks", &as::EditorRuntimeData::sourceLinks),
+            defineMember(3, "keyToAsset", &as::EditorRuntimeData::keyToAsset)
+        )
+    );
 };
 
 template<>
 struct ReflectedObject<as::GameRuntimeData> {
     inline static const auto spec = makeSpec<as::GameRuntimeData>(
         "AssetManifest",
-        memberList(defineMember(1, "assets", &as::GameRuntimeData::assets),
-                   defineMember(3, "keyToAsset", &as::GameRuntimeData::keyToAsset),
-                   defineMember(4, "bundleManifest", &as::GameRuntimeData::bundleManifest)));
+        memberList(
+            defineMember(1, "assets", &as::GameRuntimeData::assets),
+            defineMember(3, "keyToAsset", &as::GameRuntimeData::keyToAsset),
+            defineMember(4, "bundleManifest", &as::GameRuntimeData::bundleManifest)
+        )
+    );
 };
 
 } // namespace refl
@@ -64,7 +70,7 @@ namespace
 {
 std::string makeStaticPath(std::string_view type) {
     constexpr std::string_view prefix = "Static - ";
-    std::string path;
+    std::string                path;
     path.reserve(prefix.size() + type.size());
     path += prefix;
     path += type;
@@ -112,22 +118,25 @@ Repository::Repository(Mode mode, const std::string& path)
     registerDriver<asi::FontDriver>(asi::FontDriver::TypeName);
 }
 
-Ref Repository::createAsset(std::string_view type, const std::string& name,
-                            const CreateContext::CreateData& createData) {
+Ref Repository::
+    createAsset(std::string_view type, const std::string& name, const CreateContext::CreateData& createData) {
     return createAssetShared(type, name, createData, true);
 }
 
-Ref Repository::createAssetShared(std::string_view type, const std::string& name,
-                                  const CreateContext::CreateData& createData, bool sync) {
+Ref Repository::createAssetShared(
+    std::string_view                 type,
+    const std::string&               name,
+    const CreateContext::CreateData& createData,
+    bool                             sync
+) {
     if (!getDriver(type)) {
-        BL_LOG_ERROR << "Attempted to create asset with type " << type
-                     << " but no driver is registered for that type";
+        BL_LOG_ERROR << "Attempted to create asset with type " << type << " but no driver is registered for that type";
         return Ref();
     }
 
     std::unique_lock assetLock(assetMutex);
-    rand::UUID uuid = rand::UUID::generate();
-    auto it         = assets.try_emplace(uuid, *this).first;
+    rand::UUID       uuid = rand::UUID::generate();
+    auto             it   = assets.try_emplace(uuid, *this).first;
     it->second.getMetadata().setDisplayName(name);
     it->second.getMetadata().setPath(makeTypePath(type));
     it->second.uuid = uuid;
@@ -145,9 +154,11 @@ Ref Repository::createAssetShared(std::string_view type, const std::string& name
             source = std::filesystem::proximate(createData.getPath());
         }
         else {
-            BL_LOG_WARN << "Source file path '" << createData.getPath()
-                        << "' is not a subpath of the current working directory. Storing absolute "
-                           "path in asset metadata, which may cause issues if the asset is moved";
+            BL_LOG_WARN
+                << "Source file path '"
+                << createData.getPath()
+                << "' is not a subpath of the current working directory. Storing absolute "
+                   "path in asset metadata, which may cause issues if the asset is moved";
         }
         it->second.getMetadata().setSourceFileInfo(source.generic_string());
     }
@@ -166,18 +177,20 @@ Ref Repository::createAssetShared(std::string_view type, const std::string& name
     return Ref(this, &it->second);
 }
 
-Ref Repository::getOrCreateAsset(std::string_view key, std::string_view type,
-                                 const std::string& name,
-                                 const CreateContext::CreateData& createData) {
+Ref Repository::getOrCreateAsset(
+    std::string_view                 key,
+    std::string_view                 type,
+    const std::string&               name,
+    const CreateContext::CreateData& createData
+) {
     std::string keyStr(key);
 
     std::unique_lock lock(assetMutex);
-    auto it = keyToAsset.find(keyStr);
+    auto             it = keyToAsset.find(keyStr);
     if (it != keyToAsset.end()) {
         auto asset = getAsset(it->second, State::Loaded);
         if (asset) { return asset; }
-        BL_LOG_WARN << "Asset with key '" << key
-                    << "' exists but failed to load, attempting to create new asset";
+        BL_LOG_WARN << "Asset with key '" << key << "' exists but failed to load, attempting to create new asset";
     }
 
     auto ref = createAsset(type, name, createData);
@@ -187,10 +200,9 @@ Ref Repository::getOrCreateAsset(std::string_view key, std::string_view type,
 
 Ref Repository::getAsset(rand::UUID uuid, State desiredState) {
     std::unique_lock lock(assetMutex);
-    auto it = assets.find(uuid);
+    auto             it = assets.find(uuid);
     if (it == assets.end()) {
-        BL_LOG_ERROR << "Attempted to get asset with UUID " << uuid.toString()
-                     << " but it does not exist";
+        BL_LOG_ERROR << "Attempted to get asset with UUID " << uuid.toString() << " but it does not exist";
         return Ref();
     }
     Asset& stored = it->second;
@@ -203,12 +215,11 @@ Ref Repository::getAsset(rand::UUID uuid, State desiredState) {
     return Ref(this, &stored);
 }
 
-Ref Repository::getAssetFromSourcePath(std::string_view type, const std::string& path,
-                                       State desiredState) {
+Ref Repository::getAssetFromSourcePath(std::string_view type, const std::string& path, State desiredState) {
     std::unique_lock lock(sourceLinkMutex);
 
     auto& linksByType = sourceLinks[std::string(type)];
-    auto it           = linksByType.find(path);
+    auto  it          = linksByType.find(path);
     if (it == linksByType.end()) {
         Ref ref = createAssetShared(type, path, CreateContext::CreateData(path), false);
         if (!ref) { return ref; }
@@ -219,28 +230,37 @@ Ref Repository::getAssetFromSourcePath(std::string_view type, const std::string&
             if (!writeManifestLocked()) {
                 BL_LOG_WARN
                     << "Failed to save asset manifest after creating static asset with path "
-                    << path << " and type " << type;
+                    << path
+                    << " and type "
+                    << type;
             }
             if (!ref.getAsset().saveEditor()) {
-                BL_LOG_WARN << "Failed to save newly created static asset '" << path << "' of type "
-                            << type << " to disk";
+                BL_LOG_WARN
+                    << "Failed to save newly created static asset '"
+                    << path
+                    << "' of type "
+                    << type
+                    << " to disk";
             }
         }
         return ref;
     }
     else {
         if (it->second.type != type) {
-            BL_LOG_ERROR << "Attempted to get asset with path " << path << " and type " << type
-                         << " but an asset with that path exists with different type: "
-                         << it->second.type;
+            BL_LOG_ERROR
+                << "Attempted to get asset with path "
+                << path
+                << " and type "
+                << type
+                << " but an asset with that path exists with different type: "
+                << it->second.type;
             return Ref();
         }
         return getAsset(it->second.uuid, desiredState);
     }
 }
 
-std::optional<rand::UUID> Repository::findAssetIdFromSourcePath(std::string_view type,
-                                                                const std::string& path) const {
+std::optional<rand::UUID> Repository::findAssetIdFromSourcePath(std::string_view type, const std::string& path) const {
     std::unique_lock lock(sourceLinkMutex);
 
     const auto& linksByType = sourceLinks.find(std::string(type));
@@ -252,18 +272,25 @@ std::optional<rand::UUID> Repository::findAssetIdFromSourcePath(std::string_view
 
 void Repository::registerDependency(rand::UUID uuid, std::string_view tag, rand::UUID dependency) {
     std::unique_lock lock(assetMutex);
-    auto it = assets.find(uuid);
+    auto             it = assets.find(uuid);
     if (it == assets.end()) {
-        BL_LOG_ERROR << "Attempted to register dependency for asset with UUID " << uuid.toString()
-                     << " but it does not exist";
+        BL_LOG_ERROR
+            << "Attempted to register dependency for asset with UUID "
+            << uuid.toString()
+            << " but it does not exist";
         return;
     }
     Asset& stored = it->second;
 
     for (const auto& dep : stored.dependencies) {
         if (dep.uuid == dependency && dep.tag == tag) {
-            BL_LOG_WARN << "Ignoring duplicate dependency with UUID " << dependency.toString()
-                        << " and tag " << tag << " for asset " << stored;
+            BL_LOG_WARN
+                << "Ignoring duplicate dependency with UUID "
+                << dependency.toString()
+                << " and tag "
+                << tag
+                << " for asset "
+                << stored;
             return;
         }
     }
@@ -272,18 +299,26 @@ void Repository::registerDependency(rand::UUID uuid, std::string_view tag, rand:
 
     if (mode == Mode::Editor) {
         if (!writeManifestLocked()) {
-            BL_LOG_WARN << "Failed to save asset manifest after registering dependency "
-                        << uuid.toString() << " -> " << dependency.toString() << " (" << tag << ")";
+            BL_LOG_WARN
+                << "Failed to save asset manifest after registering dependency "
+                << uuid.toString()
+                << " -> "
+                << dependency.toString()
+                << " ("
+                << tag
+                << ")";
         }
     }
 }
 
 bool Repository::unregisterDependency(rand::UUID uuid, std::string_view tag, rand::UUID dep) {
     std::unique_lock lock(assetMutex);
-    auto it = assets.find(uuid);
+    auto             it = assets.find(uuid);
     if (it == assets.end()) {
-        BL_LOG_ERROR << "Attempted to register dependency for asset with UUID " << uuid.toString()
-                     << " but it does not exist";
+        BL_LOG_ERROR
+            << "Attempted to register dependency for asset with UUID "
+            << uuid.toString()
+            << " but it does not exist";
         return false;
     }
     Asset& stored = it->second;
@@ -292,9 +327,14 @@ bool Repository::unregisterDependency(rand::UUID uuid, std::string_view tag, ran
             stored.dependencies.erase(it);
             if (mode == Mode::Editor) {
                 if (!writeManifestLocked()) {
-                    BL_LOG_WARN << "Failed to save asset manifest after unregistering dependency "
-                                << uuid.toString() << " -> " << dep.toString() << " (" << tag
-                                << ")";
+                    BL_LOG_WARN
+                        << "Failed to save asset manifest after unregistering dependency "
+                        << uuid.toString()
+                        << " -> "
+                        << dep.toString()
+                        << " ("
+                        << tag
+                        << ")";
                 }
             }
             return true;
@@ -310,10 +350,12 @@ void Repository::queueUnload(rand::UUID uuid) {
 
 const std::vector<RepoDependency>& Repository::getDependencies(rand::UUID uuid) const {
     std::unique_lock lock(assetMutex);
-    auto it = assets.find(uuid);
+    auto             it = assets.find(uuid);
     if (it == assets.end()) {
-        BL_LOG_ERROR << "Attempted to get dependencies for asset with UUID " << uuid.toString()
-                     << " but it does not exist";
+        BL_LOG_ERROR
+            << "Attempted to get dependencies for asset with UUID "
+            << uuid.toString()
+            << " but it does not exist";
         static const std::vector<RepoDependency> empty;
         return empty;
     }
@@ -344,8 +386,8 @@ bool Repository::writeManifestLocked() {
     }
 
     // write manifest
-    const std::string manifestPath = util::FileUtil::joinPath(assetDirectory, "manifest.json");
-    stream::OutputStream manifestFile(manifestPath);
+    const std::string       manifestPath = util::FileUtil::joinPath(assetDirectory, "manifest.json");
+    stream::OutputStream    manifestFile(manifestPath);
     const EditorRuntimeData data{
         .assets      = &assets,
         .sourceLinks = &sourceLinks,
@@ -368,7 +410,7 @@ bool Repository::loadRepository() {
     unloadQueue.clear();
 
     if (mode == Mode::Editor) {
-        const std::string manifestPath = util::FileUtil::joinPath(assetDirectory, "manifest.json");
+        const std::string   manifestPath = util::FileUtil::joinPath(assetDirectory, "manifest.json");
         stream::InputStream manifestFile(manifestPath);
         if (!manifestFile.isValid()) {
             BL_LOG_ERROR << "Failed to open asset manifest at " << manifestPath;
@@ -387,8 +429,8 @@ bool Repository::loadRepository() {
 
         // load asset metadata from filesystem to find missing or moved assets
         std::unordered_map<std::string, std::string> foundAssetPaths;
-        const std::vector<std::string> metadataFiles = util::FileUtil::listDirectory(
-            assetDirectory, std::string(EditorPaths::MetadataExtension), true);
+        const std::vector<std::string>               metadataFiles =
+            util::FileUtil::listDirectory(assetDirectory, std::string(EditorPaths::MetadataExtension), true);
         for (const auto& path : metadataFiles) {
             const std::string uuid = util::FileUtil::getBaseName(path);
             foundAssetPaths[uuid]  = path;
@@ -396,26 +438,34 @@ bool Repository::loadRepository() {
 
         // find and relink moved assets
         for (auto& pair : assets) {
-            const std::string assetPath =
-                EditorPaths::getAssetMetadataFilePath(assetDirectory, pair.second);
+            const std::string assetPath = EditorPaths::getAssetMetadataFilePath(assetDirectory, pair.second);
             if (!util::FileUtil::exists(assetPath)) {
-                BL_LOG_WARN << "Asset " << pair.second
-                            << " is missing its metadata file at expected path " << assetPath;
+                BL_LOG_WARN
+                    << "Asset "
+                    << pair.second
+                    << " is missing its metadata file at expected path "
+                    << assetPath;
 
                 // see if our missing asset was moved or deleted
                 const auto it = foundAssetPaths.find(pair.first.toString());
                 if (it != foundAssetPaths.end()) {
-                    BL_LOG_INFO << "Found metadata file for asset " << pair.second << " at "
-                                << it->second << ". Updating asset path and display name";
+                    BL_LOG_INFO
+                        << "Found metadata file for asset "
+                        << pair.second
+                        << " at "
+                        << it->second
+                        << ". Updating asset path and display name";
                     const std::string assetFolder = util::FileUtil::getFolder(it->second);
-                    auto parsed                   = EditorPaths::parseAssetFolderName(assetFolder);
+                    auto              parsed      = EditorPaths::parseAssetFolderName(assetFolder);
                     const std::string displayName = parsed ? parsed->second : "RecoveredAsset";
-                    std::string folder            = it->second;
+                    std::string       folder      = it->second;
                     // remove folder + filename + assetDirectory
                     const std::size_t rmStart = assetDirectory.size() + 1;
-                    const std::size_t rmSize  = rmStart + assetFolder.size() + 1 +
-                                                EditorPaths::MetadataExtension.size() +
-                                                rand::UUID::StringLength;
+                    const std::size_t rmSize  = rmStart
+                                              + assetFolder.size()
+                                              + 1
+                                              + EditorPaths::MetadataExtension.size()
+                                              + rand::UUID::StringLength;
                     folder                    = folder.substr(rmStart, folder.size() - rmSize);
 
                     if (!folder.empty()) {
@@ -429,9 +479,11 @@ bool Repository::loadRepository() {
                     pair.second.getMetadata().setPath(folder);
                 }
                 else {
-                    BL_LOG_ERROR << "Asset " << pair.second
-                                 << " is missing its metadata file and could not be found in "
-                                    "asset directory";
+                    BL_LOG_ERROR
+                        << "Asset "
+                        << pair.second
+                        << " is missing its metadata file and could not be found in "
+                           "asset directory";
                     pair.second.state = State::Missing;
                 }
             }
@@ -441,8 +493,12 @@ bool Repository::loadRepository() {
         for (const auto& pair : foundAssetPaths) {
             const rand::UUID uuid(pair.first);
             if (assets.find(uuid) == assets.end()) {
-                BL_LOG_INFO << "Found unregistered asset with UUID " << pair.first << " at "
-                            << pair.second << ". Adding to repository manifest";
+                BL_LOG_INFO
+                    << "Found unregistered asset with UUID "
+                    << pair.first
+                    << " at "
+                    << pair.second
+                    << ". Adding to repository manifest";
 
                 // deserialize metadata file
                 stream::InputStream assetFile(pair.second);
@@ -461,9 +517,14 @@ bool Repository::loadRepository() {
 
                 // validate
                 if (it->second.getUUID() != uuid) {
-                    BL_LOG_ERROR << "Deserialized asset metadata at " << pair.second
-                                 << " has mismatched UUID " << it->second.getUUID().toString()
-                                 << " (expected " << uuid.toString() << ")";
+                    BL_LOG_ERROR
+                        << "Deserialized asset metadata at "
+                        << pair.second
+                        << " has mismatched UUID "
+                        << it->second.getUUID().toString()
+                        << " (expected "
+                        << uuid.toString()
+                        << ")";
                     assets.erase(it);
                     continue;
                 }
@@ -479,9 +540,7 @@ bool Repository::loadRepository() {
             return false;
         }
 
-        GameRuntimeData data{.assets         = &assets,
-                             .keyToAsset     = &keyToAsset,
-                             .bundleManifest = &bundleRuntime.manifest};
+        GameRuntimeData data{.assets = &assets, .keyToAsset = &keyToAsset, .bundleManifest = &bundleRuntime.manifest};
         if (!serial::binary::SerializerChecked<GameRuntimeData>::deserialize(manifestFile, data)) {
             BL_LOG_ERROR << "Failed to read asset manifest file";
             return false;
@@ -495,14 +554,9 @@ bool Repository::loadRepository() {
         const bool hasAllDeps = pair.second.initAfterDeserialize(*this);
         if (pair.second.getMetadata().getIsAutoLoaded()) {
             if (hasAllDeps) {
-                if (!pair.second.load()) {
-                    BL_LOG_ERROR << "Failed to auto load auto-load asset " << pair.second;
-                }
+                if (!pair.second.load()) { BL_LOG_ERROR << "Failed to auto load auto-load asset " << pair.second; }
             }
-            else {
-                BL_LOG_ERROR << "Skipping auto-load of asset " << pair.second
-                             << " due to missing dependencies";
-            }
+            else { BL_LOG_ERROR << "Skipping auto-load of asset " << pair.second << " due to missing dependencies"; }
         }
     }
 
@@ -552,18 +606,20 @@ bool Repository::exportRepository(const std::string& path) {
         for (const auto& dep : it->second.dependencies) { roots.erase(dep.uuid); }
     }
 
-    constexpr std::size_t BundleSoftSize = 10485760; // 10M
-    bdl::Manifest manifest;
+    constexpr std::size_t          BundleSoftSize = 10485760; // 10M
+    bdl::Manifest                  manifest;
     std::unordered_set<rand::UUID> bundled;
-    std::queue<rand::UUID> toVisit;
+    std::queue<rand::UUID>         toVisit;
     for (auto root : roots) { toVisit.emplace(root); }
 
     const auto addToBundle = [this, &manifest](bdl::BundleData& bundle, Asset& asset) -> bool {
-        WriteContext context(*this, asset, bundle);
+        WriteContext        context(*this, asset, bundle);
         detail::DriverBase* driver = getDriverLocked(asset.getType());
         if (!driver) {
-            BL_LOG_ERROR << "Failed to find driver for asset with type " << asset.getType()
-                         << " while adding to bundle";
+            BL_LOG_ERROR
+                << "Failed to find driver for asset with type "
+                << asset.getType()
+                << " while adding to bundle";
             return false;
         }
         if (!driver->write(context)) { return false; }
@@ -580,16 +636,16 @@ bool Repository::exportRepository(const std::string& path) {
         rand::UUID uuid = toVisit.front();
         toVisit.pop();
 
-        Asset& asset               = assets[uuid];
+        Asset&              asset  = assets[uuid];
         detail::DriverBase* driver = getDriverLocked(asset.getType());
         if (!driver) {
-            BL_LOG_ERROR << "Failed to find driver for asset with type " << asset.getType()
-                         << " while adding to bundle";
+            BL_LOG_ERROR
+                << "Failed to find driver for asset with type "
+                << asset.getType()
+                << " while adding to bundle";
             continue;
         }
-        if (driver->getBundleConfig().affinity != bdl::AssetBundleConfig::Affinity::Parent) {
-            continue;
-        }
+        if (driver->getBundleConfig().affinity != bdl::AssetBundleConfig::Affinity::Parent) { continue; }
 
         bundled.emplace(uuid);
 
@@ -604,9 +660,7 @@ bool Repository::exportRepository(const std::string& path) {
             }
         }
 
-        if (!addToBundle(currentBundle, asset)) {
-            BL_LOG_ERROR << "Failed to bundle asset " << asset;
-        }
+        if (!addToBundle(currentBundle, asset)) { BL_LOG_ERROR << "Failed to bundle asset " << asset; }
 
         for (auto dep : asset.dependencies) {
             if (bundled.find(dep.uuid) != bundled.end()) { continue; }
@@ -631,8 +685,10 @@ bool Repository::exportRepository(const std::string& path) {
 
         detail::DriverBase* driver = getDriverLocked(asset.second.getType());
         if (!driver) {
-            BL_LOG_ERROR << "Failed to find driver for asset with type " << asset.second.getType()
-                         << " while adding to bundle";
+            BL_LOG_ERROR
+                << "Failed to find driver for asset with type "
+                << asset.second.getType()
+                << " while adding to bundle";
             continue;
         }
         bdl::BundleData& bundleData = bundlesByType[driver->getSupportedType()];
@@ -662,10 +718,8 @@ bool Repository::exportRepository(const std::string& path) {
     }
 
     // write manifest & metadata
-    GameRuntimeData manifestData{
-        .assets = &assets, .keyToAsset = &keyToAsset, .bundleManifest = &manifest};
-    stream::OutputStream output(
-        util::FileUtil::joinPath(path, std::string(bdl::RuntimePaths::ManifestPath)));
+    GameRuntimeData      manifestData{.assets = &assets, .keyToAsset = &keyToAsset, .bundleManifest = &manifest};
+    stream::OutputStream output(util::FileUtil::joinPath(path, std::string(bdl::RuntimePaths::ManifestPath)));
     if (!output.isValid()) {
         BL_LOG_ERROR << "Failed to open manifest file for writing";
         return false;
@@ -680,8 +734,7 @@ void Repository::releaseUnused() {
     for (const rand::UUID& uuid : unloadQueue) {
         auto it = assets.find(uuid);
         if (it == assets.end()) {
-            BL_LOG_ERROR << "Attempted to unload asset with UUID " << uuid.toString()
-                         << " but it does not exist";
+            BL_LOG_ERROR << "Attempted to unload asset with UUID " << uuid.toString() << " but it does not exist";
             continue;
         }
         Asset& stored = it->second;
@@ -697,9 +750,7 @@ void Repository::reloadFromSource() {
     std::unique_lock lock(assetMutex);
     for (auto& pair : assets) {
         Asset& asset = pair.second;
-        if (!asset.reloadFromSource()) {
-            BL_LOG_WARN << "Failed to reload asset " << pair.second << " from source";
-        }
+        if (!asset.reloadFromSource()) { BL_LOG_WARN << "Failed to reload asset " << pair.second << " from source"; }
     }
 }
 

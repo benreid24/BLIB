@@ -13,8 +13,8 @@ Mesh::Mesh()
 : materialIndex(0)
 , isSkinned(false) {}
 
-void Mesh::init(const std::vector<Vertex>& verts, const std::vector<std::uint32_t>& inds,
-                std::uint32_t matIdx, bool skinned) {
+void Mesh::
+    init(const std::vector<Vertex>& verts, const std::vector<std::uint32_t>& inds, std::uint32_t matIdx, bool skinned) {
     vertices      = verts;
     indices       = inds;
     materialIndex = matIdx;
@@ -47,11 +47,9 @@ void Mesh::transformVertices(const std::vector<Vertex>& src, const glm::mat4& tr
 }
 
 void Mesh::populate(const aiMesh* src, BoneSet& bones) {
-    constexpr auto AcceptedTypes = aiPrimitiveType::aiPrimitiveType_TRIANGLE |
-                                   aiPrimitiveType::aiPrimitiveType_NGONEncodingFlag;
-    if ((src->mPrimitiveTypes & (~AcceptedTypes)) != 0) {
-        throw std::runtime_error("Meshes must be triangles");
-    }
+    constexpr auto AcceptedTypes = aiPrimitiveType::aiPrimitiveType_TRIANGLE
+                                 | aiPrimitiveType::aiPrimitiveType_NGONEncodingFlag;
+    if ((src->mPrimitiveTypes & (~AcceptedTypes)) != 0) { throw std::runtime_error("Meshes must be triangles"); }
 
     materialIndex = src->mMaterialIndex;
 
@@ -65,9 +63,7 @@ void Mesh::populate(const aiMesh* src, BoneSet& bones) {
             indices.resize(indices.size() - 3);
             continue;
         }
-        for (unsigned int j = 0; j < face.mNumIndices; ++j) {
-            indices[i * 3 + j] = face.mIndices[j];
-        }
+        for (unsigned int j = 0; j < face.mNumIndices; ++j) { indices[i * 3 + j] = face.mIndices[j]; }
     }
 
     for (unsigned int i = 0; i < src->mNumVertices; ++i) {
@@ -76,9 +72,7 @@ void Mesh::populate(const aiMesh* src, BoneSet& bones) {
         if (src->mTangents) { vertices[i].tangent = Convert::toVec3(src->mTangents[i]); }
         if (src->mBitangents) { vertices[i].bitangent = Convert::toVec3(src->mBitangents[i]); }
         if (src->mColors[0]) { vertices[i].color = Convert::toVec4(src->mColors[0][i]); }
-        if (src->mTextureCoords[0]) {
-            vertices[i].texCoord = Convert::toVec2(src->mTextureCoords[0][i]);
-        }
+        if (src->mTextureCoords[0]) { vertices[i].texCoord = Convert::toVec2(src->mTextureCoords[0][i]); }
     }
 
     if (src->mNumBones > 0) {
@@ -87,10 +81,10 @@ void Mesh::populate(const aiMesh* src, BoneSet& bones) {
         for (unsigned int j = 0; j < src->mNumBones; ++j) {
             const aiBone* bone = src->mBones[j];
             for (unsigned int k = 0; k < bone->mNumWeights; ++k) {
-                const aiVertexWeight* weight = &bone->mWeights[k];
-                Vertex& v                    = vertices[weight->mVertexId];
-                int leastWeightIndex         = -1;
-                float leastWeightValue       = 1.f;
+                const aiVertexWeight* weight           = &bone->mWeights[k];
+                Vertex&               v                = vertices[weight->mVertexId];
+                int                   leastWeightIndex = -1;
+                float                 leastWeightValue = 1.f;
                 for (unsigned int i = 0; i < 4; ++i) {
                     if (v.boneIds[i] == -1) {
                         v.boneIds[i]     = bones.getOrAddBone(bone);

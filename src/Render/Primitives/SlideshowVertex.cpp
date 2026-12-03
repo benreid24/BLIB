@@ -26,8 +26,7 @@ SlideshowVertex::SlideshowVertex(const glm::vec3& pos, std::uint32_t index)
 , color(1.f, 1.f, 1.f, 1.f)
 , slideshowIndex(index) {}
 
-SlideshowVertex::SlideshowVertex(const glm::vec3& pos, const glm::vec4& color,
-                                 std::uint32_t slideshowIndex)
+SlideshowVertex::SlideshowVertex(const glm::vec3& pos, const glm::vec4& color, std::uint32_t slideshowIndex)
 : pos(pos)
 , color(color)
 , slideshowIndex(slideshowIndex) {}

@@ -7,9 +7,7 @@ namespace bl
 {
 namespace rc
 {
-QueueFamilyLocator::QueueFamilyLocator(VkPhysicalDevice device, VkSurfaceKHR surface) {
-    populate(device, surface);
-}
+QueueFamilyLocator::QueueFamilyLocator(VkPhysicalDevice device, VkSurfaceKHR surface) { populate(device, surface); }
 
 void QueueFamilyLocator::populate(VkPhysicalDevice device, VkSurfaceKHR surface) {
     std::uint32_t queueFamilyCount = 0;
@@ -28,13 +26,11 @@ void QueueFamilyLocator::populate(VkPhysicalDevice device, VkSurfaceKHR surface)
         vkCheck(vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &presentSupport));
         if (presentSupport) { presentFamily = i; }
 
-        if (complete()) break;
+        if (complete()) { break; }
     }
 }
 
-bool QueueFamilyLocator::complete() const {
-    return graphicsFamily.has_value() && presentFamily.has_value();
-}
+bool QueueFamilyLocator::complete() const { return graphicsFamily.has_value() && presentFamily.has_value(); }
 
 } // namespace rc
 } // namespace bl

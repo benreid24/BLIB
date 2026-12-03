@@ -47,8 +47,8 @@ public:
      * @brief Event that is fired when an entity hit event occurs
      */
     struct EntityCollisionHitEvent {
-        ecs::Entity entityA;
-        ecs::Entity entityB;
+        ecs::Entity        entityA;
+        ecs::Entity        entityB;
         b2ContactHitEvent& source;
     };
 
@@ -87,8 +87,11 @@ public:
      * @param shapeDef The shape parameters for Box2D
      * @return The created physics component, or nullptr on error
      */
-    com::Physics2D* addPhysicsToEntity(ecs::Entity entity, b2BodyDef bodyDef = b2DefaultBodyDef(),
-                                       b2ShapeDef shapeDef = b2DefaultShapeDef());
+    com::Physics2D* addPhysicsToEntity(
+        ecs::Entity entity,
+        b2BodyDef   bodyDef  = b2DefaultBodyDef(),
+        b2ShapeDef  shapeDef = b2DefaultShapeDef()
+    );
 
     /**
      * @brief Queries the world and finds the entity whose collision shape(s) contain the given
@@ -99,8 +102,11 @@ public:
      * @param filter Optional Box2D filter to use during the world query
      * @return The physics component of the entity at the given position. May be nullptr
      */
-    com::Physics2D* findEntityAtPosition(const engine::World2D& world, const glm::vec2& pos,
-                                         b2QueryFilter filter = b2DefaultQueryFilter()) const;
+    com::Physics2D* findEntityAtPosition(
+        const engine::World2D& world,
+        const glm::vec2&       pos,
+        b2QueryFilter          filter = b2DefaultQueryFilter()
+    ) const;
 
     /**
      * @brief Creates a physics sensor for the given entity. Must have a Transform2D and Hitbox2D
@@ -148,14 +154,18 @@ public:
     sig::Channel& getSignalChannel() { return channel; }
 
 private:
-    engine::Engine* engine;
+    engine::Engine*               engine;
     std::vector<engine::World2D*> worlds;
 
     sig::Channel channel;
-    sig::Emitter<EntityCollisionBeginEvent, EntityCollisionEndEvent, EntityCollisionHitEvent,
-                 SensorEntered, SensorExited>
-        emitter;
-    sig::Router<ecs::event::ComponentRemoved<com::Physics2D>> ecsRouter;
+    sig::Emitter<
+        EntityCollisionBeginEvent,
+        EntityCollisionEndEvent,
+        EntityCollisionHitEvent,
+        SensorEntered,
+        SensorExited>
+                                                                            emitter;
+    sig::Router<ecs::event::ComponentRemoved<com::Physics2D>>               ecsRouter;
     sig::Router<engine::event::WorldCreated, engine::event::WorldDestroyed> engineRouter;
 
     virtual void init(engine::Engine&) override;
@@ -166,8 +176,10 @@ private:
     void handleWorldDestroy(const engine::event::WorldDestroyed& event);
 
     std::optional<b2BodyId> createBody(
-        b2BodyDef& bodyDef, b2ShapeDef& shapeDef,
-        ecs::ComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>& components);
+        b2BodyDef&                                                        bodyDef,
+        b2ShapeDef&                                                       shapeDef,
+        ecs::ComponentSet<ecs::Require<com::Hitbox2D, com::Transform2D>>& components
+    );
 };
 
 } // namespace sys

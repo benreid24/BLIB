@@ -37,9 +37,7 @@ public:
      * @param index The image index to fetch
      * @return The image of the spot shadow map at the given index
      */
-    const vk::Image& getSpotShadowImage(std::uint32_t index) const {
-        return maps->getSpotShadowImage(index);
-    }
+    const vk::Image& getSpotShadowImage(std::uint32_t index) const { return maps->getSpotShadowImage(index); }
 
     /**
      * @brief Returns the framebuffer of the spot shadow map at the given index
@@ -47,9 +45,7 @@ public:
      * @param index The framebuffer index to fetch
      * @return The framebuffer of the spot shadow map at the given index
      */
-    vk::Framebuffer& getSpotShadowFramebuffer(std::uint32_t index) {
-        return maps->getSpotShadowFramebuffer(index);
-    }
+    vk::Framebuffer& getSpotShadowFramebuffer(std::uint32_t index) { return maps->getSpotShadowFramebuffer(index); }
 
     /**
      * @brief Returns the image of the point shadow map at the given index
@@ -57,9 +53,7 @@ public:
      * @param index The image index to fetch
      * @return The image of the point shadow map at the given index
      */
-    const vk::Image& getPointShadowImage(std::uint32_t index) const {
-        return maps->getPointShadowImage(index);
-    }
+    const vk::Image& getPointShadowImage(std::uint32_t index) const { return maps->getPointShadowImage(index); }
 
     /**
      * @brief Returns the framebuffer of the point shadow map at the given index
@@ -67,9 +61,7 @@ public:
      * @param index The framebuffer index to fetch
      * @return The framebuffer of the point shadow map at the given index
      */
-    vk::Framebuffer& getPointShadowFramebuffer(std::uint32_t index) {
-        return maps->getPointShadowFramebuffer(index);
-    }
+    vk::Framebuffer& getPointShadowFramebuffer(std::uint32_t index) { return maps->getPointShadowFramebuffer(index); }
 
 private:
     sri::ShadowMapShaderResource* maps;
@@ -78,7 +70,7 @@ private:
     virtual void doPrepareForInput(const rg::ExecutionContext& context) override;
     virtual void doStartOutput(const rg::ExecutionContext& context) override;
     virtual void doEndOutput(const rg::ExecutionContext& context) override;
-    void createImages();
+    void         createImages();
 };
 
 } // namespace rgi

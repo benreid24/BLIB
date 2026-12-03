@@ -9,7 +9,7 @@ namespace unittest
 {
 TEST(WhitespaceSkipper, BasicSkip) {
     const std::string data = " \n\t  \r  d";
-    Stream stream(data);
+    Stream            stream(data);
     WhitespaceSkipper skipper;
     skipper.skip(stream);
     EXPECT_EQ('d', stream.get());
@@ -17,7 +17,7 @@ TEST(WhitespaceSkipper, BasicSkip) {
 
 TEST(WhitespaceSkipper, DoubleSkip) {
     const std::string data = "  t\n  \t  w";
-    Stream stream(data);
+    Stream            stream(data);
     WhitespaceSkipper skipper;
     skipper.skip(stream);
     EXPECT_EQ('t', stream.get());
@@ -27,7 +27,7 @@ TEST(WhitespaceSkipper, DoubleSkip) {
 
 TEST(WhitespaceSkipper, MultipleSkip) {
     const std::string data = "  \nt";
-    Stream stream(data);
+    Stream            stream(data);
     WhitespaceSkipper skipper;
     skipper.skip(stream);
     EXPECT_EQ(stream.peek(), 't');

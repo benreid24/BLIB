@@ -39,7 +39,7 @@ private:
 
     void update(float dt) override;
     void process(const ecs::event::ComponentRemoved<com::Camera3D>& signal) override;
-    void removeCamera(const com::Camera3D& cam);
+    bool removeCamera(const com::Camera3D& cam);
 
     friend class com::Camera3D;
 };

@@ -10,30 +10,44 @@ namespace o3d
 {
 Cylinder::Cylinder() {}
 
-Cylinder::Cylinder(engine::World& world, float height, float radius, unsigned int pointCount,
-                   const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+Cylinder::Cylinder(
+    engine::World&                  world,
+    float                           height,
+    float                           radius,
+    unsigned int                    pointCount,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     create(world, height, radius, pointCount, material, materialPipelineId);
 }
 
-void Cylinder::create(engine::World& world, float height, float radius, unsigned int pointCount,
-                      const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+void Cylinder::create(
+    engine::World&                  world,
+    float                           height,
+    float                           radius,
+    unsigned int                    pointCount,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     DrawableObject3D::createWithMaterial(world, materialPipelineId, material);
 
     const unsigned int circleVertexCount = pointCount + 1;
     const unsigned int circleIndexCount  = pointCount * 3;
     const unsigned int sideVertexCount   = pointCount * 2;
     const unsigned int sideIndexCount    = pointCount * 6;
-    component().create(world.engine().renderer(),
-                       sideVertexCount + circleVertexCount * 2,
-                       circleIndexCount * 2 + sideIndexCount);
+    component().create(
+        world.engine().renderer(),
+        sideVertexCount + circleVertexCount * 2,
+        circleIndexCount * 2 + sideIndexCount
+    );
 
-    const float h        = height * 0.5f;
-    const float pc       = static_cast<float>(pointCount);
+    const float  h       = height * 0.5f;
+    const float  pc      = static_cast<float>(pointCount);
     unsigned int vbIndex = 0;
-    auto& vb             = component().gpuBuffer.vertices();
+    auto&        vb      = component().gpuBuffer.vertices();
 
     unsigned int ibIndex = 0;
-    auto& ib             = component().gpuBuffer.indices();
+    auto&        ib      = component().gpuBuffer.indices();
 
     const auto makePoint = [pc, radius](unsigned int i, float z) -> glm::vec3 {
         const float r = static_cast<float>(i) / pc * 2.f * math::Pi;
@@ -97,9 +111,11 @@ void Cylinder::create(engine::World& world, float height, float radius, unsigned
     makeCircle(-h);
 
     // preprocessing
-    rc::prim::Vertex3D::computeTBN(component().gpuBuffer.vertices().data(),
-                                   component().gpuBuffer.indices().data(),
-                                   component().gpuBuffer.indices().size());
+    rc::prim::Vertex3D::computeTBN(
+        component().gpuBuffer.vertices().data(),
+        component().gpuBuffer.indices().data(),
+        component().gpuBuffer.indices().size()
+    );
 
     // Record physics settings
     physicsShapeSettings = JPH::CylinderShapeSettings(h, radius);

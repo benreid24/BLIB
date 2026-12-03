@@ -17,7 +17,7 @@ namespace detail
 {
 template<typename T>
 struct PriorityQueueNode : public IntrusiveLinkedListNode {
-    T value;
+    T             value;
     std::uint64_t priority;
 
     PriorityQueueNode(const T& value, std::uint64_t priority)
@@ -116,7 +116,7 @@ public:
 
 private:
     PriorityQueue<T, TPriority>* ctr;
-    IntrusiveLinkedListNode* node;
+    IntrusiveLinkedListNode*     node;
 
     PriorityQueueReference(PriorityQueue<T, TPriority>* ctr, IntrusiveLinkedListNode* node);
 
@@ -224,7 +224,7 @@ public:
 private:
     struct Bucket {
         std::uint64_t priority;
-        TStorage elements;
+        TStorage      elements;
 
         Bucket(std::uint64_t priority)
         : priority(priority) {}
@@ -237,12 +237,12 @@ private:
         void remove(TStorage::Iterator iter) { elements.erase(iter); }
     };
 
-    std::size_t numElements;
+    std::size_t         numElements;
     std::vector<Bucket> buckets;
-    TPriority priorityFunction;
+    TPriority           priorityFunction;
 
     std::vector<Bucket>::iterator findOrCreateBucket(std::uint64_t priority);
-    TStorage::Iterator reposition(TStorage::Iterator iter);
+    TStorage::Iterator            reposition(TStorage::Iterator iter);
 
     friend class PriorityQueueReference<T, TPriority>;
 };
@@ -278,15 +278,14 @@ typename PriorityQueue<T, TPriority>::TReference PriorityQueue<T, TPriority>::pu
     ++numElements;
 
     const std::uint64_t priority = priorityFunction(value);
-    const auto bucketIt          = findOrCreateBucket(priority);
-    const auto it                = bucketIt->add(value);
+    const auto          bucketIt = findOrCreateBucket(priority);
+    const auto          it       = bucketIt->add(value);
     return PriorityQueueReference(this, it.getNode());
 }
 
 template<typename T, typename TPriority>
 template<typename... TArgs>
-typename PriorityQueue<T, TPriority>::TReference PriorityQueue<T, TPriority>::emplace(
-    TArgs&&... args) {
+typename PriorityQueue<T, TPriority>::TReference PriorityQueue<T, TPriority>::emplace(TArgs&&... args) {
     ++numElements;
 
     // construct in a temp list so that we can splice into the correct list
@@ -313,10 +312,9 @@ std::size_t PriorityQueue<T, TPriority>::size() const {
 template<typename T, typename TPriority>
 std::vector<typename PriorityQueue<T, TPriority>::Bucket>::iterator
 PriorityQueue<T, TPriority>::findOrCreateBucket(std::uint64_t priority) {
-    auto bucketIt = std::lower_bound(
-        buckets.begin(), buckets.end(), priority, [](const Bucket& b, std::uint64_t p) {
-            return b.priority < p; // TODO - reverse?
-        });
+    auto bucketIt = std::lower_bound(buckets.begin(), buckets.end(), priority, [](const Bucket& b, std::uint64_t p) {
+        return b.priority < p; // TODO - reverse?
+    });
     if (bucketIt == buckets.end() || bucketIt->priority != priority) {
         bucketIt = buckets.emplace(bucketIt, priority); // TODO - insert after?
     }
@@ -324,14 +322,13 @@ PriorityQueue<T, TPriority>::findOrCreateBucket(std::uint64_t priority) {
 }
 
 template<typename T, typename TPriority>
-PriorityQueue<T, TPriority>::TStorage::Iterator PriorityQueue<T, TPriority>::reposition(
-    TStorage::Iterator iter) {
+PriorityQueue<T, TPriority>::TStorage::Iterator PriorityQueue<T, TPriority>::reposition(TStorage::Iterator iter) {
     const std::uint64_t priority = priorityFunction(iter->value);
     if (priority == iter->priority) { return iter; }
 
     const auto newBucketIt = findOrCreateBucket(priority);
-    const auto oldBucketIt = std::lower_bound(
-        buckets.begin(), buckets.end(), iter->priority, [](const Bucket& b, std::uint64_t p) {
+    const auto oldBucketIt =
+        std::lower_bound(buckets.begin(), buckets.end(), iter->priority, [](const Bucket& b, std::uint64_t p) {
             return b.priority < p; // TODO - reverse?
         });
     if (oldBucketIt == buckets.end() || oldBucketIt->priority != iter->priority) {
@@ -354,8 +351,8 @@ PriorityQueueReference<T, TPriority>::PriorityQueueReference()
 , node(nullptr) {}
 
 template<typename T, typename TPriority>
-PriorityQueueReference<T, TPriority>::PriorityQueueReference(PriorityQueue<T, TPriority>* ctr,
-                                                             IntrusiveLinkedListNode* node)
+PriorityQueueReference<T, TPriority>::
+    PriorityQueueReference(PriorityQueue<T, TPriority>* ctr, IntrusiveLinkedListNode* node)
 : ctr(ctr)
 , node(node) {}
 

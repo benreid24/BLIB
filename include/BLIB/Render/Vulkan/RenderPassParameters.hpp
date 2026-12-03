@@ -89,9 +89,9 @@ public:
     private:
         ctr::StaticVector<VkAttachmentReference, MaxAttachmentCount> inputAttachments;
         ctr::StaticVector<VkAttachmentReference, MaxAttachmentCount> colorAttachments;
-        ctr::StaticVector<std::uint32_t, MaxAttachmentCount> preserveAttachments;
+        ctr::StaticVector<std::uint32_t, MaxAttachmentCount>         preserveAttachments;
         ctr::StaticVector<VkAttachmentReference, MaxAttachmentCount> resolveAttachments;
-        std::optional<VkAttachmentReference> depthAttachment;
+        std::optional<VkAttachmentReference>                         depthAttachment;
 
         friend class RenderPass;
         friend class RenderPassParameters;
@@ -154,8 +154,7 @@ public:
      * @param semanticFormat The semantic format to use
      * @return A reference to this object
      */
-    RenderPassParameters& withSemanticAttachmentFormat(std::uint32_t i,
-                                                       SemanticTextureFormat semanticFormat);
+    RenderPassParameters& withSemanticAttachmentFormat(std::uint32_t i, SemanticTextureFormat semanticFormat);
 
     /**
      * @brief Sets the MSAA behavior of this render pass. Controls the sample count of color
@@ -192,13 +191,13 @@ public:
     bool isClearedOnStart() const { return isCleared; }
 
 private:
-    ctr::StaticVector<SemanticTextureFormat, MaxAttachmentCount> semanticFormats;
+    ctr::StaticVector<SemanticTextureFormat, MaxAttachmentCount>   semanticFormats;
     ctr::StaticVector<VkAttachmentDescription, MaxAttachmentCount> attachments;
-    ctr::StaticVector<SubPass, MaxSubpassCount> subpasses;
-    ctr::StaticVector<VkSubpassDependency, MaxDependencyCount> dependencies;
-    MSAABehavior msaaBehavior;
-    bool isCleared;
-    const char* debugName;
+    ctr::StaticVector<SubPass, MaxSubpassCount>                    subpasses;
+    ctr::StaticVector<VkSubpassDependency, MaxDependencyCount>     dependencies;
+    MSAABehavior                                                   msaaBehavior;
+    bool                                                           isCleared;
+    const char*                                                    debugName;
 
     friend class RenderPass;
 };

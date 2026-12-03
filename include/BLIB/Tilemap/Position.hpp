@@ -28,8 +28,7 @@ public:
      * @param direction The direction it is facing
      * @param transform The world transform component for this position
      */
-    Position(std::uint8_t level, const glm::i32vec2& tiles, Direction direction,
-             com::Transform2D* transform = nullptr);
+    Position(std::uint8_t level, const glm::i32vec2& tiles, Direction direction, com::Transform2D* transform = nullptr);
 
     /**
      * @brief Tests whether this position is equal to another. Does not consider interpolation or
@@ -116,8 +115,7 @@ public:
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Position& pos) {
-    os << "(" << static_cast<unsigned>(pos.level) << ", [" << pos.position.x << ", "
-       << pos.position.y << "])";
+    os << "(" << static_cast<unsigned>(pos.level) << ", [" << pos.position.x << ", " << pos.position.y << "])";
     return os;
 }
 
@@ -142,9 +140,9 @@ struct Serializer<tmap::Position, false> {
     }
 
     static std::uint32_t size(const tmap::Position& pos) {
-        return Serializer<glm::i32vec2>::size(pos.position) +
-               Serializer<tmap::Direction>::size(pos.direction) +
-               Serializer<std::uint8_t>::size(pos.level);
+        return Serializer<glm::i32vec2>::size(pos.position)
+             + Serializer<tmap::Direction>::size(pos.direction)
+             + Serializer<std::uint8_t>::size(pos.level);
     }
 };
 
@@ -157,9 +155,13 @@ namespace refl
 template<>
 struct ReflectedObject<tmap::Position> {
     inline static const auto spec = makeSpec<tmap::Position>(
-        "Position", memberList(defineMember(1, "level", &tmap::Position::level),
-                               defineMember(2, "direction", &tmap::Position::direction),
-                               defineMember(3, "position", &tmap::Position::position)));
+        "Position",
+        memberList(
+            defineMember(1, "level", &tmap::Position::level),
+            defineMember(2, "direction", &tmap::Position::direction),
+            defineMember(3, "position", &tmap::Position::position)
+        )
+    );
 };
 } // namespace refl
 

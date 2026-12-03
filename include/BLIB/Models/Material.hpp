@@ -19,8 +19,8 @@ struct Material {
     Texture normal;
     Texture specular;
     Texture parallax;
-    float shininess;
-    float heightScale;
+    float   shininess;
+    float   heightScale;
 
     /**
      * @brief Initializes the material with sane defaults
@@ -36,9 +36,12 @@ struct Material {
      * @return True if the materials are the same, false otherwise
      */
     bool operator==(const Material& other) const {
-        return diffuse == other.diffuse && normal == other.normal && specular == other.specular &&
-               parallax == other.parallax && shininess == other.shininess &&
-               heightScale == other.heightScale;
+        return diffuse == other.diffuse
+            && normal == other.normal
+            && specular == other.specular
+            && parallax == other.parallax
+            && shininess == other.shininess
+            && heightScale == other.heightScale;
     }
 };
 
@@ -49,12 +52,16 @@ namespace refl
 template<>
 struct ReflectedObject<mdl::Material> {
     inline static const auto spec = makeSpec<mdl::Material>(
-        "Material", memberList(defineMember(1, "diffuse", &mdl::Material::diffuse),
-                               defineMember(2, "normal", &mdl::Material::normal),
-                               defineMember(3, "specular", &mdl::Material::specular),
-                               defineMember(4, "parallax", &mdl::Material::parallax),
-                               defineMember(5, "shininess", &mdl::Material::shininess),
-                               defineMember(6, "heightScale", &mdl::Material::heightScale)));
+        "Material",
+        memberList(
+            defineMember(1, "diffuse", &mdl::Material::diffuse),
+            defineMember(2, "normal", &mdl::Material::normal),
+            defineMember(3, "specular", &mdl::Material::specular),
+            defineMember(4, "parallax", &mdl::Material::parallax),
+            defineMember(5, "shininess", &mdl::Material::shininess),
+            defineMember(6, "heightScale", &mdl::Material::heightScale)
+        )
+    );
 };
 } // namespace refl
 

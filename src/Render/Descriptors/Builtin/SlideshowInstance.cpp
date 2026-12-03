@@ -18,13 +18,16 @@ void SlideshowInstance::init(ds::InitContext&) {
     // noop
 }
 
-void SlideshowInstance::bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                        std::uint32_t setIndex, UpdateSpeed) const {
+void SlideshowInstance::bindForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout           layout,
+    std::uint32_t              setIndex,
+    UpdateSpeed
+) const {
     animSystem.bindSlideshowSet(ctx.getCommandBuffer(), layout, setIndex);
 }
 
-void SlideshowInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t,
-                                      scene::Key) const {
+void SlideshowInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
     // noop
 }
 

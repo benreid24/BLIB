@@ -23,7 +23,7 @@ namespace scene
 struct Key {
     static constexpr std::uint32_t InvalidSceneId = std::numeric_limits<std::uint32_t>::max();
 
-    UpdateSpeed updateFreq;
+    UpdateSpeed   updateFreq;
     std::uint32_t sceneId;
 
     /**
@@ -90,8 +90,7 @@ namespace std
 template<>
 struct hash<bl::rc::scene::Key> {
     std::size_t operator()(const bl::rc::scene::Key& key) const {
-        return bl::util::hashCombine(hash<uint32_t>()(key.sceneId),
-                                     hash<bl::rc::UpdateSpeed>()(key.updateFreq));
+        return bl::util::hashCombine(hash<uint32_t>()(key.sceneId), hash<bl::rc::UpdateSpeed>()(key.updateFreq));
     }
 };
 } // namespace std

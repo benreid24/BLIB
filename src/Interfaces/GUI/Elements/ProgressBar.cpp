@@ -15,8 +15,8 @@ ProgressBar::ProgressBar(FillDirection dir)
 
 void ProgressBar::setProgress(float p) {
     progress = p;
-    if (progress < 0.f) progress = 0.f;
-    if (progress > 1.f) progress = 1.f;
+    if (progress < 0.f) { progress = 0.f; }
+    if (progress > 1.f) { progress = 1.f; }
     if (getComponent()) { getComponent()->onElementUpdated(); }
 }
 

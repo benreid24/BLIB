@@ -44,10 +44,10 @@ void MovementControl::configure(const Config& config) {
 
 DispatchType MovementControl::process(const sf::Event& event) {
     if (type == Type::Triggers) {
-        if (keys.up.process(event)) return DispatchType::MovementUp;
-        if (keys.right.process(event)) return DispatchType::MovementRight;
-        if (keys.down.process(event)) return DispatchType::MovementDown;
-        if (keys.left.process(event)) return DispatchType::MovementLeft;
+        if (keys.up.process(event)) { return DispatchType::MovementUp; }
+        if (keys.right.process(event)) { return DispatchType::MovementRight; }
+        if (keys.down.process(event)) { return DispatchType::MovementDown; }
+        if (keys.left.process(event)) { return DispatchType::MovementLeft; }
     }
     else if (type == Type::Joystick) {
         const glm::vec2 old = joystick.cachedPosition;
@@ -55,16 +55,20 @@ DispatchType MovementControl::process(const sf::Event& event) {
         if (joystick.process(event)) {
             const sf::Event::JoystickMoved& jm = *event.getIf<sf::Event::JoystickMoved>();
             if (jm.axis == joystick.verticalAxis) {
-                if (joystick.cachedPosition.y >= StickThreshold && old.y < StickThreshold)
+                if (joystick.cachedPosition.y >= StickThreshold && old.y < StickThreshold) {
                     return DispatchType::MovementUp;
-                if (joystick.cachedPosition.y <= -StickThreshold && old.y > -StickThreshold)
+                }
+                if (joystick.cachedPosition.y <= -StickThreshold && old.y > -StickThreshold) {
                     return DispatchType::MovementDown;
+                }
             }
             else {
-                if (joystick.cachedPosition.x >= StickThreshold && old.x < StickThreshold)
+                if (joystick.cachedPosition.x >= StickThreshold && old.x < StickThreshold) {
                     return DispatchType::MovementRight;
-                if (joystick.cachedPosition.x <= -StickThreshold && old.y > -StickThreshold)
+                }
+                if (joystick.cachedPosition.x <= -StickThreshold && old.y > -StickThreshold) {
                     return DispatchType::MovementLeft;
+                }
             }
         }
     }
@@ -96,10 +100,10 @@ const Joystick& MovementControl::joystickControl() const { return joystick; }
 glm::vec2 MovementControl::readValue() const {
     if (type == Type::Triggers) {
         glm::vec2 dir(0.f);
-        if (keys.up.active()) dir.y += 1.f;
-        if (keys.right.active()) dir.x += 1.f;
-        if (keys.down.active()) dir.y -= 1.f;
-        if (keys.left.active()) dir.x -= 1.f;
+        if (keys.up.active()) { dir.y += 1.f; }
+        if (keys.right.active()) { dir.x += 1.f; }
+        if (keys.down.active()) { dir.y -= 1.f; }
+        if (keys.left.active()) { dir.x -= 1.f; }
         return glm::normalize(dir);
     }
     else { return glm::normalize(joystick.cachedPosition); }
@@ -121,8 +125,8 @@ void MovementControl::saveToConfig(const std::string& prefix) const {
 void MovementControl::loadFromConfig(const std::string& prefix) {
     using Config = bl::engine::Configuration;
 
-    type = Config::getOrDefault<std::string>(
-               typeKey(prefix), type == Type::Triggers ? TriggerStr : JoystickStr) == TriggerStr ?
+    type = Config::getOrDefault<std::string>(typeKey(prefix), type == Type::Triggers ? TriggerStr : JoystickStr)
+                == TriggerStr ?
                Type::Triggers :
                Type::Joystick;
     if (type == Type::Triggers) {
@@ -136,8 +140,14 @@ void MovementControl::loadFromConfig(const std::string& prefix) {
 
 std::string MovementControl::toString() const {
     if (type == Type::Triggers) {
-        return "Up: " + keys.up.toString() + "\nRight: " + keys.right.toString() +
-               "\nDown: " + keys.down.toString() + "\nLeft: " + keys.left.toString();
+        return "Up: "
+             + keys.up.toString()
+             + "\nRight: "
+             + keys.right.toString()
+             + "\nDown: "
+             + keys.down.toString()
+             + "\nLeft: "
+             + keys.left.toString();
     }
     else { return joystick.toString(); }
 }

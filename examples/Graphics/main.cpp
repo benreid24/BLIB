@@ -16,35 +16,35 @@ public:
     virtual ~DemoState() = default;
 
 private:
-    bl::rc::Scene* scene;
+    bl::rc::Scene*          scene;
     bl::obj::o2d::Slideshow slideshow;
     bl::obj::o2d::Animation animation;
     bl::obj::o2d::Rectangle rectangle;
-    bl::obj::o2d::Circle circle;
-    bl::obj::o2d::Triangle triangle;
+    bl::obj::o2d::Circle    circle;
+    bl::obj::o2d::Triangle  triangle;
 
-    bl::obj::o2d::BatchedShapes batched;
+    bl::obj::o2d::BatchedShapes  batched;
     bl::obj::o2d::BatchRectangle batchRect;
     bl::obj::o2d::BatchRectangle batchRect2;
-    bl::obj::o2d::BatchCircle batchCircle;
-    bl::obj::o2d::BatchTriangle batchTriangle;
+    bl::obj::o2d::BatchCircle    batchCircle;
+    bl::obj::o2d::BatchTriangle  batchTriangle;
 
     bl::obj::o2d::BatchedSprites spriteBatch;
-    bl::obj::o2d::BatchSprite water1;
-    bl::obj::o2d::BatchSprite water2;
-    bl::obj::o2d::BatchSprite water3;
+    bl::obj::o2d::BatchSprite    water1;
+    bl::obj::o2d::BatchSprite    water2;
+    bl::obj::o2d::BatchSprite    water3;
 
-    bl::obj::o2d::BatchedSlideshows waterBatch;
+    bl::obj::o2d::BatchedSlideshows       waterBatch;
     bl::obj::o2d::DiscreteAnimationPlayer waterPlayer;
-    bl::obj::o2d::BatchSlideshow slideshow1;
-    bl::obj::o2d::BatchSlideshow slideshow2;
-    bl::obj::o2d::BatchSlideshow slideshow3;
+    bl::obj::o2d::BatchSlideshow          slideshow1;
+    bl::obj::o2d::BatchSlideshow          slideshow2;
+    bl::obj::o2d::BatchSlideshow          slideshow3;
 
     virtual const char* name() const override { return "DemoState"; }
 
     virtual void activate(bl::engine::Engine& engine) override {
         // stitch some images just for fun
-        sf::Image img;
+        sf::Image               img;
         bl::util::ImageStitcher stitcher(engine.renderer());
         BL_LOG_INFO << "Stitching images...";
         img.loadFromFile("resources/Stitching/s1.png");
@@ -61,30 +61,29 @@ private:
         stitcher.getStitchedImage().saveToFile("output.png");
 
         // create scene and camera
-        auto world =
-            engine.getPlayer().enterWorld<bl::engine::BasicWorld<bl::rc::scene::Scene2D>>();
-        scene   = world->scene();
-        auto& o = engine.renderer().getObserver();
+        auto world = engine.getPlayer().enterWorld<bl::engine::BasicWorld<bl::rc::scene::Scene2D>>();
+        scene      = world->scene();
+        auto& o    = engine.renderer().getObserver();
         o.setCamera<bl::cam::Camera2D>(sf::FloatRect{{0.f, 0.f}, {1920.f, 1080.f}});
         o.setClearColor({1.f, 1.f, 1.f, 1.f});
 
         // add slideshow animation to scene
         slideshow.createWithUniquePlayer(
             *world,
-            engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>(
-                "resources/water.anim"),
+            engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>("resources/water.anim"),
             true,
-            true);
+            true
+        );
         slideshow.getTransform().setPosition({300.f, 300.f});
         slideshow.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
         // add standard animation to scene
         animation.createWithUniquePlayer(
             *world,
-            engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>(
-                "resources/animation.anim"),
+            engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>("resources/animation.anim"),
             true,
-            true);
+            true
+        );
         animation.getTransform().setPosition({700.f, 500.f});
         animation.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
@@ -132,8 +131,7 @@ private:
         batchCircle.setFillColor({0.2f, 0.2f, 0.2f, 1.f});
         batchCircle.setOutlineColor({1.f, 0.f, 0.f, 1.f});
         batchCircle.setOutlineThickness(2.f);
-        batchCircle.getLocalTransform().setPosition(
-            {batchRect.getLocalBounds().size.x + 50.f, 0.f});
+        batchCircle.getLocalTransform().setPosition({batchRect.getLocalBounds().size.x + 50.f, 0.f});
 
         batchTriangle.create(engine, batched, {0.f, 0.f}, {40.f, 0.f}, {20.f, 40.f});
         batchTriangle.setFillColor({0.7f, 0.6f, 0.1f, 1.f});
@@ -142,10 +140,8 @@ private:
         batchTriangle.getLocalTransform().setPosition({60.f, 95.f});
 
         // add a set of batched sprites to the scene
-        auto spritesheetAsset =
-            engine.assets().getAssetFromSourcePath<bl::asi::ImagePayload>("resources/water.png");
-        spriteBatch.create(
-            *world, engine.renderer().texturePool().getOrLoadTexture(spritesheetAsset), 2);
+        auto spritesheetAsset = engine.assets().getAssetFromSourcePath<bl::asi::ImagePayload>("resources/water.png");
+        spriteBatch.create(*world, engine.renderer().texturePool().getOrLoadTexture(spritesheetAsset), 2);
         spriteBatch.getTransform().setPosition({400.f, 750.f});
         spriteBatch.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
@@ -159,12 +155,13 @@ private:
         waterBatch.create(*world, 3);
         waterBatch.getTransform().setPosition({1500.f, 800.f});
         waterBatch.addToScene(scene, bl::rc::UpdateSpeed::Static);
-        waterPlayer.create(*world,
-                           engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>(
-                               "resources/water.anim"),
-                           bl::obj::o2d::DiscreteAnimationPlayer::Slideshow,
-                           true,
-                           true);
+        waterPlayer.create(
+            *world,
+            engine.assets().getAssetFromSourcePath<bl::asi::Animation2DSetPayload>("resources/water.anim"),
+            bl::obj::o2d::DiscreteAnimationPlayer::Slideshow,
+            true,
+            true
+        );
 
         slideshow1.create(engine, waterBatch, waterPlayer.entity());
         slideshow2.create(engine, waterBatch, waterPlayer.entity());
@@ -173,16 +170,13 @@ private:
         slideshow3.getLocalTransform().setPosition({68.f, 0.f});
     }
 
-    virtual void deactivate(bl::engine::Engine& engine) override {
-        engine.getPlayer().leaveWorld();
-    }
+    virtual void deactivate(bl::engine::Engine& engine) override { engine.getPlayer().leaveWorld(); }
 
     virtual void update(bl::engine::Engine&, float dt, float) override {
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::G)) {
             rectangle.setHorizontalColorGradient({0.f, 0.f, 1.f, 1.f}, {0.f, 1.f, 0.f, 1.f});
             circle.setColorGradient({1.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 1.f, 1.f});
-            triangle.setColorGradient(
-                {1.f, 0.f, 0.f, 1.f}, {0.f, 1.f, 0.f, 1.f}, {0.f, 0.f, 1.f, 1.f});
+            triangle.setColorGradient({1.f, 0.f, 0.f, 1.f}, {0.f, 1.f, 0.f, 1.f}, {0.f, 0.f, 1.f, 1.f});
         }
         else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::B)) {
             rectangle.removeColorGradient();
@@ -206,24 +200,22 @@ private:
         }
 
         constexpr float Rate = 180.f;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Comma)) {
-            animation.getTransform().rotate(Rate * dt);
-        }
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Period)) {
-            animation.getTransform().rotate(-Rate * dt);
-        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Comma)) { animation.getTransform().rotate(Rate * dt); }
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Period)) { animation.getTransform().rotate(-Rate * dt); }
     }
 };
 
 int main() {
     bl::logging::Config::configureOutput(std::cout, bl::logging::Config::Debug);
-    const bl::engine::Settings engineSettings =
-        bl::engine::Settings().withRenderer(bl::rc::CreationSettings().withWindowSettings(
+    const bl::engine::Settings engineSettings = bl::engine::Settings().withRenderer(
+        bl::rc::CreationSettings().withWindowSettings(
             bl::rc::WindowSettings()
                 .withVideoMode(sf::VideoMode({1920, 1080}, 32))
                 .withStyle(sf::Style::Close | sf::Style::Titlebar | sf::Style::Resize)
                 .withTitle("Renderer Demo")
-                .withLetterBoxOnResize(true)));
+                .withLetterBoxOnResize(true)
+        )
+    );
     bl::engine::Engine engine(engineSettings);
 
     engine.run(std::make_shared<DemoState>());

@@ -21,7 +21,11 @@ public:
     static constexpr int DefaultFontSize = 20;
 
     /// Enum representing the different wrapping modes for label text
-    enum TextWrapBehavior { WrapDisabled, WrapToAcquisition, WrapFixedWidth };
+    enum TextWrapBehavior {
+        WrapDisabled,
+        WrapToAcquisition,
+        WrapFixedWidth
+    };
 
     /**
      * @brief Construct a new Label
@@ -97,9 +101,9 @@ protected:
     virtual rdr::Component* doPrepareRender(rdr::Renderer& renderer) override;
 
 private:
-    std::string text;
+    std::string      text;
     TextWrapBehavior wrapBehavior;
-    float wrapWidth;
+    float            wrapWidth;
 
     void settingsChanged();
 };

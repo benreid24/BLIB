@@ -32,9 +32,7 @@ void ScrollAreaComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorSelfConstrained);
 }
 
-void ScrollAreaComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void ScrollAreaComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void ScrollAreaComponent::doSceneRemove() { box.removeFromScene(); }
 

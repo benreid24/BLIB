@@ -11,8 +11,8 @@ namespace unittest
 TEST(TaskScheduler, ImmediateSingle) {
     TaskScheduler scheduler;
 
-    int count = 0;
-    auto task = [&count]() { ++count; };
+    int  count = 0;
+    auto task  = [&count]() { ++count; };
 
     scheduler.scheduleTask(task, 1.f);
     scheduler.update(0.5f);
@@ -26,8 +26,8 @@ TEST(TaskScheduler, ImmediateSingle) {
 TEST(TaskScheduler, ImmediateInterval) {
     TaskScheduler scheduler;
 
-    int count = 0;
-    auto task = [&count]() { ++count; };
+    int  count = 0;
+    auto task  = [&count]() { ++count; };
 
     scheduler.scheduleRepeatedTask(task, 1.f, 0.5f);
     scheduler.update(0.6f);
@@ -37,12 +37,12 @@ TEST(TaskScheduler, ImmediateInterval) {
 }
 
 TEST(TaskScheduler, ThreadPoolSingle) {
-    ThreadPool pool;
+    ThreadPool    pool;
     TaskScheduler scheduler(pool);
     pool.start(1);
 
-    int count = 0;
-    auto task = [&count]() { ++count; };
+    int  count = 0;
+    auto task  = [&count]() { ++count; };
 
     scheduler.scheduleTask(task, 1.f);
     scheduler.update(0.5f);
@@ -59,12 +59,12 @@ TEST(TaskScheduler, ThreadPoolSingle) {
 }
 
 TEST(TaskScheduler, ThreadPoolInterval) {
-    ThreadPool pool;
+    ThreadPool    pool;
     TaskScheduler scheduler(pool);
     pool.start(1);
 
-    int count = 0;
-    auto task = [&count]() { ++count; };
+    int  count = 0;
+    auto task  = [&count]() { ++count; };
 
     scheduler.scheduleRepeatedTask(task, 1.f, 0.5f);
     scheduler.update(0.6f);
@@ -80,8 +80,8 @@ TEST(TaskScheduler, ThreadPoolInterval) {
 TEST(TaskScheduler, Cancel) {
     TaskScheduler scheduler;
 
-    int count = 0;
-    auto task = [&count]() { ++count; };
+    int  count = 0;
+    auto task  = [&count]() { ++count; };
 
     auto singleId      = scheduler.scheduleTask(task, 1.f);
     auto singleIdShort = scheduler.scheduleTask(task, 0.5f);

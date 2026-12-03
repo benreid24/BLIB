@@ -49,8 +49,12 @@ const Animation2DPayload::Frame& Animation2DSetPayload::getFrame(std::size_t fra
         return emptyFrame;
     }
     if (frameIndex >= totalFrames) {
-        BL_LOG_ERROR << "Attempted to get frame index " << frameIndex << " from animation set with "
-                     << totalFrames << " frames";
+        BL_LOG_ERROR
+            << "Attempted to get frame index "
+            << frameIndex
+            << " from animation set with "
+            << totalFrames
+            << " frames";
         return emptyFrame;
     }
 
@@ -60,14 +64,16 @@ const Animation2DPayload::Frame& Animation2DSetPayload::getFrame(std::size_t fra
         frameIndex -= frames.size();
     }
 
-    BL_LOG_ERROR << "Failed to get frame index " << frameIndex << " from animation set with "
-                 << totalFrames << " frames";
+    BL_LOG_ERROR
+        << "Failed to get frame index "
+        << frameIndex
+        << " from animation set with "
+        << totalFrames
+        << " frames";
     return emptyFrame;
 }
 
-const glm::vec2& Animation2DSetPayload::getFrameSize(std::size_t i) const {
-    return getFrame(i).size;
-}
+const glm::vec2& Animation2DSetPayload::getFrameSize(std::size_t i) const { return getFrame(i).size; }
 
 float Animation2DSetPayload::getFrameLength(std::size_t i) const { return getFrame(i).length; }
 
@@ -87,8 +93,12 @@ std::size_t Animation2DSetPayload::getNextFrame(std::size_t current) const {
         return 0;
     }
     if (current >= totalFrames) {
-        BL_LOG_ERROR << "Attempted to get next frame index " << current
-                     << " from animation set with " << totalFrames << " frames";
+        BL_LOG_ERROR
+            << "Attempted to get next frame index "
+            << current
+            << " from animation set with "
+            << totalFrames
+            << " frames";
         return 0;
     }
     for (unsigned int i = 0; i < stateOffsets.size(); ++i) {
@@ -99,15 +109,23 @@ std::size_t Animation2DSetPayload::getNextFrame(std::size_t current) const {
         }
         current -= frames.size();
     }
-    BL_LOG_ERROR << "Failed to get next frame index " << current << " from animation set with "
-                 << totalFrames << " frames";
+    BL_LOG_ERROR
+        << "Failed to get next frame index "
+        << current
+        << " from animation set with "
+        << totalFrames
+        << " frames";
     return 0;
 }
 
 std::size_t Animation2DSetPayload::getFrameForState(std::size_t state) const {
     if (state >= stateOffsets.size()) {
-        BL_LOG_ERROR << "Attempted to get frame for state index " << state
-                     << " from animation set with " << stateOffsets.size() << " states";
+        BL_LOG_ERROR
+            << "Attempted to get frame for state index "
+            << state
+            << " from animation set with "
+            << stateOffsets.size()
+            << " states";
         return 0;
     }
     return stateOffsets[state];
@@ -115,8 +133,12 @@ std::size_t Animation2DSetPayload::getFrameForState(std::size_t state) const {
 
 std::size_t Animation2DSetPayload::getStateFromFrame(std::size_t frame) const {
     if (frame >= totalFrames) {
-        BL_LOG_ERROR << "Attempted to get state for frame index " << frame
-                     << " from animation set with " << totalFrames << " frames";
+        BL_LOG_ERROR
+            << "Attempted to get state for frame index "
+            << frame
+            << " from animation set with "
+            << totalFrames
+            << " frames";
         return 0;
     }
     for (unsigned int i = 0; i < stateOffsets.size(); ++i) {
@@ -135,12 +157,10 @@ void Animation2DSetPayload::computeDerivedState() {
     }
 }
 
-bool Animation2DSetPayload::addState(std::size_t stateIndex,
-                                     as::TypedRef<Animation2DPayload> stateAnim,
-                                     bool enforceSlideshow) {
+bool Animation2DSetPayload::
+    addState(std::size_t stateIndex, as::TypedRef<Animation2DPayload> stateAnim, bool enforceSlideshow) {
     if (stateIndex != animations.getSize()) {
-        BL_LOG_ERROR << "State index " << stateIndex << " does not match expected index "
-                     << animations.getSize();
+        BL_LOG_ERROR << "State index " << stateIndex << " does not match expected index " << animations.getSize();
         return false;
     }
 
@@ -162,8 +182,7 @@ bool Animation2DSetPayload::addState(std::size_t stateIndex,
 
     for (const auto& frame : animations.get(0).getFrames()) {
         if (frame.shards.size() != animations.get(0).getFrames().front().shards.size()) {
-            BL_LOG_ERROR
-                << "Animation combine failed: Base animation has inconsistent shard counts";
+            BL_LOG_ERROR << "Animation combine failed: Base animation has inconsistent shard counts";
             return false;
         }
     }
@@ -186,8 +205,12 @@ bool Animation2DSetPayload::addState(std::size_t stateIndex,
     }
 
     if (!animations.addDependency(stateAnim.getUUID())) {
-        BL_LOG_ERROR << "Failed to add state index " << stateIndex << " to animation set with "
-                     << animations.getSize() << " states";
+        BL_LOG_ERROR
+            << "Failed to add state index "
+            << stateIndex
+            << " to animation set with "
+            << animations.getSize()
+            << " states";
         return false;
     }
     computeDerivedState();

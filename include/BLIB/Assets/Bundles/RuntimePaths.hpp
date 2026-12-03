@@ -1,8 +1,8 @@
 #ifndef BLIB_ASSETS_BUNDLES_RUNTIMEPATHS_HPP
 #define BLIB_ASSETS_BUNDLES_RUNTIMEPATHS_HPP
 
-#include <BLIB/Util/FileUtil.hpp>
 #include <BLIB/Random/UUID.hpp>
+#include <BLIB/Util/FileUtil.hpp>
 #include <string>
 #include <string_view>
 
@@ -18,8 +18,8 @@ namespace bdl
  * @ingroup Assets
  */
 struct RuntimePaths {
-    static constexpr std::string_view ManifestPath = "manifest.mst";
-    static constexpr const char* BundleExtention   = ".bdl";
+    static constexpr std::string_view ManifestPath    = "manifest.mst";
+    static constexpr const char*      BundleExtention = ".bdl";
 
     /**
      * @brief Returns the path to the bundle file for the given bundle

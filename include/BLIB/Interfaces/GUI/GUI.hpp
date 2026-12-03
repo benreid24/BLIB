@@ -43,8 +43,13 @@ public:
      *               space unless a value is manually set
      * @param factory The component factory to use in the renderer. Must remain valid
      */
-    static Ptr create(engine::World& world, engine::Player& player, const gui::Packer::Ptr& packer,
-                      const sf::FloatRect& region = {}, rdr::FactoryTable* factory = nullptr);
+    static Ptr create(
+        engine::World&          world,
+        engine::Player&         player,
+        const gui::Packer::Ptr& packer,
+        const sf::FloatRect&    region  = {},
+        rdr::FactoryTable*      factory = nullptr
+    );
 
     /**
      * @brief Set the Region objectSets the region to pack elements into
@@ -97,14 +102,17 @@ public:
     bool processEvent(const sf::Event& event);
 
 private:
-    engine::Engine& engine;
-    rc::Observer& observer;
+    engine::Engine&                    engine;
+    rc::Observer&                      observer;
     std::vector<Element::QueuedAction> queuedActions;
-    rdr::Renderer renderer;
-    glm::vec2 mousePos;
+    rdr::Renderer                      renderer;
+    glm::vec2                          mousePos;
 
-    GUI(engine::World& world, engine::Player& player, const gui::Packer::Ptr& packer,
-        const sf::FloatRect& region, rdr::FactoryTable* factory);
+    GUI(engine::World&          world,
+        engine::Player&         player,
+        const gui::Packer::Ptr& packer,
+        const sf::FloatRect&    region,
+        rdr::FactoryTable*      factory);
     virtual void process(const sf::Event& event) override;
 };
 

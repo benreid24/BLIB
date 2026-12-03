@@ -38,8 +38,13 @@ public:
      * @param allocFlags VMA allocation flags to use for the VMA allocation
      * @return True if the buffer was able to be created, false otherwise
      */
-    bool create(Renderer& renderer, VkDeviceSize size, VkMemoryPropertyFlags memPool,
-                VkBufferUsageFlags usage, VmaAllocationCreateFlags allocFlags);
+    bool create(
+        Renderer&                renderer,
+        VkDeviceSize             size,
+        VkMemoryPropertyFlags    memPool,
+        VkBufferUsageFlags       usage,
+        VmaAllocationCreateFlags allocFlags
+    );
 
     /**
      * @brief Creates the buffer with the given parameters and a backup memory type
@@ -52,9 +57,14 @@ public:
      * @param allocFlags VMA allocation flags to use for the VMA allocation
      * @return True if the buffer was able to be created, false otherwise
      */
-    bool createWithFallback(Renderer& renderer, VkDeviceSize size, VkMemoryPropertyFlags memPool,
-                            VkMemoryPropertyFlags fallbackPool, VkBufferUsageFlags usage,
-                            VmaAllocationCreateFlags allocFlags);
+    bool createWithFallback(
+        Renderer&                renderer,
+        VkDeviceSize             size,
+        VkMemoryPropertyFlags    memPool,
+        VkMemoryPropertyFlags    fallbackPool,
+        VkBufferUsageFlags       usage,
+        VmaAllocationCreateFlags allocFlags
+    );
 
     /**
      * @brief If the buffer size is less than the required size, re-creates the buffer to be at
@@ -127,9 +137,13 @@ public:
      * @param dstStages The destination pipeline stage mask indicating where the barrier ends
      * @param dstAccess The types of memory access after the barrier
      */
-    void recordBarrier(VkCommandBuffer commandBuffer, VkPipelineStageFlags srcStages,
-                       VkAccessFlags srcAccess, VkPipelineStageFlags dstStages,
-                       VkAccessFlags dstAccess);
+    void recordBarrier(
+        VkCommandBuffer      commandBuffer,
+        VkPipelineStageFlags srcStages,
+        VkAccessFlags        srcAccess,
+        VkPipelineStageFlags dstStages,
+        VkAccessFlags        dstAccess
+    );
 
     /**
      * @brief Records a pipeline barrier to prevent writes from occurring before fragment shader
@@ -138,14 +152,14 @@ public:
     void insertPipelineBarrierBeforeChange();
 
 private:
-    Renderer* renderer;
-    VkBuffer buffer;
-    VmaAllocation alloc;
-    void* mapped;
+    Renderer*                renderer;
+    VkBuffer                 buffer;
+    VmaAllocation            alloc;
+    void*                    mapped;
     VmaAllocationCreateFlags allocFlags;
-    VkDeviceSize size;
-    VkMemoryPropertyFlags memPool;
-    VkBufferUsageFlags usage;
+    VkDeviceSize             size;
+    VkMemoryPropertyFlags    memPool;
+    VkBufferUsageFlags       usage;
 
     bool doCreate();
     void doDefer();

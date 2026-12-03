@@ -15,9 +15,10 @@ namespace dsi
  *
  * @ingroup Renderer
  */
-using Object3DFactory =
-    ds::GenericDescriptorSetFactory<priv::Object3DBindings, VK_SHADER_STAGE_VERTEX_BIT,
-                                    VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT>;
+using Object3DFactory = ds::GenericDescriptorSetFactory<
+    priv::Object3DBindings,
+    VK_SHADER_STAGE_VERTEX_BIT,
+    VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT>;
 
 } // namespace dsi
 } // namespace rc

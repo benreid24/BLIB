@@ -18,20 +18,23 @@ namespace rgi
  * @ingroup Renderer
  */
 using BloomColorAttachmentResource = sri::AttachmentImageSetResource<
-    1, std::array<vk::SemanticTextureFormat, 1>{vk::SemanticTextureFormat::SFloatR16G16B16A16},
-    std::array<VkImageUsageFlags, 1>{VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
-                                     VK_IMAGE_USAGE_SAMPLED_BIT},
-    sri::TargetSize(sri::TargetSize::ObserverSize), sri::MSAABehavior::Disabled>;
+    1,
+    std::array<vk::SemanticTextureFormat, 1>{vk::SemanticTextureFormat::SFloatR16G16B16A16},
+    std::array<VkImageUsageFlags, 1>{VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT},
+    sri::TargetSize(sri::TargetSize::ObserverSize),
+    sri::MSAABehavior::Disabled>;
 
 /**
  * @brief Single color attachment asset for the bloom pass
  *
  * @ingroup Renderer
  */
-using BloomColorAttachmentAsset =
-    rgi::GenericTargetAsset<BloomColorAttachmentResource, sr::StoreKey::Observer,
-                            cfg::RenderPassIds::BloomPass, RenderPassBehavior::StartedByTask,
-                            DepthAttachmentType::None>;
+using BloomColorAttachmentAsset = rgi::GenericTargetAsset<
+    BloomColorAttachmentResource,
+    sr::StoreKey::Observer,
+    cfg::RenderPassIds::BloomPass,
+    RenderPassBehavior::StartedByTask,
+    DepthAttachmentType::None>;
 
 /**
  * @brief Pair of BloomColorAttachment used for the bloom pass

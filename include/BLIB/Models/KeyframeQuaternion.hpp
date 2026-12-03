@@ -27,8 +27,8 @@ struct KeyframeQuaternion {
         CubicSpline     = aiAnimInterpolation_Cubic_Spline
     };
 
-    double time;
-    glm::quat value;
+    double        time;
+    glm::quat     value;
     Interpolation interpolation;
 
     /**
@@ -52,9 +52,12 @@ template<>
 struct ReflectedObject<mdl::KeyframeQuaternion> {
     inline static const auto spec = makeSpec<mdl::KeyframeQuaternion>(
         "KeyframeQuaternion",
-        memberList(defineMember(1, "time", &mdl::KeyframeQuaternion::time),
-                   defineMember(2, "value", &mdl::KeyframeQuaternion::value),
-                   defineMember(3, "interpolation", &mdl::KeyframeQuaternion::interpolation)));
+        memberList(
+            defineMember(1, "time", &mdl::KeyframeQuaternion::time),
+            defineMember(2, "value", &mdl::KeyframeQuaternion::value),
+            defineMember(3, "interpolation", &mdl::KeyframeQuaternion::interpolation)
+        )
+    );
 };
 } // namespace refl
 

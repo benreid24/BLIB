@@ -71,11 +71,16 @@ public:
      * @param callback The callback to call
      * @param ctx User provided data which is passed back to the callback
      */
-    void queryAABB(glm::vec2 upperBound, glm::vec2 lowerBound, b2QueryFilter filter,
-                   WorldQueryCallback callback, void* ctx) const;
+    void queryAABB(
+        glm::vec2          upperBound,
+        glm::vec2          lowerBound,
+        b2QueryFilter      filter,
+        WorldQueryCallback callback,
+        void*              ctx
+    ) const;
 
 private:
-    float worldToBoxScale;
+    float     worldToBoxScale;
     glm::vec2 gravity;
     b2WorldId boxWorld;
 };

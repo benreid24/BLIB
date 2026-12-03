@@ -36,8 +36,11 @@ struct ExtractPayload<PayloadGeneric<T>> {
  * @tparam EditorSaveJson If true, assets will be saved as JSON in editor mode, otherwise binary
  * @ingroup Assets
  */
-template<typename T, util::TemplateString Name,
-         bdl::AssetBundleConfig BundleConfig = bdl::AssetBundleConfig(), bool EditorSaveJson = true>
+template<
+    typename T,
+    util::TemplateString   Name,
+    bdl::AssetBundleConfig BundleConfig   = bdl::AssetBundleConfig(),
+    bool                   EditorSaveJson = true>
 class DriverGeneric : public Driver<T> {
 public:
     /// The type of the underlying payload. Extracts from PayloadGeneric
@@ -94,8 +97,7 @@ public:
         }
         else {
             if (createData) {
-                BL_LOG_ERROR << "CreateParams provided for non-copy-assignable type: "
-                             << typeid(T).name();
+                BL_LOG_ERROR << "CreateParams provided for non-copy-assignable type: " << typeid(T).name();
             }
         }
         return true;
@@ -113,8 +115,7 @@ public:
         if (!ctx.setupReadStream(Filename, input)) { return false; }
         if constexpr (EditorSaveJson) {
             if (ctx.getMode() == Mode::Editor) {
-                return serial::json::SerializerChecked<DataType>::deserializeStream(input,
-                                                                             getData(payload));
+                return serial::json::SerializerChecked<DataType>::deserializeStream(input, getData(payload));
             }
         }
         return serial::binary::SerializerChecked<DataType>::deserialize(input, getData(payload));
@@ -132,8 +133,7 @@ public:
         if (!ctx.setupWriteStream(Filename, output)) { return false; }
         if constexpr (EditorSaveJson) {
             if (ctx.getMode() == Mode::Editor) {
-                return serial::json::SerializerChecked<DataType>::serializeStream(
-                    output, getData(payload), 4, 0);
+                return serial::json::SerializerChecked<DataType>::serializeStream(output, getData(payload), 4, 0);
             }
         }
         return serial::binary::SerializerChecked<DataType>::serialize(output, getData(payload));

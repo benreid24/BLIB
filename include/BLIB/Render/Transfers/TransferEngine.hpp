@@ -52,17 +52,17 @@ public:
 
 private:
     struct Bucket {
-        std::mutex mutex;
-        vk::VulkanLayer& vulkanState;
-        vk::PerFrame<VkCommandBuffer> commandBuffer;
-        vk::PerFrame<VkFence> fence;
-        vk::PerFrame<std::vector<VkBuffer>> stagingBuffers;
+        std::mutex                               mutex;
+        vk::VulkanLayer&                         vulkanState;
+        vk::PerFrame<VkCommandBuffer>            commandBuffer;
+        vk::PerFrame<VkFence>                    fence;
+        vk::PerFrame<std::vector<VkBuffer>>      stagingBuffers;
         vk::PerFrame<std::vector<VmaAllocation>> stagingAllocs;
-        std::vector<VkMemoryBarrier> memoryBarriers;
-        std::vector<VkBufferMemoryBarrier> bufferBarriers;
-        std::vector<VkImageMemoryBarrier> imageBarriers;
-        std::vector<Transferable*> oneTimeItems;
-        std::vector<Transferable*> everyFrameItems;
+        std::vector<VkMemoryBarrier>             memoryBarriers;
+        std::vector<VkBufferMemoryBarrier>       bufferBarriers;
+        std::vector<VkImageMemoryBarrier>        imageBarriers;
+        std::vector<Transferable*>               oneTimeItems;
+        std::vector<Transferable*>               everyFrameItems;
 
         Bucket(vk::VulkanLayer& vs);
         void init(VkCommandPool pool);
@@ -73,12 +73,12 @@ private:
     };
 
     vk::VulkanLayer& vulkanState;
-    std::mutex mutex;
-    VkCommandPool commandPool;
-    Bucket immediateBucket;
-    Bucket frameBucket;
+    std::mutex       mutex;
+    VkCommandPool    commandPool;
+    Bucket           immediateBucket;
+    Bucket           frameBucket;
 
-    std::vector<prim::Vertex> tempVertices;
+    std::vector<prim::Vertex>  tempVertices;
     std::vector<std::uint32_t> tempIndices;
 
     TransferEngine(vk::VulkanLayer& vulkanState);
@@ -98,9 +98,7 @@ private:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline bool TransferEngine::Bucket::hasTransfers() const {
-    return !everyFrameItems.empty() || !oneTimeItems.empty();
-}
+inline bool TransferEngine::Bucket::hasTransfers() const { return !everyFrameItems.empty() || !oneTimeItems.empty(); }
 
 } // namespace tfr
 } // namespace rc

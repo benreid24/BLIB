@@ -22,7 +22,7 @@ namespace event
 struct TextureFormatChanged {
     vk::TextureFormatManager& formatManager;
     vk::SemanticTextureFormat semanticFormat;
-    VkFormat newFormat;
+    VkFormat                  newFormat;
 };
 
 } // namespace event

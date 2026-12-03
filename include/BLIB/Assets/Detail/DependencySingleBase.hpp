@@ -31,8 +31,13 @@ public:
      * @param policy The load policy for this dependency
      * @param depPolicy The dependency policy for this dependency
      */
-    DependencySingleBase(Repository& repo, Payload& owner, std::string_view tag, LoadPolicy policy,
-                         DependencyPolicy depPolicy);
+    DependencySingleBase(
+        Repository&      repo,
+        Payload&         owner,
+        std::string_view tag,
+        LoadPolicy       policy,
+        DependencyPolicy depPolicy
+    );
 
     /**
      * @brief Releases the ref to the dependency if it is loaded and has no other refs
@@ -75,10 +80,10 @@ public:
     bool isValid() const { return dependency.isValid(); }
 
 protected:
-    const LoadPolicy policy;
+    const LoadPolicy       policy;
     const DependencyPolicy depPolicy;
-    rand::UUID uuid;
-    Ref dependency;
+    rand::UUID             uuid;
+    Ref                    dependency;
 
     /**
      * @brief Performs post deserialization initialization
@@ -86,8 +91,7 @@ protected:
      * @param dependencies The list of dependencies to match against
      * @param isForSourceReload Whether this is being called during a source reload
      */
-    virtual bool matchAndLoad(const std::vector<RepoDependency>& dependencies,
-                              bool isForSourceReload) override;
+    virtual bool matchAndLoad(const std::vector<RepoDependency>& dependencies, bool isForSourceReload) override;
 
     friend class Payload;
 };

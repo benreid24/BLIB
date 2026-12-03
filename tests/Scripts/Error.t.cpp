@@ -9,7 +9,7 @@ namespace unittest
 {
 TEST(Error, Message) {
     const std::string msg = "this is an error";
-    Error error(msg);
+    Error             error(msg);
     EXPECT_EQ(error.message(), msg);
 }
 
@@ -41,7 +41,7 @@ TEST(Error, Stack) {
     node2->sourceColumn           = 25;
     node2->sourceLine             = 9;
     const std::string stacktrace2 = "Line 9 position 25: " + msg2 + "\n    " + stacktrace;
-    Error error2(msg2, node2, error);
+    Error             error2(msg2, node2, error);
     EXPECT_EQ(error2.message(), "Line 9 position 25: " + msg2);
     EXPECT_EQ(error2.stacktrace(), stacktrace2);
 }

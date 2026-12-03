@@ -24,7 +24,7 @@ class Skeleton {
 public:
     struct BoneLink {
         Transform3D* transform;
-        Bone* bone;
+        Bone*        bone;
 
         BoneLink()
         : transform(nullptr)
@@ -32,8 +32,8 @@ public:
     };
 
     struct AnimationState {
-        float time;
-        float weight;
+        float         time;
+        float         weight;
         std::uint32_t animationIndex;
 
         AnimationState()
@@ -42,12 +42,12 @@ public:
         , animationIndex(0) {}
     };
 
-    std::vector<BoneLink> bones;
-    com::Transform3D* worldTransform;
-    rc::sri::SkeletalBonesResource::ComponentLink resourceLink;
+    std::vector<BoneLink>                              bones;
+    com::Transform3D*                                  worldTransform;
+    rc::sri::SkeletalBonesResource::ComponentLink      resourceLink;
     std::vector<as::TypedRef<asi::Animation3DPayload>> animations;
-    ctr::StaticVector<AnimationState, 4> activeAnimations;
-    bool needsRefresh;
+    ctr::StaticVector<AnimationState, 4>               activeAnimations;
+    bool                                               needsRefresh;
 
     /**
      * @brief Plays an animation on this skeleton

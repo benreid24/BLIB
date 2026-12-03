@@ -3,9 +3,9 @@
 
 #include <BLIB/Render/Buffers/Alignment.hpp>
 #include <BLIB/Vulkan.hpp>
+#include <cstdint>
 #include <stdexcept>
 #include <vector>
-#include <cstdint>
 
 namespace bl
 {
@@ -138,12 +138,12 @@ public:
 
 private:
     std::vector<char> storage;
-    std::uint32_t alignment;
-    std::uint32_t storedElements;
+    std::uint32_t     alignment;
+    std::uint32_t     storedElements;
 
-    T* cast(std::size_t i);
+    T*       cast(std::size_t i);
     const T* cast(std::size_t i) const;
-    void ensureCapacity(std::size_t size);
+    void     ensureCapacity(std::size_t size);
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -167,9 +167,7 @@ void AlignedBuffer<T>::create(Alignment use, std::uint32_t size) {
 template<typename T>
 T& AlignedBuffer<T>::operator[](std::uint32_t i) {
 #ifdef BLIB_DEBUG
-    if (alignment == 0) {
-        throw std::runtime_error("AlignedBufer must be initialized from device properties");
-    }
+    if (alignment == 0) { throw std::runtime_error("AlignedBufer must be initialized from device properties"); }
 #endif
     return *cast(i);
 }
@@ -177,9 +175,7 @@ T& AlignedBuffer<T>::operator[](std::uint32_t i) {
 template<typename T>
 const T& AlignedBuffer<T>::operator[](std::uint32_t i) const {
 #ifdef BLIB_DEBUG
-    if (alignment == 0) {
-        throw std::runtime_error("AlignedBufer must be initialized from device properties");
-    }
+    if (alignment == 0) { throw std::runtime_error("AlignedBufer must be initialized from device properties"); }
 #endif
     return *cast(i);
 }
@@ -187,9 +183,7 @@ const T& AlignedBuffer<T>::operator[](std::uint32_t i) const {
 template<typename T>
 void AlignedBuffer<T>::append(const T& value) {
 #ifdef BLIB_DEBUG
-    if (alignment == 0) {
-        throw std::runtime_error("AlignedBufer must be initialized from device properties");
-    }
+    if (alignment == 0) { throw std::runtime_error("AlignedBufer must be initialized from device properties"); }
 #endif
     ensureCapacity(storedElements + 1);
     new (cast(storedElements)) T(value);
@@ -205,9 +199,7 @@ void AlignedBuffer<T>::erase(std::uint32_t i) {
 template<typename T>
 void AlignedBuffer<T>::resize(std::uint32_t size) {
 #ifdef BLIB_DEBUG
-    if (alignment == 0) {
-        throw std::runtime_error("AlignedBufer must be initialized from device properties");
-    }
+    if (alignment == 0) { throw std::runtime_error("AlignedBufer must be initialized from device properties"); }
 #endif
 
     ensureCapacity(size);
@@ -265,9 +257,7 @@ template<typename T>
 template<typename... TArgs>
 void AlignedBuffer<T>::emplace(TArgs&&... args) {
 #ifdef BLIB_DEBUG
-    if (alignment == 0) {
-        throw std::runtime_error("AlignedBufer must be initialized from device properties");
-    }
+    if (alignment == 0) { throw std::runtime_error("AlignedBufer must be initialized from device properties"); }
 #endif
     ensureCapacity(storedElements + 1);
     new (cast(storedElements)) T(std::forward<TArgs>(args)...);

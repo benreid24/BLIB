@@ -11,10 +11,7 @@ using C               = bl::input::Control;
 
 const bl::input::InputConfiguration InputConfig{
     .controls = {
-        {::Control::Movement,
-         C::Type::Movement,
-         {.movement = {.type = MovementControl::Type::Triggers}},
-         {}},
+        {::Control::Movement, C::Type::Movement, {.movement = {.type = MovementControl::Type::Triggers}}, {}},
         {::Control::Example,
          C::Type::SingleTrigger,
          {.trigger = {.type = Trigger::Type::Key, .key = sf::Keyboard::Key::Space}},
@@ -35,14 +32,15 @@ const bl::input::InputConfiguration InputConfig{
          C::Type::SingleTrigger,
          {.trigger = {.type = Trigger::Type::Key, .key = sf::Keyboard::Key::Escape}},
          {}},
-    }};
+    }
+};
 } // namespace
 
 bl::engine::State::Ptr MainState::create() { return Ptr{new MainState()}; }
 
 void configureInput(bl::engine::Engine& engine) {
     bl::input::InputSystem& inputSystem = engine.inputSystem();
-    bl::input::Actor& user              = engine.getPlayer().getInputActor();
+    bl::input::Actor&       user        = engine.getPlayer().getInputActor();
 
     // register our controls
     inputSystem.configure(InputConfig);
@@ -111,8 +109,7 @@ void MainState::activate(bl::engine::Engine& engine) {
     cover.addToScene(scene, bl::rc::UpdateSpeed::Static);
     listener.addToScene(scene);
 
-    engine.renderer().getObserver().setCamera<bl::cam::Camera2D>(
-        sf::FloatRect{{0.f, 0.f}, {800.f, 600.f}});
+    engine.renderer().getObserver().setCamera<bl::cam::Camera2D>(sf::FloatRect{{0.f, 0.f}, {800.f, 600.f}});
     engine.inputSystem().getActor().addListener(listener);
 }
 
@@ -124,29 +121,42 @@ void MainState::deactivate(bl::engine::Engine& engine) {
 void MainState::update(bl::engine::Engine& engine, float, float) {
     const bl::input::Actor& a = engine.inputSystem().getActor();
     kbmControls.getSection().setString(
-        std::string("Keyboard Controls:") +
-        "\n  Move up: " + a.getKBMMovementUpControl(Control::Movement).toString() +
-        "\n  Move right: " + a.getKBMMovementRightControl(Control::Movement).toString() +
-        "\n  Move down: " + a.getKBMMovementDownControl(Control::Movement).toString() +
-        "\n  Move left: " + a.getKBMMovementLeftControl(Control::Movement).toString() +
-        "\n  Example: " + a.getKBMTriggerControl(Control::Example).toString() +
-        "\n  Rebind Example: " + a.getKBMTriggerControl(Control::RebindExample).toString() +
-        "\n  Rebind Movement: " + a.getKBMTriggerControl(Control::RebindMovementVert).toString() +
-        "\n  Back: " + a.getKBMTriggerControl(Control::Back).toString() +
-        "\n  Close: " + a.getKBMTriggerControl(Control::Close).toString());
+        std::string("Keyboard Controls:")
+        + "\n  Move up: "
+        + a.getKBMMovementUpControl(Control::Movement).toString()
+        + "\n  Move right: "
+        + a.getKBMMovementRightControl(Control::Movement).toString()
+        + "\n  Move down: "
+        + a.getKBMMovementDownControl(Control::Movement).toString()
+        + "\n  Move left: "
+        + a.getKBMMovementLeftControl(Control::Movement).toString()
+        + "\n  Example: "
+        + a.getKBMTriggerControl(Control::Example).toString()
+        + "\n  Rebind Example: "
+        + a.getKBMTriggerControl(Control::RebindExample).toString()
+        + "\n  Rebind Movement: "
+        + a.getKBMTriggerControl(Control::RebindMovementVert).toString()
+        + "\n  Back: "
+        + a.getKBMTriggerControl(Control::Back).toString()
+        + "\n  Close: "
+        + a.getKBMTriggerControl(Control::Close).toString()
+    );
 
     jsControls.getSection().setString(
-        "Keyboard Controls:\n  Movement: " +
-        a.getJoystickMovementControl(Control::Movement).toString() +
-        "\n  Example: " + a.getJoystickTriggerControl(Control::Example).toString() +
-        "\n  Rebind Example: " + a.getJoystickTriggerControl(Control::RebindExample).toString() +
-        "\n  Rebind Movement: " +
-        a.getJoystickTriggerControl(Control::RebindMovementVert).toString() +
-        "\n  Back: " + a.getJoystickTriggerControl(Control::Back).toString() +
-        "\n  Close: " + a.getJoystickTriggerControl(Control::Close).toString());
+        "Keyboard Controls:\n  Movement: "
+        + a.getJoystickMovementControl(Control::Movement).toString()
+        + "\n  Example: "
+        + a.getJoystickTriggerControl(Control::Example).toString()
+        + "\n  Rebind Example: "
+        + a.getJoystickTriggerControl(Control::RebindExample).toString()
+        + "\n  Rebind Movement: "
+        + a.getJoystickTriggerControl(Control::RebindMovementVert).toString()
+        + "\n  Back: "
+        + a.getJoystickTriggerControl(Control::Back).toString()
+        + "\n  Close: "
+        + a.getJoystickTriggerControl(Control::Close).toString()
+    );
 
     if (listener.shouldRebindExample()) { engine.pushState(RebindState::create(Control::Example)); }
-    else if (listener.shouldRebindMovement()) {
-        engine.pushState(RebindState::create(Control::Movement));
-    }
+    else if (listener.shouldRebindMovement()) { engine.pushState(RebindState::create(Control::Movement)); }
 }

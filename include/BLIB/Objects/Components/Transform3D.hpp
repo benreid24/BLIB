@@ -57,14 +57,11 @@ inline const com::Transform3D& Transform3D::getTransform() const { return *handl
 
 template<typename... TArgs>
 inline void Transform3D::create(ecs::Registry& registry, ecs::Entity entity, TArgs&&... args) {
-    ecs::Transaction<ecs::tx::EntityRead,
-                     ecs::tx::ComponentRead<>,
-                     ecs::tx::ComponentWrite<com::Transform3D>>
+    ecs::Transaction<ecs::tx::EntityRead, ecs::tx::ComponentRead<>, ecs::tx::ComponentWrite<com::Transform3D>>
         tx(registry);
     handle = registry.getComponent<com::Transform3D>(entity, tx);
     if (!handle) {
-        handle = registry.emplaceComponentWithTx<com::Transform3D>(
-            entity, tx, std::forward<TArgs>(args)...);
+        handle = registry.emplaceComponentWithTx<com::Transform3D>(entity, tx, std::forward<TArgs>(args)...);
     }
 }
 

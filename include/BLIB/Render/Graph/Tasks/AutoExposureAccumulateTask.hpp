@@ -30,10 +30,10 @@ public:
     virtual ~AutoExposureAccumulateTask() = default;
 
 private:
-    Renderer* renderer;
-    RenderTarget* target;
-    Scene* scene;
-    FramebufferAsset* input;
+    Renderer*            renderer;
+    RenderTarget*        target;
+    Scene*               scene;
+    FramebufferAsset*    input;
     vk::PipelineInstance pipeline;
 
     virtual void create(const rg::InitContext& ctx) override;

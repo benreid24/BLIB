@@ -49,9 +49,7 @@ glm::vec2 Texture::convertCoord(const glm::vec2& src) const {
     return src;
 }
 
-glm::vec2 Texture::normalizeAndConvertCoord(const glm::vec2& src) const {
-    return convertCoord(src / size());
-}
+glm::vec2 Texture::normalizeAndConvertCoord(const glm::vec2& src) const { return convertCoord(src / size()); }
 
 void Texture::setSampler(SamplerOptions::Type s) {
     createOptions.sampler = s;
@@ -59,7 +57,7 @@ void Texture::setSampler(SamplerOptions::Type s) {
 }
 
 void Texture::ensureSize(const glm::u32vec2& s) {
-    if (s.x <= rawSize().x && s.y <= rawSize().y) return;
+    if (s.x <= rawSize().x && s.y <= rawSize().y) { return; }
 
     resize(s);
 }
@@ -67,8 +65,8 @@ void Texture::ensureSize(const glm::u32vec2& s) {
 void Texture::updateDescriptors() { parent->updateTexture(this); }
 
 void Texture::createFromContentsAndQueue(Type type, const TextureOptions& options) {
-    const sf::Image& src = altImg ? *altImg : transferImg->get();
-    glm::vec2 createSize = {src.getSize().x, src.getSize().y};
+    const sf::Image& src        = altImg ? *altImg : transferImg->get();
+    glm::vec2        createSize = {src.getSize().x, src.getSize().y};
     if (type == Type::Cubemap) { createSize.y /= 6; }
     create(type, createSize, options);
     updateTrans(src);
@@ -79,16 +77,18 @@ void Texture::create(Type t, const glm::u32vec2& s, const TextureOptions& option
     type          = t;
     createOptions = options;
 
-    image.create(*renderer,
-                 {.type   = mapType(type),
-                  .format = createOptions.format,
-                  .usage  = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
-                           VK_IMAGE_USAGE_TRANSFER_SRC_BIT | getExtraUsage(type),
-                  .extent    = {s.x, s.y},
-                  .aspect    = VK_IMAGE_ASPECT_COLOR_BIT,
-                  .mipLevels = createOptions.genMipmaps ?
-                                   Image::computeMipLevelsForGeneration(s.x, s.y) :
-                                   1});
+    image.create(
+        *renderer,
+        {.type      = mapType(type),
+         .format    = createOptions.format,
+         .usage     = VK_IMAGE_USAGE_TRANSFER_DST_BIT
+                    | VK_IMAGE_USAGE_SAMPLED_BIT
+                    | VK_IMAGE_USAGE_TRANSFER_SRC_BIT
+                    | getExtraUsage(type),
+         .extent    = {s.x, s.y},
+         .aspect    = VK_IMAGE_ASPECT_COLOR_BIT,
+         .mipLevels = createOptions.genMipmaps ? Image::computeMipLevelsForGeneration(s.x, s.y) : 1}
+    );
     image.transitionLayout(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     currentView = image.getView();
 
@@ -103,8 +103,7 @@ void Texture::update(const sf::Image& content, const glm::u32vec2& dp, const sf:
     queueTransfer(SyncRequirement::Immediate);
 }
 
-void Texture::update(as::TypedRef<asi::ImagePayload> content, const glm::u32vec2& dp,
-                     const sf::IntRect& s) {
+void Texture::update(as::TypedRef<asi::ImagePayload> content, const glm::u32vec2& dp, const sf::IntRect& s) {
     transferImg = content;
     destPos     = dp;
     source      = s;
@@ -142,8 +141,8 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
         for (int x = region.position.x; x < region.position.x + region.size.x; ++x) {
             for (int y = region.position.y; y < region.position.y + region.size.y; ++y) {
                 const std::ptrdiff_t offset = (x + y * src.getSize().x) * sizeof(sf::Color);
-                std::uint8_t* d             = static_cast<std::uint8_t*>(dst) + offset;
-                const std::uint8_t* s       = src.getPixelsPtr() + offset;
+                std::uint8_t*        d      = static_cast<std::uint8_t*>(dst) + offset;
+                const std::uint8_t*  s      = src.getPixelsPtr() + offset;
                 std::memcpy(d, s, sizeof(sf::Color));
             }
         }
@@ -165,8 +164,8 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
 
         // create staging buffer
         const VkDeviceSize stageSize = source.size.x * source.size.y * 4 * image.getLayerCount();
-        VkBuffer stagingBuffer;
-        void* data;
+        VkBuffer           stagingBuffer;
+        void*              data;
         engine.createTemporaryStagingBuffer(stageSize, stagingBuffer, &data);
         if (!fullImage) { copyImageToStaging(src, data, source); }
         else { std::memcpy(data, src.getPixelsPtr(), stageSize); }
@@ -176,7 +175,7 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
 
         // TODO - support loading existing mip maps
         // issue copy command
-        VkDeviceSize layerSize = image.getSize().width * image.getSize().height * sizeof(sf::Color);
+        VkDeviceSize      layerSize = image.getSize().width * image.getSize().height * sizeof(sf::Color);
         VkBufferImageCopy copyInfos[6]{};
         for (unsigned int face = 0; face < image.getLayerCount(); ++face) {
             auto& copyInfo                           = copyInfos[face];
@@ -193,12 +192,14 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
             copyInfo.imageExtent.height              = source.size.y;
             copyInfo.imageExtent.depth               = 1;
         }
-        vkCmdCopyBufferToImage(cb,
-                               stagingBuffer,
-                               image.getImage(),
-                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                               image.getLayerCount(),
-                               copyInfos);
+        vkCmdCopyBufferToImage(
+            cb,
+            stagingBuffer,
+            image.getImage(),
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            image.getLayerCount(),
+            copyInfos
+        );
 
         bool needsTransferToShaderSrcLayout = true;
 
@@ -209,14 +210,13 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
                 needsTransferToShaderSrcLayout = false;
             }
             else if (image.getLevelCount() > 1) {
-                const std::uint32_t mipLevels = image.getLevelCount();
+                const std::uint32_t            mipLevels = image.getLevelCount();
                 std::vector<VkBufferImageCopy> copyInfos;
                 copyInfos.resize(mipLevels - 1, VkBufferImageCopy{});
 
                 // pre-pass to determine total size
                 std::size_t totalSize = 0;
-                sf::IntRect bounds =
-                    Image::getMipLevelBounds({src.getSize().x, src.getSize().y}, 1);
+                sf::IntRect bounds    = Image::getMipLevelBounds({src.getSize().x, src.getSize().y}, 1);
                 for (unsigned int i = 1; i < mipLevels; ++i) {
                     totalSize += bounds.size.x * bounds.size.y * sizeof(sf::Color);
                     bounds = Image::getNextMipLevelBounds(bounds, i);
@@ -224,7 +224,7 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
 
                 // get one combined staging buffer
                 VkBuffer mipStaging;
-                void* stagingDst = nullptr;
+                void*    stagingDst = nullptr;
                 engine.createTemporaryStagingBuffer(totalSize, mipStaging, &stagingDst);
 
                 // gen on cpu
@@ -232,7 +232,7 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
 
                 // copy mip levels
                 std::uint32_t baseOffset = 0;
-                bounds = Image::getMipLevelBounds({src.getSize().x, src.getSize().y}, 1);
+                bounds                   = Image::getMipLevelBounds({src.getSize().x, src.getSize().y}, 1);
                 for (unsigned int i = 1; i < mipLevels; ++i) {
                     // copy from staging to mip image
                     auto& copy              = copyInfos[i - 1];
@@ -243,18 +243,16 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
                     copy.imageExtent.height = bounds.size.y;
                     copy.imageExtent.depth  = 1;
                     copy.imageOffset.x = copy.imageOffset.y = copy.imageOffset.z = 0;
-                    copy.imageSubresource.aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT;
-                    copy.imageSubresource.mipLevel       = i;
-                    copy.imageSubresource.baseArrayLayer = 0;
-                    copy.imageSubresource.layerCount     = 1;
+                    copy.imageSubresource.aspectMask                             = VK_IMAGE_ASPECT_COLOR_BIT;
+                    copy.imageSubresource.mipLevel                               = i;
+                    copy.imageSubresource.baseArrayLayer                         = 0;
+                    copy.imageSubresource.layerCount                             = 1;
 
                     // copy from cpu to staging
-                    const std::uint32_t copySize =
-                        bounds.size.x * bounds.size.y * sizeof(sf::Color);
-                    const std::uint32_t srcOffset =
-                        (bounds.position.y * mipSrc.getSize().x + bounds.position.x) *
-                        sizeof(sf::Color);
-                    void* copyDst = static_cast<char*>(stagingDst) + baseOffset;
+                    const std::uint32_t copySize  = bounds.size.x * bounds.size.y * sizeof(sf::Color);
+                    const std::uint32_t srcOffset = (bounds.position.y * mipSrc.getSize().x + bounds.position.x)
+                                                  * sizeof(sf::Color);
+                    void*               copyDst   = static_cast<char*>(stagingDst) + baseOffset;
                     std::memcpy(copyDst, mipSrc.getPixelsPtr() + srcOffset, copySize);
 
                     baseOffset += copySize;
@@ -262,12 +260,14 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
                 }
 
                 // issue copy commands
-                vkCmdCopyBufferToImage(cb,
-                                       mipStaging,
-                                       image.getImage(),
-                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                       copyInfos.size(),
-                                       copyInfos.data());
+                vkCmdCopyBufferToImage(
+                    cb,
+                    mipStaging,
+                    image.getImage(),
+                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                    copyInfos.size(),
+                    copyInfos.data()
+                );
             }
         }
 
@@ -284,9 +284,7 @@ void Texture::executeTransfer(VkCommandBuffer cb, tfr::TransferContext& engine) 
         source.size.x     = 0;
         source.size.y     = 0;
     }
-    else if (image.getCurrentLayout() != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
-        transitionLayout();
-    }
+    else if (image.getCurrentLayout() != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) { transitionLayout(); }
 }
 
 void Texture::cleanup() {
@@ -308,7 +306,7 @@ void Texture::reset() {
 void Texture::updateTrans(const sf::Image& content) {
     const std::uint32_t s      = content.getSize().x * content.getSize().y;
     const std::uint32_t thresh = s / 10;
-    std::uint32_t t            = 0;
+    std::uint32_t       t      = 0;
 
     // jump directly from alpha to alpha
     const std::uint8_t* end = content.getPixelsPtr() + s * 4;

@@ -28,17 +28,23 @@ bool InputStream::isValid() const {
             [](const std::ifstream& stream) { return stream.is_open(); },
             [](const FileSection& section) { return section.file.is_open(); },
             [](const Buffer&) { return true; },
-            [](const std::istream* stream) { return stream != nullptr && stream->good(); }},
-        stream);
+            [](const std::istream* stream) { return stream != nullptr && stream->good(); }
+        },
+        stream
+    );
 }
 
 Mode InputStream::getMode() const {
-    return std::visit(util::Visitor{[](const std::monostate&) { return Mode::Unknown; },
-                                    [](const std::ifstream&) { return Mode::File; },
-                                    [](const FileSection&) { return Mode::FileSection; },
-                                    [](const Buffer&) { return Mode::Memory; },
-                                    [](const std::istream*) { return Mode::Wrapper; }},
-                      stream);
+    return std::visit(
+        util::Visitor{
+            [](const std::monostate&) { return Mode::Unknown; },
+            [](const std::ifstream&) { return Mode::File; },
+            [](const FileSection&) { return Mode::FileSection; },
+            [](const Buffer&) { return Mode::Memory; },
+            [](const std::istream*) { return Mode::Wrapper; }
+        },
+        stream
+    );
 }
 
 bool InputStream::open(std::string_view path) { return open(std::string(path)); }
@@ -82,30 +88,33 @@ void InputStream::close() {
 
 std::size_t InputStream::read(void* data, std::size_t len) {
     return std::visit(
-        util::Visitor{[](const std::monostate&) { return static_cast<std::size_t>(0); },
-                      [data, len](std::ifstream& stream) -> std::size_t {
-                          stream.read(static_cast<char*>(data), len);
-                          return stream.gcount();
-                      },
-                      [this, data, len](FileSection& section) -> std::size_t {
-                          const std::size_t globalPos = section.file.tellg();
-                          const std::size_t localPos  = globalPos - section.offset;
-                          const std::size_t toRead    = std::min(len, knownSize - localPos);
-                          section.file.read(static_cast<char*>(data), toRead);
-                          return section.file.gcount();
-                      },
-                      [data, len](Buffer& buf) -> std::size_t {
-                          const std::size_t toRead = std::min(len, buf.data.size() - buf.pos);
-                          std::memcpy(data, buf.data.data() + buf.pos, toRead);
-                          buf.pos += toRead;
-                          return toRead;
-                      },
-                      [data, len](std::istream* s) -> std::size_t {
-                          if (!s || !s->good()) { return static_cast<std::size_t>(0); }
-                          s->read(static_cast<char*>(data), len);
-                          return s->gcount();
-                      }},
-        stream);
+        util::Visitor{
+            [](const std::monostate&) { return static_cast<std::size_t>(0); },
+            [data, len](std::ifstream& stream) -> std::size_t {
+                stream.read(static_cast<char*>(data), len);
+                return stream.gcount();
+            },
+            [this, data, len](FileSection& section) -> std::size_t {
+                const std::size_t globalPos = section.file.tellg();
+                const std::size_t localPos  = globalPos - section.offset;
+                const std::size_t toRead    = std::min(len, knownSize - localPos);
+                section.file.read(static_cast<char*>(data), toRead);
+                return section.file.gcount();
+            },
+            [data, len](Buffer& buf) -> std::size_t {
+                const std::size_t toRead = std::min(len, buf.data.size() - buf.pos);
+                std::memcpy(data, buf.data.data() + buf.pos, toRead);
+                buf.pos += toRead;
+                return toRead;
+            },
+            [data, len](std::istream* s) -> std::size_t {
+                if (!s || !s->good()) { return static_cast<std::size_t>(0); }
+                s->read(static_cast<char*>(data), len);
+                return s->gcount();
+            }
+        },
+        stream
+    );
 }
 
 std::size_t InputStream::read(std::vector<char>& buf, std::size_t len) {
@@ -114,25 +123,28 @@ std::size_t InputStream::read(std::vector<char>& buf, std::size_t len) {
 }
 
 std::size_t InputStream::seek(std::size_t pos) {
-    return std::visit(util::Visitor{[](const std::monostate&) -> std::size_t { return 0; },
-                                    [pos](std::ifstream& stream) -> std::size_t {
-                                        stream.seekg(pos);
-                                        return static_cast<std::size_t>(stream.tellg());
-                                    },
-                                    [pos](FileSection& section) -> std::size_t {
-                                        section.file.seekg(section.offset + pos);
-                                        return static_cast<std::size_t>(section.file.tellg()) -
-                                               section.offset;
-                                    },
-                                    [pos](Buffer& buf) -> std::size_t {
-                                        buf.pos = std::min(pos, buf.data.size());
-                                        return buf.pos;
-                                    },
-                                    [pos](std::istream* s) -> std::size_t {
-                                        if (s && s->good()) { s->seekg(pos); }
-                                        return static_cast<std::size_t>(s->tellg());
-                                    }},
-                      stream);
+    return std::visit(
+        util::Visitor{
+            [](const std::monostate&) -> std::size_t { return 0; },
+            [pos](std::ifstream& stream) -> std::size_t {
+                stream.seekg(pos);
+                return static_cast<std::size_t>(stream.tellg());
+            },
+            [pos](FileSection& section) -> std::size_t {
+                section.file.seekg(section.offset + pos);
+                return static_cast<std::size_t>(section.file.tellg()) - section.offset;
+            },
+            [pos](Buffer& buf) -> std::size_t {
+                buf.pos = std::min(pos, buf.data.size());
+                return buf.pos;
+            },
+            [pos](std::istream* s) -> std::size_t {
+                if (s && s->good()) { s->seekg(pos); }
+                return static_cast<std::size_t>(s->tellg());
+            }
+        },
+        stream
+    );
 }
 
 std::size_t InputStream::tell() const {
@@ -143,52 +155,59 @@ std::size_t InputStream::tell() const {
                 return static_cast<std::size_t>(const_cast<std::ifstream&>(stream).tellg());
             },
             [](const FileSection& section) -> std::size_t {
-                return static_cast<std::size_t>(const_cast<FileSection&>(section).file.tellg()) -
-                       section.offset;
+                return static_cast<std::size_t>(const_cast<FileSection&>(section).file.tellg()) - section.offset;
             },
             [](const Buffer& buf) -> std::size_t { return buf.pos; },
             [](const std::istream* s) -> std::size_t {
                 return static_cast<std::size_t>(const_cast<std::istream*>(s)->tellg());
-            }},
-        stream);
+            }
+        },
+        stream
+    );
 }
 
 char InputStream::peek() {
-    return std::visit(util::Visitor{[](const std::monostate&) -> char { return EOF; },
-                                    [](std::ifstream& stream) -> char { return stream.peek(); },
-                                    [this](FileSection& section) -> char {
-                                        const std::size_t pos = tell();
-                                        return pos < knownSize ? section.file.peek() : EOF;
-                                    },
-                                    [](Buffer& buf) -> char {
-                                        if (buf.pos < buf.data.size()) { return buf.data[buf.pos]; }
-                                        else { return EOF; }
-                                    },
-                                    [](std::istream* s) -> char {
-                                        if (s) { return s->peek(); }
-                                        else { return EOF; }
-                                    }},
-                      stream);
+    return std::visit(
+        util::Visitor{
+            [](const std::monostate&) -> char { return EOF; },
+            [](std::ifstream& stream) -> char { return stream.peek(); },
+            [this](FileSection& section) -> char {
+                const std::size_t pos = tell();
+                return pos < knownSize ? section.file.peek() : EOF;
+            },
+            [](Buffer& buf) -> char {
+                if (buf.pos < buf.data.size()) { return buf.data[buf.pos]; }
+                else { return EOF; }
+            },
+            [](std::istream* s) -> char {
+                if (s) { return s->peek(); }
+                else { return EOF; }
+            }
+        },
+        stream
+    );
 }
 
 char InputStream::get() {
-    return std::visit(util::Visitor{[](const std::monostate&) -> char { return EOF; },
-                                    [](std::ifstream& stream) -> char { return stream.get(); },
-                                    [this](FileSection& section) -> char {
-                                        const std::size_t pos = tell();
-                                        return pos < knownSize ? section.file.get() : EOF;
-                                    },
-                                    [](Buffer& buf) -> char {
-                                        if (buf.pos < buf.data.size()) {
-                                            return buf.data[buf.pos++];
-                                        }
-                                        else { return EOF; }
-                                    },
-                                    [](std::istream* s) -> char {
-                                        if (s) { return s->get(); }
-                                        else { return EOF; }
-                                    }},
-                      stream);
+    return std::visit(
+        util::Visitor{
+            [](const std::monostate&) -> char { return EOF; },
+            [](std::ifstream& stream) -> char { return stream.get(); },
+            [this](FileSection& section) -> char {
+                const std::size_t pos = tell();
+                return pos < knownSize ? section.file.get() : EOF;
+            },
+            [](Buffer& buf) -> char {
+                if (buf.pos < buf.data.size()) { return buf.data[buf.pos++]; }
+                else { return EOF; }
+            },
+            [](std::istream* s) -> char {
+                if (s) { return s->get(); }
+                else { return EOF; }
+            }
+        },
+        stream
+    );
 }
 
 } // namespace stream

@@ -8,8 +8,8 @@ namespace jolt
 {
 namespace
 {
-constexpr JPH::BroadPhaseLayer DefaultLayer(
-    static_cast<JPH::BroadPhaseLayer::Type>(com::Physics3D::BroadphaseLayer::Moving));
+constexpr JPH::BroadPhaseLayer
+            DefaultLayer(static_cast<JPH::BroadPhaseLayer::Type>(com::Physics3D::BroadphaseLayer::Moving));
 const char* MissingLayerName = "LayerNotNamed";
 } // namespace
 
@@ -17,11 +17,11 @@ BroadPhaseLayerInterface::BroadPhaseLayerInterface()
 : numLayers(static_cast<std::uint32_t>(com::Physics3D::BroadphaseLayer::Count)) {
     layerMap.fill(DefaultLayer);
 
-    constexpr unsigned int ObjectLayerCount =
-        std::size(com::Physics3D::BroadphaseObjectMapping::Mapping);
+    constexpr unsigned int ObjectLayerCount = std::size(com::Physics3D::BroadphaseObjectMapping::Mapping);
     for (unsigned int i = 0; i < ObjectLayerCount; ++i) {
-        layerMap[i] = JPH::BroadPhaseLayer(static_cast<JPH::BroadPhaseLayer::Type>(
-            com::Physics3D::BroadphaseObjectMapping::Mapping[i]));
+        layerMap[i] = JPH::BroadPhaseLayer(
+            static_cast<JPH::BroadPhaseLayer::Type>(com::Physics3D::BroadphaseObjectMapping::Mapping[i])
+        );
     }
 
     addBroadphaseLayer(com::Physics3D::BroadphaseLayer::Moving, "Moving");
@@ -40,14 +40,13 @@ const char* BroadPhaseLayerInterface::GetBroadPhaseLayerName(JPH::BroadPhaseLaye
 }
 #endif
 
-void BroadPhaseLayerInterface::setObjectLayerBroadphase(
-    com::Physics3D::ObjectLayer objectLayer, com::Physics3D::BroadphaseLayer broadphase) {
+void BroadPhaseLayerInterface::
+    setObjectLayerBroadphase(com::Physics3D::ObjectLayer objectLayer, com::Physics3D::BroadphaseLayer broadphase) {
     layerMap[static_cast<std::size_t>(objectLayer)] =
         JPH::BroadPhaseLayer(static_cast<JPH::BroadPhaseLayer::Type>(broadphase));
 }
 
-void BroadPhaseLayerInterface::addBroadphaseLayer(com::Physics3D::BroadphaseLayer layer,
-                                                  const char* name) {
+void BroadPhaseLayerInterface::addBroadphaseLayer(com::Physics3D::BroadphaseLayer layer, const char* name) {
     numLayers = std::max(numLayers, static_cast<std::uint32_t>(layer) + 1);
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)

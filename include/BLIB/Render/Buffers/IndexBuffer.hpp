@@ -50,8 +50,7 @@ public:
      * @param vertices The vertex buffer to move from
      * @param indices The index buffer to move from
      */
-    void create(Renderer& renderer, std::vector<T>&& vertices,
-                std::vector<std::uint32_t>&& indices);
+    void create(Renderer& renderer, std::vector<T>&& vertices, std::vector<std::uint32_t>&& indices);
 
     /**
      * @brief Frees both the vertex buffer and index buffer
@@ -133,8 +132,12 @@ public:
      * @param indexWriteStart The first index to write
      * @param indexWriteCount The number of indices to write
      */
-    void configureWriteRange(std::uint32_t vertexWriteStart, std::uint32_t vertexWriteCount,
-                             std::uint32_t indexWriteStart, std::uint32_t indexWriteCount);
+    void configureWriteRange(
+        std::uint32_t vertexWriteStart,
+        std::uint32_t vertexWriteCount,
+        std::uint32_t indexWriteStart,
+        std::uint32_t indexWriteCount
+    );
 
     /**
      * @brief Issues the commands to bind the index and vertex buffers
@@ -158,18 +161,17 @@ public:
     void bindAndDraw(VkCommandBuffer commandBuffer);
 
 private:
-    std::vector<T> cpuVertexBuffer;
+    std::vector<T>             cpuVertexBuffer;
     std::vector<std::uint32_t> cpuIndexBuffer;
-    vk::Buffer gpuVertexBuffer;
-    vk::Buffer gpuIndexBuffer;
-    std::uint32_t vertexWriteStart;
-    std::uint32_t vertexWriteCount;
-    std::uint32_t indexWriteStart;
-    std::uint32_t indexWriteCount;
+    vk::Buffer                 gpuVertexBuffer;
+    vk::Buffer                 gpuIndexBuffer;
+    std::uint32_t              vertexWriteStart;
+    std::uint32_t              vertexWriteCount;
+    std::uint32_t              indexWriteStart;
+    std::uint32_t              indexWriteCount;
 
-    void createCommon(Renderer& renderer, std::uint32_t vc, std::uint32_t ic);
-    virtual void executeTransfer(VkCommandBuffer commandBuffer,
-                                 tfr::TransferContext& context) override;
+    void         createCommon(Renderer& renderer, std::uint32_t vc, std::uint32_t ic);
+    virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -187,8 +189,7 @@ void IndexBufferT<T>::create(Renderer& renderer, std::uint32_t vc, std::uint32_t
 }
 
 template<typename T>
-void IndexBufferT<T>::create(Renderer& renderer, std::vector<T>&& vertices,
-                             std::vector<std::uint32_t>&& indices) {
+void IndexBufferT<T>::create(Renderer& renderer, std::vector<T>&& vertices, std::vector<std::uint32_t>&& indices) {
     createCommon(renderer, vertices.size(), indices.size());
     cpuVertexBuffer = std::move(vertices);
     cpuIndexBuffer  = std::move(indices);
@@ -285,8 +286,7 @@ bool IndexBufferT<T>::ensureSize(std::uint32_t vertexCount, std::uint32_t indexC
 }
 
 template<typename T>
-void IndexBufferT<T>::configureWriteRange(std::uint32_t vs, std::uint32_t vc, std::uint32_t is,
-                                          std::uint32_t ic) {
+void IndexBufferT<T>::configureWriteRange(std::uint32_t vs, std::uint32_t vc, std::uint32_t is, std::uint32_t ic) {
     vertexWriteStart = vs;
     vertexWriteCount = vc;
     indexWriteStart  = is;
@@ -295,7 +295,7 @@ void IndexBufferT<T>::configureWriteRange(std::uint32_t vs, std::uint32_t vc, st
 
 template<typename T>
 void IndexBufferT<T>::bind(VkCommandBuffer commandBuffer) {
-    VkBuffer vb            = vertexBufferHandle();
+    VkBuffer     vb        = vertexBufferHandle();
     VkDeviceSize offsets[] = {0};
     vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vb, offsets);
     vkCmdBindIndexBuffer(commandBuffer, indexBufferHandle(), 0, IndexType);
@@ -304,8 +304,7 @@ void IndexBufferT<T>::bind(VkCommandBuffer commandBuffer) {
 template<typename T>
 void IndexBufferT<T>::draw(VkCommandBuffer commandBuffer) {
     const auto params = getDrawParameters();
-    vkCmdDrawIndexed(
-        commandBuffer, params.indexCount, 1, 0, params.vertexOffset, params.firstInstance);
+    vkCmdDrawIndexed(commandBuffer, params.indexCount, 1, 0, params.vertexOffset, params.firstInstance);
 }
 
 template<typename T>
@@ -317,18 +316,20 @@ void IndexBufferT<T>::bindAndDraw(VkCommandBuffer commandBuffer) {
 template<typename T>
 void IndexBufferT<T>::createCommon(Renderer& renderer, std::uint32_t vc, std::uint32_t ic) {
     this->renderer = &renderer;
-    gpuVertexBuffer.create(renderer,
-                           vc * sizeof(T),
-                           VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                           VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-                               VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                           0);
-    gpuIndexBuffer.create(renderer,
-                          ic * sizeof(std::uint32_t),
-                          VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                          VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-                              VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                          0);
+    gpuVertexBuffer.create(
+        renderer,
+        vc * sizeof(T),
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+        VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+        0
+    );
+    gpuIndexBuffer.create(
+        renderer,
+        ic * sizeof(std::uint32_t),
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+        VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+        0
+    );
     vertexWriteStart = 0;
     vertexWriteCount = vc;
     indexWriteStart  = 0;
@@ -336,11 +337,10 @@ void IndexBufferT<T>::createCommon(Renderer& renderer, std::uint32_t vc, std::ui
 }
 
 template<typename T>
-void IndexBufferT<T>::executeTransfer(VkCommandBuffer commandBuffer,
-                                      tfr::TransferContext& context) {
-    VkBuffer stagingBuf;
-    void* stagingMem;
-    VkBufferCopy copyCmd{};
+void IndexBufferT<T>::executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) {
+    VkBuffer              stagingBuf;
+    void*                 stagingMem;
+    VkBufferCopy          copyCmd{};
     VkBufferMemoryBarrier barrier{};
 
     // vertex buffer

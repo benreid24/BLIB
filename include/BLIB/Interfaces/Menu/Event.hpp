@@ -18,7 +18,11 @@ struct Event {
      * @brief The type of event
      *
      */
-    enum Type { SelectorMove, Activate, SelectorLocation };
+    enum Type {
+        SelectorMove,
+        Activate,
+        SelectorLocation
+    };
 
     /**
      * @brief Data struct for a SelectorMove event
@@ -52,7 +56,7 @@ struct Event {
 
     const Type type;
     union {
-        MoveEvent moveEvent;
+        MoveEvent     moveEvent;
         ActivateEvent activateEvent;
         LocationEvent locationEvent;
     };

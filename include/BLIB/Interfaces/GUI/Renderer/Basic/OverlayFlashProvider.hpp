@@ -1,8 +1,8 @@
 #ifndef BLIB_GUI_RENDERER_BASIC_OVERLAYFLASHPROVIDER_HPP
 #define BLIB_GUI_RENDERER_BASIC_OVERLAYFLASHPROVIDER_HPP
 
-#include <BLIB/Objects/2D/Rectangle.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/FlashProvider.hpp>
+#include <BLIB/Objects/2D/Rectangle.hpp>
 
 namespace bl
 {
@@ -69,10 +69,10 @@ public:
     virtual void notifyDestroyed(const Element* element) override;
 
 private:
-    engine::Engine* enginePtr;
+    engine::Engine*     enginePtr;
     obj::o2d::Rectangle cover;
-    Element* currentElement;
-    float flashTime;
+    Element*            currentElement;
+    float               flashTime;
 };
 
 } // namespace defcoms

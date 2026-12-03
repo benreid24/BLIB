@@ -6,13 +6,22 @@ namespace bl
 {
 namespace gui
 {
-GUI::Ptr GUI::create(engine::World& world, engine::Player& player, const gui::Packer::Ptr& packer,
-                     const sf::FloatRect& region, rdr::FactoryTable* factory) {
+GUI::Ptr GUI::create(
+    engine::World&          world,
+    engine::Player&         player,
+    const gui::Packer::Ptr& packer,
+    const sf::FloatRect&    region,
+    rdr::FactoryTable*      factory
+) {
     return Ptr(new GUI(world, player, packer, region, factory));
 }
 
-GUI::GUI(engine::World& world, engine::Player& player, const gui::Packer::Ptr& packer,
-         const sf::FloatRect& region, rdr::FactoryTable* factory)
+GUI::
+    GUI(engine::World&          world,
+        engine::Player&         player,
+        const gui::Packer::Ptr& packer,
+        const sf::FloatRect&    region,
+        rdr::FactoryTable*      factory)
 : Box(packer)
 , engine(world.engine())
 , observer(player.getRenderObserver())
@@ -20,11 +29,14 @@ GUI::GUI(engine::World& world, engine::Player& player, const gui::Packer::Ptr& p
     setConstrainView(false);
     setOutlineThickness(0.f);
     queuedActions.reserve(4);
-    assignAcquisition(region.size.x > 0.f ?
-                          region :
-                          sf::FloatRect({0.f, 0.f},
-                                        {cam::OverlayCamera::getOverlayCoordinateSpace().x,
-                                         cam::OverlayCamera::getOverlayCoordinateSpace().y}));
+    assignAcquisition(
+        region.size.x > 0.f ?
+            region :
+            sf::FloatRect(
+                {0.f, 0.f},
+                {cam::OverlayCamera::getOverlayCoordinateSpace().x, cam::OverlayCamera::getOverlayCoordinateSpace().y}
+            )
+    );
 }
 
 void GUI::setRegion(const sf::FloatRect& area) { assignAcquisition(area); }

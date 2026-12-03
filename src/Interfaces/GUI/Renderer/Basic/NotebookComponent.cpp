@@ -32,9 +32,7 @@ void NotebookComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.getOverlayScaler().setScissorMode(com::OverlayScaler::ScissorSelfConstrained);
 }
 
-void NotebookComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void NotebookComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void NotebookComponent::doSceneRemove() { box.removeFromScene(); }
 

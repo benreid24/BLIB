@@ -22,8 +22,8 @@ namespace event
  * @ingroup Renderer
  */
 struct SceneGraphAssetCreated {
-    RenderTarget* target;
-    Scene* scene;
+    RenderTarget*   target;
+    Scene*          scene;
     rg::GraphAsset* asset;
 };
 
@@ -34,8 +34,8 @@ struct SceneGraphAssetCreated {
  * @ingroup Renderer
  */
 struct SceneGraphAssetInitialized {
-    RenderTarget* target;
-    Scene* scene;
+    RenderTarget*   target;
+    Scene*          scene;
     rg::GraphAsset* asset;
 };
 

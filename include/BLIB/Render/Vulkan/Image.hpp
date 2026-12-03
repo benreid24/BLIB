@@ -64,8 +64,7 @@ public:
      * @param currentIndex The index of the current mip level
      * @return The bounds of the next mip level
      */
-    static sf::IntRect getNextMipLevelBounds(const sf::IntRect& currentLevel,
-                                             std::uint32_t currentIndex);
+    static sf::IntRect getNextMipLevelBounds(const sf::IntRect& currentLevel, std::uint32_t currentIndex);
 
     /**
      * @brief Creates an uninitialized image
@@ -108,8 +107,7 @@ public:
      * @param finalLayout The final layout to transition to
      * @param clearColor The color to clear to
      */
-    void clearAndTransition(VkCommandBuffer commandBuffer, VkImageLayout finalLayout,
-                            VkClearValue clearColor);
+    void clearAndTransition(VkCommandBuffer commandBuffer, VkImageLayout finalLayout, VkClearValue clearColor);
 
     /**
      * @brief Returns whether the selected device can generate mipmaps on the GPU
@@ -129,8 +127,10 @@ public:
      * @param commandBuffer The command buffer to issue commands into
      * @param finalLayout The final layout to transition to after mipmap generation
      */
-    void genMipMapsOnGpu(VkCommandBuffer commandBuffer,
-                         VkImageLayout finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    void genMipMapsOnGpu(
+        VkCommandBuffer commandBuffer,
+        VkImageLayout   finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+    );
 
     /**
      * @brief Destroys the image
@@ -217,8 +217,11 @@ public:
      * @param newLayout The new layout to transition to
      * @param useUndefinedPreviousLayout Use undefined image layout instead of the last known
      */
-    void transitionLayout(VkCommandBuffer commandBuffer, VkImageLayout newLayout,
-                          bool useUndefinedPreviousLayout = false);
+    void transitionLayout(
+        VkCommandBuffer commandBuffer,
+        VkImageLayout   newLayout,
+        bool            useUndefinedPreviousLayout = false
+    );
 
     /**
      * @brief Notifies the image of its layout being changed externally
@@ -252,17 +255,21 @@ public:
      * @param dstAccess The types of memory access after the barrier
      * @param newLayout Optional new layout to transition to. Undefined to keep current layout
      */
-    void recordBarrier(VkCommandBuffer commandBuffer, VkPipelineStageFlags srcStages,
-                       VkAccessFlags srcAccess, VkPipelineStageFlags dstStages,
-                       VkAccessFlags dstAccess,
-                       VkImageLayout newLayout = VK_IMAGE_LAYOUT_UNDEFINED);
+    void recordBarrier(
+        VkCommandBuffer      commandBuffer,
+        VkPipelineStageFlags srcStages,
+        VkAccessFlags        srcAccess,
+        VkPipelineStageFlags dstStages,
+        VkAccessFlags        dstAccess,
+        VkImageLayout        newLayout = VK_IMAGE_LAYOUT_UNDEFINED
+    );
 
 private:
-    Renderer* renderer;
+    Renderer*     renderer;
     VmaAllocation alloc;
-    VkImage imageHandle;
-    VkImageView viewHandle;
-    ImageOptions createOptions;
+    VkImage       imageHandle;
+    VkImageView   viewHandle;
+    ImageOptions  createOptions;
     VkImageLayout currentLayout;
 };
 
@@ -286,9 +293,7 @@ inline VkImageUsageFlags Image::getUsage() const { return createOptions.usage; }
 
 inline VkImageLayout Image::getCurrentLayout() const { return currentLayout; }
 
-inline VkMemoryPropertyFlags Image::getMemoryLocation() const {
-    return createOptions.memoryLocation;
-}
+inline VkMemoryPropertyFlags Image::getMemoryLocation() const { return createOptions.memoryLocation; }
 
 inline bool Image::isCreated() const { return renderer != nullptr; }
 

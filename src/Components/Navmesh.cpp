@@ -20,8 +20,8 @@ public:
             ownsMemory     = true;
             this->vertices = new glm::vec3[count];
             for (unsigned int i = 0; i < count; ++i) {
-                this->vertices[i] = *reinterpret_cast<glm::vec3*>(
-                    reinterpret_cast<std::uint8_t*>(vertices) + i * stride);
+                this->vertices[i] =
+                    *reinterpret_cast<glm::vec3*>(reinterpret_cast<std::uint8_t*>(vertices) + i * stride);
             }
         }
     }
@@ -34,7 +34,7 @@ public:
 
 private:
     glm::vec3* vertices;
-    bool ownsMemory;
+    bool       ownsMemory;
 };
 } // namespace
 
@@ -60,12 +60,11 @@ void Navmesh::cleanup() {
     }
 }
 
-bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry,
-                    const PostprocessingFlags& ppFlags) {
+bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry, const PostprocessingFlags& ppFlags) {
     cleanup();
 
     // TODO - make custom context?
-    rcContext context;
+    rcContext         context;
     util::RAIICleanup cleaner(4);
 
     rcConfig config{};
@@ -89,38 +88,44 @@ bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry,
     rcHeightfield* heightfield = rcAllocHeightfield();
     cleaner.add([heightfield]() { rcFreeHeightField(heightfield); });
 
-    if (!rcCreateHeightfield(&context,
-                             *heightfield,
-                             config.width,
-                             config.height,
-                             config.bmin,
-                             config.bmax,
-                             config.cs,
-                             config.ch)) {
+    if (!rcCreateHeightfield(
+            &context,
+            *heightfield,
+            config.width,
+            config.height,
+            config.bmin,
+            config.bmax,
+            config.cs,
+            config.ch
+        )) {
         BL_LOG_ERROR << "Failed to create heightfield for navmesh build";
         return false;
     }
 
-    const int* indices              = reinterpret_cast<const int*>(geometry.indices);
+    const int*         indices      = reinterpret_cast<const int*>(geometry.indices);
     const unsigned int numTriangles = geometry.indexCount / 3;
-    VertexAdaptor vertices(geometry.vertices, geometry.vertexStride, geometry.vertexCount);
-    unsigned char* walkableTriangles = new unsigned char[numTriangles];
+    VertexAdaptor      vertices(geometry.vertices, geometry.vertexStride, geometry.vertexCount);
+    unsigned char*     walkableTriangles = new unsigned char[numTriangles];
     std::memset(walkableTriangles, 0, numTriangles);
-    rcMarkWalkableTriangles(&context,
-                            config.walkableSlopeAngle,
-                            vertices.get(),
-                            geometry.vertexCount,
-                            indices,
-                            numTriangles,
-                            walkableTriangles);
+    rcMarkWalkableTriangles(
+        &context,
+        config.walkableSlopeAngle,
+        vertices.get(),
+        geometry.vertexCount,
+        indices,
+        numTriangles,
+        walkableTriangles
+    );
     cleaner.add([walkableTriangles]() { delete[] walkableTriangles; });
 
-    if (!rcRasterizeTriangles(&context,
-                              vertices.get(),
-                              walkableTriangles,
-                              numTriangles,
-                              *heightfield,
-                              config.walkableClimb)) {
+    if (!rcRasterizeTriangles(
+            &context,
+            vertices.get(),
+            walkableTriangles,
+            numTriangles,
+            *heightfield,
+            config.walkableClimb
+        )) {
         BL_LOG_ERROR << "Failed to rasterize triangles for navmesh build";
         return false;
     }
@@ -137,11 +142,13 @@ bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry,
 
     rcCompactHeightfield* compactHeightfield = rcAllocCompactHeightfield();
     cleaner.add([compactHeightfield]() { rcFreeCompactHeightfield(compactHeightfield); });
-    if (!rcBuildCompactHeightfield(&context,
-                                   config.walkableHeight,
-                                   config.walkableClimb,
-                                   *heightfield,
-                                   *compactHeightfield)) {
+    if (!rcBuildCompactHeightfield(
+            &context,
+            config.walkableHeight,
+            config.walkableClimb,
+            *heightfield,
+            *compactHeightfield
+        )) {
         BL_LOG_ERROR << "Failed to build compact heightfield for navmesh build";
         return false;
     }
@@ -159,22 +166,18 @@ bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry,
         BL_LOG_ERROR << "Failed to build distance field";
         return false;
     }
-    if (!rcBuildRegions(&context,
-                        *compactHeightfield,
-                        config.borderSize,
-                        config.minRegionArea,
-                        config.mergeRegionArea)) {
+    if (
+        !rcBuildRegions(&context, *compactHeightfield, config.borderSize, config.minRegionArea, config.mergeRegionArea)
+    ) {
         BL_LOG_ERROR << "Failed to build regions";
         return false;
     }
 
     rcContourSet* contourSet = rcAllocContourSet();
     cleaner.add([contourSet]() { rcFreeContourSet(contourSet); });
-    if (!rcBuildContours(&context,
-                         *compactHeightfield,
-                         config.maxSimplificationError,
-                         config.maxEdgeLen,
-                         *contourSet)) {
+    if (
+        !rcBuildContours(&context, *compactHeightfield, config.maxSimplificationError, config.maxEdgeLen, *contourSet)
+    ) {
         BL_LOG_ERROR << "Failed to build contours";
         return false;
     }
@@ -188,12 +191,14 @@ bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry,
 
     polyMeshDetail = rcAllocPolyMeshDetail();
     cleaner.add([this]() { rcFreePolyMeshDetail(polyMeshDetail); });
-    if (!rcBuildPolyMeshDetail(&context,
-                               *polyMesh,
-                               *compactHeightfield,
-                               config.detailSampleDist,
-                               config.detailSampleMaxError,
-                               *polyMeshDetail)) {
+    if (!rcBuildPolyMeshDetail(
+            &context,
+            *polyMesh,
+            *compactHeightfield,
+            config.detailSampleDist,
+            config.detailSampleMaxError,
+            *polyMeshDetail
+        )) {
         BL_LOG_ERROR << "Failed to build poly mesh detail";
         return false;
     }
@@ -220,8 +225,8 @@ bool Navmesh::build(const BuildParams& params, const GeometryInput& geometry,
     navParams.ch          = config.ch;
     navParams.buildBvTree = true;
 
-    unsigned char* navData = 0;
-    int navDataSize        = 0;
+    unsigned char* navData     = 0;
+    int            navDataSize = 0;
     if (!dtCreateNavMeshData(&navParams, &navData, &navDataSize)) {
         BL_LOG_ERROR << "Failed to create navmesh data";
         return false;

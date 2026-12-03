@@ -185,8 +185,8 @@ public:
      * @param rotation The rotation, in degrees, of the transform
      * @return A transformation matrix for the given parameters
      */
-    static glm::mat4 createTransformMatrix(const glm::vec2& origin, const glm::vec3& position,
-                                           const glm::vec2& scale, float rotation);
+    static glm::mat4
+    createTransformMatrix(const glm::vec2& origin, const glm::vec3& position, const glm::vec2& scale, float rotation);
 
     /**
      * @brief Returns the local transform matrix of this transform
@@ -215,8 +215,8 @@ private:
     glm::vec2 origin;
     glm::vec2 position;
     glm::vec2 scaleFactors;
-    float rotation;
-    float depth;
+    float     rotation;
+    float     depth;
     glm::mat4 cachedGlobalTransform;
 
     void makeDirty();

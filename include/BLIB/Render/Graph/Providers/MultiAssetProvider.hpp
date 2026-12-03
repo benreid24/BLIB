@@ -40,7 +40,7 @@ public:
 
 private:
     TProvider provider;
-    bool terminal;
+    bool      terminal;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

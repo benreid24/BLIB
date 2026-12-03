@@ -50,7 +50,7 @@ public:
         , sectionIndex(sectionIndex)
         , characterIndex(characterIndex) {}
 
-        bool found;
+        bool          found;
         std::uint32_t sectionIndex;
         std::uint32_t characterIndex;
     };
@@ -76,9 +76,14 @@ public:
      * @param color The color of the text
      * @param style The style of the text
      */
-    void create(engine::World& world, as::TypedRef<asi::FontPayload> font,
-                const sf::String& content = {}, unsigned int fontSize = 18,
-                const rc::Color& color = sf::Color::Black, std::uint32_t style = sf::Text::Regular);
+    void create(
+        engine::World&                 world,
+        as::TypedRef<asi::FontPayload> font,
+        const sf::String&              content  = {},
+        unsigned int                   fontSize = 18,
+        const rc::Color&               color    = sf::Color::Black,
+        std::uint32_t                  style    = sf::Text::Regular
+    );
 
     /**
      * @brief Changes the font used to render the text
@@ -119,9 +124,12 @@ public:
      * @param style The style of the text
      * @return A reference to the new text section
      */
-    txt::BasicText& addSection(const sf::String& content = {}, unsigned int fontSize = 18,
-                               const rc::Color& color = sf::Color::Black,
-                               std::uint32_t style    = sf::Text::Regular);
+    txt::BasicText& addSection(
+        const sf::String& content  = {},
+        unsigned int      fontSize = 18,
+        const rc::Color&  color    = sf::Color::Black,
+        std::uint32_t     style    = sf::Text::Regular
+    );
 
     /**
      * @brief Returns the bounding rectangle of the text in pre-transform space
@@ -206,13 +214,9 @@ public:
 private:
     class Iter {
     public:
-        static Iter begin(std::vector<txt::BasicText>& sections) {
-            return Iter{&sections.front(), 0};
-        }
+        static Iter begin(std::vector<txt::BasicText>& sections) { return Iter{&sections.front(), 0}; }
 
-        static Iter end(std::vector<txt::BasicText>& sections) {
-            return Iter{&sections.back() + 1, 0};
-        }
+        static Iter end(std::vector<txt::BasicText>& sections) { return Iter{&sections.back() + 1, 0}; }
 
         Iter& operator++() {
             ++i;
@@ -223,45 +227,43 @@ private:
             return *this;
         }
 
-        bool operator==(const Iter& right) const {
-            return section == right.section && i == right.i;
-        }
+        bool operator==(const Iter& right) const { return section == right.section && i == right.i; }
 
         txt::BasicText& getText() { return *section; }
-        std::uint32_t getChar() const {
-            return i < section->content.getSize() ? section->content[i] : ' ';
-        }
-        std::uint32_t index() const { return i; }
-        void makeNewline() {
-            if (i < section->wordWrappedContent.getSize()) {
-                section->wordWrappedContent[i] = '\n';
-            }
+        std::uint32_t   getChar() const { return i < section->content.getSize() ? section->content[i] : ' '; }
+        std::uint32_t   index() const { return i; }
+        void            makeNewline() {
+            if (i < section->wordWrappedContent.getSize()) { section->wordWrappedContent[i] = '\n'; }
             else { section->wordWrappedContent += "\n"; }
         }
 
     private:
         txt::BasicText* section;
-        std::size_t i;
+        std::size_t     i;
 
         Iter(txt::BasicText* section, std::size_t i)
         : section(section)
         , i(i) {}
     };
 
-    enum struct WrapType { None, Absolute, Relative };
+    enum struct WrapType {
+        None,
+        Absolute,
+        Relative
+    };
 
-    engine::Systems* systems;
+    engine::Systems*               systems;
     as::TypedRef<asi::FontPayload> font;
-    std::vector<txt::BasicText> sections;
-    WrapType wrapType;
-    float wordWrapWidth;
-    engine::Systems::TaskHandle commitTask;
-    mutable bool boundsComputedWhileDirty;
+    std::vector<txt::BasicText>    sections;
+    WrapType                       wrapType;
+    float                          wordWrapWidth;
+    engine::Systems::TaskHandle    commitTask;
+    mutable bool                   boundsComputedWhileDirty;
 
-    void queueCommit();
-    void computeWordWrap();
+    void         queueCommit();
+    void         computeWordWrap();
     virtual void ensureLocalSizeUpdated() override;
-    void computeBoundsIfNeeded() const;
+    void         computeBoundsIfNeeded() const;
 
     friend class txt::BasicText;
 };

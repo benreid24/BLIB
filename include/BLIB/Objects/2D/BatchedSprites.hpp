@@ -33,8 +33,7 @@ public:
      * @param texture The texture to use
      * @param initialCapacity The estimated number of sprites that will be batched
      */
-    BatchedSprites(engine::World& world, rc::res::TextureRef texture,
-                   unsigned int initialCapacity = 16);
+    BatchedSprites(engine::World& world, rc::res::TextureRef texture, unsigned int initialCapacity = 16);
 
     /**
      * @brief Creates the sprite batch
@@ -43,8 +42,7 @@ public:
      * @param texture The texture to use
      * @param initialCapacity The estimated number of sprites that will be batched
      */
-    void create(engine::World& world, rc::res::TextureRef texture,
-                unsigned int initialCapacity = 16);
+    void create(engine::World& world, rc::res::TextureRef texture, unsigned int initialCapacity = 16);
 
 private:
     virtual void scaleToSize(const glm::vec2&) override;

@@ -33,9 +33,10 @@ namespace sys
  */
 class Animation2DSystem
 : public engine::System
-, public sig::Listener<ecs::event::ComponentAdded<com::Animation2DPlayer>,
-                       ecs::event::ComponentRemoved<com::Animation2DPlayer>,
-                       ecs::event::ComponentRemoved<com::Animation2D>> {
+, public sig::Listener<
+      ecs::event::ComponentAdded<com::Animation2DPlayer>,
+      ecs::event::ComponentRemoved<com::Animation2DPlayer>,
+      ecs::event::ComponentRemoved<com::Animation2D>> {
 public:
     /**
      * @brief Creates the animation system
@@ -54,8 +55,7 @@ public:
      * @param layout The current pipeline layout
      * @param setIndex The index to bind to
      */
-    void bindSlideshowSet(VkCommandBuffer commandBuffer, VkPipelineLayout layout,
-                          std::uint32_t setIndex);
+    void bindSlideshowSet(VkCommandBuffer commandBuffer, VkPipelineLayout layout, std::uint32_t setIndex);
 
 private:
     struct SlideshowFrame {
@@ -70,45 +70,40 @@ private:
             std::uint32_t indexCount;
         };
 
-        rc::buf::IndexBuffer indexBuffer;
+        rc::buf::IndexBuffer     indexBuffer;
         std::vector<DrawIndices> frameToIndices;
-        unsigned int useCount;
+        unsigned int             useCount;
 
         VertexAnimation(rc::Renderer& renderer, const asi::Animation2DSetPayload& anim);
     };
 
-    rc::Renderer& renderer;
-    VkDescriptorSetLayout descriptorLayout;
+    rc::Renderer&                               renderer;
+    VkDescriptorSetLayout                       descriptorLayout;
     ecs::ComponentPool<com::Animation2DPlayer>* players;
-    ecs::ComponentPool<com::Animation2D>* vertexPool;
-    as::TypedRef<asi::Animation2DSetPayload> errorAnim;
+    ecs::ComponentPool<com::Animation2D>*       vertexPool;
+    as::TypedRef<asi::Animation2DSetPayload>    errorAnim;
 
     // slideshow data
-    std::unordered_map<rand::UUID, std::uint32_t> slideshowFrameMap;
-    std::unordered_map<rand::UUID, std::uint32_t> slideshowDataRefCounts;
-    util::IdAllocatorUnbounded<std::uint32_t> slideshowPlayerIds;
-    util::RangeAllocatorUnbounded<std::uint32_t> slideshowFrameRangeAllocator;
-    rc::buf::BufferSingleDeviceLocalSourcedSSBO<SlideshowFrame>
-        slideshowFramesSSBO; // all anim frames
-    rc::buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>
-        slideshowFrameOffsetSSBO; // playerIndex -> frame index
-    rc::buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>
-        slideshowTextureSSBO; // playerIndex -> texture id
-    rc::buf::BufferDoubleHostVisibleSourced<std::uint32_t>
-        slideshowPlayerCurrentFrameSSBO; //     -> current frame
-    rc::vk::PerFrame<rc::vk::DescriptorSet> slideshowDescriptorSets;
-    std::uint8_t slideshowRefreshRequired;
+    std::unordered_map<rand::UUID, std::uint32_t>               slideshowFrameMap;
+    std::unordered_map<rand::UUID, std::uint32_t>               slideshowDataRefCounts;
+    util::IdAllocatorUnbounded<std::uint32_t>                   slideshowPlayerIds;
+    util::RangeAllocatorUnbounded<std::uint32_t>                slideshowFrameRangeAllocator;
+    rc::buf::BufferSingleDeviceLocalSourcedSSBO<SlideshowFrame> slideshowFramesSSBO;      // all anim frames
+    rc::buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>  slideshowFrameOffsetSSBO; // playerIndex -> frame index
+    rc::buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>  slideshowTextureSSBO;     // playerIndex -> texture id
+    rc::buf::BufferDoubleHostVisibleSourced<std::uint32_t>      slideshowPlayerCurrentFrameSSBO; //     -> current frame
+    rc::vk::PerFrame<rc::vk::DescriptorSet>                     slideshowDescriptorSets;
+    std::uint8_t                                                slideshowRefreshRequired;
     std::uint8_t slideshowLastFrameUpdated; // renderer frame index to prevent multiple updates
 
     // non-slideshow data
     std::unordered_map<rand::UUID, VertexAnimation> vertexAnimationData;
-    std::vector<com::Animation2D*> vertexAnimations;
+    std::vector<com::Animation2D*>                  vertexAnimations;
 
     virtual void init(engine::Engine& engine) override;
     virtual void update(std::mutex& stageMutex, float dt, float, float, float) override;
     virtual void process(const ecs::event::ComponentAdded<com::Animation2DPlayer>& event) override;
-    virtual void process(
-        const ecs::event::ComponentRemoved<com::Animation2DPlayer>& event) override;
+    virtual void process(const ecs::event::ComponentRemoved<com::Animation2DPlayer>& event) override;
     virtual void process(const ecs::event::ComponentRemoved<com::Animation2D>& event) override;
     virtual void earlyCleanup() override;
 
@@ -119,10 +114,10 @@ private:
     void updateSlideshowDescriptorSets();
 
     // non-slideshow methods
-    void createNonSlideshow(com::Animation2D& anim, const com::Animation2DPlayer& player);
+    void             createNonSlideshow(com::Animation2D& anim, const com::Animation2DPlayer& player);
     VertexAnimation* doNonSlideshowCreate(const com::Animation2DPlayer& player);
-    void doNonSlideshowRemove(const com::Animation2D& anim);
-    void tryFreeVertexData(const com::Animation2DPlayer& player);
+    void             doNonSlideshowRemove(const com::Animation2D& anim);
+    void             tryFreeVertexData(const com::Animation2DPlayer& player);
 
     void createErrorAnimation(engine::Engine& engine);
 

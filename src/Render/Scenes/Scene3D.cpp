@@ -27,9 +27,7 @@ std::unique_ptr<cam::Camera> Scene3D::createDefaultCamera() {
     return cam;
 }
 
-void Scene3D::setDefaultNearAndFarPlanes(cam::Camera& cam) const {
-    cam.setNearAndFarPlanes(DefaultNear, -DefaultFar);
-}
+void Scene3D::setDefaultNearAndFarPlanes(cam::Camera& cam) const { cam.setNearAndFarPlanes(DefaultNear, -DefaultFar); }
 
 void Scene3D::onShaderResourceSync() { lighting.sync(); }
 

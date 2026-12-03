@@ -101,7 +101,7 @@ public:
 
 protected:
     Repository& repo;
-    Asset& asset;
+    Asset&      asset;
 };
 
 } // namespace detail
@@ -180,7 +180,7 @@ public:
 
 private:
     bdl::BundleData* bundle;
-    std::size_t priorFileOffset;
+    std::size_t      priorFileOffset;
     std::string_view priorFile;
 
     void flushBundleWrite();
@@ -232,13 +232,11 @@ public:
          *
          * @param reload True if reloading from source, false if creating new
          */
-        void setIsSourceReload(bool reload) const {
-            const_cast<CreateData*>(this)->isSourceReload = reload;
-        }
+        void setIsSourceReload(bool reload) const { const_cast<CreateData*>(this)->isSourceReload = reload; }
 
     private:
         const std::string* path;
-        bool isSourceReload;
+        bool               isSourceReload;
     };
 
     /**

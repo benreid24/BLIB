@@ -20,7 +20,12 @@ public:
     virtual ~ProgressBar() = default;
 
     /// Direction the bar should fill in as progress is made
-    enum FillDirection { LeftToRight, RightToLeft, TopToBottom, BottomToTop };
+    enum FillDirection {
+        LeftToRight,
+        RightToLeft,
+        TopToBottom,
+        BottomToTop
+    };
 
     /**
      * @brief Create a new ProgressBar
@@ -72,7 +77,7 @@ protected:
 
 private:
     const FillDirection direction;
-    float progress;
+    float               progress;
 };
 
 } // namespace gui

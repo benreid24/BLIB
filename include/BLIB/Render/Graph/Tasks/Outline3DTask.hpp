@@ -23,8 +23,10 @@ namespace rgi
 class Outline3DTask
 : public rg::Task
 , public sig::Listener<
-      ecs::event::ComponentAdded<com::Outline>, ecs::event::ComponentAdded<com::Rendered>,
-      ecs::event::ComponentRemoved<com::Outline>, ecs::event::ComponentRemoved<com::Rendered>> {
+      ecs::event::ComponentAdded<com::Outline>,
+      ecs::event::ComponentAdded<com::Rendered>,
+      ecs::event::ComponentRemoved<com::Outline>,
+      ecs::event::ComponentRemoved<com::Rendered>> {
 public:
     /**
      * @brief Initializes the task
@@ -39,17 +41,17 @@ public:
 private:
     struct Outlined {
         com::Rendered* drawable;
-        com::Outline* outline;
+        com::Outline*  outline;
     };
 
-    Scene* scene;
-    ecs::Registry* registry;
+    Scene*                scene;
+    ecs::Registry*        registry;
     std::vector<Outlined> outlinedObjectsDynamic;
     std::vector<Outlined> outlinedObjectsStatic;
     std::vector<Outlined> outlinedSkinnedObjectsDynamic;
     std::vector<Outlined> outlinedSkinnedObjectsStatic;
-    vk::PipelineInstance standardPipeline;
-    vk::PipelineInstance skinnedPipeline;
+    vk::PipelineInstance  standardPipeline;
+    vk::PipelineInstance  skinnedPipeline;
 
     void addObject(ecs::Entity entity, com::Rendered* drawable, com::Outline* outline);
     void removeObject(ecs::Entity entity);

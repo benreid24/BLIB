@@ -10,38 +10,38 @@ namespace
 {
 struct QueryContext {
     World2D::WorldQueryCallback callback;
-    void* ctx;
+    void*                       ctx;
 };
 
 bool worldQueryCallback(b2ShapeId shape, void* ctx) {
-    QueryContext* myCtx       = static_cast<QueryContext*>(ctx);
+    QueryContext*   myCtx     = static_cast<QueryContext*>(ctx);
     com::Physics2D* component = sys::Physics2D::getPhysicsComponentFromShape(shape);
     return myCtx->callback(component, myCtx->ctx);
 }
 
-const unsigned int MaxWorkers =
-    std::thread::hardware_concurrency() / 2 + std::thread::hardware_concurrency() % 2;
+const unsigned int MaxWorkers = std::thread::hardware_concurrency() / 2 + std::thread::hardware_concurrency() % 2;
 
 struct TaskSet {
     TaskSet(util::ThreadPool& threadPool)
     : threadPool(threadPool) {}
 
-    util::ThreadPool& threadPool;
+    util::ThreadPool&              threadPool;
     std::vector<std::future<void>> tasks;
 };
 
-void* parallelizePhysicsTasks(b2TaskCallback* task, int32_t itemCount, int32_t minRange,
-                              void* taskContext, void* userContext) {
+void* parallelizePhysicsTasks(
+    b2TaskCallback* task,
+    int32_t         itemCount,
+    int32_t         minRange,
+    void*           taskContext,
+    void*           userContext
+) {
     TaskSet& manager = *static_cast<TaskSet*>(userContext);
     manager.tasks.reserve(std::max(itemCount / minRange, 1));
     for (int32_t i = 0; i < itemCount; i += minRange) {
-        manager.tasks.emplace_back(
-            manager.threadPool.queueTask([task, itemCount, minRange, taskContext, i]() {
-                task(i,
-                     i + std::min(i + minRange, itemCount),
-                     (i / minRange) % MaxWorkers,
-                     taskContext);
-            }));
+        manager.tasks.emplace_back(manager.threadPool.queueTask([task, itemCount, minRange, taskContext, i]() {
+            task(i, i + std::min(i + minRange, itemCount), (i / minRange) % MaxWorkers, taskContext);
+        }));
     }
 
     return &manager;
@@ -84,15 +84,17 @@ void World2D::setGravity(const glm::vec2& g) {
 
 void World2D::setLengthUnitScale(float s) { worldToBoxScale = s; }
 
-void World2D::queryAABB(glm::vec2 lower, glm::vec2 upper, b2QueryFilter filter,
-                        WorldQueryCallback cb, void* ctx) const {
+void World2D::
+    queryAABB(glm::vec2 lower, glm::vec2 upper, b2QueryFilter filter, WorldQueryCallback cb, void* ctx) const {
     QueryContext myCtx{cb, ctx};
-    b2World_OverlapAABB(boxWorld,
-                        {{lower.x * worldToBoxScale, lower.y * worldToBoxScale},
-                         {upper.x * worldToBoxScale, upper.y * worldToBoxScale}},
-                        filter,
-                        &worldQueryCallback,
-                        &myCtx);
+    b2World_OverlapAABB(
+        boxWorld,
+        {{lower.x * worldToBoxScale, lower.y * worldToBoxScale},
+         {upper.x * worldToBoxScale, upper.y * worldToBoxScale}},
+        filter,
+        &worldQueryCallback,
+        &myCtx
+    );
 }
 
 } // namespace engine

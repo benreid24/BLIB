@@ -1,8 +1,8 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_IMAGECOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_IMAGECOMPONENT_HPP
 
-#include <BLIB/Objects/2D/Sprite.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
+#include <BLIB/Objects/2D/Sprite.hpp>
 
 namespace bl
 {
@@ -82,10 +82,10 @@ protected:
     virtual void handleMove() override;
 
 private:
-    engine::Engine* engine;
+    engine::Engine*  engine;
     const sf::Image* src;
     obj::o2d::Sprite image;
-    sf::Vector2f localPos;
+    sf::Vector2f     localPos;
 };
 
 } // namespace defcoms

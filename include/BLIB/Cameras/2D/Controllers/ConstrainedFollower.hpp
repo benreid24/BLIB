@@ -29,8 +29,12 @@ public:
      * @param area The region to attempt to keep the visible area limited to
      * @param followRotation True to match the rotation of the entity, false to leave unchanged
      */
-    ConstrainedFollower(ecs::Registry& registry, ecs::Entity follow, const sf::FloatRect& area,
-                        bool followRotation = false);
+    ConstrainedFollower(
+        ecs::Registry&       registry,
+        ecs::Entity          follow,
+        const sf::FloatRect& area,
+        bool                 followRotation = false
+    );
 
     /**
      * @brief Destroys the controller
@@ -46,9 +50,9 @@ public:
 
 private:
     ecs::ComponentPool<com::Transform2D>* pool;
-    ecs::Entity follow;
-    const sf::FloatRect area;
-    const bool followRotation;
+    ecs::Entity                           follow;
+    const sf::FloatRect                   area;
+    const bool                            followRotation;
 
 #ifdef BLIB_DEBUG
     bool warned;

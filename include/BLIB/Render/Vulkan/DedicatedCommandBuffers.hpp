@@ -52,15 +52,15 @@ public:
 
 private:
     struct Payload {
-        VkCommandPool pool;
+        VkCommandPool   pool;
         VkCommandBuffer buffer;
-        VkFence fence;
+        VkFence         fence;
 
         void create(VulkanLayer& vs);
         void cleanup(VulkanLayer& vs);
     };
 
-    VulkanLayer* vs;
+    VulkanLayer*      vs;
     PerFrame<Payload> payloads;
 };
 

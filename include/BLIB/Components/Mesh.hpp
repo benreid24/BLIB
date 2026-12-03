@@ -44,8 +44,7 @@ struct Mesh : public rc::rcom::DrawableBase {
      * @param vertices An existing vertex buffer to take over
      * @param indices An existing index buffer to take over
      */
-    void create(rc::Renderer& renderer, std::vector<TVertex>&& vertices,
-                std::vector<std::uint32_t>&& indices) {
+    void create(rc::Renderer& renderer, std::vector<TVertex>&& vertices, std::vector<std::uint32_t>&& indices) {
         gpuBuffer.create(renderer, std::move(vertices), std::move(indices));
         drawParams = gpuBuffer.getDrawParameters();
         gpuBuffer.queueTransfer();
@@ -59,12 +58,8 @@ struct Mesh : public rc::rcom::DrawableBase {
      */
     void create(rc::Renderer& renderer, const mdl::Mesh& src) {
         create(renderer, src.getVertices().size(), src.getIndices().size());
-        for (unsigned int i = 0; i < src.getVertices().size(); ++i) {
-            gpuBuffer.vertices()[i] = src.getVertices()[i];
-        }
-        for (unsigned int i = 0; i < src.getIndices().size(); ++i) {
-            gpuBuffer.indices()[i] = src.getIndices()[i];
-        }
+        for (unsigned int i = 0; i < src.getVertices().size(); ++i) { gpuBuffer.vertices()[i] = src.getVertices()[i]; }
+        for (unsigned int i = 0; i < src.getIndices().size(); ++i) { gpuBuffer.indices()[i] = src.getIndices()[i]; }
     }
 
     /**
@@ -89,9 +84,7 @@ struct Mesh : public rc::rcom::DrawableBase {
     /**
      * @brief Returns the default material pipeline for rendering
      */
-    virtual std::uint32_t getDefaultMaterialPipelineId() const override {
-        return MaterialPipelineId;
-    }
+    virtual std::uint32_t getDefaultMaterialPipelineId() const override { return MaterialPipelineId; }
 };
 
 /**

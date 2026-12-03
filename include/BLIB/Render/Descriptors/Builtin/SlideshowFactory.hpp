@@ -24,9 +24,9 @@ public:
 private:
     engine::Engine* engine;
 
-    virtual void init(engine::Engine& engine, Renderer& renderer) override;
+    virtual void                                       init(engine::Engine& engine, Renderer& renderer) override;
     virtual std::unique_ptr<ds::DescriptorSetInstance> createDescriptorSet() const override;
-    virtual std::type_index creates() const override;
+    virtual std::type_index                            creates() const override;
 };
 
 } // namespace dsi

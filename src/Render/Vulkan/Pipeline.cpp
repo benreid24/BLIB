@@ -20,31 +20,29 @@ Pipeline::Pipeline(Renderer& renderer, std::uint32_t id, PipelineParameters&& pa
 Pipeline::~Pipeline() {
     for (auto& set : pipelines) {
         for (const VkPipeline pipeline : set) {
-            if (pipeline != nullptr) {
-                vkDestroyPipeline(renderer.vulkanState().getDevice(), pipeline, nullptr);
-            }
+            if (pipeline != nullptr) { vkDestroyPipeline(renderer.vulkanState().getDevice(), pipeline, nullptr); }
         }
     }
 }
 
 void Pipeline::bind(VkCommandBuffer commandBuffer, std::uint32_t renderPassId, std::uint32_t spec) {
     if (!pipelines[spec][renderPassId]) { createForRenderPass(renderPassId, spec); }
-    vkCmdBindPipeline(
-        commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelines[spec][renderPassId]);
+    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelines[spec][renderPassId]);
     if (createParams.rasterizer.depthBiasEnable == VK_TRUE) {
         const auto& s = renderer.getSettings();
-        vkCmdSetDepthBias(commandBuffer,
-                          s.getShadowMapDepthBiasConstantFactor(),
-                          s.getShadowMapDepthBiasClamp(),
-                          s.getShadowMapDepthBiasSlopeFactor());
+        vkCmdSetDepthBias(
+            commandBuffer,
+            s.getShadowMapDepthBiasConstantFactor(),
+            s.getShadowMapDepthBiasClamp(),
+            s.getShadowMapDepthBiasSlopeFactor()
+        );
     }
 }
 
 void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
-    PipelineSpecialization& specialization =
-        spec > 0 && spec <= createParams.specializations.size() ?
-            createParams.specializations[spec - 1] :
-            createParams.mainSpecialization;
+    PipelineSpecialization& specialization = spec > 0 && spec <= createParams.specializations.size() ?
+                                                 createParams.specializations[spec - 1] :
+                                                 createParams.mainSpecialization;
     if (spec > createParams.specializations.size()) {
         BL_LOG_ERROR << "Pipeline being used with invalid specialization: " << spec;
     }
@@ -52,39 +50,38 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     RenderPass& renderPass = renderer.renderPassCache().getRenderPass(rpid);
 
     // configure color blending
-    BlendParameters& colorBlending = specialization.attachmentBlendingSpecialized ?
-                                         specialization.attachmentBlending :
-                                         createParams.colorBlending;
+    BlendParameters& colorBlending = specialization.attachmentBlendingSpecialized ? specialization.attachmentBlending :
+                                                                                    createParams.colorBlending;
     colorBlending.build();
 
     // sample shading
-    const VkBool32 sampleShadingSetting = createParams.msaa.sampleShadingEnable;
-    const bool sampledShadingAvailable =
-        renderer.vulkanState().getPhysicalDeviceFeatures().sampleRateShading == VK_TRUE;
-    const bool wantsSampledShading = createParams.msaa.sampleShadingEnable == VK_TRUE &&
-                                     renderer.getSettings().getMSAASampleCountAsInt() > 1;
-    const bool useSampleShading           = wantsSampledShading && sampledShadingAvailable;
-    createParams.msaa.sampleShadingEnable = useSampleShading ? VK_TRUE : VK_FALSE;
+    const VkBool32 sampleShadingSetting    = createParams.msaa.sampleShadingEnable;
+    const bool     sampledShadingAvailable = renderer.vulkanState().getPhysicalDeviceFeatures().sampleRateShading
+                                          == VK_TRUE;
+    const bool     wantsSampledShading     = createParams.msaa.sampleShadingEnable == VK_TRUE
+                                          && renderer.getSettings().getMSAASampleCountAsInt() > 1;
+    const bool     useSampleShading        = wantsSampledShading && sampledShadingAvailable;
+    createParams.msaa.sampleShadingEnable  = useSampleShading ? VK_TRUE : VK_FALSE;
     if (wantsSampledShading && !sampledShadingAvailable) {
         BL_LOG_WARN << "Sample shading requested but not available on this device";
         createParams.msaa.sampleShadingEnable = VK_FALSE;
     }
 
     // configure msaa
-    const RenderPassParameters::MSAABehavior msaaBehavior =
-        renderPass.getCreateParams().getMSAABehavior();
-    const bool useResolveShaders =
-        (!(msaaBehavior & RenderPassParameters::MSAABehavior::ResolveAttachments) ||
-         createParams.doesOwnResolve) &&
-        renderer.getSettings().getMSAASampleCountAsInt() > 1 && !useSampleShading;
-    if (renderPass.getCreateParams().getMSAABehavior() &
-        RenderPassParameters::MSAABehavior::UseSettings) {
+    const RenderPassParameters::MSAABehavior msaaBehavior = renderPass.getCreateParams().getMSAABehavior();
+    const bool                               useResolveShaders =
+        (!(msaaBehavior & RenderPassParameters::MSAABehavior::ResolveAttachments) || createParams.doesOwnResolve)
+        && renderer.getSettings().getMSAASampleCountAsInt() > 1
+        && !useSampleShading;
+    if (renderPass.getCreateParams().getMSAABehavior() & RenderPassParameters::MSAABehavior::UseSettings) {
         createParams.msaa.rasterizationSamples = renderer.getSettings().getMSAASampleCount();
     }
     else { createParams.msaa.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT; }
 
-    const auto findShaderSrc = [this, &specialization, useSampleShading, useResolveShaders](
-                                   const ShaderParameters& src) -> const ShaderParameters& {
+    const auto findShaderSrc = [this,
+                                &specialization,
+                                useSampleShading,
+                                useResolveShaders](const ShaderParameters& src) -> const ShaderParameters& {
         if (useSampleShading) {
             for (const auto& sampleShader : createParams.sampleShaders) {
                 if (sampleShader.stage == src.stage) { return sampleShader; }
@@ -103,10 +100,10 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
 
     // Load shaders
     ctr::StaticVector<VkPipelineShaderStageCreateInfo, 5> shaderStages;
-    ctr::StaticVector<VkSpecializationInfo, 5> shaderSpecs;
+    ctr::StaticVector<VkSpecializationInfo, 5>            shaderSpecs;
     for (const auto& shaderSrc : createParams.shaders) {
         const auto& shader = findShaderSrc(shaderSrc);
-        auto& info         = shaderStages.emplace_back(VkPipelineShaderStageCreateInfo{});
+        auto&       info   = shaderStages.emplace_back(VkPipelineShaderStageCreateInfo{});
         info.sType         = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
         info.stage         = static_cast<VkShaderStageFlagBits>(shader.stage);
         info.module        = renderer.getShaderCache().loadShader(shader.path);
@@ -127,7 +124,7 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
 
     // Configure vertices
     VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
-    vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    vertexInputInfo.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
     vertexInputInfo.vertexBindingDescriptionCount   = 1;
     vertexInputInfo.pVertexBindingDescriptions      = &createParams.vertexBinding;
     vertexInputInfo.vertexAttributeDescriptionCount = createParams.vertexAttributes.size();
@@ -135,8 +132,8 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
 
     // Configure primitives
     VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
-    inputAssembly.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-    inputAssembly.topology = createParams.primitiveType;
+    inputAssembly.sType                  = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    inputAssembly.topology               = createParams.primitiveType;
     inputAssembly.primitiveRestartEnable = VK_FALSE;
 
     // Always have 1 dynamic viewport and scissor
@@ -160,9 +157,8 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     pipelineInfo.pViewportState      = &viewportState;
     pipelineInfo.pRasterizationState = &createParams.rasterizer;
     pipelineInfo.pMultisampleState   = &createParams.msaa;
-    pipelineInfo.pDepthStencilState  = specialization.depthStencilSpecialized ?
-                                           &specialization.depthStencil :
-                                           createParams.depthStencil;
+    pipelineInfo.pDepthStencilState  = specialization.depthStencilSpecialized ? &specialization.depthStencil :
+                                                                                createParams.depthStencil;
     pipelineInfo.pColorBlendState    = &colorBlending.colorBlending;
     pipelineInfo.pDynamicState       = &dynamicState;
     pipelineInfo.layout              = layout->rawLayout();
@@ -171,12 +167,15 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     pipelineInfo.basePipelineIndex   = -1;             // Optional
     pipelineInfo.renderPass          = renderPass.rawPass();
 
-    if (vkCreateGraphicsPipelines(renderer.vulkanState().getDevice(),
-                                  VK_NULL_HANDLE,
-                                  1,
-                                  &pipelineInfo,
-                                  nullptr,
-                                  &pipelines[spec][rpid]) != VK_SUCCESS) {
+    if (vkCreateGraphicsPipelines(
+            renderer.vulkanState().getDevice(),
+            VK_NULL_HANDLE,
+            1,
+            &pipelineInfo,
+            nullptr,
+            &pipelines[spec][rpid]
+        )
+        != VK_SUCCESS) {
         throw std::runtime_error("Failed to create graphics pipeline");
     }
 
@@ -191,25 +190,24 @@ void Pipeline::process(const event::SettingsChanged& event) {
             RenderPass* renderPass = renderer.renderPassCache().getRenderPassMaybe(rpid);
             if (!renderPass) { continue; }
 
-            if (changed || (renderPass->getCreateParams().getMSAABehavior() &
-                            RenderPassParameters::MSAABehavior::UseSettings)) {
+            if (changed
+                || (renderPass->getCreateParams().getMSAABehavior()
+                    & RenderPassParameters::MSAABehavior::UseSettings)) {
                 recreateForRenderPass(rpid);
             }
         }
     }
 }
 
-void Pipeline::process(const event::RenderPassInvalidated& event) {
-    recreateForRenderPass(event.renderPass.getId());
-}
+void Pipeline::process(const event::RenderPassInvalidated& event) { recreateForRenderPass(event.renderPass.getId()); }
 
 void Pipeline::recreateForRenderPass(std::uint32_t rpid) {
     for (std::uint32_t spec = 0; spec < pipelines[rpid].size(); ++spec) {
         if (pipelines[spec][rpid]) {
-            renderer.getCleanupManager().add(
-                [device = renderer.vulkanState().getDevice(), pipeline = pipelines[spec][rpid]]() {
-                    vkDestroyPipeline(device, pipeline, nullptr);
-                });
+            renderer.getCleanupManager().add([device   = renderer.vulkanState().getDevice(),
+                                              pipeline = pipelines[spec][rpid]]() {
+                vkDestroyPipeline(device, pipeline, nullptr);
+            });
             createForRenderPass(rpid, spec);
         }
     }

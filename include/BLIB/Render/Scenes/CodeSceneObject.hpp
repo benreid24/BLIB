@@ -25,7 +25,7 @@ struct CodeSceneObject : public SceneObject {
     CodeSceneObject() = default;
 
     mat::MaterialPipeline* pipeline;
-    ds::InstanceTable descriptors;
+    ds::InstanceTable      descriptors;
 };
 } // namespace scene
 } // namespace rc

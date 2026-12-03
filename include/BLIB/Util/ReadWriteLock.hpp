@@ -81,7 +81,7 @@ public:
 
     private:
         ReadWriteLock& lock;
-        bool unlocked;
+        bool           unlocked;
     };
 
     /**
@@ -113,14 +113,14 @@ public:
 
     private:
         ReadWriteLock& lock;
-        bool unlocked;
+        bool           unlocked;
     };
 
 private:
-    std::mutex mutex;
-    std::condition_variable cv;
-    unsigned int readerCount;
-    unsigned int recursiveWriteLock;
+    std::mutex                     mutex;
+    std::condition_variable        cv;
+    unsigned int                   readerCount;
+    unsigned int                   recursiveWriteLock;
     std::optional<std::thread::id> writeLocker;
 
     bool otherThreadHasWriteLock() const {

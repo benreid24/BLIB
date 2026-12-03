@@ -43,8 +43,7 @@ public:
      * @param entrypoint The entrypoint in the shader to run
      * @return A reference to this object
      */
-    ComputePipelineParameters& withShader(const std::string& path,
-                                          const std::string& entrypoint = "main");
+    ComputePipelineParameters& withShader(const std::string& path, const std::string& entrypoint = "main");
 
     /**
      * @brief Sets up compilation constants for the compute shader
@@ -53,8 +52,7 @@ public:
      * @param specializationCount The number of specialization constants
      * @return A reference to this object
      */
-    ComputePipelineParameters& withShaderConstants(std::uint32_t dataSize,
-                                                   std::uint32_t specializationCount);
+    ComputePipelineParameters& withShaderConstants(std::uint32_t dataSize, std::uint32_t specializationCount);
 
     /**
      * @brief Sets the value of a shader constant
@@ -66,8 +64,7 @@ public:
      * @return A reference to this object
      */
     template<typename T>
-    ComputePipelineParameters& withShaderConstant(std::uint32_t entry, std::uint32_t offset,
-                                                  T value) {
+    ComputePipelineParameters& withShaderConstant(std::uint32_t entry, std::uint32_t offset, T value) {
         if (offset + sizeof(T) > shaderConstantStorage.size()) {
             BL_LOG_ERROR << "Shader specialization value exceeds buffer. Ignoring";
             return *this;
@@ -95,8 +92,8 @@ public:
      */
     template<typename T>
     ComputePipelineParameters& withShaderConstant(std::uint32_t entry, T value) {
-        const std::uint32_t offset =
-            entry > 0 ? shaderConstants[entry - 1].offset + shaderConstants[entry - 1].size : 0;
+        const std::uint32_t offset = entry > 0 ? shaderConstants[entry - 1].offset + shaderConstants[entry - 1].size :
+                                                 0;
         return withShaderConstant(entry, offset, value);
     }
 
@@ -156,9 +153,9 @@ public:
     ComputePipelineParameters&& build();
 
 private:
-    ShaderParameters shader;
-    PipelineLayout::LayoutParams layoutParams;
-    std::vector<char> shaderConstantStorage;
+    ShaderParameters                      shader;
+    PipelineLayout::LayoutParams          layoutParams;
+    std::vector<char>                     shaderConstantStorage;
     std::vector<VkSpecializationMapEntry> shaderConstants;
 
     friend class ComputePipeline;

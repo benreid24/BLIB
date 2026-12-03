@@ -18,7 +18,7 @@ public:
 
     ~ErrorReporter() {
         BL_LOG_ERROR << ss.str();
-        if (res) *res = ss.str();
+        if (res) { *res = ss.str(); }
     }
 
     std::ostream& log(const Node::Ptr& node) {
@@ -28,7 +28,7 @@ public:
 
 private:
     std::stringstream ss;
-    std::string* res;
+    std::string*      res;
 };
 
 Node::Type getFree(const Grammar& g) {
@@ -40,7 +40,7 @@ Node::Type getFree(const Grammar& g) {
 int nonterminalCount(const Grammar& g, const Grammar::Production& prod) {
     int c = 0;
     for (Node::Type t : prod.set) {
-        if (g.nonterminal(t)) ++c;
+        if (g.nonterminal(t)) { ++c; }
     }
     return c;
 }
@@ -48,29 +48,33 @@ int nonterminalCount(const Grammar& g, const Grammar::Production& prod) {
 int terminalCount(const Grammar& g, const Grammar::Production& prod) {
     int c = 0;
     for (Node::Type t : prod.set) {
-        if (g.terminal(t)) ++c;
+        if (g.terminal(t)) { ++c; }
     }
     return c;
 }
 
-bool doReduction(const Grammar& g, std::vector<Node::Ptr>& nonterminals,
-                 std::vector<Node::Ptr>& terminals, std::stack<unsigned int>& states,
-                 unsigned int& state, const Grammar::Production& prod, std::string* res) {
+bool doReduction(
+    const Grammar&             g,
+    std::vector<Node::Ptr>&    nonterminals,
+    std::vector<Node::Ptr>&    terminals,
+    std::stack<unsigned int>&  states,
+    unsigned int&              state,
+    const Grammar::Production& prod,
+    std::string*               res
+) {
     Node::Ptr nt(new Node());
     nt->type = prod.result;
     nt->children.resize(prod.set.size());
 
     const int c = terminalCount(g, prod) + nonterminalCount(g, prod);
     for (int i = 0; i < c; ++i) {
-        if (!states.empty())
-            states.pop();
+        if (!states.empty()) { states.pop(); }
         else {
-            ErrorReporter(res).log(terminals.back())
-                << "Internal parser error, not enough states for reduction";
+            ErrorReporter(res).log(terminals.back()) << "Internal parser error, not enough states for reduction";
             return false;
         }
     }
-    if (!states.empty()) state = states.top();
+    if (!states.empty()) { state = states.top(); }
 
     for (unsigned int i = 0; i < prod.set.size(); ++i) {
         const int pi = prod.set.size() - i - 1;
@@ -90,9 +94,8 @@ bool doReduction(const Grammar& g, std::vector<Node::Ptr>& nonterminals,
         }
         nt->children[si]->parent = nt.get();
         if (nt->children[si]->type != prod.set[pi]) {
-            ErrorReporter(res).log(nt->children[si])
-                << "Internal parser error, table specified reduction that does "
-                   "not match the given production";
+            ErrorReporter(res).log(nt->children[si]) << "Internal parser error, table specified reduction that does "
+                                                        "not match the given production";
             return false;
         }
     }
@@ -121,7 +124,7 @@ Node::Ptr Parser::parse(const std::string& input, std::string* res) const {
 
 Node::Ptr Parser::parse(Stream& input, std::string* res) const {
     std::vector<Node::Ptr> parsed = tokenizer.tokenize(input, res);
-    if (parsed.empty()) return nullptr;
+    if (parsed.empty()) { return nullptr; }
     std::list<Node::Ptr> tokens(parsed.begin(), parsed.end());
 
     Node::Ptr eoi(new Node(*tokens.back()));
@@ -129,7 +132,7 @@ Node::Ptr Parser::parse(Stream& input, std::string* res) const {
     eoi->data = "<EOF>";
     tokens.push_back(eoi);
 
-    unsigned int state = 0;
+    unsigned int             state = 0;
     std::stack<unsigned int> stateHist;
     stateHist.push(state);
 
@@ -140,8 +143,8 @@ Node::Ptr Parser::parse(Stream& input, std::string* res) const {
         terminals.push_back(tokens.front());
         tokens.pop_front();
     };
-    const auto reduce = [this, &terminals, &nonterminals, &state, &stateHist, res](
-                            const Grammar::Production& p) -> bool {
+    const auto reduce =
+        [this, &terminals, &nonterminals, &state, &stateHist, res](const Grammar::Production& p) -> bool {
         return doReduction(grammar, nonterminals, terminals, stateHist, state, p, res);
     };
 
@@ -162,12 +165,11 @@ Node::Ptr Parser::parse(Stream& input, std::string* res) const {
             }
             else if (action.type == Action::Reduce) {
                 if (!action.reduction.has_value()) {
-                    ErrorReporter(res).log(lookahead)
-                        << "Internal parser error, no production for reduce action";
+                    ErrorReporter(res).log(lookahead) << "Internal parser error, no production for reduce action";
                     return nullptr;
                 }
                 if (!reduce(action.reduction.value())) { return nullptr; }
-                if (stateHist.empty() || nonterminals.back()->type == Start) break;
+                if (stateHist.empty() || nonterminals.back()->type == Start) { break; }
                 Node::Type t = nonterminals.back()->type;
                 if (table[state].gotos.find(t) != table[state].gotos.end()) {
                     state = table[state].gotos.at(t);
@@ -179,8 +181,9 @@ Node::Ptr Parser::parse(Stream& input, std::string* res) const {
                 }
             }
             else {
-                ErrorReporter(res).log(lookahead) << "Internal parser error, invalid action "
-                                                  << table[state].actions.at(lookahead->type).type;
+                ErrorReporter(res).log(lookahead)
+                    << "Internal parser error, invalid action "
+                    << table[state].actions.at(lookahead->type).type;
                 return nullptr;
             }
         }
@@ -191,10 +194,8 @@ Node::Ptr Parser::parse(Stream& input, std::string* res) const {
     }
 
     if (nonterminals.empty()) {
-        if (!terminals.empty())
-            ErrorReporter(res).log(terminals.back()) << "Unable to perform reduction";
-        else
-            BL_LOG_ERROR << "Unable to perform reduction";
+        if (!terminals.empty()) { ErrorReporter(res).log(terminals.back()) << "Unable to perform reduction"; }
+        else { BL_LOG_ERROR << "Unable to perform reduction"; }
         return nullptr;
     }
     if (!terminals.empty()) {
@@ -223,7 +224,7 @@ bool Parser::generateTables() {
     table.clear();
 
     Grammar::Production s0 = {Start, Node::Sequence({grammar.getStart()})};
-    Grammar::Item i0(s0);
+    Grammar::Item       i0(s0);
     getState(grammar.closure(i0), true);
 
     for (unsigned int i = 0; i < table.size(); ++i) {
@@ -232,16 +233,16 @@ bool Parser::generateTables() {
             const Grammar::Item& item = *j;
             // Enter goto/shift for items not at end
             if (!item.final()) {
-                Node::Type t = item.production.set[item.cursor];
+                Node::Type       t = item.production.set[item.cursor];
                 Grammar::ItemSet gotoSet;
                 gotoSet.add(item.next());
                 for (const Grammar::Item& ot : table[i].state.items()) {
-                    if (!ot.final() && ot.production.set[ot.cursor] == t) gotoSet.add(ot.next());
+                    if (!ot.final() && ot.production.set[ot.cursor] == t) { gotoSet.add(ot.next()); }
                 }
                 gotoSet           = grammar.closure(gotoSet);
                 table[i].gotos[t] = getState(gotoSet, true);
                 // Shift if terminal
-                if (grammar.terminal(t)) table[i].actions[t] = Action::shift();
+                if (grammar.terminal(t)) { table[i].actions[t] = Action::shift(); }
             }
             // Enter reduce for items at end
             else {
@@ -272,7 +273,7 @@ bool Parser::stateExists(unsigned int s) const { return s < table.size(); }
 
 unsigned int Parser::getState(const Grammar::ItemSet& state, bool create) {
     for (unsigned int i = 0; i < table.size(); ++i) {
-        if (table[i].state == state) return i;
+        if (table[i].state == state) { return i; }
     }
     if (create) {
         Row row;

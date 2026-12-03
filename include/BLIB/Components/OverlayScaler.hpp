@@ -161,20 +161,30 @@ public:
     void setScaleCallback(OnScale&& onScale);
 
 private:
-    enum ScaleType { None, WidthPercent, HeightPercent, SizePercent, PixelRatio, LineHeight };
-    enum PositionType { NoPosition, ParentSpace };
+    enum ScaleType {
+        None,
+        WidthPercent,
+        HeightPercent,
+        SizePercent,
+        PixelRatio,
+        LineHeight
+    };
+    enum PositionType {
+        NoPosition,
+        ParentSpace
+    };
 
-    OnScale onScale;
+    OnScale       onScale;
     sf::FloatRect cachedObjectBounds;
     sf::FloatRect cachedTargetRegion;
-    glm::vec2 cachedScaledOrigin;
-    ScaleType scaleType;
+    glm::vec2     cachedScaledOrigin;
+    ScaleType     scaleType;
     union {
-        float pixelRatio;
-        float widthPercent;
-        float heightPercent;
+        float     pixelRatio;
+        float     widthPercent;
+        float     heightPercent;
         glm::vec2 sizePercent;
-        float overlayRatio;
+        float     overlayRatio;
     };
     PositionType posType;
     union {
@@ -184,7 +194,7 @@ private:
     union {
         sf::IntRect fixedScissor;
     };
-    bool dirty;
+    bool          dirty;
     std::uint16_t transformVersion;
 
     friend class sys::OverlayScalerSystem;
@@ -194,9 +204,7 @@ private:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline constexpr const sf::FloatRect& OverlayScaler::getEntityBounds() const {
-    return cachedObjectBounds;
-}
+inline constexpr const sf::FloatRect& OverlayScaler::getEntityBounds() const { return cachedObjectBounds; }
 
 } // namespace com
 } // namespace bl

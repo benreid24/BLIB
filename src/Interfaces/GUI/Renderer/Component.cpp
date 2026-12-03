@@ -84,8 +84,7 @@ sf::Vector2f Component::getRequisition() const {
 }
 
 void Component::assignDepth(float d) {
-    com::Transform2D* transform =
-        worldPtr->engine().ecs().getComponent<com::Transform2D>(getEntity());
+    com::Transform2D* transform = worldPtr->engine().ecs().getComponent<com::Transform2D>(getEntity());
     if (transform) { transform->setDepth(d + owner->getDepthBias()); }
     else { BL_LOG_ERROR << "Could not set depth for entity missing transform: " << getEntity(); }
 }

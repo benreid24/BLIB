@@ -168,7 +168,7 @@ public:
 
     private:
         std::vector<Item>* storage;
-        Item* current;
+        Item*              current;
 
         Iterator()
         : storage(nullptr)
@@ -209,9 +209,9 @@ public:
 private:
     static constexpr std::uint32_t NoNext = std::numeric_limits<std::uint32_t>::max();
 
-    std::vector<Item> storage;
+    std::vector<Item>                         storage;
     util::IdAllocatorUnbounded<std::uint32_t> freeSet;
-    std::vector<std::uint32_t> keyToStartIndex;
+    std::vector<std::uint32_t>                keyToStartIndex;
 
     void ensureValueCapacity(std::uint32_t cap);
     void ensureKeyCapacity(std::uint32_t cap);
@@ -219,7 +219,7 @@ private:
 
     struct Item {
         std::optional<TValue> payload;
-        std::uint32_t next;
+        std::uint32_t         next;
 
         Item()
         : next(NoNext) {}

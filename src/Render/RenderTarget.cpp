@@ -16,18 +16,22 @@ namespace bl
 {
 namespace rc
 {
-RenderTarget::SceneInstance::SceneInstance(engine::Engine& e, Renderer& r, RenderTarget* owner,
-                                           rg::AssetPool& pool, SceneRef s)
+RenderTarget::SceneInstance::
+    SceneInstance(engine::Engine& e, Renderer& r, RenderTarget* owner, rg::AssetPool& pool, SceneRef s)
 : scene(s)
 , overlay(nullptr)
 , graph(e, r, pool, owner, s.get())
-, descriptorCache(ds::InitContext{e,
-                                  r,
-                                  *owner,
-                                  *s.get(),
-                                  r.getGlobalShaderResources(),
-                                  owner->getShaderResources(),
-                                  s->getShaderResources()})
+, descriptorCache(
+      ds::InitContext{
+          e,
+          r,
+          *owner,
+          *s.get(),
+          r.getGlobalShaderResources(),
+          owner->getShaderResources(),
+          s->getShaderResources()
+      }
+  )
 , observerIndex(0)
 , overlayIndex(0) {}
 
@@ -93,13 +97,16 @@ Overlay* RenderTarget::createSceneOverlay() {
     scenes.back().overlay      = static_cast<Overlay*>(scenes.back().overlayRef.get());
     scenes.back().overlayIndex = scenes.back().overlay->registerObserver(this);
     scenes.back().overlayDescriptorCache.emplace(
-        ds::InitContext{engine,
-                        engine.renderer(),
-                        *this,
-                        *scenes.back().overlay,
-                        renderer.getGlobalShaderResources(),
-                        getShaderResources(),
-                        scenes.back().overlay->getShaderResources()});
+        ds::InitContext{
+            engine,
+            engine.renderer(),
+            *this,
+            *scenes.back().overlay,
+            renderer.getGlobalShaderResources(),
+            getShaderResources(),
+            scenes.back().overlay->getShaderResources()
+        }
+    );
     graphAssets.replaceAsset<rgi::SceneAsset>(scenes.back().overlay, rg::AssetTags::OverlayInput);
     scenes.back().graph.removeTasks<rgi::RenderOverlayTask>();
     scenes.back().graph.putTask<rgi::RenderOverlayTask>(&scenes.back().overlayIndex);
@@ -169,8 +176,7 @@ void RenderTarget::onSceneAdd() {
 
 void RenderTarget::onSceneChange() {
     if (hasScene()) {
-        graphAssets.replaceAsset<rgi::SceneAsset>(scenes.back().scene.get(),
-                                                  rg::AssetTags::SceneInput);
+        graphAssets.replaceAsset<rgi::SceneAsset>(scenes.back().scene.get(), rg::AssetTags::SceneInput);
         scenes.back().graph.populate(*scenes.back().scene);
         graphAssets.releaseUnused();
     }
@@ -182,8 +188,7 @@ void RenderTarget::updateDescriptorsAndQueueTransfers() {
 
         if (!currentScene.camera) {
             if (!dynamic_cast<Overlay*>(currentScene.scene.get())) {
-                BL_LOG_WARN
-                    << "Scene being rendered before having a camera set. Creating default camera";
+                BL_LOG_WARN << "Scene being rendered before having a camera set. Creating default camera";
             }
             currentScene.camera = currentScene.scene->createDefaultCamera();
             currentScene.scene->setDefaultNearAndFarPlanes(*currentScene.camera);
@@ -198,9 +203,7 @@ void RenderTarget::updateDescriptorsAndQueueTransfers() {
 
         shaderResources.performTransfers();
         currentScene.descriptorCache.updateDescriptors();
-        if (currentScene.overlay) {
-            currentScene.overlayDescriptorCache.value().updateDescriptors();
-        }
+        if (currentScene.overlay) { currentScene.overlayDescriptorCache.value().updateDescriptors(); }
     }
 }
 
@@ -226,12 +229,11 @@ void RenderTarget::setClearColor(const Color& color) {
 }
 
 glm::vec2 RenderTarget::transformToWorldSpace(const glm::vec2& sp) const {
-    const glm::vec2 ndc((sp.x - viewport.x) / viewport.width * 2.f - 1.f,
-                        (sp.y - viewport.y) / viewport.height * 2.f - 1.f);
+    const glm::vec2
+              ndc((sp.x - viewport.x) / viewport.width * 2.f - 1.f, (sp.y - viewport.y) / viewport.height * 2.f - 1.f);
     glm::mat4 tform(1.f);
     if (hasScene() && scenes.back().camera) {
-        tform = scenes.back().camera->getProjectionMatrix(viewport) *
-                scenes.back().camera->getViewMatrix();
+        tform = scenes.back().camera->getProjectionMatrix(viewport) * scenes.back().camera->getViewMatrix();
     }
     tform                  = glm::inverse(tform);
     const glm::vec4 result = tform * glm::vec4(ndc, 0.f, 1.f);
@@ -244,12 +246,12 @@ glm::vec2 RenderTarget::getMousePosInWorldSpace() const {
 }
 
 glm::vec2 RenderTarget::transformToOverlaySpace(const glm::vec2& sp) const {
-    const glm::vec2 ndc((sp.x - viewport.x) / viewport.width * 2.f - 1.f,
-                        (sp.y - viewport.y) / viewport.height * 2.f - 1.f);
-    cam::OverlayCamera& cam = const_cast<cam::OverlayCamera&>(overlayCamera);
-    glm::mat4 tform         = cam.getProjectionMatrix(viewport) * cam.getViewMatrix();
-    tform                   = glm::inverse(tform);
-    const glm::vec4 result  = tform * glm::vec4(ndc, 0.f, 1.f);
+    const glm::vec2
+        ndc((sp.x - viewport.x) / viewport.width * 2.f - 1.f, (sp.y - viewport.y) / viewport.height * 2.f - 1.f);
+    cam::OverlayCamera& cam   = const_cast<cam::OverlayCamera&>(overlayCamera);
+    glm::mat4           tform = cam.getProjectionMatrix(viewport) * cam.getViewMatrix();
+    tform                     = glm::inverse(tform);
+    const glm::vec4 result    = tform * glm::vec4(ndc, 0.f, 1.f);
     return {result.x, result.y};
 }
 
@@ -270,9 +272,7 @@ void RenderTarget::renderScene(VkCommandBuffer commandBuffer) {
     if (hasScene()) {
         auto& currentScene = scenes.back();
 #ifdef BLIB_DEBUG
-        if (!currentScene.camera) {
-            BL_LOG_ERROR << "Scene pushed to RenderTarget without calling setCamera()";
-        }
+        if (!currentScene.camera) { BL_LOG_ERROR << "Scene pushed to RenderTarget without calling setCamera()"; }
 #endif
 
         currentScene.graph.execute(commandBuffer, currentScene.observerIndex, isRenderTexture);
@@ -291,17 +291,15 @@ ds::DescriptorSetInstanceCache* RenderTarget::getDescriptorSetCache(Scene* scene
     return nullptr;
 }
 
-void RenderTarget::initPipelineInstance(Scene* scene, std::uint32_t pid,
-                                        vk::PipelineInstance& instance) {
-    vk::Pipeline* pipeline                         = &renderer.pipelineCache().getPipeline(pid);
+void RenderTarget::initPipelineInstance(Scene* scene, std::uint32_t pid, vk::PipelineInstance& instance) {
+    vk::Pipeline*                   pipeline       = &renderer.pipelineCache().getPipeline(pid);
     ds::DescriptorSetInstanceCache* descriptorSets = getDescriptorSetCache(scene);
     if (!pipeline) {
         BL_LOG_ERROR << "Failed to get pipeline with id: " << pid;
         return;
     }
     if (!descriptorSets) {
-        BL_LOG_ERROR
-            << "Failed to get descriptor set cache for scene. RenderTarget does not render it";
+        BL_LOG_ERROR << "Failed to get descriptor set cache for scene. RenderTarget does not render it";
         return;
     }
     instance.init(pipeline, *descriptorSets);

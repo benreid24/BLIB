@@ -1,10 +1,10 @@
 #ifndef BLIB_ENGINE_PLAYER_HPP
 #define BLIB_ENGINE_PLAYER_HPP
 
+#include <BLIB/Containers/RefPool.hpp>
 #include <BLIB/Engine/World.hpp>
 #include <BLIB/Input/Actor.hpp>
 #include <BLIB/Render/Observer.hpp>
-#include <BLIB/Containers/RefPool.hpp>
 #include <stack>
 #include <vector>
 
@@ -127,9 +127,9 @@ protected:
     virtual void onWorldChange(World* oldWorld, World* newWorld);
 
 private:
-    Engine& owner;
-    rc::Observer* observer;
-    input::Actor* actor;
+    Engine&                                                   owner;
+    rc::Observer*                                             observer;
+    input::Actor*                                             actor;
     std::stack<ctr::Ref<World>, std::vector<ctr::Ref<World>>> worldStack;
 
     friend class Engine;

@@ -73,7 +73,7 @@ public:
     }
 
 private:
-    WindowSettings windowSettings;
+    WindowSettings   windowSettings;
     GraphicsSettings graphicsSettings;
 };
 

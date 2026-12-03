@@ -67,8 +67,7 @@ PipelineParameters::PipelineParameters(const PipelineParameters& copy)
     }
 }
 
-PipelineParameters& PipelineParameters::withShaders(const std::string& vert,
-                                                    const std::string& frag) {
+PipelineParameters& PipelineParameters::withShaders(const std::string& vert, const std::string& frag) {
     shaders.resize(2);
 
     shaders.front().path       = vert;
@@ -82,9 +81,8 @@ PipelineParameters& PipelineParameters::withShaders(const std::string& vert,
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withShader(const std::string& path,
-                                                   VkShaderStageFlagBits stage,
-                                                   const std::string& entrypoint) {
+PipelineParameters&
+PipelineParameters::withShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint) {
     for (auto& shader : shaders) {
         if (shader.stage == static_cast<VkShaderStageFlags>(stage)) {
             shader.path       = path;
@@ -96,9 +94,8 @@ PipelineParameters& PipelineParameters::withShader(const std::string& path,
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withSampleShader(const std::string& path,
-                                                         VkShaderStageFlagBits stage,
-                                                         const std::string& entrypoint) {
+PipelineParameters& PipelineParameters::
+    withSampleShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint) {
     for (auto& shader : sampleShaders) {
         if (shader.stage == static_cast<VkShaderStageFlags>(stage)) {
             shader.path       = path;
@@ -110,9 +107,8 @@ PipelineParameters& PipelineParameters::withSampleShader(const std::string& path
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withResolveShader(const std::string& path,
-                                                          VkShaderStageFlagBits stage,
-                                                          const std::string& entrypoint) {
+PipelineParameters& PipelineParameters::
+    withResolveShader(const std::string& path, VkShaderStageFlagBits stage, const std::string& entrypoint) {
     for (auto& shader : resolveShaders) {
         if (shader.stage == static_cast<VkShaderStageFlags>(stage)) {
             shader.path       = path;
@@ -134,15 +130,13 @@ PipelineParameters& PipelineParameters::removeShader(VkShaderStageFlagBits stage
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withDynamicStates(
-    const std::initializer_list<VkDynamicState>& states) {
+PipelineParameters& PipelineParameters::withDynamicStates(const std::initializer_list<VkDynamicState>& states) {
     dynamicStates.clear();
     for (const VkDynamicState state : states) { dynamicStates.emplace_back(state); }
     return *this;
 }
 
-PipelineParameters& PipelineParameters::addDynamicStates(
-    const std::initializer_list<VkDynamicState>& states) {
+PipelineParameters& PipelineParameters::addDynamicStates(const std::initializer_list<VkDynamicState>& states) {
     for (const VkDynamicState state : states) { dynamicStates.emplace_back(state); }
     return *this;
 }
@@ -152,8 +146,7 @@ PipelineParameters& PipelineParameters::withPrimitiveType(VkPrimitiveTopology pt
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withRasterizer(
-    const VkPipelineRasterizationStateCreateInfo& r) {
+PipelineParameters& PipelineParameters::withRasterizer(const VkPipelineRasterizationStateCreateInfo& r) {
     if (rasterizer.pNext == static_cast<void*>(&localDepthClipping)) {
         BL_LOG_WARN << "Possibly clobbering depth clipping state. withRasterizer() should be "
                        "called prior to withEnableDepthClipping()";
@@ -163,9 +156,8 @@ PipelineParameters& PipelineParameters::withRasterizer(
 }
 
 PipelineParameters& PipelineParameters::withEnableDepthClipping() {
-    localDepthClipping = {};
-    localDepthClipping.sType =
-        VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_DEPTH_CLIP_STATE_CREATE_INFO_EXT;
+    localDepthClipping                 = {};
+    localDepthClipping.sType           = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_DEPTH_CLIP_STATE_CREATE_INFO_EXT;
     localDepthClipping.depthClipEnable = VK_TRUE;
     rasterizer.pNext                   = &localDepthClipping;
     return *this;
@@ -187,20 +179,17 @@ PipelineParameters& PipelineParameters::removeDescriptorSet(unsigned int i) {
     return *this;
 }
 
-PipelineParameters& PipelineParameters::addPushConstantRange(std::uint32_t offset,
-                                                             std::uint32_t len,
-                                                             VkShaderStageFlags stages) {
+PipelineParameters&
+PipelineParameters::addPushConstantRange(std::uint32_t offset, std::uint32_t len, VkShaderStageFlags stages) {
 #ifdef BLIB_DEBUG
-    if (offset % 4 != 0) {
-        throw std::runtime_error("Custom push constant offset must be a multiple of 4");
-    }
-    if (len % 4 != 0) {
-        throw std::runtime_error("Custom push constant size must be a multiple of 4");
-    }
+    if (offset % 4 != 0) { throw std::runtime_error("Custom push constant offset must be a multiple of 4"); }
+    if (len % 4 != 0) { throw std::runtime_error("Custom push constant size must be a multiple of 4"); }
     if (offset + len > 128) {
         BL_LOG_WARN
             << "Custom push constant exceeds the guaranteed available size of 128 bytes. Offset = "
-            << offset << " | len = " << len;
+            << offset
+            << " | len = "
+            << len;
     }
 #endif
 
@@ -214,35 +203,32 @@ PipelineParameters& PipelineParameters::withBlendConfig(const BlendParameters& b
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withDepthStencilState(
-    VkPipelineDepthStencilStateCreateInfo* ds) {
+PipelineParameters& PipelineParameters::withDepthStencilState(VkPipelineDepthStencilStateCreateInfo* ds) {
     depthStencil = ds;
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withSimpleDepthStencil(bool depthTest, bool depthWrite,
-                                                               bool stencilTest,
-                                                               bool stencilWrite) {
+PipelineParameters&
+PipelineParameters::withSimpleDepthStencil(bool depthTest, bool depthWrite, bool stencilTest, bool stencilWrite) {
     depthStencil = &localDepthStencil;
 
-    localDepthStencil.sType            = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-    localDepthStencil.depthTestEnable  = depthTest ? VK_TRUE : VK_FALSE;
-    localDepthStencil.depthWriteEnable = depthWrite ? VK_TRUE : VK_FALSE;
-    localDepthStencil.depthCompareOp   = VK_COMPARE_OP_LESS_OR_EQUAL;
+    localDepthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    localDepthStencil.depthTestEnable       = depthTest ? VK_TRUE : VK_FALSE;
+    localDepthStencil.depthWriteEnable      = depthWrite ? VK_TRUE : VK_FALSE;
+    localDepthStencil.depthCompareOp        = VK_COMPARE_OP_LESS_OR_EQUAL;
     localDepthStencil.depthBoundsTestEnable = VK_FALSE;
     localDepthStencil.minDepthBounds        = 0.0f;
     localDepthStencil.maxDepthBounds        = 1.0f;
     localDepthStencil.stencilTestEnable     = stencilTest || stencilWrite ? VK_TRUE : VK_FALSE;
     localDepthStencil.front                 = {};
-    localDepthStencil.front.compareOp =
-        stencilTest ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
-    localDepthStencil.front.compareMask = 0xFF;
-    localDepthStencil.front.writeMask   = 0xFF;
-    localDepthStencil.front.depthFailOp = VK_STENCIL_OP_KEEP;
-    localDepthStencil.front.passOp      = stencilWrite ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
-    localDepthStencil.front.failOp      = VK_STENCIL_OP_KEEP;
-    localDepthStencil.front.reference   = 1;
-    localDepthStencil.back              = localDepthStencil.front;
+    localDepthStencil.front.compareOp       = stencilTest ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
+    localDepthStencil.front.compareMask     = 0xFF;
+    localDepthStencil.front.writeMask       = 0xFF;
+    localDepthStencil.front.depthFailOp     = VK_STENCIL_OP_KEEP;
+    localDepthStencil.front.passOp          = stencilWrite ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
+    localDepthStencil.front.failOp          = VK_STENCIL_OP_KEEP;
+    localDepthStencil.front.reference       = 1;
+    localDepthStencil.back                  = localDepthStencil.front;
 
     return *this;
 }
@@ -252,8 +238,8 @@ PipelineParameters& PipelineParameters::withDeclareSpecializations(std::uint32_t
     return *this;
 }
 
-PipelineParameters& PipelineParameters::withSpecialization(
-    std::uint32_t id, const PipelineSpecialization& specialization) {
+PipelineParameters&
+PipelineParameters::withSpecialization(std::uint32_t id, const PipelineSpecialization& specialization) {
     if (id == 0) {
         mainSpecialization = specialization;
         return *this;
@@ -269,15 +255,13 @@ PipelineParameters& PipelineParameters::withSpecialization(
 PipelineParameters&& PipelineParameters::build() {
     if (shaders.empty()) { throw std::runtime_error("Pipeline creation must have shaders"); }
     if (vertexAttributes.empty()) {
-        withVertexFormat<3>(prim::Vertex::bindingDescription(),
-                            prim::Vertex::attributeDescriptions());
+        withVertexFormat<3>(prim::Vertex::bindingDescription(), prim::Vertex::attributeDescriptions());
     }
 
     return std::move(*this);
 }
 
-bool PipelineParameters::handleChange(Renderer& renderer,
-                                      const event::SettingsChanged& changeEvent) {
+bool PipelineParameters::handleChange(Renderer& renderer, const event::SettingsChanged& changeEvent) {
     bool changed = false;
     for (auto& modifier : dynamicModifiers) {
         if (modifier(renderer, *this, changeEvent)) { changed = true; }
@@ -311,17 +295,13 @@ bool PipelineParameters::operator==(const PipelineParameters& right) const {
     if (primitiveType != right.primitiveType) { return false; }
     if (rasterizer.flags != right.rasterizer.flags) { return false; }
     if (rasterizer.depthClampEnable != right.rasterizer.depthClampEnable) { return false; }
-    if (rasterizer.rasterizerDiscardEnable != right.rasterizer.rasterizerDiscardEnable) {
-        return false;
-    }
+    if (rasterizer.rasterizerDiscardEnable != right.rasterizer.rasterizerDiscardEnable) { return false; }
     if (rasterizer.polygonMode != right.rasterizer.polygonMode) { return false; }
     if (rasterizer.lineWidth != right.rasterizer.lineWidth) { return false; }
     if (rasterizer.cullMode != right.rasterizer.cullMode) { return false; }
     if (rasterizer.frontFace != right.rasterizer.frontFace) { return false; }
     if (rasterizer.depthBiasEnable != right.rasterizer.depthBiasEnable) { return false; }
-    if (rasterizer.depthBiasConstantFactor != right.rasterizer.depthBiasConstantFactor) {
-        return false;
-    }
+    if (rasterizer.depthBiasConstantFactor != right.rasterizer.depthBiasConstantFactor) { return false; }
     if (rasterizer.depthBiasClamp != right.rasterizer.depthBiasClamp) { return false; }
     if (rasterizer.depthBiasSlopeFactor != right.rasterizer.depthBiasSlopeFactor) { return false; }
 
@@ -340,36 +320,19 @@ bool PipelineParameters::operator==(const PipelineParameters& right) const {
     }
     else {
         if (localDepthStencil.flags != right.localDepthStencil.flags) { return false; }
-        if (localDepthStencil.depthTestEnable != right.localDepthStencil.depthTestEnable) {
-            return false;
-        }
-        if (localDepthStencil.depthWriteEnable != right.localDepthStencil.depthWriteEnable) {
-            return false;
-        }
-        if (localDepthStencil.depthCompareOp != right.localDepthStencil.depthCompareOp) {
-            return false;
-        }
-        if (localDepthStencil.depthBoundsTestEnable !=
-            right.localDepthStencil.depthBoundsTestEnable) {
-            return false;
-        }
-        if (localDepthStencil.minDepthBounds != right.localDepthStencil.minDepthBounds) {
-            return false;
-        }
-        if (localDepthStencil.maxDepthBounds != right.localDepthStencil.maxDepthBounds) {
-            return false;
-        }
-        if (localDepthStencil.stencilTestEnable != right.localDepthStencil.stencilTestEnable) {
-            return false;
-        }
+        if (localDepthStencil.depthTestEnable != right.localDepthStencil.depthTestEnable) { return false; }
+        if (localDepthStencil.depthWriteEnable != right.localDepthStencil.depthWriteEnable) { return false; }
+        if (localDepthStencil.depthCompareOp != right.localDepthStencil.depthCompareOp) { return false; }
+        if (localDepthStencil.depthBoundsTestEnable != right.localDepthStencil.depthBoundsTestEnable) { return false; }
+        if (localDepthStencil.minDepthBounds != right.localDepthStencil.minDepthBounds) { return false; }
+        if (localDepthStencil.maxDepthBounds != right.localDepthStencil.maxDepthBounds) { return false; }
+        if (localDepthStencil.stencilTestEnable != right.localDepthStencil.stencilTestEnable) { return false; }
     }
 
     return true;
 }
 
-bool PipelineParameters::operator!=(const PipelineParameters& right) const {
-    return !this->operator==(right);
-}
+bool PipelineParameters::operator!=(const PipelineParameters& right) const { return !this->operator==(right); }
 
 } // namespace vk
 } // namespace rc
@@ -377,8 +340,7 @@ bool PipelineParameters::operator!=(const PipelineParameters& right) const {
 
 namespace std
 {
-std::size_t std::hash<bl::rc::vk::PipelineParameters>::operator()(
-    const bl::rc::vk::PipelineParameters& params) const {
+std::size_t std::hash<bl::rc::vk::PipelineParameters>::operator()(const bl::rc::vk::PipelineParameters& params) const {
     // hashing the shaders is generally enough as we do not need speed nor will we have many
     // pipelines sharing the same set of shaders
     std::size_t result = hash<size_t>()(params.shaders.size());

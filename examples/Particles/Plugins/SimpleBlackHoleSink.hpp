@@ -34,15 +34,15 @@ public:
         const float rsqrd = radius * radius;
 
         for (Particle& p : particles) {
-            const glm::vec2 diff = pos - p.pos;
-            const float distSqrd = diff.x * diff.x + diff.y * diff.y;
+            const glm::vec2 diff     = pos - p.pos;
+            const float     distSqrd = diff.x * diff.x + diff.y * diff.y;
 
             if (distSqrd > rsqrd) { continue; }
 
             if (distSqrd <= EatRadius * EatRadius) { proxy.destroy(p); }
             else {
-                const float accel   = MinAccel * rsqrd / distSqrd;
-                const glm::vec2 dir = glm::normalize(diff);
+                const float     accel = MinAccel * rsqrd / distSqrd;
+                const glm::vec2 dir   = glm::normalize(diff);
                 p.vel += dir * accel * dt;
             }
         }
@@ -52,7 +52,7 @@ public:
 
 private:
     bl::obj::o2d::Circle circle;
-    const float radius;
+    const float          radius;
 };
 
 #endif

@@ -25,8 +25,7 @@ void AnimationComponent::onElementUpdated() {
 
     if (owner.getSize().has_value()) {
         const sf::Vector2f& size = owner.getSize().value();
-        anim.getTransform().setScale(
-            {size.x / anim.getLocalSize().x, size.y / anim.getLocalSize().y});
+        anim.getTransform().setScale({size.x / anim.getLocalSize().x, size.y / anim.getLocalSize().y});
     }
     else { anim.getTransform().setScale(1.f); }
 }
@@ -54,14 +53,15 @@ void AnimationComponent::handleAcquisition() { setPosition(); }
 void AnimationComponent::handleMove() { setPosition(); }
 
 void AnimationComponent::setPosition() {
-    Animation& owner               = getOwnerAs<Animation>();
+    Animation&            owner    = getOwnerAs<Animation>();
     const RenderSettings& settings = owner.getRenderSettings();
-    const sf::Vector2f pos         = RenderSettings::calculatePosition(
-                                 settings.horizontalAlignment.value_or(RenderSettings::Center),
-                                 settings.verticalAlignment.value_or(RenderSettings::Center),
-                                 owner.getAcquisition(),
-                                 {anim.getLocalSize().x, anim.getLocalSize().y}) +
-                             owner.getLocalPosition();
+    const sf::Vector2f    pos      = RenderSettings::calculatePosition(
+                                         settings.horizontalAlignment.value_or(RenderSettings::Center),
+                                         settings.verticalAlignment.value_or(RenderSettings::Center),
+                                         owner.getAcquisition(),
+                                         {anim.getLocalSize().x, anim.getLocalSize().y}
+                                     )
+                                   + owner.getLocalPosition();
     anim.getTransform().setPosition({pos.x, pos.y});
 }
 

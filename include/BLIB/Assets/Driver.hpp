@@ -73,7 +73,7 @@ protected:
     : bundleConfig(bundleConfig) {}
 
 private:
-    std::string_view supportedType;
+    std::string_view       supportedType;
     bdl::AssetBundleConfig bundleConfig;
 
     friend class ::bl::as::Repository;
@@ -108,7 +108,7 @@ public:
      */
     virtual std::unique_ptr<Payload> create(CreateContext& ctx) override final {
         Payload::ConstructContext constructCtx{ctx.getMode(), ctx.getRepository(), ctx.getAsset()};
-        std::unique_ptr<Payload> payload = std::make_unique<T>(constructCtx);
+        std::unique_ptr<Payload>  payload = std::make_unique<T>(constructCtx);
         if (ctx.getCustomData().getIsSourceReload()) {
             // populates dependency info in the payload, failure is ok here. allows reuse of assets
             payload->loadDependencies(true);
@@ -125,7 +125,7 @@ public:
      */
     virtual std::unique_ptr<Payload> read(ReadContext& ctx) override final {
         Payload::ConstructContext constructCtx{ctx.getMode(), ctx.getRepository(), ctx.getAsset()};
-        std::unique_ptr<Payload> payload = std::make_unique<T>(constructCtx);
+        std::unique_ptr<Payload>  payload = std::make_unique<T>(constructCtx);
         if (!payload->loadDependencies(false)) {
             BL_LOG_ERROR << "Failed to load dependencies for asset " << ctx.getAsset();
             return nullptr;
@@ -140,9 +140,7 @@ public:
      * @param ctx The context for the write operation
      * @return True if the write succeeded, false otherwise
      */
-    virtual bool write(WriteContext& ctx) override final {
-        return doWrite(ctx, ctx.getAsset().getPayload().as<T>());
-    }
+    virtual bool write(WriteContext& ctx) override final { return doWrite(ctx, ctx.getAsset().getPayload().as<T>()); }
 
 protected:
     /**

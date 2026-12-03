@@ -30,8 +30,12 @@ public:
      * @param attachmentCount The number of attachments that will be bound
      * @param startIndex The index of the first attachment to bind
      */
-    InputAttachmentInstance(Renderer& renderer, VkDescriptorSetLayout layout,
-                            std::uint32_t attachmentCount, std::uint32_t startIndex);
+    InputAttachmentInstance(
+        Renderer&             renderer,
+        VkDescriptorSetLayout layout,
+        std::uint32_t         attachmentCount,
+        std::uint32_t         startIndex
+    );
 
     /**
      * @brief Destroys the descriptor set
@@ -52,9 +56,10 @@ public:
      * @param attachmentSets The attachment sets to bind per frame
      * @param sampler The sampler to use
      */
-    void initAttachments(const std::array<const vk::AttachmentSet*,
-                                          cfg::Limits::MaxConcurrentFrames>& attachmentSets,
-                         VkSampler sampler);
+    void initAttachments(
+        const std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames>& attachmentSets,
+        VkSampler                                                                     sampler
+    );
 
     /**
      * @brief Issues the command to bind the descriptor set, updating if the underlying images have
@@ -65,8 +70,12 @@ public:
      * @param layout The layout of the current pipeline
      * @param setIndex The index to bind the set at
      */
-    void bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
-              VkPipelineLayout layout, std::uint32_t setIndex) const;
+    void bind(
+        VkCommandBuffer     commandBuffer,
+        VkPipelineBindPoint pipelineBindPoint,
+        VkPipelineLayout    layout,
+        std::uint32_t       setIndex
+    ) const;
 
 private:
     class Source {
@@ -78,8 +87,7 @@ private:
             single = attachmentSet;
         }
 
-        void init(const std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames>&
-                      attachmentSets) {
+        void init(const std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames>& attachmentSets) {
             type     = Type::PerFrame;
             perFrame = attachmentSets;
         }
@@ -95,30 +103,37 @@ private:
         }
 
     private:
-        enum struct Type { Single, PerFrame };
+        enum struct Type {
+            Single,
+            PerFrame
+        };
         Type type;
         union {
-            const vk::AttachmentSet* single;
+            const vk::AttachmentSet*                                               single;
             std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames> perFrame;
         };
     };
 
-    const std::uint32_t startIndex;
-    const std::uint32_t attachmentCount;
-    Renderer& renderer;
-    VkDescriptorSetLayout layout;
-    vk::DescriptorPool::AllocationHandle dsAlloc;
-    vk::PerFrame<VkDescriptorSet> descriptorSets;
-    Source source;
+    const std::uint32_t                              startIndex;
+    const std::uint32_t                              attachmentCount;
+    Renderer&                                        renderer;
+    VkDescriptorSetLayout                            layout;
+    vk::DescriptorPool::AllocationHandle             dsAlloc;
+    vk::PerFrame<VkDescriptorSet>                    descriptorSets;
+    Source                                           source;
     mutable vk::PerFrame<std::array<VkImageView, 8>> cachedViews;
-    VkSampler sampler;
+    VkSampler                                        sampler;
 
     void commonInit();
 
-    virtual void bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                 std::uint32_t setIndex, UpdateSpeed updateFreq) const override;
-    virtual void bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t,
-                               scene::Key) const override {}
+    virtual void bindForPipeline(
+        scene::SceneRenderContext& ctx,
+        VkPipelineLayout           layout,
+        std::uint32_t              setIndex,
+        UpdateSpeed                updateFreq
+    ) const override;
+    virtual void bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const override {
+    }
     virtual void releaseObject(ecs::Entity, scene::Key) override {}
     virtual void init(ds::InitContext&) override {}
     virtual bool allocateObject(ecs::Entity, scene::Key) override { return true; }

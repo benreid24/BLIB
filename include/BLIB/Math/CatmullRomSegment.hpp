@@ -46,10 +46,8 @@ public:
      * @param p3 The fourth control point
      */
     void init(const T& p0, const T& p1, const T& p2, const T& p3) {
-        ma = value_type(-0.5) * p0 + value_type(1.5) * p1 + value_type(-1.5) * p2 +
-             value_type(0.5) * p3;
-        mb =
-            value_type(1) * p0 + value_type(-2.5) * p1 + value_type(2) * p2 + value_type(-0.5) * p3;
+        ma = value_type(-0.5) * p0 + value_type(1.5) * p1 + value_type(-1.5) * p2 + value_type(0.5) * p3;
+        mb = value_type(1) * p0 + value_type(-2.5) * p1 + value_type(2) * p2 + value_type(-0.5) * p3;
         mc = value_type(-0.5) * p0 + value_type(0.5) * p2;
         md = p1;
     }

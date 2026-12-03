@@ -21,8 +21,10 @@ namespace as
  * @tparam DepPolicy The dependency policy for this dependency
  * @ingroup Assets
  */
-template<typename T = Payload, LoadPolicy Policy = LoadPolicy::Eager,
-         DependencyPolicy DepPolicy = DependencyPolicy::Required>
+template<
+    typename T                 = Payload,
+    LoadPolicy       Policy    = LoadPolicy::Eager,
+    DependencyPolicy DepPolicy = DependencyPolicy::Required>
 class Dependency : public detail::DependencySingleBase {
 public:
     static_assert(std::is_base_of<Payload, T>::value, "T must be a Payload type");
@@ -96,19 +98,20 @@ public:
 private:
     void ensure() const {
         if (uuid == rand::UUID()) {
-            BL_LOG_ERROR << "Accessing invalid dependency: " << uuid.toString() << " (" << tag
-                         << ")";
+            BL_LOG_ERROR << "Accessing invalid dependency: " << uuid.toString() << " (" << tag << ")";
             return;
         }
         if (getState() != State::Loaded) {
             if constexpr (Policy == LoadPolicy::Manual) {
                 BL_LOG_ERROR
                     << "Attempted to access dependency that is not loaded with Manual load policy: "
-                    << uuid.toString() << " (" << tag << "). Attempting auto-load";
+                    << uuid.toString()
+                    << " ("
+                    << tag
+                    << "). Attempting auto-load";
             }
             if (!const_cast<Dependency*>(this)->dependency.getAsset().load()) {
-                BL_LOG_ERROR << "Failed to load dependency: " << uuid.toString() << " (" << tag
-                             << ")";
+                BL_LOG_ERROR << "Failed to load dependency: " << uuid.toString() << " (" << tag << ")";
             }
         }
     }

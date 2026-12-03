@@ -12,9 +12,8 @@ namespace o2d
 void Dummy::create(engine::World& world) {
     createEntityOnly(world, ecs::Flags::Dummy);
     OverlayScalable::create(world.engine(), entity());
-    rc::ovy::OverlayObject* obj =
-        world.engine().ecs().emplaceComponent<rc::ovy::OverlayObject>(entity());
-    obj->entity = entity();
+    rc::ovy::OverlayObject* obj = world.engine().ecs().emplaceComponent<rc::ovy::OverlayObject>(entity());
+    obj->entity                 = entity();
 }
 
 void Dummy::setSize(const glm::vec2& size) { OverlayScalable::setLocalSize(size); }

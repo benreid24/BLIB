@@ -29,9 +29,13 @@ public:
      * @param clearColors Pointer to array of clear colors for attachments
      * @param clearColorCount The number of clear colors
      */
-    FinalRenderTextureAsset(res::TextureRef texture, const VkViewport& viewport,
-                            const VkRect2D& scissor, const VkClearValue* clearColors,
-                            const std::uint32_t clearColorCount);
+    FinalRenderTextureAsset(
+        res::TextureRef     texture,
+        const VkViewport&   viewport,
+        const VkRect2D&     scissor,
+        const VkClearValue* clearColors,
+        const std::uint32_t clearColorCount
+    );
 
     /**
      * @brief Does nothing
@@ -52,11 +56,11 @@ public:
     virtual vk::Framebuffer& getFramebuffer(std::uint32_t i) override;
 
 private:
-    Renderer* renderer;
-    res::TextureRef texture;
-    DepthBuffer* depthBuffer;
+    Renderer*         renderer;
+    res::TextureRef   texture;
+    DepthBuffer*      depthBuffer;
     vk::AttachmentSet attachmentSet;
-    vk::Framebuffer framebuffer;
+    vk::Framebuffer   framebuffer;
 
     virtual void doCreate(const rg::InitContext& ctx) override;
     virtual void doPrepareForInput(const rg::ExecutionContext& context) override;

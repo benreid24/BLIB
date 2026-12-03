@@ -23,8 +23,7 @@ struct SetupHelper {
 
 int main(int argc, char** argv) {
     if (!Game::instance) {
-        BL_LOG_CRITICAL
-            << "Game instance does not exist. Please create an instance of bl::game::Game";
+        BL_LOG_CRITICAL << "Game instance does not exist. Please create an instance of bl::game::Game";
         return 1;
     }
 

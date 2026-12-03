@@ -49,9 +49,7 @@ public:
      * @param vertexCount The number of vertices to resize to
      * @param copyOld Whether to copy the vertices to the new buffer if grown
      */
-    void resize(unsigned int vertexCount, bool copyOld = true) {
-        component().resize(vertexCount, copyOld);
-    }
+    void resize(unsigned int vertexCount, bool copyOld = true) { component().resize(vertexCount, copyOld); }
 
     /**
      * @brief Returns the number of vertices in the buffer

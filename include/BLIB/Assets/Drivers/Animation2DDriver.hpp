@@ -23,10 +23,10 @@ public:
      */
     struct CreateParams : public as::CreateContext::CreateData {
         /// The spritesheet image asset. Takes priority over path
-        as::TypedRef<ImagePayload> spritesheet;
+        as::TypedRef<ImagePayload>             spritesheet;
         std::vector<Animation2DPayload::Frame> frames;
-        bool loop         = false;
-        bool centerShards = false;
+        bool                                   loop         = false;
+        bool                                   centerShards = false;
     };
 
     /**

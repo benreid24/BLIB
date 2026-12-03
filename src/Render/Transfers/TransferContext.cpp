@@ -8,12 +8,15 @@ namespace rc
 {
 namespace tfr
 {
-TransferContext::TransferContext(std::mutex& bucketMutex, vk::VulkanLayer& vs,
-                                 std::vector<VkBuffer>& stagingBuffers,
-                                 std::vector<VmaAllocation>& stagingAllocs,
-                                 std::vector<VkMemoryBarrier>& memoryBarriers,
-                                 std::vector<VkBufferMemoryBarrier>& bufferBarriers,
-                                 std::vector<VkImageMemoryBarrier>& imageBarriers)
+TransferContext::TransferContext(
+    std::mutex&                         bucketMutex,
+    vk::VulkanLayer&                    vs,
+    std::vector<VkBuffer>&              stagingBuffers,
+    std::vector<VmaAllocation>&         stagingAllocs,
+    std::vector<VkMemoryBarrier>&       memoryBarriers,
+    std::vector<VkBufferMemoryBarrier>& bufferBarriers,
+    std::vector<VkImageMemoryBarrier>&  imageBarriers
+)
 : bucketMutex(bucketMutex)
 , vulkanState(vs)
 , stagingBuffers(stagingBuffers)
@@ -22,9 +25,8 @@ TransferContext::TransferContext(std::mutex& bucketMutex, vk::VulkanLayer& vs,
 , bufferBarriers(bufferBarriers)
 , imageBarriers(imageBarriers) {}
 
-void TransferContext::createTemporaryStagingBuffer(VkDeviceSize size, VkBuffer& bufferHandle,
-                                                   void** mapped) {
-    VmaAllocation alloc;
+void TransferContext::createTemporaryStagingBuffer(VkDeviceSize size, VkBuffer& bufferHandle, void** mapped) {
+    VmaAllocation     alloc;
     VmaAllocationInfo allocInfo;
     vulkanState.createBuffer(
         size,
@@ -33,7 +35,8 @@ void TransferContext::createTemporaryStagingBuffer(VkDeviceSize size, VkBuffer& 
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         &bufferHandle,
         &alloc,
-        &allocInfo);
+        &allocInfo
+    );
 
     std::unique_lock lock(bucketMutex);
     stagingBuffers.emplace_back(bufferHandle);

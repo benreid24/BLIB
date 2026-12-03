@@ -24,8 +24,7 @@ struct BatchedShapes2D : public rc::rcom::DrawableBase {
      * @param vertexCapacity The number of vertices to allocate
      * @param indexCapacity The number of indices to allocate
      */
-    BatchedShapes2D(rc::Renderer& renderer, std::uint32_t vertexCapacity,
-                    std::uint32_t indexCapacity);
+    BatchedShapes2D(rc::Renderer& renderer, std::uint32_t vertexCapacity, std::uint32_t indexCapacity);
 
     /**
      * @brief Updates the draw parameters and syncs with the scene

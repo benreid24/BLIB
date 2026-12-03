@@ -131,9 +131,9 @@ protected:
     virtual void ensureUpdated() = 0;
 
 private:
-    rc::Color fillColor;
-    rc::Color outlineColor;
-    float outlineThickness;
+    rc::Color     fillColor;
+    rc::Color     outlineColor;
+    float         outlineThickness;
     sf::FloatRect localBounds;
 };
 

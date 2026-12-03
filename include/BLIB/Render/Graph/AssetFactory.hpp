@@ -58,7 +58,7 @@ public:
     Asset* createAsset(std::string_view tag);
 
 private:
-    std::vector<std::unique_ptr<AssetProvider>> assetProviders;
+    std::vector<std::unique_ptr<AssetProvider>>          assetProviders;
     std::unordered_map<std::string_view, AssetProvider*> providers;
 };
 

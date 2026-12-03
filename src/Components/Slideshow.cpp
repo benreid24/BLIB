@@ -13,9 +13,7 @@ bool Slideshow::create(rc::Renderer& renderer, const Animation2DPlayer& anim) {
     if (indexBuffer.vertexCount() == 0) {
         indexBuffer.create(renderer, 4, 6);
         indexBuffer.indices() = {0, 1, 2, 0, 2, 3};
-        for (rc::prim::SlideshowVertex& vertex : indexBuffer.vertices()) {
-            vertex.color = {1.f, 1.f, 1.f, 1.f};
-        }
+        for (rc::prim::SlideshowVertex& vertex : indexBuffer.vertices()) { vertex.color = {1.f, 1.f, 1.f, 1.f}; }
     }
 
     const sf::FloatRect src(anim.getAnimation()->getFrame(0).shards.front().source);
@@ -23,9 +21,7 @@ bool Slideshow::create(rc::Renderer& renderer, const Animation2DPlayer& anim) {
     indexBuffer.vertices()[1].pos = {src.size.x, 0.f, 0.f};
     indexBuffer.vertices()[2].pos = {src.size.x, src.size.y, 0.f};
     indexBuffer.vertices()[3].pos = {0.f, src.size.y, 0.f};
-    for (rc::prim::SlideshowVertex& vertex : indexBuffer.vertices()) {
-        vertex.slideshowIndex = anim.getPlayerIndex();
-    }
+    for (rc::prim::SlideshowVertex& vertex : indexBuffer.vertices()) { vertex.slideshowIndex = anim.getPlayerIndex(); }
     size       = {src.size.x, src.size.y};
     drawParams = indexBuffer.getDrawParameters();
 
@@ -43,9 +39,7 @@ bool Slideshow::setPlayer(const Animation2DPlayer& anim) {
         return false;
     }
 
-    for (rc::prim::SlideshowVertex& vertex : indexBuffer.vertices()) {
-        vertex.slideshowIndex = anim.getPlayerIndex();
-    }
+    for (rc::prim::SlideshowVertex& vertex : indexBuffer.vertices()) { vertex.slideshowIndex = anim.getPlayerIndex(); }
     // TODO - handle size change?
 
     indexBuffer.insertBarrierBeforeWrite();

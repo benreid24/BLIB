@@ -4,8 +4,7 @@ namespace bl
 {
 namespace refl
 {
-ReflectedMemberBase::ReflectedMemberBase(std::uint16_t id, std::string_view name,
-                                         std::type_index type)
+ReflectedMemberBase::ReflectedMemberBase(std::uint16_t id, std::string_view name, std::type_index type)
 : id(id)
 , name(name)
 , type(type) {}

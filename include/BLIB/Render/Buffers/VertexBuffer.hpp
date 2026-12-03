@@ -85,10 +85,9 @@ public:
 
 private:
     std::vector<T> cpuVertexBuffer;
-    vk::Buffer gpuVertexBuffer;
+    vk::Buffer     gpuVertexBuffer;
 
-    virtual void executeTransfer(VkCommandBuffer commandBuffer,
-                                 tfr::TransferContext& context) override;
+    virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -102,12 +101,13 @@ template<typename T>
 void VertexBufferT<T>::create(Renderer& renderer, std::uint32_t vc, VkFlags flags) {
     this->renderer = &renderer;
     cpuVertexBuffer.resize(vc);
-    gpuVertexBuffer.create(renderer,
-                           vc * sizeof(T),
-                           VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
-                           VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
-                               flags,
-                           0);
+    gpuVertexBuffer.create(
+        renderer,
+        vc * sizeof(T),
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+        VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT | flags,
+        0
+    );
 }
 
 template<typename T>
@@ -161,11 +161,10 @@ constexpr VkBuffer VertexBufferT<T>::bufferHandle() const {
 }
 
 template<typename T>
-void VertexBufferT<T>::executeTransfer(VkCommandBuffer commandBuffer,
-                                       tfr::TransferContext& context) {
+void VertexBufferT<T>::executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) {
     // vertex buffer
     VkBuffer stagingBuf;
-    void* stagingMem;
+    void*    stagingMem;
     context.createTemporaryStagingBuffer(gpuVertexBuffer.getSize(), stagingBuf, &stagingMem);
     std::memcpy(stagingMem, cpuVertexBuffer.data(), gpuVertexBuffer.getSize());
 

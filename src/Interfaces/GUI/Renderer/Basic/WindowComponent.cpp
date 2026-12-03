@@ -31,9 +31,7 @@ void WindowComponent::doCreate(engine::World& world, rdr::Renderer&) {
     box.create(world, {owner.getAcquisition().size.x, owner.getAcquisition().size.y});
 }
 
-void WindowComponent::doSceneAdd(rc::Overlay* overlay) {
-    box.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void WindowComponent::doSceneAdd(rc::Overlay* overlay) { box.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void WindowComponent::doSceneRemove() { box.removeFromScene(); }
 

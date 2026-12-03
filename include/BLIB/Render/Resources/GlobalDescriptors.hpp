@@ -38,8 +38,7 @@ public:
      * @param texturePool The texture pool
      * @param materialPool The material pool
      */
-    GlobalDescriptors(engine::Engine& engine, Renderer& renderer, TexturePool& texturePool,
-                      MaterialPool& materialPool);
+    GlobalDescriptors(engine::Engine& engine, Renderer& renderer, TexturePool& texturePool, MaterialPool& materialPool);
 
     /**
      * @brief Returns the layout of the descriptor set containing the textures
@@ -55,9 +54,13 @@ public:
      * @param setIndex The index to bind to
      * @param forRenderTexture True to omit RT images, false to bind all
      */
-    void bindDescriptors(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
-                         VkPipelineLayout pipelineLayout, std::uint32_t setIndex,
-                         bool forRenderTexture);
+    void bindDescriptors(
+        VkCommandBuffer     commandBuffer,
+        VkPipelineBindPoint pipelineBindPoint,
+        VkPipelineLayout    pipelineLayout,
+        std::uint32_t       setIndex,
+        bool                forRenderTexture
+    );
 
     /**
      * @brief Creates the global descriptor sets and initializes the texture and material pools
@@ -94,33 +97,29 @@ public:
     /**
      * @brief Returns the ssbo for the dynamic settings
      */
-    sri::DynamicSettingsUniformResource& getDynamicSettingsBuffer() {
-        return *dynamicSettingsResource;
-    }
+    sri::DynamicSettingsUniformResource& getDynamicSettingsBuffer() { return *dynamicSettingsResource; }
 
 private:
-    engine::Engine& engine;
-    Renderer& renderer;
-    TexturePool& texturePool;
-    MaterialPool& materialPool;
-    sri::SettingsUniformResource* settingsResource;
-    sri::FrameDataUniformResource* frameTimeResource;
+    engine::Engine&                      engine;
+    Renderer&                            renderer;
+    TexturePool&                         texturePool;
+    MaterialPool&                        materialPool;
+    sri::SettingsUniformResource*        settingsResource;
+    sri::FrameDataUniformResource*       frameTimeResource;
     sri::DynamicSettingsUniformResource* dynamicSettingsResource;
-    sri::FrameDataUniformPayload accumulatedTimings;
-    sf::Clock frameTimer;
+    sri::FrameDataUniformPayload         accumulatedTimings;
+    sf::Clock                            frameTimer;
 
-    VkDescriptorPool descriptorPool;
-    VkDescriptorSetLayout descriptorSetLayout;
+    VkDescriptorPool              descriptorPool;
+    VkDescriptorSetLayout         descriptorSetLayout;
     vk::PerFrame<VkDescriptorSet> descriptorSets;
     vk::PerFrame<VkDescriptorSet> rtDescriptorSets;
-    ds::SetWriteHelper descriptorWriter;
+    ds::SetWriteHelper            descriptorWriter;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline VkDescriptorSetLayout GlobalDescriptors::getDescriptorLayout() const {
-    return descriptorSetLayout;
-}
+inline VkDescriptorSetLayout GlobalDescriptors::getDescriptorLayout() const { return descriptorSetLayout; }
 
 } // namespace res
 } // namespace rc

@@ -6,11 +6,14 @@ namespace mdl
 {
 namespace
 {
-std::pair<glm::vec3, glm::vec3> computeNodeBox(const Node& node, const Model& model,
-                                               const glm::mat4& globalTransform,
-                                               const std::pair<glm::vec3, glm::vec3>& parentBox) {
-    std::pair<glm::vec3, glm::vec3> box = parentBox;
-    const glm::mat4 nodeTransform       = globalTransform * node.getTransform();
+std::pair<glm::vec3, glm::vec3> computeNodeBox(
+    const Node&                            node,
+    const Model&                           model,
+    const glm::mat4&                       globalTransform,
+    const std::pair<glm::vec3, glm::vec3>& parentBox
+) {
+    std::pair<glm::vec3, glm::vec3> box           = parentBox;
+    const glm::mat4                 nodeTransform = globalTransform * node.getTransform();
 
     for (unsigned int meshIndex : node.getMeshes()) {
         const Mesh& mesh = model.getMeshes().getMesh(meshIndex);
@@ -40,15 +43,15 @@ void Model::populate(const aiScene* scene, const std::string& path) {
     flipUVs();
 }
 
-void Model::visitDependencies(const DependencyVisitor& visitor) {
-    materials.visitDependencies(visitor);
-}
+void Model::visitDependencies(const DependencyVisitor& visitor) { materials.visitDependencies(visitor); }
 
 void Model::flipUVs() { meshes.flipUVs(); }
 
 std::pair<glm::vec3, glm::vec3> Model::getBoundingBox() const {
-    std::pair<glm::vec3, glm::vec3> box = {glm::vec3(std::numeric_limits<float>::max()),
-                                           glm::vec3(std::numeric_limits<float>::lowest())};
+    std::pair<glm::vec3, glm::vec3> box = {
+        glm::vec3(std::numeric_limits<float>::max()),
+        glm::vec3(std::numeric_limits<float>::lowest())
+    };
     return computeNodeBox(getRoot(), *this, glm::identity<glm::mat4>(), box);
 }
 

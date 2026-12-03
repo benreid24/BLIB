@@ -30,9 +30,7 @@ Element::Element()
 , hoverTime(0.f) {}
 
 Element::~Element() {
-    if (component && renderer && rendererAlive && *rendererAlive) {
-        renderer->destroyComponent(*this);
-    }
+    if (component && renderer && rendererAlive && *rendererAlive) { renderer->destroyComponent(*this); }
 }
 
 void Element::setRequisition(const sf::Vector2f& size) {
@@ -45,8 +43,9 @@ void Element::setRequisition(const sf::Vector2f& size) {
 
 sf::Vector2f Element::getRequisition() const {
     const sf::Vector2f mr = minimumRequisition();
-    if (requisition.has_value())
+    if (requisition.has_value()) {
         return {std::max(requisition.value().x, mr.x), std::max(requisition.value().y, mr.y)};
+    }
     return mr;
 }
 
@@ -57,9 +56,9 @@ bool Element::hasFocus() const { return isFocused; }
 bool Element::focusIsforced() const { return focusForced; }
 
 bool Element::takeFocus() {
-    if (isFocused) return true;
+    if (isFocused) { return true; }
 
-    if (!clearFocus(this)) return false;
+    if (!clearFocus(this)) { return false; }
 
     isFocused = true;
     fireSignal(Event(Event::GainedFocus));
@@ -75,7 +74,7 @@ bool Element::setForceFocus(bool force) {
 bool Element::clearFocus(const Element* requester) {
     Element* p = parent;
     while (p) {
-        if (!p->releaseFocus(requester)) return false;
+        if (!p->releaseFocus(requester)) { return false; }
         p = p->parent;
     }
     return releaseFocus(requester);
@@ -90,21 +89,21 @@ bool Element::releaseFocus(const Element* requester) {
     }
     bool wasFocused = isFocused;
     isFocused       = false;
-    if (wasFocused) fireSignal(Event(Event::LostFocus));
+    if (wasFocused) { fireSignal(Event(Event::LostFocus)); }
     return true;
 }
 
 bool Element::isChild(const Element* e) {
     const Element* p = e->parent;
     while (p) {
-        if (p == this) return true;
+        if (p == this) { return true; }
         p = p->parent;
     }
     return false;
 }
 
 void Element::moveToTop() const {
-    if (parent) parent->bringToTop(this);
+    if (parent) { parent->bringToTop(this); }
 }
 
 bool Element::mouseOver() const { return isMouseOver; }
@@ -114,9 +113,9 @@ bool Element::leftPressed() const { return isLeftPressed; }
 bool Element::rightPressed() const { return isRightPressed; }
 
 bool Element::processEvent(const Event& event) {
-    if (!visible()) return false;
+    if (!visible()) { return false; }
 
-    if (propagateEvent(event)) return true;
+    if (propagateEvent(event)) { return true; }
 
     const bool eventOnMe = cachedArea.contains(event.mousePosition());
 
@@ -134,7 +133,7 @@ bool Element::processEvent(const Event& event) {
     case Event::LeftMousePressed:
     case Event::RightMousePressed:
         if (eventOnMe) {
-            if (!active()) return true;
+            if (!active()) { return true; }
 
             if (takeFocus()) {
                 if (event.type() == Event::LeftMousePressed) {
@@ -252,12 +251,13 @@ void Element::requestMakeDirty(const Element* child) {
 }
 
 bool Element::shouldMarkSelfDirty() {
-    constexpr float ShrinkThresh = 0.75f;
-    const sf::Vector2f newReq    = getRequisition();
-    const sf::FloatRect& acq     = getAcquisition();
-    if (newReq.x > acq.size.x || newReq.y > acq.size.y ||
-        (!fillX && newReq.x < acq.size.x * ShrinkThresh) ||
-        (!fillY && newReq.y < acq.size.y * ShrinkThresh)) {
+    constexpr float      ShrinkThresh = 0.75f;
+    const sf::Vector2f   newReq       = getRequisition();
+    const sf::FloatRect& acq          = getAcquisition();
+    if (newReq.x > acq.size.x
+        || newReq.y > acq.size.y
+        || (!fillX && newReq.x < acq.size.x * ShrinkThresh)
+        || (!fillY && newReq.y < acq.size.y * ShrinkThresh)) {
         return true;
     }
     return false;
@@ -268,12 +268,12 @@ void Element::markClean() { _dirty = false; }
 void Element::setVisible(bool v, bool md) {
     const bool was = _visible;
     _visible       = v;
-    if (v != was && md) makeDirty();
+    if (v != was && md) { makeDirty(); }
     if (component) { component->setVisible(v); }
 }
 
 bool Element::packable(bool ivs) const {
-    if ((!visible() && !ivs) || skipPack) return false;
+    if ((!visible() && !ivs) || skipPack) { return false; }
     return shouldPack();
 }
 
@@ -298,14 +298,14 @@ bool Element::active() const { return _active && _visible; }
 bool Element::dirty() const { return _dirty; }
 
 void Element::setExpandsWidth(bool expand) {
-    if (expand != fillX) makeDirty();
+    if (expand != fillX) { makeDirty(); }
     fillX = expand;
 }
 
 bool Element::expandsWidth() const { return fillX; }
 
 void Element::setExpandsHeight(bool expand) {
-    if (expand != fillY) makeDirty();
+    if (expand != fillY) { makeDirty(); }
     fillY = expand;
 }
 

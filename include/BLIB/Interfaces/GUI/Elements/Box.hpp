@@ -102,7 +102,7 @@ protected:
 
 private:
     Packer::Ptr packer;
-    bool computeView;
+    bool        computeView;
 
     friend class ScrollArea;
 };

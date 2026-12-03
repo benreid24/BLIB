@@ -42,19 +42,16 @@ protected:
      * @param The entity's material instance
      * @param texture The texture to use
      */
-    void create(rc::Renderer& renderer, com::MaterialInstance* material,
-                const rc::res::TextureRef& texture);
+    void create(rc::Renderer& renderer, com::MaterialInstance* material, const rc::res::TextureRef& texture);
 
 private:
-    rc::Renderer* renderer;
+    rc::Renderer*          renderer;
     com::MaterialInstance* handle;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline const rc::res::TextureRef& Textured::getTexture() const {
-    return handle->getMaterial()->getTexture();
-}
+inline const rc::res::TextureRef& Textured::getTexture() const { return handle->getMaterial()->getTexture(); }
 
 } // namespace bcom
 } // namespace obj

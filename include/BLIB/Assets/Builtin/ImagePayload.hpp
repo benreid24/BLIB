@@ -19,7 +19,7 @@ namespace detail
 struct ImagePayloadCreateParams : public as::CreateContext::CreateData {
     unsigned int width;
     unsigned int height;
-    sf::Color fillColor;
+    sf::Color    fillColor;
 
     /// Takes priority over above parameters
     const sf::Image* sourceImage = nullptr;

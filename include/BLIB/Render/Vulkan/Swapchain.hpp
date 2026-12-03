@@ -99,9 +99,9 @@ public:
 
 private:
     struct Frame {
-        VkSemaphore renderFinishedSemaphore;
-        VkFence commandBufferFence;
-        VkCommandPool commandPool;
+        VkSemaphore     renderFinishedSemaphore;
+        VkFence         commandBufferFence;
+        VkCommandPool   commandPool;
         VkCommandBuffer commandBuffer;
 
         void init(VulkanLayer& vulkanState);
@@ -110,27 +110,27 @@ private:
 
     struct Swapframes {
         std::array<VkSemaphore, 8> imageAvailableSemaphore;
-        std::uint32_t currentIndex;
+        std::uint32_t              currentIndex;
 
-        void init(VulkanLayer& vulkanState);
-        void cleanup(VulkanLayer& vulkanState);
+        void        init(VulkanLayer& vulkanState);
+        void        cleanup(VulkanLayer& vulkanState);
         VkSemaphore getNext();
         VkSemaphore current();
     };
 
-    Renderer& renderer;
+    Renderer&       renderer;
     sf::WindowBase& window;
     WindowSettings& windowSettings;
 
-    VkSwapchainKHR swapchain;
-    VkSwapchainKHR oldSwapchain;
-    VkSurfaceKHR oldSurface;
-    VkFormat imageFormat;
+    VkSwapchainKHR             swapchain;
+    VkSwapchainKHR             oldSwapchain;
+    VkSurfaceKHR               oldSurface;
+    VkFormat                   imageFormat;
     std::vector<AttachmentSet> renderFrames;
-    vk::PerSwapFrame<Frame> frameData;
-    Swapframes imageSemaphores;
-    std::uint32_t currentImageIndex;
-    bool outOfDate;
+    vk::PerSwapFrame<Frame>    frameData;
+    Swapframes                 imageSemaphores;
+    std::uint32_t              currentImageIndex;
+    bool                       outOfDate;
 
     void cleanup();
     void deferCleanup();
@@ -144,9 +144,7 @@ inline std::uint32_t Swapchain::currentIndex() const { return currentImageIndex;
 
 inline std::size_t Swapchain::length() const { return renderFrames.size(); }
 
-inline const AttachmentSet& Swapchain::swapFrameAtIndex(unsigned int i) const {
-    return renderFrames[i];
-}
+inline const AttachmentSet& Swapchain::swapFrameAtIndex(unsigned int i) const { return renderFrames[i]; }
 
 inline VkFormat Swapchain::swapImageFormat() const { return imageFormat; }
 

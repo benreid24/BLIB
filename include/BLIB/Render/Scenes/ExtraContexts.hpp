@@ -16,9 +16,13 @@ namespace ctx
  * @ingroup Renderer
  */
 struct ShadowMapContext {
-    enum LightType { SunLight, SpotLight, PointLight };
+    enum LightType {
+        SunLight,
+        SpotLight,
+        PointLight
+    };
 
-    LightType lightType;
+    LightType    lightType;
     unsigned int lightIndex;
 };
 

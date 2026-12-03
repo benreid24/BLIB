@@ -24,9 +24,13 @@ namespace base
  * @tparam FallbackMemoryPool Memory pool to use if primary allocation fails
  * @ingroup Renderer
  */
-template<typename T, Alignment Align, VkBufferUsageFlags Usage, VkMemoryPropertyFlags MemoryPool,
-         VmaAllocationCreateFlags AllocFlags      = 0,
-         VkMemoryPropertyFlags FallbackMemoryPool = MemoryPool>
+template<
+    typename T,
+    Alignment                Align,
+    VkBufferUsageFlags       Usage,
+    VkMemoryPropertyFlags    MemoryPool,
+    VmaAllocationCreateFlags AllocFlags         = 0,
+    VkMemoryPropertyFlags    FallbackMemoryPool = MemoryPool>
 class BindableBufferDouble : public BindableBuffer<T, Align> {
 public:
     /// Represents whether the buffers are persistently mapped or not
@@ -54,9 +58,7 @@ public:
      */
     virtual void resize(std::uint32_t size) override {
         numElements = size;
-        buffers.visit([this](vk::Buffer& buffer) {
-            buffer.ensureSize(this->getTotalAlignedSize(), false);
-        });
+        buffers.visit([this](vk::Buffer& buffer) { buffer.ensureSize(this->getTotalAlignedSize(), false); });
     }
 
     /**
@@ -78,9 +80,7 @@ public:
      *
      * @param frameIndex The frame index to get the buffer for
      */
-    virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) override {
-        return buffers.getRaw(frameIndex);
-    }
+    virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) override { return buffers.getRaw(frameIndex); }
 
     /**
      * @brief Returns the number of elements currently in the buffer
@@ -96,9 +96,7 @@ public:
      */
     template<typename U>
     void fillDirect(const U& value) {
-        if (!isDirectWritable()) {
-            BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer";
-        }
+        if (!isDirectWritable()) { BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer"; }
 
         char* dst = static_cast<char*>(buffers.current().getMappedMemory());
         char* end = dst + buffers.current().getSize();
@@ -120,13 +118,10 @@ public:
      */
     template<typename U>
     void writeDirect(U* base, std::size_t len, std::uint32_t start = 0) {
-        if (!isDirectWritable()) {
-            BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer";
-        }
+        if (!isDirectWritable()) { BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer"; }
 
-        U* end    = base + len;
-        char* dst = static_cast<char*>(buffers.current().getMappedMemory()) +
-                    start * this->getAlignedElementSize();
+        U*    end = base + len;
+        char* dst = static_cast<char*>(buffers.current().getMappedMemory()) + start * this->getAlignedElementSize();
         while (base != end) {
             T* slot = static_cast<T*>(static_cast<void*>(dst));
             *slot   = *base;
@@ -143,12 +138,9 @@ public:
      * @return The address of the data at the given index
      */
     T* getWriteAddress(std::uint32_t i) {
-        if (!isDirectWritable()) {
-            BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer";
-        }
+        if (!isDirectWritable()) { BL_LOG_ERROR << "Cannot directly write to non-mapped non-visible buffer"; }
 
-        char* raw = static_cast<char*>(buffers.current().getMappedMemory()) +
-                    i * this->getAlignedElementSize();
+        char* raw = static_cast<char*>(buffers.current().getMappedMemory()) + i * this->getAlignedElementSize();
         return static_cast<T*>(static_cast<void*>(raw));
     }
 
@@ -156,8 +148,7 @@ public:
      * @brief Returns whether the selected memory pool allows the buffers to be directly written to
      */
     bool isDirectWritable() const {
-        return IsMapped &&
-               (buffers.current().getMemoryPool() & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) != 0;
+        return IsMapped && (buffers.current().getMemoryPool() & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) != 0;
     }
 
 protected:
@@ -172,12 +163,14 @@ protected:
     virtual void doCreate(Renderer& renderer, std::uint32_t n) override {
         numElements = n;
         buffers.init(this->getVulkanState(), [this, &renderer](vk::Buffer& buffer) {
-            buffer.createWithFallback(renderer,
-                                      this->getTotalAlignedSize(),
-                                      MemoryPool,
-                                      FallbackMemoryPool,
-                                      Usage,
-                                      AllocFlags);
+            buffer.createWithFallback(
+                renderer,
+                this->getTotalAlignedSize(),
+                MemoryPool,
+                FallbackMemoryPool,
+                Usage,
+                AllocFlags
+            );
         });
     }
 

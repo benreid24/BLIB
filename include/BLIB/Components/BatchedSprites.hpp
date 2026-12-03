@@ -40,8 +40,7 @@ public:
      * @param texture The texture to render
      * @param initialCapacity The estimated number of sprites that will be batched
      */
-    BatchedSprites(rc::Renderer& renderer, const rc::res::TextureRef& texture,
-                   unsigned int initialCapacity);
+    BatchedSprites(rc::Renderer& renderer, const rc::res::TextureRef& texture, unsigned int initialCapacity);
 
     /**
      * @brief Creates the BatchedSprites so that it may be added to a scene
@@ -50,8 +49,7 @@ public:
      * @param texture The texture to render
      * @param initialCapacity The estimated number of sprites that will be batched
      */
-    void create(rc::Renderer& renderer, const rc::res::TextureRef& texture,
-                unsigned int initialCapacity);
+    void create(rc::Renderer& renderer, const rc::res::TextureRef& texture, unsigned int initialCapacity);
 
     /**
      * @brief Updates and commits the draw parameters
@@ -72,7 +70,7 @@ public:
 
 private:
     rc::buf::BatchIndexBuffer buffer;
-    rc::res::TextureRef texture;
+    rc::res::TextureRef       texture;
 
     void refreshTrans();
 };

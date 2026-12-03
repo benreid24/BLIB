@@ -214,9 +214,9 @@ public:
 private:
     glm::vec2 center;
     glm::vec2 size;
-    float rotation;
+    float     rotation;
 
-    std::unique_ptr<CameraController2D> controller;
+    std::unique_ptr<CameraController2D>            controller;
     std::vector<std::unique_ptr<CameraAffector2D>> affectors;
 
     virtual void refreshProjMatrix(glm::mat4& proj, const VkViewport& viewport) override;
@@ -234,8 +234,10 @@ inline constexpr float Camera2D::getRotation() const { return rotation; }
 
 template<typename TController, typename... TArgs>
 TController* Camera2D::setController(TArgs&&... args) {
-    static_assert(std::is_base_of<CameraController2D, TController>::value,
-                  "Controller must inherit from CameraController2D");
+    static_assert(
+        std::is_base_of<CameraController2D, TController>::value,
+        "Controller must inherit from CameraController2D"
+    );
 
     TController* c = new TController(std::forward<TArgs>(args)...);
     controller.reset(c);
@@ -245,8 +247,10 @@ TController* Camera2D::setController(TArgs&&... args) {
 
 template<typename TController>
 TController* Camera2D::setController(std::unique_ptr<TController>&& c) {
-    static_assert(std::is_base_of<CameraController2D, TController>::value,
-                  "Controller must inherit from CameraController2D");
+    static_assert(
+        std::is_base_of<CameraController2D, TController>::value,
+        "Controller must inherit from CameraController2D"
+    );
 
     TController* cr = c.get();
     controller.release();
@@ -257,8 +261,7 @@ TController* Camera2D::setController(std::unique_ptr<TController>&& c) {
 
 template<typename TAffector, typename... TArgs>
 TAffector* Camera2D::addAffector(TArgs&&... args) {
-    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value,
-                  "Affector must inherit from CameraAffector2D");
+    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value, "Affector must inherit from CameraAffector2D");
 
     TAffector* a = new TAffector(std::forward<TArgs>(args)...);
     affectors.emplace_back(a);
@@ -267,8 +270,7 @@ TAffector* Camera2D::addAffector(TArgs&&... args) {
 
 template<typename TAffector>
 TAffector* Camera2D::getAffector() const {
-    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value,
-                  "Affector must inherit from CameraAffector2D");
+    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value, "Affector must inherit from CameraAffector2D");
 
     for (auto& a : affectors) {
         TAffector* af = dynamic_cast<TAffector*>(a.get());
@@ -279,8 +281,7 @@ TAffector* Camera2D::getAffector() const {
 
 template<typename TAffector>
 void Camera2D::removeAffector() {
-    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value,
-                  "Affector must inherit from CameraAffector2D");
+    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value, "Affector must inherit from CameraAffector2D");
 
     for (auto it = affectors.begin(); it != affectors.end(); ++it) {
         TAffector* a = dynamic_cast<TAffector*>(it->get());
@@ -293,8 +294,7 @@ void Camera2D::removeAffector() {
 
 template<typename TAffector>
 void Camera2D::removeAffectors() {
-    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value,
-                  "Affector must inherit from CameraAffector2D");
+    static_assert(std::is_base_of<CameraAffector2D, TAffector>::value, "Affector must inherit from CameraAffector2D");
 
     for (int i = affectors.size(); i >= 0; --i) {
         TAffector* a = dynamic_cast<TAffector*>(affectors[i].get());

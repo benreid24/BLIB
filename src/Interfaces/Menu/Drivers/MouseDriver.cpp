@@ -19,11 +19,8 @@ void MouseDriver::process(const sf::Event& event) {
         menu.processEvent(Event(Event::LocationEvent(sf::Vector2f(moveEvent.position))));
     }
     else if (event.is<sf::Event::MouseButtonPressed>() && clickActivates) {
-        const sf::Event::MouseButtonPressed& buttonEvent =
-            *event.getIf<sf::Event::MouseButtonPressed>();
-        if (buttonEvent.button == activateButton) {
-            menu.processEvent(Event(Event::ActivateEvent()));
-        }
+        const sf::Event::MouseButtonPressed& buttonEvent = *event.getIf<sf::Event::MouseButtonPressed>();
+        if (buttonEvent.button == activateButton) { menu.processEvent(Event(Event::ActivateEvent())); }
     }
 }
 

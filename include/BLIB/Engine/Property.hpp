@@ -79,8 +79,8 @@ public:
 
 private:
     std::string_view path;
-    T initialValue;
-    T currentValue;
+    T                initialValue;
+    T                currentValue;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

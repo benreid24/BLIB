@@ -6,9 +6,7 @@ namespace bl
 {
 namespace rc
 {
-vk::VulkanLayer& HeaderHelpers::getVulkanLayer(Renderer& renderer) {
-    return renderer.vulkanState();
-}
+vk::VulkanLayer& HeaderHelpers::getVulkanLayer(Renderer& renderer) { return renderer.vulkanState(); }
 
 } // namespace rc
 } // namespace bl

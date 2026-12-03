@@ -28,7 +28,7 @@ public:
     vk::PipelineLayout* getLayout(vk::PipelineLayout::LayoutParams&& params);
 
 private:
-    Renderer& renderer;
+    Renderer&                                                                renderer;
     std::unordered_map<vk::PipelineLayout::LayoutParams, vk::PipelineLayout> cache;
 
     PipelineLayoutCache(Renderer& renderer);

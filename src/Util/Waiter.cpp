@@ -9,8 +9,8 @@ namespace util
 namespace
 {
 std::unordered_set<Waiter*> table;
-std::mutex tableMutex;
-std::atomic_bool ended = false;
+std::mutex                  tableMutex;
+std::atomic_bool            ended = false;
 } // namespace
 
 Waiter::Waiter()
@@ -58,7 +58,7 @@ void Waiter::unblockAll() {
         std::unordered_set<Waiter*>::iterator it;
         {
             std::unique_lock lock(tableMutex);
-            if (table.empty()) break;
+            if (table.empty()) { break; }
             it = table.begin();
         }
         (*it)->unblock();

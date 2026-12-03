@@ -61,8 +61,7 @@ public:
      * @param observers The table of observers that use this instance table
      * @param object The object that uses this instance table
      */
-    void reinit(const vk::PipelineLayout& newLayout, scene::TargetTable& observers,
-                const scene::SceneObject& object);
+    void reinit(const vk::PipelineLayout& newLayout, scene::TargetTable& observers, const scene::SceneObject& object);
 
     /**
      * @brief Allocates new descriptor set instances for an observer. It is up to the caller to
@@ -139,11 +138,11 @@ public:
 
 private:
     ctr::StaticVector<DescriptorSetFactory*, cfg::Limits::MaxDescriptorSets> factories;
-    Scene* scene;
-    std::vector<LayoutSets> sets;
-    bool checkedBindless;
-    bool bindless;
-    unsigned int perObjStart;
+    Scene*                                                                   scene;
+    std::vector<LayoutSets>                                                  sets;
+    bool                                                                     checkedBindless;
+    bool                                                                     bindless;
+    unsigned int                                                             perObjStart;
 
     void checkBindless();
 };

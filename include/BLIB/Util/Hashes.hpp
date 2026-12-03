@@ -71,8 +71,7 @@ struct Vector3Hash {
      */
     std::size_t operator()(const sf::Vector3<T>& value) const {
         std::hash<T> hasher;
-        return bl::util::hashCombine(bl::util::hashCombine(hasher(value.x), hasher(value.y)),
-                                     hasher(value.z));
+        return bl::util::hashCombine(bl::util::hashCombine(hasher(value.x), hasher(value.y)), hasher(value.z));
     }
 };
 

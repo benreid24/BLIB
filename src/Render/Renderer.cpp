@@ -86,43 +86,41 @@ bool Renderer::initialize() {
     materialPipelines.createBuiltins();
 
     // asset providers
-    constexpr VkClearColorValue Zero              = {{0.f, 0.f, 0.f, 0.f}};
-    constexpr VkClearColorValue Black             = {{0.f, 0.f, 0.f, 1.f}};
-    constexpr VkClearColorValue Transparent       = {{0.f, 0.f, 0.f, 0.f}};
-    constexpr VkClearDepthStencilValue ClearDepth = {1.f, 0};
-    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::DepthBuffer>>(rg::AssetTags::DepthBuffer,
-                                                                         false);
+    constexpr VkClearColorValue        Zero        = {{0.f, 0.f, 0.f, 0.f}};
+    constexpr VkClearColorValue        Black       = {{0.f, 0.f, 0.f, 1.f}};
+    constexpr VkClearColorValue        Transparent = {{0.f, 0.f, 0.f, 0.f}};
+    constexpr VkClearDepthStencilValue ClearDepth  = {1.f, 0};
+    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::DepthBuffer>>(rg::AssetTags::DepthBuffer, false);
     assetFactory.addProvider<rgi::StandardTargetProvider>(
         {rg::AssetTags::RenderedSceneOutput, rg::AssetTags::PostFXOutput},
         false,
-        std::array<VkClearValue, 2>{VkClearValue{.color = Black},
-                                    VkClearValue{.depthStencil = ClearDepth}});
+        std::array<VkClearValue, 2>{VkClearValue{.color = Black}, VkClearValue{.depthStencil = ClearDepth}}
+    );
     assetFactory.addProvider<rgi::BloomColorAttachmentPairProvider>(
         rg::AssetTags::BloomColorAttachmentPair,
         false,
         false,
-        std::array<VkClearValue, 1>{VkClearValue{.color = Black}});
-    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::ShadowMapAsset>>(
-        rg::AssetTags::ShadowMaps, false);
-    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::AutoExposureWorkBuffer>>(
-        rg::AssetTags::AutoExposureWorkBuffer, false);
+        std::array<VkClearValue, 1>{VkClearValue{.color = Black}}
+    );
+    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::ShadowMapAsset>>(rg::AssetTags::ShadowMaps, false);
+    assetFactory.addProvider<
+        rgi::SimpleAssetProvider<rgi::AutoExposureWorkBuffer>>(rg::AssetTags::AutoExposureWorkBuffer, false);
     constexpr std::array<VkClearValue, 5> GBufferClearValues{
         VkClearValue{.color = Transparent},
         VkClearValue{.color = Black},
         VkClearValue{.color = Zero},
         VkClearValue{.color = Zero},
-        VkClearValue{.depthStencil = ClearDepth}};
-    assetFactory.addProvider<rgi::GBufferProvider>(
-        rg::AssetTags::GBuffer, false, GBufferClearValues);
+        VkClearValue{.depthStencil = ClearDepth}
+    };
+    assetFactory.addProvider<rgi::GBufferProvider>(rg::AssetTags::GBuffer, false, GBufferClearValues);
 
     assetFactory.addProvider<rgi::SSAOProvider>(
         rg::AssetTags::SSAOBuffer,
         false,
-        std::array<VkClearValue, 1>{VkClearValue{.color = {1.f, 1.f, 1.f, 1.f}}});
-    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::TaggedEmptyAsset>>(
-        rg::AssetTags::ConsumedNextFrame, true);
-    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::TaggedEmptyAsset>>(
-        rg::AssetTags::AutoExposureOutput, false);
+        std::array<VkClearValue, 1>{VkClearValue{.color = {1.f, 1.f, 1.f, 1.f}}}
+    );
+    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::TaggedEmptyAsset>>(rg::AssetTags::ConsumedNextFrame, true);
+    assetFactory.addProvider<rgi::SimpleAssetProvider<rgi::TaggedEmptyAsset>>(rg::AssetTags::AutoExposureOutput, false);
 
     // initialize common observer
     commonObserver.init();
@@ -153,9 +151,7 @@ bool Renderer::createWindow() {
 
     if (!params.icon().empty()) {
         auto icon = engine.assets().getAssetFromSourcePath<asi::ImagePayload>(params.icon());
-        if (icon) {
-            window.getSfWindow().setIcon(icon->get().getSize(), icon->get().getPixelsPtr());
-        }
+        if (icon) { window.getSfWindow().setIcon(icon->get().getSize(), icon->get().getPixelsPtr()); }
         else { BL_LOG_WARN << "Failed to load icon: " << params.icon(); }
     }
 
@@ -181,8 +177,8 @@ void Renderer::applySettingsToWindow() {
     }
 
     if (!params.letterBox() && params.syncOverlaySize()) {
-        cam::OverlayCamera::setOverlayCoordinateSpace(window.getSfWindow().getSize().x,
-                                                      window.getSfWindow().getSize().y);
+        cam::OverlayCamera::
+            setOverlayCoordinateSpace(window.getSfWindow().getSize().x, window.getSfWindow().getSize().y);
     }
 }
 
@@ -223,11 +219,9 @@ void Renderer::cleanup() {
 }
 
 void Renderer::processResize(const sf::Event::Resized& event) {
-    auto windowSettings = settings.getWindowSettings();
-    const sf::Vector2f modeSize(
-        sf::Vector2u(windowSettings.videoMode().size.x, windowSettings.videoMode().size.y));
-    const sf::Vector2f& ogSize =
-        windowSettings.initialViewSize().x > 0.f ? windowSettings.initialViewSize() : modeSize;
+    auto                windowSettings = settings.getWindowSettings();
+    const sf::Vector2f  modeSize(sf::Vector2u(windowSettings.videoMode().size.x, windowSettings.videoMode().size.y));
+    const sf::Vector2f& ogSize = windowSettings.initialViewSize().x > 0.f ? windowSettings.initialViewSize() : modeSize;
 
     const float newWidth  = static_cast<float>(event.size.x);
     const float newHeight = static_cast<float>(event.size.y);
@@ -254,10 +248,15 @@ void Renderer::processResize(const sf::Event::Resized& event) {
     }
 
     renderRegion = sf::Rect<std::uint32_t>(
-        sf::Vector2<std::uint32_t>(static_cast<std::uint32_t>(newWidth * viewport.position.x),
-                                   static_cast<std::uint32_t>(newHeight * viewport.position.y)),
-        sf::Vector2<std::uint32_t>(static_cast<std::uint32_t>(newWidth * viewport.size.x),
-                                   static_cast<std::uint32_t>(newHeight * viewport.size.y)));
+        sf::Vector2<std::uint32_t>(
+            static_cast<std::uint32_t>(newWidth * viewport.position.x),
+            static_cast<std::uint32_t>(newHeight * viewport.position.y)
+        ),
+        sf::Vector2<std::uint32_t>(
+            static_cast<std::uint32_t>(newWidth * viewport.size.x),
+            static_cast<std::uint32_t>(newHeight * viewport.size.y)
+        )
+    );
     swapchain.invalidate();
     assignObserverRegions();
     commonObserver.assignRegion(window.getSfWindow().getSize(), renderRegion, 1, 0, true);
@@ -289,8 +288,8 @@ void Renderer::renderFrame() {
     std::unique_lock lock(renderMutex);
 
     // begin frame
-    vk::AttachmentSet* currentFrame = nullptr;
-    VkCommandBuffer commandBuffer   = nullptr;
+    vk::AttachmentSet* currentFrame  = nullptr;
+    VkCommandBuffer    commandBuffer = nullptr;
     swapchain.beginFrame(currentFrame, commandBuffer);
     cleanupManager.onFrameStart();
 
@@ -343,8 +342,7 @@ Observer& Renderer::addObserver() {
     }
 #endif
 
-    auto& observer =
-        *observers.emplace_back(new Observer(engine, *this, assetFactory, false, false));
+    auto& observer = *observers.emplace_back(new Observer(engine, *this, assetFactory, false, false));
     if (state.device) {
         observer.init();
         assignObserverRegions();
@@ -369,8 +367,7 @@ unsigned int Renderer::observerCount() const { return observers.size(); }
 Observer& Renderer::addVirtualObserver(const VkRect2D& region) {
     std::unique_lock lock(renderMutex);
 
-    auto& vobs =
-        *virtualObservers.emplace_back(new Observer(engine, *this, assetFactory, false, true));
+    auto& vobs = *virtualObservers.emplace_back(new Observer(engine, *this, assetFactory, false, true));
     vobs.init();
     vobs.assignRegion(region);
     return vobs;
@@ -390,11 +387,13 @@ void Renderer::destroyVirtualObserver(const Observer& o) {
 void Renderer::assignObserverRegions() {
     unsigned int i = 0;
     for (auto& o : observers) {
-        o->assignRegion(window.getSfWindow().getSize(),
-                        renderRegion,
-                        observers.size(),
-                        i,
-                        splitscreenDirection == SplitscreenDirection::TopAndBottom);
+        o->assignRegion(
+            window.getSfWindow().getSize(),
+            renderRegion,
+            observers.size(),
+            i,
+            splitscreenDirection == SplitscreenDirection::TopAndBottom
+        );
         ++i;
     }
 }
@@ -404,12 +403,9 @@ void Renderer::setSplitscreenDirection(SplitscreenDirection d) {
     assignObserverRegions();
 }
 
-void Renderer::setClearColor(const Color& color) {
-    clearColors[0].color = {{color.r(), color.g(), color.b(), 1.f}};
-}
+void Renderer::setClearColor(const Color& color) { clearColors[0].color = {{color.r(), color.g(), color.b(), 1.f}}; }
 
-vk::RenderTexture::Handle Renderer::createRenderTexture(const glm::u32vec2& size,
-                                                        vk::SamplerOptions::Type sampler) {
+vk::RenderTexture::Handle Renderer::createRenderTexture(const glm::u32vec2& size, vk::SamplerOptions::Type sampler) {
     std::unique_lock lock(renderMutex);
 
     renderTextures.emplace_back(new vk::RenderTexture(engine, *this, assetFactory, size, sampler));

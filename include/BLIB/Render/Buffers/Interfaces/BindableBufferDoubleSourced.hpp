@@ -26,9 +26,13 @@ namespace base
  * @tparam FallbackMemoryPool Memory pool to use if primary allocation fails
  * @ingroup Renderer
  */
-template<typename T, Alignment Align, VkBufferUsageFlags Usage, VkMemoryPropertyFlags MemoryPool,
-         VmaAllocationCreateFlags AllocFlags      = 0,
-         VkMemoryPropertyFlags FallbackMemoryPool = MemoryPool>
+template<
+    typename T,
+    Alignment                Align,
+    VkBufferUsageFlags       Usage,
+    VkMemoryPropertyFlags    MemoryPool,
+    VmaAllocationCreateFlags AllocFlags         = 0,
+    VkMemoryPropertyFlags    FallbackMemoryPool = MemoryPool>
 class BindableBufferDoubleSourced
 : public BindableBufferDouble<T, Align, Usage, MemoryPool, AllocFlags, FallbackMemoryPool> {
     using Base = BindableBufferDouble<T, Align, Usage, MemoryPool, AllocFlags, FallbackMemoryPool>;
@@ -83,9 +87,7 @@ public:
      * @param ref The reference to populate
      * @param i The object index to assign
      */
-    void assignRef(util::VectorRef<T, buf::AlignedBuffer<T>>& ref, std::uint32_t i) {
-        ref.assign(sourceBuffer, i);
-    }
+    void assignRef(util::VectorRef<T, buf::AlignedBuffer<T>>& ref, std::uint32_t i) { ref.assign(sourceBuffer, i); }
 
 protected:
     AlignedBuffer<T> sourceBuffer;
@@ -108,21 +110,18 @@ protected:
      * @param commandBuffer The command buffer to record into
      * @param context The transfer context
      */
-    virtual void executeTransfer(VkCommandBuffer commandBuffer,
-                                 tfr::TransferContext& context) override {
+    virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) override {
         if (this->isDirectWritable()) {
             const DirtyRange range = this->getAccumulatedDirtyRange();
-            if (range.size > 0) {
-                this->writeDirect(&sourceBuffer[range.start], range.size, range.start);
-            }
+            if (range.size > 0) { this->writeDirect(&sourceBuffer[range.start], range.size, range.start); }
             this->markClean();
         }
         else {
             const DirtyRange range = this->getAccumulatedDirtyRange();
             if (range.size > 0) {
                 const VkDeviceSize copySize = range.size * this->getAlignedElementSize();
-                VkBuffer stagingBuffer;
-                void* stagingMem;
+                VkBuffer           stagingBuffer;
+                void*              stagingMem;
                 context.createTemporaryStagingBuffer(copySize, stagingBuffer, &stagingMem);
                 std::memcpy(stagingMem, &sourceBuffer[range.start], copySize);
 
@@ -130,8 +129,7 @@ protected:
                 copyCmd.dstOffset = range.start * this->getAlignedElementSize();
                 copyCmd.size      = copySize;
                 copyCmd.srcOffset = 0;
-                vkCmdCopyBuffer(
-                    commandBuffer, stagingBuffer, this->getCurrentFrameRawBuffer(), 1, &copyCmd);
+                vkCmdCopyBuffer(commandBuffer, stagingBuffer, this->getCurrentFrameRawBuffer(), 1, &copyCmd);
 
                 VkBufferMemoryBarrier bufBarrier{};
                 bufBarrier.sType         = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;

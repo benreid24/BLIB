@@ -266,12 +266,12 @@ public:
     WindowSettings& getWindowSettings();
 
 private:
-    Renderer& owner;
-    WindowSettings windowSettings;
+    Renderer&        owner;
+    WindowSettings   windowSettings;
     GraphicsSettings graphicsSettings;
 
     sig::Emitter<event::SettingsChanged> emitter;
-    bool dirty;
+    bool                                 dirty;
 
     friend class Renderer;
 };
@@ -292,23 +292,17 @@ inline bool Settings::getAutoHDREnabled() const { return graphicsSettings.autoHd
 
 inline bool Settings::getBloomEnabled() const { return graphicsSettings.bloomEnabled; }
 
-inline float Settings::getBloomHighlightThreshold() const {
-    return graphicsSettings.bloomThreshold;
-}
+inline float Settings::getBloomHighlightThreshold() const { return graphicsSettings.bloomThreshold; }
 
 inline std::uint32_t Settings::getBloomPassCount() const { return graphicsSettings.bloomPasses; }
 
-inline std::uint32_t Settings::getBloomFilterSize() const {
-    return graphicsSettings.bloomFilterSize;
-}
+inline std::uint32_t Settings::getBloomFilterSize() const { return graphicsSettings.bloomFilterSize; }
 
 inline const std::array<float, cfg::Limits::MaxBloomFilterSize>& Settings::getBloomFilters() const {
     return graphicsSettings.bloomFilters;
 }
 
-inline const VkExtent2D& Settings::getShadowMapResolution() const {
-    return graphicsSettings.shadowMapResolution;
-}
+inline const VkExtent2D& Settings::getShadowMapResolution() const { return graphicsSettings.shadowMapResolution; }
 
 inline float Settings::getShadowMapDepthBiasConstantFactor() const {
     return graphicsSettings.shadowMapDepthBiasConstantFactor;
@@ -318,13 +312,9 @@ inline float Settings::getShadowMapDepthBiasSlopeFactor() const {
     return graphicsSettings.shadowMapDepthBiasSlopeFactor;
 }
 
-inline float Settings::getShadowMapDepthBiasClamp() const {
-    return graphicsSettings.shadowMapDepthBiasClamp;
-}
+inline float Settings::getShadowMapDepthBiasClamp() const { return graphicsSettings.shadowMapDepthBiasClamp; }
 
-inline Settings::AntiAliasing Settings::getAntiAliasing() const {
-    return graphicsSettings.antiAliasing;
-}
+inline Settings::AntiAliasing Settings::getAntiAliasing() const { return graphicsSettings.antiAliasing; }
 
 inline Settings::SSAO Settings::getSSAO() const { return graphicsSettings.ssao; }
 

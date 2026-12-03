@@ -36,9 +36,9 @@ public:
     TextureExport* exportTexture(const res::TextureRef& texture);
 
 private:
-    Renderer& owner;
-    std::mutex mutex;
-    std::list<TextureExport> exports;
+    Renderer&                   owner;
+    std::mutex                  mutex;
+    std::list<TextureExport>    exports;
     std::vector<TextureExport*> queuedExports;
     std::vector<TextureExport*> inProgressExports;
 

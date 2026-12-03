@@ -93,7 +93,7 @@ public:
     bool ensureSize(std::uint32_t size) {
         if (size > getSize()) {
             const std::uint32_t oldSize = getSize();
-            std::uint32_t newSize       = std::max(getSize(), static_cast<std::uint32_t>(1)) * 2;
+            std::uint32_t       newSize = std::max(getSize(), static_cast<std::uint32_t>(1)) * 2;
             while (newSize < size) { newSize *= 2; }
             resize(newSize);
             for (DirtyRange& dirty : dirtyRanges) { dirty.markDirty(oldSize, newSize); }
@@ -191,8 +191,7 @@ protected:
      * @param commandBuffer The command buffer to record into
      * @param context The transfer context
      */
-    virtual void executeTransfer(VkCommandBuffer commandBuffer,
-                                 tfr::TransferContext& context) override {
+    virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) override {
         (void)commandBuffer;
         (void)context;
         BL_LOG_WARN << "executeTransfer called on buffer that does not implement it";
@@ -225,10 +224,10 @@ protected:
     }
 
 private:
-    std::uint32_t alignment;
+    std::uint32_t                                            alignment;
     std::array<DirtyRange, cfg::Limits::MaxConcurrentFrames> dirtyRanges;
-    std::uint32_t currentDirtyRange;
-    bool copyFullRange;
+    std::uint32_t                                            currentDirtyRange;
+    bool                                                     copyFullRange;
 };
 
 } // namespace base

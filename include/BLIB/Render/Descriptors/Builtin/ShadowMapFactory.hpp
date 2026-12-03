@@ -15,10 +15,9 @@ namespace dsi
  *
  * @ingroup Renderer
  */
-using ShadowMapFactory =
-    ds::GenericDescriptorSetFactory<priv::ShadowMapBindings, VK_SHADER_STAGE_VERTEX_BIT |
-                                                                 VK_SHADER_STAGE_GEOMETRY_BIT |
-                                                                 VK_SHADER_STAGE_FRAGMENT_BIT>;
+using ShadowMapFactory = ds::GenericDescriptorSetFactory<
+    priv::ShadowMapBindings,
+    VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_GEOMETRY_BIT | VK_SHADER_STAGE_FRAGMENT_BIT>;
 
 } // namespace dsi
 } // namespace rc

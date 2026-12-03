@@ -9,17 +9,18 @@ namespace asi
 {
 Animation2DDriver::Animation2DDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool Animation2DDriver::doCreate(as::CreateContext& ctx, Animation2DPayload& payload) {
     if (ctx.getCustomData().getPath().empty()) {
         const CreateParams* createParams = ctx.getCustomDataAsMaybe<CreateParams>();
         if (createParams && createParams->spritesheet.isValid()) {
-            if (!payload.spritesheet.init(createParams->spritesheet.getAsset().getUUID())) {
-                return false;
-            }
+            if (!payload.spritesheet.init(createParams->spritesheet.getAsset().getUUID())) { return false; }
             payload.frames       = createParams->frames;
             payload.loop         = createParams->loop;
             payload.centerShards = createParams->centerShards;
@@ -44,8 +45,9 @@ bool Animation2DDriver::doCreate(as::CreateContext& ctx, Animation2DPayload& pay
 
     stream::InputStream stream;
     if (!stream.open(ctx.getCustomData().getPath())) {
-        BL_LOG_ERROR << "Failed to open stream for Animation2D asset creation from path: "
-                     << ctx.getCustomData().getPath();
+        BL_LOG_ERROR
+            << "Failed to open stream for Animation2D asset creation from path: "
+            << ctx.getCustomData().getPath();
         return false;
     }
 
@@ -54,18 +56,14 @@ bool Animation2DDriver::doCreate(as::CreateContext& ctx, Animation2DPayload& pay
 
         payload.frames.clear();
 
-        const std::string path = util::FileUtil::getPath(ctx.getCustomData().getPath());
-        const std::string& spritesheetDir =
-            engine::Configuration::get<std::string>("blib.animation.spritesheet_path");
+        const std::string  path           = util::FileUtil::getPath(ctx.getCustomData().getPath());
+        const std::string& spritesheetDir = engine::Configuration::get<std::string>("blib.animation.spritesheet_path");
 
         std::string sheet;
         input.read(sheet);
 
-        const auto trySheetPath =
-            [ctx](const std::string& path) -> as::TypedRef<asi::ImagePayload> {
-            if (util::FileUtil::exists(path)) {
-                return ctx.getRepository().getAssetFromSourcePath<ImagePayload>(path);
-            }
+        const auto trySheetPath = [ctx](const std::string& path) -> as::TypedRef<asi::ImagePayload> {
+            if (util::FileUtil::exists(path)) { return ctx.getRepository().getAssetFromSourcePath<ImagePayload>(path); }
             return {};
         };
 
@@ -79,9 +77,12 @@ bool Animation2DDriver::doCreate(as::CreateContext& ctx, Animation2DPayload& pay
                 resolvedSheetRef = trySheetPath(util::FileUtil::joinPath(spritesheetDir, sheet));
                 if (!resolvedSheetRef) {
                     // 4. give up
-                    BL_LOG_ERROR << "Failed to resolve spritesheet reference for Animation2D asset "
-                                    "from path: "
-                                 << ctx.getCustomData().getPath() << " with sheet name: " << sheet;
+                    BL_LOG_ERROR
+                        << "Failed to resolve spritesheet reference for Animation2D asset "
+                           "from path: "
+                        << ctx.getCustomData().getPath()
+                        << " with sheet name: "
+                        << sheet;
                     return false;
                 }
             }
@@ -111,7 +112,7 @@ bool Animation2DDriver::doCreate(as::CreateContext& ctx, Animation2DPayload& pay
                 Animation2DPayload::Frame::Shard& shard = frame.shards.back();
 
                 uint32_t u32;
-                int32_t s32;
+                int32_t  s32;
                 input.read(u32);
                 shard.source.position.x = u32;
                 input.read(u32);
@@ -140,10 +141,17 @@ bool Animation2DDriver::doCreate(as::CreateContext& ctx, Animation2DPayload& pay
             std::uint8_t u8 = 0;
             input.read(u8);
             payload.centerShards = u8 == 1;
-        } catch (const serial::SerializationError&) { payload.centerShards = false; }
-    } catch (const serial::SerializationError& e) {
-        BL_LOG_ERROR << "Failed to deserialize Animation2D asset from path: "
-                     << ctx.getCustomData().getPath() << " with error: " << e.what();
+        }
+        catch (const serial::SerializationError&) {
+            payload.centerShards = false;
+        }
+    }
+    catch (const serial::SerializationError& e) {
+        BL_LOG_ERROR
+            << "Failed to deserialize Animation2D asset from path: "
+            << ctx.getCustomData().getPath()
+            << " with error: "
+            << e.what();
         return false;
     }
 

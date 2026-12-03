@@ -20,7 +20,8 @@ namespace buf
  */
 template<typename T, Role TRole>
 using BufferDoubleHostVisible = base::BindableBufferDouble<
-    T, RoleInfo<TRole>::DataAlignment,
+    T,
+    RoleInfo<TRole>::DataAlignment,
     RoleInfo<TRole>::Usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
     VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
     VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,

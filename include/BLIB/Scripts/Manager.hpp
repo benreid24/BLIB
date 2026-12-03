@@ -32,7 +32,7 @@ public:
     bool terminateAll(float timeout = 5.0f);
 
 private:
-    std::mutex mutex;
+    std::mutex                                mutex;
     std::list<Script::ExecutionContext::WPtr> scripts;
 
     /**

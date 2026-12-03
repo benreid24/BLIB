@@ -36,7 +36,7 @@ public:
     stream::SfInputStreamAdaptor& getSFMLAdaptor() { return adaptor; }
 
 private:
-    stream::InputStream stream;
+    stream::InputStream          stream;
     stream::SfInputStreamAdaptor adaptor;
 
     friend class StreamCache;

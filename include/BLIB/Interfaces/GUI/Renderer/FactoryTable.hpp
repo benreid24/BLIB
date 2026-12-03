@@ -90,8 +90,7 @@ public:
     Component::Ptr createComponent() const {
         const auto it = table.find(typeid(TElem));
         if (it == table.end()) {
-            BL_LOG_ERROR << "Failed to find Component creator for Element: "
-                         << typeid(TElem).name();
+            BL_LOG_ERROR << "Failed to find Component creator for Element: " << typeid(TElem).name();
             throw std::runtime_error("Missing ComponentFactory");
         }
         return it->second->create();
@@ -114,9 +113,9 @@ public:
 
 private:
     std::unordered_map<std::type_index, ComponentFactory::Ptr> table;
-    FlashProvider::Factory flashFactory;
-    HighlightProvider::Factory highlightFactory;
-    TooltipProvider::Factory tooltipFactory;
+    FlashProvider::Factory                                     flashFactory;
+    HighlightProvider::Factory                                 highlightFactory;
+    TooltipProvider::Factory                                   tooltipFactory;
 };
 
 } // namespace rdr

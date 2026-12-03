@@ -38,7 +38,7 @@ void LabelComponent::onElementUpdated() {
 
 void LabelComponent::onRenderSettingChange() {
     const RenderSettings& settings = getOwnerAs<Label>().renderSettings();
-    auto& sec                      = text.getSection();
+    auto&                 sec      = text.getSection();
     text.setFont(settings.font.value_or(Font::get(engine::Engine::getInstance()->assets())));
     sec.setCharacterSize(settings.characterSize.value_or(Label::DefaultFontSize));
     sec.setFillColor(settings.fillColor.value_or(sf::Color::Black));
@@ -55,9 +55,7 @@ void LabelComponent::doCreate(engine::World& world, rdr::Renderer&) {
     text.create(world, settings.font.value_or(Font::get(engine::Engine::getInstance()->assets())));
 }
 
-void LabelComponent::doSceneAdd(rc::Overlay* overlay) {
-    text.addToScene(overlay, rc::UpdateSpeed::Static);
-}
+void LabelComponent::doSceneAdd(rc::Overlay* overlay) { text.addToScene(overlay, rc::UpdateSpeed::Static); }
 
 void LabelComponent::doSceneRemove() { text.removeFromScene(); }
 
@@ -79,16 +77,17 @@ sf::Vector2f LabelComponent::getRequisition() const {
 }
 
 void LabelComponent::reposition() {
-    Label& owner                     = getOwnerAs<Label>();
-    const RenderSettings& settings   = owner.renderSettings();
-    const sf::Vector2f& parentOffset = owner.getLocalPosition();
-    const sf::Vector2f size          = getRequisition();
+    Label&                owner        = getOwnerAs<Label>();
+    const RenderSettings& settings     = owner.renderSettings();
+    const sf::Vector2f&   parentOffset = owner.getLocalPosition();
+    const sf::Vector2f    size         = getRequisition();
 
     const sf::Vector2f localPos = RenderSettings::calculatePosition(
         settings.horizontalAlignment.value_or(RenderSettings::Center),
         settings.verticalAlignment.value_or(RenderSettings::Center),
         owner.getAcquisition(),
-        size);
+        size
+    );
     const sf::Vector2f pos = localPos + parentOffset;
 
     text.getTransform().setPosition({pos.x, pos.y});

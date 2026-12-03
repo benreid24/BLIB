@@ -35,8 +35,7 @@ PipelineCache::PipelineCache(Renderer& r)
 void PipelineCache::cleanup() { cache.clear(); }
 
 vk::Pipeline& PipelineCache::createPipeline(std::uint32_t id, vk::PipelineParameters&& params) {
-    const auto insertResult =
-        cache.try_emplace(id, renderer, id, std::forward<vk::PipelineParameters>(params));
+    const auto insertResult = cache.try_emplace(id, renderer, id, std::forward<vk::PipelineParameters>(params));
     if (!insertResult.second) { BL_LOG_WARN << "Pipeline with id " << id << " already exists"; }
     return insertResult.first->second;
 }
@@ -50,9 +49,7 @@ vk::Pipeline& PipelineCache::getPipeline(std::uint32_t id) {
     return it->second;
 }
 
-bool PipelineCache::pipelineExists(std::uint32_t pid) const {
-    return cache.find(pid) != cache.end();
-}
+bool PipelineCache::pipelineExists(std::uint32_t pid) const { return cache.find(pid) != cache.end(); }
 
 vk::Pipeline& PipelineCache::getOrCreatePipeline(vk::PipelineParameters&& params) {
     for (auto& p : cache) {
@@ -67,7 +64,7 @@ vk::Pipeline& PipelineCache::getOrCreatePipeline(vk::PipelineParameters&& params
 
 void PipelineCache::createBuiltins() {
     VkPipelineDepthStencilStateCreateInfo depthStencilDepthEnabled{};
-    depthStencilDepthEnabled.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    depthStencilDepthEnabled.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
     depthStencilDepthEnabled.depthTestEnable       = VK_TRUE;
     depthStencilDepthEnabled.depthWriteEnable      = VK_TRUE;
     depthStencilDepthEnabled.depthCompareOp        = VK_COMPARE_OP_LESS_OR_EQUAL;
@@ -117,8 +114,7 @@ void PipelineCache::createBuiltins() {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     vk::PipelineSpecialization lightingDisabledSpecialization;
-    lightingDisabledSpecialization
-        .createShaderSpecializations(VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(std::uint32_t), 1)
+    lightingDisabledSpecialization.createShaderSpecializations(VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(std::uint32_t), 1)
         .setShaderSpecializationValue<std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, 0);
 
     vk::PipelineSpecialization stencilWriteSpecialization;
@@ -129,206 +125,213 @@ void PipelineCache::createBuiltins() {
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::MeshVertex, cfg::ShaderIds::MeshFragment)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptions())
+            .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
             .withDeclareSpecializations(2)
-            .withSpecialization(cfg::Specializations3D::LightingDisabled,
-                                lightingDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::DeferredMesh3D,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::MeshVertex, cfg::ShaderIds::MeshFragmentDeferred)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptions())
+            .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite, 4))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite, 4)
+            )
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
             .withDeclareSpecializations(2)
-            .withSpecialization(cfg::Specializations3D::LightingDisabled,
-                                lightingDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::Mesh3DMaterial,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::MeshVertexMaterial, cfg::ShaderIds::MeshFragmentMaterial)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptions())
+            .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
             .withDeclareSpecializations(2)
-            .withSpecialization(cfg::Specializations3D::LightingDisabled,
-                                lightingDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::DeferredMesh3DMaterial,
         vk::PipelineParameters()
-            .withShaders(cfg::ShaderIds::MeshVertexMaterial,
-                         cfg::ShaderIds::MeshFragmentMaterialDeferred)
+            .withShaders(cfg::ShaderIds::MeshVertexMaterial, cfg::ShaderIds::MeshFragmentMaterialDeferred)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptions())
+            .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite, 4))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite, 4)
+            )
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
             .withDeclareSpecializations(2)
-            .withSpecialization(cfg::Specializations3D::LightingDisabled,
-                                lightingDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::Mesh3DSkinned,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::MeshVertexSkinned, cfg::ShaderIds::MeshFragmentSkinned)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3DSkinned::bindingDescription(),
-                              prim::Vertex3DSkinned::attributeDescriptions())
+            .withVertexFormat(
+                prim::Vertex3DSkinned::bindingDescription(),
+                prim::Vertex3DSkinned::attributeDescriptions()
+            )
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DSkinnedFactory>()
             .withDeclareSpecializations(2)
-            .withSpecialization(cfg::Specializations3D::LightingDisabled,
-                                lightingDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::DeferredMesh3DSkinned,
         vk::PipelineParameters()
-            .withShaders(cfg::ShaderIds::MeshVertexSkinned,
-                         cfg::ShaderIds::MeshFragmentSkinnedDeferred)
+            .withShaders(cfg::ShaderIds::MeshVertexSkinned, cfg::ShaderIds::MeshFragmentSkinnedDeferred)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3DSkinned::bindingDescription(),
-                              prim::Vertex3DSkinned::attributeDescriptions())
+            .withVertexFormat(
+                prim::Vertex3DSkinned::bindingDescription(),
+                prim::Vertex3DSkinned::attributeDescriptions()
+            )
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite, 4))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite, 4)
+            )
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DSkinnedFactory>()
             .withDeclareSpecializations(2)
-            .withSpecialization(cfg::Specializations3D::LightingDisabled,
-                                lightingDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
-            .build());
+            .build()
+    );
 
-    const std::uint32_t sampleCount = renderer.getSettings().getMSAASampleCountAsInt();
-    constexpr VkShaderStageFlags vertexAndFragment =
-        VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
-    const vk::BlendParameters blendAdd = vk::BlendParameters().withSimpleColorBlendState(
-        vk::BlendParameters::ColorBlendBehavior::Add);
+    const std::uint32_t          sampleCount       = renderer.getSettings().getMSAASampleCountAsInt();
+    constexpr VkShaderStageFlags vertexAndFragment = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+    const vk::BlendParameters    blendAdd =
+        vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Add);
     createPipeline(
         cfg::PipelineIds::DeferredLightVolume,
         vk::PipelineParameters()
-            .withShaders(cfg::ShaderIds::DeferredLightVolumeVertex,
-                         cfg::ShaderIds::DeferredLightVolumeFragment)
-            .withResolveShader(cfg::ShaderIds::DeferredLightVolumeResolvedFragment,
-                               VK_SHADER_STAGE_FRAGMENT_BIT)
-            .withSampleShader(cfg::ShaderIds::DeferredLightVolumeSampledFragment,
-                              VK_SHADER_STAGE_FRAGMENT_BIT)
+            .withShaders(cfg::ShaderIds::DeferredLightVolumeVertex, cfg::ShaderIds::DeferredLightVolumeFragment)
+            .withResolveShader(cfg::ShaderIds::DeferredLightVolumeResolvedFragment, VK_SHADER_STAGE_FRAGMENT_BIT)
+            .withSampleShader(cfg::ShaderIds::DeferredLightVolumeSampledFragment, VK_SHADER_STAGE_FRAGMENT_BIT)
             .withDoesOwnResolve(true)
             .withSampleShading(true, 1.f)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptionsPositionsOnly())
+            .withVertexFormat(
+                prim::Vertex3D::bindingDescription(),
+                prim::Vertex3D::attributeDescriptionsPositionsOnly()
+            )
             .withRasterizer(lightVolumeRasterizer)
             .withDepthStencilState(&depthStencilDepthDisabled)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Add))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Add)
+            )
             .withDeclareSpecializations(4)
             .withSpecialization(
                 cfg::SpecializationsLightVolumes::SpotlightShadow,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::uint32_t) * 2, 2)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::SpotlightShadow)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
-                    .withBlendConfig(blendAdd))
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::SpotlightShadow)
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
+                    .withBlendConfig(blendAdd)
+            )
             .withSpecialization(
                 cfg::SpecializationsLightVolumes::Spotlight,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::uint32_t) * 2, 2)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::Spotlight)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
-                    .withBlendConfig(blendAdd))
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::Spotlight)
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
+                    .withBlendConfig(blendAdd)
+            )
             .withSpecialization(
                 cfg::SpecializationsLightVolumes::PointlightShadow,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::uint32_t) * 2, 2)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::PointlightShadow)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
-                    .withBlendConfig(blendAdd))
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::PointlightShadow)
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
+                    .withBlendConfig(blendAdd)
+            )
             .withSpecialization(
                 cfg::SpecializationsLightVolumes::Pointlight,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::uint32_t) * 2, 2)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::Pointlight)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
-                    .withBlendConfig(blendAdd))
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::Pointlight)
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
+                    .withBlendConfig(blendAdd)
+            )
             .withSpecialization(
                 0,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::uint32_t) * 2, 2)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::Sunlight)
-                    .setShaderSpecializationValue<std::uint32_t>(
-                        vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount))
-            .withDynamicModifier([](Renderer& renderer,
-                                    vk::PipelineParameters& params,
-                                    const event::SettingsChanged& changeEvent) -> bool {
-                if (changeEvent.setting == event::SettingsChanged::AntiAliasing) {
-                    const std::uint32_t sampleCount =
-                        renderer.getSettings().getMSAASampleCountAsInt();
-                    params.visitSpecializations(
-                        [sampleCount](vk::PipelineSpecialization& specialization) {
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 0, 0, cfg::SpecializationsLightVolumes::Sunlight)
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(vertexAndFragment, 1, sizeof(std::uint32_t), sampleCount)
+            )
+            .withDynamicModifier(
+                [](Renderer&                     renderer,
+                   vk::PipelineParameters&       params,
+                   const event::SettingsChanged& changeEvent) -> bool {
+                    if (changeEvent.setting == event::SettingsChanged::AntiAliasing) {
+                        const std::uint32_t sampleCount = renderer.getSettings().getMSAASampleCountAsInt();
+                        params.visitSpecializations([sampleCount](vk::PipelineSpecialization& specialization) {
                             specialization.setShaderSpecializationValue<std::uint32_t>(
                                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                                 1,
                                 sizeof(std::uint32_t),
-                                sampleCount);
+                                sampleCount
+                            );
                         });
-                    return true;
+                        return true;
+                    }
+                    return false;
                 }
-                return false;
-            })
+            )
             .addDescriptorSet<dsi::InputAttachmentFactory<4>>()
             .addDescriptorSet<dsi::Scene3DFactory>()
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::SSAOGen,
@@ -339,133 +342,159 @@ void PipelineCache::createBuiltins() {
             .withDoesOwnResolve(true)
             .withSampleShading(true, 1.f)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptionsPositionsOnly())
+            .withVertexFormat(
+                prim::Vertex3D::bindingDescription(),
+                prim::Vertex3D::attributeDescriptionsPositionsOnly()
+            )
             .withRasterizer(rasterizer)
             .withDepthStencilState(&depthStencilDepthDisabled)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
             .withSpecialization(
                 0,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::int32_t), 1)
-                    .setShaderSpecializationValue<std::int32_t>(
-                        vertexAndFragment, 0, 0, sampleCount))
-            .withDynamicModifier([](Renderer& renderer,
-                                    vk::PipelineParameters& params,
-                                    const event::SettingsChanged& changeEvent) -> bool {
-                if (changeEvent.setting == event::SettingsChanged::AntiAliasing) {
-                    const std::uint32_t sampleCount =
-                        renderer.getSettings().getMSAASampleCountAsInt();
-                    params.visitSpecializations(
-                        [sampleCount](vk::PipelineSpecialization& specialization) {
+                    .setShaderSpecializationValue<std::int32_t>(vertexAndFragment, 0, 0, sampleCount)
+            )
+            .withDynamicModifier(
+                [](Renderer&                     renderer,
+                   vk::PipelineParameters&       params,
+                   const event::SettingsChanged& changeEvent) -> bool {
+                    if (changeEvent.setting == event::SettingsChanged::AntiAliasing) {
+                        const std::uint32_t sampleCount = renderer.getSettings().getMSAASampleCountAsInt();
+                        params.visitSpecializations([sampleCount](vk::PipelineSpecialization& specialization) {
                             specialization.setShaderSpecializationValue<std::int32_t>(
                                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                                 0,
                                 0,
-                                sampleCount);
+                                sampleCount
+                            );
                         });
-                    return true;
+                        return true;
+                    }
+                    return false;
                 }
-                return false;
-            })
+            )
             .addDescriptorSet<dsi::InputAttachmentFactory<4>>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::SSAOFactory>()
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::SSAOBlur,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::FullscreenVertex, cfg::ShaderIds::SSAOBlurFragment)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptionsPositionsOnly())
+            .withVertexFormat(
+                prim::Vertex3D::bindingDescription(),
+                prim::Vertex3D::attributeDescriptionsPositionsOnly()
+            )
             .withRasterizer(rasterizer)
             .withDepthStencilState(&depthStencilDepthDisabled)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
-            .build());
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::Skybox,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::SkyboxVertex, cfg::ShaderIds::SkyboxFragment)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                                         prim::Vertex3D::attributeDescriptions())
-                       .withRasterizer(skyboxRasterizer)
-                       .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                           vk::BlendParameters::ColorBlendBehavior::Overwrite))
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<dsi::Scene3DFactory>()
-                       .addDescriptorSet<dsi::Object3DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::Skybox,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::SkyboxVertex, cfg::ShaderIds::SkyboxFragment)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
+            .withRasterizer(skyboxRasterizer)
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<dsi::Scene3DFactory>()
+            .addDescriptorSet<dsi::Object3DFactory>()
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::Outline3D,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::Outline3DVertex, cfg::ShaderIds::Outline3DFragment)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptions())
+            .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(outlineRasterizer)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
             .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_VERTEX_BIT)
             .addPushConstantRange(16, sizeof(glm::vec4), VK_SHADER_STAGE_FRAGMENT_BIT)
             .withSimpleDepthStencil(true, true, true, false)
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::Outline3DSkinned,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::Outline3DVertexSkinned, cfg::ShaderIds::Outline3DFragment)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3DSkinned::bindingDescription(),
-                              prim::Vertex3DSkinned::attributeDescriptions())
+            .withVertexFormat(
+                prim::Vertex3DSkinned::bindingDescription(),
+                prim::Vertex3DSkinned::attributeDescriptions()
+            )
             .withRasterizer(outlineRasterizer)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
             .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_VERTEX_BIT)
             .addPushConstantRange(16, sizeof(glm::vec4), VK_SHADER_STAGE_FRAGMENT_BIT)
             .withSimpleDepthStencil(true, true, true, false)
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DSkinnedFactory>()
-            .build());
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::ShadowMapRegular,
-                   vk::PipelineParameters()
-                       .withShader(cfg::ShaderIds::ShadowVertex, VK_SHADER_STAGE_VERTEX_BIT)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                                         prim::Vertex3D::attributeDescriptionsPositionsOnly())
-                       .withRasterizer(rasterizerShadow)
-                       .addDynamicStates({VK_DYNAMIC_STATE_DEPTH_BIAS})
-                       .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                           vk::BlendParameters::ColorBlendBehavior::None))
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::ShadowMapFactory>()
-                       .addDescriptorSet<dsi::Object3DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::ShadowMapRegular,
+        vk::PipelineParameters()
+            .withShader(cfg::ShaderIds::ShadowVertex, VK_SHADER_STAGE_VERTEX_BIT)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withVertexFormat(
+                prim::Vertex3D::bindingDescription(),
+                prim::Vertex3D::attributeDescriptionsPositionsOnly()
+            )
+            .withRasterizer(rasterizerShadow)
+            .addDynamicStates({VK_DYNAMIC_STATE_DEPTH_BIAS})
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
+            )
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::ShadowMapFactory>()
+            .addDescriptorSet<dsi::Object3DFactory>()
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::ShadowMapSkinned,
-                   vk::PipelineParameters()
-                       .withShader(cfg::ShaderIds::ShadowVertexSkinned, VK_SHADER_STAGE_VERTEX_BIT)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withVertexFormat(prim::Vertex3DSkinned::bindingDescription(),
-                                         prim::Vertex3DSkinned::attributeDescriptions())
-                       .withRasterizer(rasterizerShadow)
-                       .addDynamicStates({VK_DYNAMIC_STATE_DEPTH_BIAS})
-                       .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                           vk::BlendParameters::ColorBlendBehavior::None))
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::ShadowMapFactory>()
-                       .addDescriptorSet<dsi::Object3DSkinnedFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::ShadowMapSkinned,
+        vk::PipelineParameters()
+            .withShader(cfg::ShaderIds::ShadowVertexSkinned, VK_SHADER_STAGE_VERTEX_BIT)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withVertexFormat(
+                prim::Vertex3DSkinned::bindingDescription(),
+                prim::Vertex3DSkinned::attributeDescriptions()
+            )
+            .withRasterizer(rasterizerShadow)
+            .addDynamicStates({VK_DYNAMIC_STATE_DEPTH_BIAS})
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
+            )
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::ShadowMapFactory>()
+            .addDescriptorSet<dsi::Object3DSkinnedFactory>()
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::PointShadowMapRegular,
@@ -474,17 +503,21 @@ void PipelineCache::createBuiltins() {
             .withShader(cfg::ShaderIds::PointShadowGeometry, VK_SHADER_STAGE_GEOMETRY_BIT)
             .withShader(cfg::ShaderIds::PointShadowFragment, VK_SHADER_STAGE_FRAGMENT_BIT)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3D::bindingDescription(),
-                              prim::Vertex3D::attributeDescriptionsPositionsOnly())
+            .withVertexFormat(
+                prim::Vertex3D::bindingDescription(),
+                prim::Vertex3D::attributeDescriptionsPositionsOnly()
+            )
             .withRasterizer(rasterizerShadow)
             .withEnableDepthClipping()
             .addDynamicStates({VK_DYNAMIC_STATE_DEPTH_BIAS})
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::None))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
+            )
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::ShadowMapFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::PointShadowMapSkinned,
@@ -493,17 +526,21 @@ void PipelineCache::createBuiltins() {
             .withShader(cfg::ShaderIds::PointShadowGeometry, VK_SHADER_STAGE_GEOMETRY_BIT)
             .withShader(cfg::ShaderIds::PointShadowFragment, VK_SHADER_STAGE_FRAGMENT_BIT)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-            .withVertexFormat(prim::Vertex3DSkinned::bindingDescription(),
-                              prim::Vertex3DSkinned::attributeDescriptions())
+            .withVertexFormat(
+                prim::Vertex3DSkinned::bindingDescription(),
+                prim::Vertex3DSkinned::attributeDescriptions()
+            )
             .withRasterizer(rasterizerShadow)
             .withEnableDepthClipping()
             .addDynamicStates({VK_DYNAMIC_STATE_DEPTH_BIAS})
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::None))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
+            )
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::ShadowMapFactory>()
             .addDescriptorSet<dsi::Object3DSkinnedFactory>()
-            .build());
+            .build()
+    );
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -517,7 +554,8 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene2DFactory>()
             .addDescriptorSet<dsi::Object2DFactory>()
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::UnlitSkinned2DGeometry,
@@ -529,62 +567,73 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene2DFactory>()
             .addDescriptorSet<dsi::Object2DFactory>()
-            .build());
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::Lit2DGeometry,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DLit)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<dsi::Scene2DFactory>()
-                       .addDescriptorSet<dsi::Object2DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::Lit2DGeometry,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DLit)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withRasterizer(rasterizer)
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<dsi::Scene2DFactory>()
+            .addDescriptorSet<dsi::Object2DFactory>()
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::Unlit2DGeometry,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DUnlit)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<dsi::Scene2DFactory>()
-                       .addDescriptorSet<dsi::Object2DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::Unlit2DGeometry,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DUnlit)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withRasterizer(rasterizer)
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<dsi::Scene2DFactory>()
+            .addDescriptorSet<dsi::Object2DFactory>()
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::Lines2D,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DUnlit)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_LINE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<dsi::Scene2DFactory>()
-                       .addDescriptorSet<dsi::Object2DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::Lines2D,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DUnlit)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_LINE_LIST)
+            .withRasterizer(rasterizer)
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<dsi::Scene2DFactory>()
+            .addDescriptorSet<dsi::Object2DFactory>()
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::Unlit2DGeometryNoDepthWrite,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DUnlit)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withDepthStencilState(&depthStencilDepthWriteDisabled)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<dsi::Scene2DFactory>()
-                       .addDescriptorSet<dsi::Object2DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::Unlit2DGeometryNoDepthWrite,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::Vertex2D, cfg::ShaderIds::Fragment2DUnlit)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withRasterizer(rasterizer)
+            .withDepthStencilState(&depthStencilDepthWriteDisabled)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<dsi::Scene2DFactory>()
+            .addDescriptorSet<dsi::Object2DFactory>()
+            .build()
+    );
 
-    createPipeline(cfg::PipelineIds::Text,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::Vertex2DSkinned, cfg::ShaderIds::TextFragment)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withDepthStencilState(&depthStencilDepthEnabled)
-                       .addDescriptorSet<dsi::GlobalDataFactory>()
-                       .addDescriptorSet<dsi::Scene2DFactory>()
-                       .addDescriptorSet<dsi::Object2DFactory>()
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::Text,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::Vertex2DSkinned, cfg::ShaderIds::TextFragment)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withRasterizer(rasterizer)
+            .withDepthStencilState(&depthStencilDepthEnabled)
+            .addDescriptorSet<dsi::GlobalDataFactory>()
+            .addDescriptorSet<dsi::Scene2DFactory>()
+            .addDescriptorSet<dsi::Object2DFactory>()
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::SlideshowLit,
@@ -592,14 +641,17 @@ void PipelineCache::createBuiltins() {
             .withShaders(cfg::ShaderIds::SlideshowVert, cfg::ShaderIds::Fragment2DSkinnedLit)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
             .withRasterizer(rasterizer)
-            .withVertexFormat(prim::SlideshowVertex::bindingDescription(),
-                              prim::SlideshowVertex::attributeDescriptions())
+            .withVertexFormat(
+                prim::SlideshowVertex::bindingDescription(),
+                prim::SlideshowVertex::attributeDescriptions()
+            )
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene2DFactory>()
             .addDescriptorSet<dsi::Object2DFactory>()
             .addDescriptorSet<dsi::SlideshowFactory>()
-            .build());
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::SlideshowUnlit,
@@ -607,28 +659,34 @@ void PipelineCache::createBuiltins() {
             .withShaders(cfg::ShaderIds::SlideshowVert, cfg::ShaderIds::Fragment2DSkinnedUnlit)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
             .withRasterizer(rasterizer)
-            .withVertexFormat(prim::SlideshowVertex::bindingDescription(),
-                              prim::SlideshowVertex::attributeDescriptions())
+            .withVertexFormat(
+                prim::SlideshowVertex::bindingDescription(),
+                prim::SlideshowVertex::attributeDescriptions()
+            )
             .withDepthStencilState(&depthStencilDepthEnabled)
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene2DFactory>()
             .addDescriptorSet<dsi::Object2DFactory>()
             .addDescriptorSet<dsi::SlideshowFactory>()
-            .build());
+            .build()
+    );
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    createPipeline(cfg::PipelineIds::FadeEffect,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::EmptyVertex, cfg::ShaderIds::FadeEffectFragment)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                           vk::BlendParameters::ColorBlendBehavior::Overwrite))
-                       .withDepthStencilState(&depthStencilDepthDisabled)
-                       .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
-                       .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_FRAGMENT_BIT)
-                       .build());
+    createPipeline(
+        cfg::PipelineIds::FadeEffect,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::EmptyVertex, cfg::ShaderIds::FadeEffectFragment)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withRasterizer(rasterizer)
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
+            .withDepthStencilState(&depthStencilDepthDisabled)
+            .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
+            .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_FRAGMENT_BIT)
+            .build()
+    );
 
     createPipeline(
         cfg::PipelineIds::PostProcess3D,
@@ -636,63 +694,70 @@ void PipelineCache::createBuiltins() {
             .withShaders(cfg::ShaderIds::EmptyVertex, cfg::ShaderIds::PostProcess3DFragment)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
             .withRasterizer(rasterizer)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
             .withDepthStencilState(&depthStencilDepthDisabled)
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
             .addDescriptorSet<dsi::GlobalDataFactory>()
-            .withSpecialization(0,
-                                vk::PipelineSpecialization()
-                                    .createShaderSpecializations(
-                                        VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(std::uint32_t) * 2, 2)
-                                    .setShaderSpecializationValue<std::uint32_t>(
-                                        VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, 1)
-                                    .setShaderSpecializationValue<std::uint32_t>(
-                                        VK_SHADER_STAGE_FRAGMENT_BIT, 1, sizeof(std::uint32_t), 1))
-            .withDynamicModifier([](Renderer& renderer,
-                                    vk::PipelineParameters& params,
-                                    const event::SettingsChanged& changeEvent) -> bool {
-                if (changeEvent.setting == event::SettingsChanged::HDR ||
-                    changeEvent.setting == event::SettingsChanged::BloomEnabled) {
-                    const std::uint32_t hdr   = renderer.getSettings().getHDREnabled() ? 1 : 0;
-                    const std::uint32_t bloom = renderer.getSettings().getBloomEnabled() ? 1 : 0;
-                    params.visitSpecializations(
-                        [hdr, bloom](vk::PipelineSpecialization& specialization) {
-                            specialization.setShaderSpecializationValue<std::uint32_t>(
-                                VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, hdr);
-                            specialization.setShaderSpecializationValue<std::uint32_t>(
-                                VK_SHADER_STAGE_FRAGMENT_BIT, 1, sizeof(std::uint32_t), bloom);
+            .withSpecialization(
+                0,
+                vk::PipelineSpecialization()
+                    .createShaderSpecializations(VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(std::uint32_t) * 2, 2)
+                    .setShaderSpecializationValue<std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, 1)
+                    .setShaderSpecializationValue<
+                        std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 1, sizeof(std::uint32_t), 1)
+            )
+            .withDynamicModifier(
+                [](Renderer&                     renderer,
+                   vk::PipelineParameters&       params,
+                   const event::SettingsChanged& changeEvent) -> bool {
+                    if (changeEvent.setting == event::SettingsChanged::HDR
+                        || changeEvent.setting == event::SettingsChanged::BloomEnabled) {
+                        const std::uint32_t hdr   = renderer.getSettings().getHDREnabled() ? 1 : 0;
+                        const std::uint32_t bloom = renderer.getSettings().getBloomEnabled() ? 1 : 0;
+                        params.visitSpecializations([hdr, bloom](vk::PipelineSpecialization& specialization) {
+                            specialization
+                                .setShaderSpecializationValue<std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, hdr);
+                            specialization.setShaderSpecializationValue<
+                                std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 1, sizeof(std::uint32_t), bloom);
                         });
-                    return true;
+                        return true;
+                    }
+                    return false;
                 }
-                return false;
-            })
-            .build());
+            )
+            .build()
+    );
 
-    constexpr std::uint32_t BloomPcSize =
-        sizeof(float) * (cfg::Limits::MaxBloomFilterSize + 1) + sizeof(std::uint32_t) * 2;
+    constexpr std::uint32_t BloomPcSize = sizeof(float) * (cfg::Limits::MaxBloomFilterSize + 1)
+                                        + sizeof(std::uint32_t) * 2;
     createPipeline(
         cfg::PipelineIds::BloomHighlightFilter,
         vk::PipelineParameters()
             .withShaders(cfg::ShaderIds::EmptyVertex, cfg::ShaderIds::BloomHighlightFilterFragment)
             .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
             .withRasterizer(rasterizer)
-            .withBlendConfig(vk::BlendParameters().withSimpleColorBlendState(
-                vk::BlendParameters::ColorBlendBehavior::Overwrite))
+            .withBlendConfig(
+                vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
+            )
             .withDepthStencilState(&depthStencilDepthDisabled)
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
             .addPushConstantRange(0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
-            .build());
-    createPipeline(cfg::PipelineIds::BloomBlur,
-                   vk::PipelineParameters()
-                       .withShaders(cfg::ShaderIds::EmptyVertex, cfg::ShaderIds::BloomBlurFragment)
-                       .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
-                       .withRasterizer(rasterizer)
-                       .withDepthStencilState(&depthStencilDepthDisabled)
-                       .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
-                       .addPushConstantRange(0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
-                       .build());
+            .build()
+    );
+    createPipeline(
+        cfg::PipelineIds::BloomBlur,
+        vk::PipelineParameters()
+            .withShaders(cfg::ShaderIds::EmptyVertex, cfg::ShaderIds::BloomBlurFragment)
+            .withPrimitiveType(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+            .withRasterizer(rasterizer)
+            .withDepthStencilState(&depthStencilDepthDisabled)
+            .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
+            .addPushConstantRange(0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
+            .build()
+    );
 }
 
 } // namespace res

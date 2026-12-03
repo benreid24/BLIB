@@ -29,10 +29,10 @@ public:
         unsigned int up;
         unsigned int down;
         unsigned int speed;
-        float speedFactor;
+        float        speedFactor;
 
         unsigned int direction;
-        float rotationSpeed;
+        float        rotationSpeed;
     };
 
     /**
@@ -128,17 +128,21 @@ private:
     glm::vec3 velocity; // in local space
     glm::vec3 appliedMovement;
     glm::vec3 appliedRotation;
-    float dampening;
-    float acceleration;
-    float maxSpeed;
+    float     dampening;
+    float     acceleration;
+    float     maxSpeed;
 
     // if using controls
     input::Actor* actor = nullptr;
     ControlScheme controls;
-    float speedFactor;
+    float         speedFactor;
 
-    virtual bool processControl(const input::Actor& actor, unsigned int activatedControl,
-                                input::DispatchType eventType, bool eventTriggered) override;
+    virtual bool processControl(
+        const input::Actor& actor,
+        unsigned int        activatedControl,
+        input::DispatchType eventType,
+        bool                eventTriggered
+    ) override;
 };
 
 } // namespace c3d

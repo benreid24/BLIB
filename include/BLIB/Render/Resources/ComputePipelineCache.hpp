@@ -25,8 +25,7 @@ public:
      * @param params The parameters to create the pipeline with
      * @return A reference to the newly created pipeline
      */
-    vk::ComputePipeline& createPipeline(std::uint32_t pipelineId,
-                                        vk::ComputePipelineParameters&& params);
+    vk::ComputePipeline& createPipeline(std::uint32_t pipelineId, vk::ComputePipelineParameters&& params);
 
     /**
      * @brief Fetches the pipeline with the given id. Undefined behavior if id is invalid
@@ -53,7 +52,7 @@ public:
     bool pipelineExists(std::uint32_t pipelineId) const;
 
 private:
-    Renderer& renderer;
+    Renderer&                                              renderer;
     std::unordered_map<std::uint32_t, vk::ComputePipeline> cache;
 
     ComputePipelineCache(Renderer& renderer);

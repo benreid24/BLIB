@@ -26,32 +26,43 @@ Scene3DInstance::Scene3DInstance(Renderer& renderer, VkDescriptorSetLayout layou
 
 Scene3DInstance::~Scene3DInstance() { allocHandle.release(descriptorSets.rawData()); }
 
-void Scene3DInstance::bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint bindPoint,
-                           VkPipelineLayout pipelineLayout, std::uint32_t bindIndex) {
-    vkCmdBindDescriptorSets(commandBuffer,
-                            bindPoint,
-                            pipelineLayout,
-                            bindIndex,
-                            1,
-                            &descriptorSets.current(),
-                            0,
-                            nullptr);
+void Scene3DInstance::bind(
+    VkCommandBuffer     commandBuffer,
+    VkPipelineBindPoint bindPoint,
+    VkPipelineLayout    pipelineLayout,
+    std::uint32_t       bindIndex
+) {
+    vkCmdBindDescriptorSets(
+        commandBuffer,
+        bindPoint,
+        pipelineLayout,
+        bindIndex,
+        1,
+        &descriptorSets.current(),
+        0,
+        nullptr
+    );
 }
 
-void Scene3DInstance::bindForPipeline(scene::SceneRenderContext& ctx, VkPipelineLayout layout,
-                                      std::uint32_t setIndex, UpdateSpeed) const {
-    vkCmdBindDescriptorSets(ctx.getCommandBuffer(),
-                            ctx.getPipelineBindPoint(),
-                            layout,
-                            setIndex,
-                            1,
-                            &descriptorSets.current(),
-                            0,
-                            nullptr);
+void Scene3DInstance::bindForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout           layout,
+    std::uint32_t              setIndex,
+    UpdateSpeed
+) const {
+    vkCmdBindDescriptorSets(
+        ctx.getCommandBuffer(),
+        ctx.getPipelineBindPoint(),
+        layout,
+        setIndex,
+        1,
+        &descriptorSets.current(),
+        0,
+        nullptr
+    );
 }
 
-void Scene3DInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t,
-                                    scene::Key) const {
+void Scene3DInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
     // n/a
 }
 
@@ -60,14 +71,13 @@ void Scene3DInstance::releaseObject(ecs::Entity, scene::Key) {
 }
 
 void Scene3DInstance::init(ds::InitContext& ctx) {
-    cameraBuffer = ctx.observerShaderResources.getShaderResourceWithKey(sri::CameraBufferKey);
-    lightBuffer  = ctx.sceneShaderResources.getShaderResourceWithKey(sri::Scene3DLightingKey);
-    shadowMapCameras =
-        ctx.sceneShaderResources.getShaderResourceWithKey(sri::ShadowMapCameraShaderResourceKey);
-    shadowMaps = ctx.sceneShaderResources.getShaderResourceWithKey(sri::ShadowMapResourceKey);
-    ssaoBuffer = ctx.observerShaderResources.getShaderResourceWithKey(
-        rgi::makeShaderResourceKey<rgi::SSAOShaderResource>(
-            rg::AssetTags::SSAOBuffer, rgi::Purpose::SSAOBuffer, 0));
+    cameraBuffer     = ctx.observerShaderResources.getShaderResourceWithKey(sri::CameraBufferKey);
+    lightBuffer      = ctx.sceneShaderResources.getShaderResourceWithKey(sri::Scene3DLightingKey);
+    shadowMapCameras = ctx.sceneShaderResources.getShaderResourceWithKey(sri::ShadowMapCameraShaderResourceKey);
+    shadowMaps       = ctx.sceneShaderResources.getShaderResourceWithKey(sri::ShadowMapResourceKey);
+    ssaoBuffer       = ctx.observerShaderResources.getShaderResourceWithKey(
+        rgi::makeShaderResourceKey<rgi::SSAOShaderResource>(rg::AssetTags::SSAOBuffer, rgi::Purpose::SSAOBuffer, 0)
+    );
 
     emptySpotShadowMap.create(
         renderer,
@@ -76,7 +86,8 @@ void Scene3DInstance::init(ds::InitContext& ctx) {
          .usage      = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
          .extent     = renderer.getSettings().getShadowMapResolution(),
          .aspect     = VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT,
-         .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT});
+         .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT}
+    );
     emptyPointShadowMap.create(
         renderer,
         {.type       = vk::ImageOptions::Type::Cubemap,
@@ -84,31 +95,33 @@ void Scene3DInstance::init(ds::InitContext& ctx) {
          .usage      = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
          .extent     = renderer.getSettings().getShadowMapResolution(),
          .aspect     = VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT,
-         .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT});
-    emptySSAOImage.create(renderer,
-                          {.type   = vk::ImageOptions::Type::Image2D,
-                           .format = vk::CommonTextureFormats::SingleChannelUnorm8,
-                           .usage  = VK_IMAGE_USAGE_SAMPLED_BIT,
-                           .extent = {4, 4},
-                           .aspect = VK_IMAGE_ASPECT_COLOR_BIT});
+         .viewAspect = VK_IMAGE_ASPECT_DEPTH_BIT}
+    );
+    emptySSAOImage.create(
+        renderer,
+        {.type   = vk::ImageOptions::Type::Image2D,
+         .format = vk::CommonTextureFormats::SingleChannelUnorm8,
+         .usage  = VK_IMAGE_USAGE_SAMPLED_BIT,
+         .extent = {4, 4},
+         .aspect = VK_IMAGE_ASPECT_COLOR_BIT}
+    );
 
     auto commandBuffer = renderer.getSharedCommandPool().createBuffer();
-    emptySpotShadowMap.clearAndTransition(
-        commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
-    emptyPointShadowMap.clearAndTransition(
-        commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
-    emptySSAOImage.clearAndTransition(
-        commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.color = {1.f, 1.f, 1.f, 1.f}});
+    emptySpotShadowMap
+        .clearAndTransition(commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
+    emptyPointShadowMap
+        .clearAndTransition(commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.depthStencil = {1.f, 0}});
+    emptySSAOImage
+        .clearAndTransition(commandBuffer, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, {.color = {1.f, 1.f, 1.f, 1.f}});
     commandBuffer.submit();
 
     // allocate descriptors
     descriptorSets.emptyInit(renderer.vulkanState());
-    allocHandle = renderer.getDescriptorPool().allocate(
-        setLayout, descriptorSets.rawData(), descriptorSets.size());
+    allocHandle = renderer.getDescriptorPool().allocate(setLayout, descriptorSets.rawData(), descriptorSets.size());
 
     // create and configureWrite descriptors
     const std::uint32_t bufferWriteCount = cfg::Limits::MaxConcurrentFrames * 2;
-    ds::SetWriteHelper setWriter;
+    ds::SetWriteHelper  setWriter;
     setWriter.hintWriteCount(bufferWriteCount);
     setWriter.hintBufferInfoCount(bufferWriteCount);
 
@@ -129,9 +142,9 @@ void Scene3DInstance::init(ds::InitContext& ctx) {
         cameraWrite.descriptorType        = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
         VkDescriptorBufferInfo& lightInfoBufferInfo = setWriter.getNewBufferInfo();
-        lightInfoBufferInfo.buffer = lightBuffer->getBuffer().getCurrentFrameRawBuffer();
-        lightInfoBufferInfo.offset = 0;
-        lightInfoBufferInfo.range  = lightBuffer->getBuffer().getTotalAlignedSize();
+        lightInfoBufferInfo.buffer                  = lightBuffer->getBuffer().getCurrentFrameRawBuffer();
+        lightInfoBufferInfo.offset                  = 0;
+        lightInfoBufferInfo.range                   = lightBuffer->getBuffer().getTotalAlignedSize();
 
         VkWriteDescriptorSet& lightInfoWrite = setWriter.getNewSetWrite(set);
         lightInfoWrite.descriptorCount       = 1;
@@ -155,9 +168,7 @@ void Scene3DInstance::init(ds::InitContext& ctx) {
 
 void Scene3DInstance::updateImageDescriptors() {
     deferredImageUpdates = 0;
-    for (unsigned int i = 0; i < cfg::Limits::MaxConcurrentFrames; ++i) {
-        updateImageDescriptors(i);
-    }
+    for (unsigned int i = 0; i < cfg::Limits::MaxConcurrentFrames; ++i) { updateImageDescriptors(i); }
 }
 
 void Scene3DInstance::updateImageDescriptors(unsigned int frameIndex) {
@@ -173,9 +184,8 @@ void Scene3DInstance::updateImageDescriptors(unsigned int frameIndex) {
     for (unsigned int k = 0; k < cfg::Limits::MaxSpotShadows; ++k) {
         VkDescriptorImageInfo& imageInfo = setWriter.getNewImageInfo();
         imageInfo.imageLayout            = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        imageInfo.imageView =
-            shadowMaps ? shadowMaps->getSpotShadowImage(k).getView() : emptySpotShadowMap.getView();
-        imageInfo.sampler = sampler;
+        imageInfo.imageView = shadowMaps ? shadowMaps->getSpotShadowImage(k).getView() : emptySpotShadowMap.getView();
+        imageInfo.sampler   = sampler;
 
         VkWriteDescriptorSet& write = setWriter.getNewSetWrite(set);
         write.descriptorCount       = 1;
@@ -188,8 +198,7 @@ void Scene3DInstance::updateImageDescriptors(unsigned int frameIndex) {
     for (unsigned int k = 0; k < cfg::Limits::MaxPointShadows; ++k) {
         VkDescriptorImageInfo& imageInfo = setWriter.getNewImageInfo();
         imageInfo.imageLayout            = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        imageInfo.imageView = shadowMaps ? shadowMaps->getPointShadowImage(k).getView() :
-                                           emptyPointShadowMap.getView();
+        imageInfo.imageView = shadowMaps ? shadowMaps->getPointShadowImage(k).getView() : emptyPointShadowMap.getView();
         imageInfo.sampler   = sampler;
 
         VkWriteDescriptorSet& write = setWriter.getNewSetWrite(set);
@@ -201,11 +210,10 @@ void Scene3DInstance::updateImageDescriptors(unsigned int frameIndex) {
     }
 
     // ssao buffer
-    const bool useSSAO = ssaoBuffer && renderer.getSettings().getSSAO() != Settings::SSAO::None;
+    const bool             useSSAO  = ssaoBuffer && renderer.getSettings().getSSAO() != Settings::SSAO::None;
     VkDescriptorImageInfo& ssaoInfo = setWriter.getNewImageInfo();
     ssaoInfo.imageLayout            = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    ssaoInfo.imageView = useSSAO ? ssaoBuffer->getImages().attachmentSet().getImageView(0) :
-                                   emptySSAOImage.getView();
+    ssaoInfo.imageView = useSSAO ? ssaoBuffer->getImages().attachmentSet().getImageView(0) : emptySSAOImage.getView();
     ssaoInfo.sampler   = renderer.samplerCache().noFilterEdgeClamped();
 
     VkWriteDescriptorSet& ssaoWrite = setWriter.getNewSetWrite(set);
@@ -223,9 +231,7 @@ void Scene3DInstance::process(const event::ShadowMapsInvalidated& e) {
 }
 
 void Scene3DInstance::process(const event::SettingsChanged& e) {
-    if (e.setting == event::SettingsChanged::SSAO) {
-        deferredImageUpdates = 1 << cfg::Limits::MaxConcurrentFrames;
-    }
+    if (e.setting == event::SettingsChanged::SSAO) { deferredImageUpdates = 1 << cfg::Limits::MaxConcurrentFrames; }
 }
 
 bool Scene3DInstance::allocateObject(ecs::Entity, scene::Key) {

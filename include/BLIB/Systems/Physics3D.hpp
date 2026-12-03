@@ -51,16 +51,12 @@ public:
     /**
      * @brief Returns the Jolt broadphase layer interface. Used internally
      */
-    JPH::BroadPhaseLayerInterface& getBroadphaseLayerInterface() {
-        return broadphaseLayerInterface;
-    }
+    JPH::BroadPhaseLayerInterface& getBroadphaseLayerInterface() { return broadphaseLayerInterface; }
 
     /**
      * @brief Returns the Jolt object vs broadphase layer filter. Used internally
      */
-    JPH::ObjectVsBroadPhaseLayerFilter& getObjectLayerVsBroadphaseFilter() {
-        return objectVsBroadphaseFilter;
-    }
+    JPH::ObjectVsBroadPhaseLayerFilter& getObjectLayerVsBroadphaseFilter() { return objectVsBroadphaseFilter; }
 
     /**
      * @brief Overrides the collision mask for the given object layer. Defaults are in
@@ -85,8 +81,10 @@ public:
      * @param layerThe object layer to set the mapping for
      * @param broadphase The broadphase layer to map the object layer to
      */
-    void setObjectLayerToBroadphaseMapping(com::Physics3D::ObjectLayer layer,
-                                           com::Physics3D::BroadphaseLayer broadphase);
+    void setObjectLayerToBroadphaseMapping(
+        com::Physics3D::ObjectLayer     layer,
+        com::Physics3D::BroadphaseLayer broadphase
+    );
 
     /**
      * @brief Returns the signal channel that physics events are fired on
@@ -94,21 +92,20 @@ public:
     sig::Channel& getSignalChannel() { return signalChannel; }
 
 private:
-    std::optional<jolt::JobSystem> jobSystem;
-    std::optional<JPH::TempAllocatorImpl> joltFrameAllocator;
-    jolt::ObjectLayerPairFilter objectLayerFilter;
-    jolt::BroadPhaseLayerInterface broadphaseLayerInterface;
-    jolt::ObjectVsBroadPhaseLayerFilter objectVsBroadphaseFilter;
-    std::vector<engine::World3D*> activePhysicsSystems;
-    std::vector<engine::World3D*> firstTickWorlds;
-    ecs::ComponentPool<com::Physics3D>* physicsComponents;
+    std::optional<jolt::JobSystem>               jobSystem;
+    std::optional<JPH::TempAllocatorImpl>        joltFrameAllocator;
+    jolt::ObjectLayerPairFilter                  objectLayerFilter;
+    jolt::BroadPhaseLayerInterface               broadphaseLayerInterface;
+    jolt::ObjectVsBroadPhaseLayerFilter          objectVsBroadphaseFilter;
+    std::vector<engine::World3D*>                activePhysicsSystems;
+    std::vector<engine::World3D*>                firstTickWorlds;
+    ecs::ComponentPool<com::Physics3D>*          physicsComponents;
     ecs::ComponentPool<com::Physics3DCharacter>* characterComponents;
-    sig::Channel signalChannel;
+    sig::Channel                                 signalChannel;
 
     virtual void init(engine::Engine& engine) override;
     virtual void earlyCleanup() override;
-    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual,
-                        float realResidual) override;
+    virtual void update(std::mutex& stageMutex, float dt, float realDt, float residual, float realResidual) override;
 
     virtual void process(const engine::event::WorldCreated& worldCreate) override;
     virtual void process(const engine::event::WorldDestroyed& worldDestroy) override;

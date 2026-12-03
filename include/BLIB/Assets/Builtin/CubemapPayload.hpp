@@ -42,8 +42,14 @@ struct CubemapPayload : public as::Payload {
          * @param front The UUID of the texture for the front face
          * @param back The UUID of the texture for the back face
          */
-        CreateParams(rand::UUID top, rand::UUID bottom, rand::UUID left, rand::UUID right,
-                     rand::UUID front, rand::UUID back)
+        CreateParams(
+            rand::UUID top,
+            rand::UUID bottom,
+            rand::UUID left,
+            rand::UUID right,
+            rand::UUID front,
+            rand::UUID back
+        )
         : top(top)
         , bottom(bottom)
         , left(left)
@@ -61,9 +67,14 @@ struct CubemapPayload : public as::Payload {
          * @param front The texture for the front face
          * @param back The texture for the back face
          */
-        CreateParams(as::TypedRef<TexturePayload> top, as::TypedRef<TexturePayload> bottom,
-                     as::TypedRef<TexturePayload> left, as::TypedRef<TexturePayload> right,
-                     as::TypedRef<TexturePayload> front, as::TypedRef<TexturePayload> back)
+        CreateParams(
+            as::TypedRef<TexturePayload> top,
+            as::TypedRef<TexturePayload> bottom,
+            as::TypedRef<TexturePayload> left,
+            as::TypedRef<TexturePayload> right,
+            as::TypedRef<TexturePayload> front,
+            as::TypedRef<TexturePayload> back
+        )
         : top(top.getUUID())
         , bottom(bottom.getUUID())
         , left(left.getUUID())

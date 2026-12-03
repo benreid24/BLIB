@@ -29,13 +29,15 @@ namespace pcl
 template<typename T>
 class Renderer {
 public:
-    using TComponent                                  = typename RenderComponentMap<T>::TComponent;
-    static constexpr std::uint32_t MaterialPipelineId = RenderConfigMap<T>::MaterialPipelineId;
-    static constexpr bool ContainsTransparency        = RenderConfigMap<T>::ContainsTransparency;
-    using TGlobalsPayload = typename RenderConfigMap<T>::GlobalShaderPayload;
+    using TComponent                                    = typename RenderComponentMap<T>::TComponent;
+    static constexpr std::uint32_t MaterialPipelineId   = RenderConfigMap<T>::MaterialPipelineId;
+    static constexpr bool          ContainsTransparency = RenderConfigMap<T>::ContainsTransparency;
+    using TGlobalsPayload                               = typename RenderConfigMap<T>::GlobalShaderPayload;
 
-    static_assert(MaterialPipelineId != priv::PipelineNotSet,
-                  "Specialize RenderConfigMap and specify pipeline id and transparency");
+    static_assert(
+        MaterialPipelineId != priv::PipelineNotSet,
+        "Specialize RenderConfigMap and specify pipeline id and transparency"
+    );
 
     /**
      * @brief Creates the default renderer
@@ -98,11 +100,11 @@ public:
     void draw(rc::scene::CodeScene::RenderContext& ctx);
 
 private:
-    engine::World* world;
-    void* system;
-    ecs::Entity entity;
-    TComponent* component;
-    Link<T>* link;
+    engine::World*  world;
+    void*           system;
+    ecs::Entity     entity;
+    TComponent*     component;
+    Link<T>*        link;
     TGlobalsPayload globals;
 };
 

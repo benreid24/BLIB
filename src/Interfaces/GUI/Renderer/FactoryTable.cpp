@@ -57,10 +57,8 @@ FactoryTable::FactoryTable(bool populate) {
         registerFactoryForElement<Window, defcoms::WindowComponent>();
 
         setFlashProviderFactory([]() { return std::make_unique<defcoms::OverlayFlashProvider>(); });
-        setHighlightProviderFactory(
-            []() { return std::make_unique<defcoms::OverlayHighlightProvider>(); });
-        setTooltipProviderFactory(
-            []() { return std::make_unique<defcoms::BasicTooltipProvider>(); });
+        setHighlightProviderFactory([]() { return std::make_unique<defcoms::OverlayHighlightProvider>(); });
+        setTooltipProviderFactory([]() { return std::make_unique<defcoms::BasicTooltipProvider>(); });
     }
 }
 
@@ -69,9 +67,7 @@ FactoryTable& FactoryTable::getDefaultTable() {
     return table;
 }
 
-void FactoryTable::setFlashProviderFactory(FlashProvider::Factory&& factory) {
-    flashFactory = std::move(factory);
-}
+void FactoryTable::setFlashProviderFactory(FlashProvider::Factory&& factory) { flashFactory = std::move(factory); }
 
 void FactoryTable::setHighlightProviderFactory(HighlightProvider::Factory&& factory) {
     highlightFactory = std::move(factory);

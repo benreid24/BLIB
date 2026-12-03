@@ -9,7 +9,7 @@ namespace script
 {
 TEST(ScriptLibrary, Print) {
     const std::string input = "x = 5; y = &x; print(true, 5, \"cat\", [1,2], y, abs);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     script.run();
@@ -17,7 +17,7 @@ TEST(ScriptLibrary, Print) {
 
 TEST(ScriptLibrary, RandomInt) {
     const std::string input = "return randomInt(0, 10);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -30,7 +30,7 @@ TEST(ScriptLibrary, RandomInt) {
 
 TEST(ScriptLibrary, RandomFloat) {
     const std::string input = "return randomFloat(0.0, 10.0);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -43,7 +43,7 @@ TEST(ScriptLibrary, RandomFloat) {
 
 TEST(ScriptLibrary, Run) {
     const std::string input = "return run(\"return 5;\", false);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -55,7 +55,7 @@ TEST(ScriptLibrary, Run) {
 
 TEST(ScriptLibrary, RunBgnd) {
     const std::string input = "return run(\"return 5;\", true);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -67,7 +67,7 @@ TEST(ScriptLibrary, RunBgnd) {
 
 TEST(ScriptLibrary, Exit) {
     const std::string input = "exit(); return 5;";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -76,7 +76,7 @@ TEST(ScriptLibrary, Exit) {
 
 TEST(ScriptLibrary, Error) {
     const std::string input = "error(\"terminated\"); return 5;";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -86,7 +86,7 @@ TEST(ScriptLibrary, Error) {
 TEST(ScriptLibrary, Str) {
     const std::string input = "b = true; n = 5; s = \"cat\"; a = [1,2]; r = &n; f = print; "
                               "return str(b)+str(n)+str(s)+str(a)+str(r)+str(f);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -97,7 +97,7 @@ TEST(ScriptLibrary, Str) {
 
 TEST(ScriptLibrary, IntStr) {
     const std::string input = "return int(\"5\");";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -108,7 +108,7 @@ TEST(ScriptLibrary, IntStr) {
 
 TEST(ScriptLibrary, IntFloat) {
     const std::string input = "return int(5.5);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -119,7 +119,7 @@ TEST(ScriptLibrary, IntFloat) {
 
 TEST(ScriptLibrary, FloatStr) {
     const std::string input = "return float(\"5.5\");";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -130,7 +130,7 @@ TEST(ScriptLibrary, FloatStr) {
 
 TEST(ScriptLibrary, FloatInt) {
     const std::string input = "return float(5);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -141,7 +141,7 @@ TEST(ScriptLibrary, FloatInt) {
 
 TEST(ScriptLibrary, Sqrt) {
     const std::string input = "return sqrt(16);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -152,7 +152,7 @@ TEST(ScriptLibrary, Sqrt) {
 
 TEST(ScriptLibrary, AbsInt) {
     const std::string input = "return abs(-16);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -163,7 +163,7 @@ TEST(ScriptLibrary, AbsInt) {
 
 TEST(ScriptLibrary, AbsFloat) {
     const std::string input = "return abs(-16.5);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -174,7 +174,7 @@ TEST(ScriptLibrary, AbsFloat) {
 
 TEST(ScriptLibrary, Round) {
     const std::string input = "return round(16.1) + round(16.7);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -185,7 +185,7 @@ TEST(ScriptLibrary, Round) {
 
 TEST(ScriptLibrary, Floor) {
     const std::string input = "return floor(16.9);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -196,7 +196,7 @@ TEST(ScriptLibrary, Floor) {
 
 TEST(ScriptLibrary, Ceil) {
     const std::string input = "return ceil(16.1);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -207,7 +207,7 @@ TEST(ScriptLibrary, Ceil) {
 
 TEST(ScriptLibrary, Sin) {
     const std::string input = "return sin(90);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -218,7 +218,7 @@ TEST(ScriptLibrary, Sin) {
 
 TEST(ScriptLibrary, Cos) {
     const std::string input = "return cos(0);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -229,7 +229,7 @@ TEST(ScriptLibrary, Cos) {
 
 TEST(ScriptLibrary, Tan) {
     const std::string input = "return tan(0);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -242,7 +242,7 @@ TEST(ScriptLibrary, Atan2) {
     using ::testing::FloatEq;
 
     const std::string input = "return atan2(5, 5);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -255,7 +255,7 @@ TEST(ScriptLibrary, MinArray) {
     using ::testing::FloatEq;
 
     const std::string input = "return min([45, -30, 3.5]);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -268,7 +268,7 @@ TEST(ScriptLibrary, Min) {
     using ::testing::FloatEq;
 
     const std::string input = "return min(45, -30, 3.5);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -281,7 +281,7 @@ TEST(ScriptLibrary, MaxArray) {
     using ::testing::FloatEq;
 
     const std::string input = "return max([45, -30, 3.5]);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -294,7 +294,7 @@ TEST(ScriptLibrary, Max) {
     using ::testing::FloatEq;
 
     const std::string input = "return max(45.5, -30, 3.5);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -307,7 +307,7 @@ TEST(ScriptLibrary, SumArray) {
     using ::testing::FloatEq;
 
     const std::string input = "return sum([45, -30, 3.5]);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();
@@ -320,7 +320,7 @@ TEST(ScriptLibrary, Sum) {
     using ::testing::FloatEq;
 
     const std::string input = "return sum(45, -30, 3);";
-    Script script(input);
+    Script            script(input);
     ASSERT_TRUE(script.valid());
 
     std::optional<Value> r = script.run();

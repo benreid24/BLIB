@@ -115,8 +115,14 @@ public:
      * @param bindScale The bind pose scale
      * @param bindRot The bind pose rotation
      */
-    void init(const std::string& boneName, Behavior pre, Behavior post, glm::vec3 bindPos,
-              glm::vec3 bindScale, glm::quat bindRot);
+    void init(
+        const std::string& boneName,
+        Behavior           pre,
+        Behavior           post,
+        glm::vec3          bindPos,
+        glm::vec3          bindScale,
+        glm::quat          bindRot
+    );
 
     /**
      * @brief Adds a position keyframe
@@ -134,15 +140,15 @@ public:
     void addScaleKey(KeyframeVector key);
 
 private:
-    std::string boneName;
-    std::vector<KeyframeVector> positionKeys;
+    std::string                     boneName;
+    std::vector<KeyframeVector>     positionKeys;
     std::vector<KeyframeQuaternion> rotationKeys;
-    std::vector<KeyframeVector> scaleKeys;
-    Behavior preBehavior;
-    Behavior postBehavior;
-    glm::vec3 bindPosePosition;
-    glm::vec3 bindPoseScale;
-    glm::quat bindPoseRotation;
+    std::vector<KeyframeVector>     scaleKeys;
+    Behavior                        preBehavior;
+    Behavior                        postBehavior;
+    glm::vec3                       bindPosePosition;
+    glm::vec3                       bindPoseScale;
+    glm::quat                       bindPoseRotation;
 
     friend struct refl::ReflectedObject<BoneAnimation>;
 };
@@ -155,15 +161,18 @@ template<>
 struct ReflectedObject<mdl::BoneAnimation> {
     inline static const auto spec = makeSpec<mdl::BoneAnimation>(
         "BoneAnimation",
-        memberList(defineMember(1, "boneName", &mdl::BoneAnimation::boneName),
-                   defineMember(2, "positionKeys", &mdl::BoneAnimation::positionKeys),
-                   defineMember(3, "rotationKeys", &mdl::BoneAnimation::rotationKeys),
-                   defineMember(4, "scaleKeys", &mdl::BoneAnimation::scaleKeys),
-                   defineMember(5, "preBehavior", &mdl::BoneAnimation::preBehavior),
-                   defineMember(6, "postBehavior", &mdl::BoneAnimation::postBehavior),
-                   defineMember(7, "bindPosePosition", &mdl::BoneAnimation::bindPosePosition),
-                   defineMember(8, "bindPoseScale", &mdl::BoneAnimation::bindPoseScale),
-                   defineMember(9, "bindPoseRotation", &mdl::BoneAnimation::bindPoseRotation)));
+        memberList(
+            defineMember(1, "boneName", &mdl::BoneAnimation::boneName),
+            defineMember(2, "positionKeys", &mdl::BoneAnimation::positionKeys),
+            defineMember(3, "rotationKeys", &mdl::BoneAnimation::rotationKeys),
+            defineMember(4, "scaleKeys", &mdl::BoneAnimation::scaleKeys),
+            defineMember(5, "preBehavior", &mdl::BoneAnimation::preBehavior),
+            defineMember(6, "postBehavior", &mdl::BoneAnimation::postBehavior),
+            defineMember(7, "bindPosePosition", &mdl::BoneAnimation::bindPosePosition),
+            defineMember(8, "bindPoseScale", &mdl::BoneAnimation::bindPoseScale),
+            defineMember(9, "bindPoseRotation", &mdl::BoneAnimation::bindPoseRotation)
+        )
+    );
 };
 } // namespace refl
 

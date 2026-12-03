@@ -28,7 +28,10 @@ struct TexturePayload : public as::Payload {
     };
 
     /// Represents the color space of the image
-    enum ColorSpace : std::uint8_t { Linear = 0, sRGB = 1 };
+    enum ColorSpace : std::uint8_t {
+        Linear = 0,
+        sRGB   = 1
+    };
 
     /**
      * @brief Creation parameters for texture assets
@@ -38,7 +41,7 @@ struct TexturePayload : public as::Payload {
     struct CreateData : public as::CreateContext::CreateData {
         /// Mutually exclusive with path. The UUID of an existing image asset to use
         rand::UUID image;
-        Type type;
+        Type       type;
         ColorSpace colorSpace;
 
         /**
@@ -74,8 +77,8 @@ struct TexturePayload : public as::Payload {
     virtual ~TexturePayload() = default;
 
     as::Dependency<ImagePayload> image;
-    Type type;
-    ColorSpace colorSpace;
+    Type                         type;
+    ColorSpace                   colorSpace;
 };
 
 } // namespace asi
@@ -85,8 +88,12 @@ namespace refl
 template<>
 struct ReflectedObject<asi::TexturePayload> {
     inline static const auto spec = makeSpec<asi::TexturePayload>(
-        "Texture", memberList(defineMember(1, "type", &asi::TexturePayload::type),
-                              defineMember(2, "colorSpace", &asi::TexturePayload::colorSpace)));
+        "Texture",
+        memberList(
+            defineMember(1, "type", &asi::TexturePayload::type),
+            defineMember(2, "colorSpace", &asi::TexturePayload::colorSpace)
+        )
+    );
 };
 } // namespace refl
 

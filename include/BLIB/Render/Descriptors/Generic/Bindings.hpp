@@ -21,8 +21,7 @@ namespace ds
  */
 template<typename... TBindings>
 class Bindings {
-    static_assert((std::is_base_of_v<Binding, TBindings> && ...),
-                  "All bindings must derive from Binding");
+    static_assert((std::is_base_of_v<Binding, TBindings> && ...), "All bindings must derive from Binding");
 
 public:
     /// The number of contained bindings
@@ -61,8 +60,7 @@ public:
      * @param set The descriptor set to write to
      * @param frameIndex The index to use for PerFrame resources
      */
-    void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed,
-                  std::uint32_t frameIndex);
+    void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex);
 
     /**
      * @brief Called when a new object will be using the descriptor set
@@ -112,12 +110,15 @@ public:
      * @return The number of dynamic offsets
      */
     std::uint32_t getDynamicOffsets(
-        scene::SceneRenderContext& ctx, VkPipelineLayout layout, std::uint32_t setIndex,
-        UpdateSpeed updateFreq,
-        std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings>& offsets) const;
+        scene::SceneRenderContext&                                     ctx,
+        VkPipelineLayout                                               layout,
+        std::uint32_t                                                  setIndex,
+        UpdateSpeed                                                    updateFreq,
+        std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings>& offsets
+    ) const;
 
 private:
-    std::tuple<TBindings...> bindings;
+    std::tuple<TBindings...>               bindings;
     ctr::StaticVector<Binding*, NBindings> dynamicBindings;
 
     void addDynamicBindingHelper(Binding& binding);
@@ -158,8 +159,8 @@ void Bindings<TBindings...>::onFrameStart() {
 }
 
 template<typename... TBindings>
-void Bindings<TBindings...>::writeSet(SetWriteHelper& writer, VkDescriptorSet set,
-                                      UpdateSpeed speed, std::uint32_t frameIndex) {
+void Bindings<
+    TBindings...>::writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) {
     ((std::get<TBindings>(bindings).writeSet(writer, set, speed, frameIndex)), ...);
 }
 
@@ -177,18 +178,15 @@ void Bindings<TBindings...>::releaseObject(ecs::Entity entity, scene::Key key) {
 
 template<typename... TBindings>
 DescriptorSetInstance::EntityBindMode Bindings<TBindings...>::getBindMode() const {
-    const bool bindful =
-        ((std::get<TBindings>(bindings).getBindMode() == DescriptorSetInstance::Bindful) || ...);
+    const bool bindful = ((std::get<TBindings>(bindings).getBindMode() == DescriptorSetInstance::Bindful) || ...);
     return bindful ? DescriptorSetInstance::Bindful : DescriptorSetInstance::Bindless;
 }
 
 template<typename... TBindings>
 DescriptorSetInstance::SpeedBucketSetting Bindings<TBindings...>::getSpeedMode() const {
-    const bool speedRequired = ((std::get<TBindings>(bindings).getSpeedMode() ==
-                                 DescriptorSetInstance::RebindForNewSpeed) ||
-                                ...);
-    return speedRequired ? DescriptorSetInstance::RebindForNewSpeed :
-                           DescriptorSetInstance::SpeedAgnostic;
+    const bool speedRequired =
+        ((std::get<TBindings>(bindings).getSpeedMode() == DescriptorSetInstance::RebindForNewSpeed) || ...);
+    return speedRequired ? DescriptorSetInstance::RebindForNewSpeed : DescriptorSetInstance::SpeedAgnostic;
 }
 
 template<typename... TBindings>
@@ -203,9 +201,12 @@ bool Bindings<TBindings...>::dynamicDescriptorUpdateRequired() const {
 
 template<typename... TBindings>
 std::uint32_t Bindings<TBindings...>::getDynamicOffsets(
-    scene::SceneRenderContext& ctx, VkPipelineLayout layout, std::uint32_t setIndex,
-    UpdateSpeed updateFreq,
-    std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings>& offsets) const {
+    scene::SceneRenderContext&                                     ctx,
+    VkPipelineLayout                                               layout,
+    std::uint32_t                                                  setIndex,
+    UpdateSpeed                                                    updateFreq,
+    std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings>& offsets
+) const {
     std::uint32_t i = 0;
     for (Binding* binding : dynamicBindings) {
         offsets[i] = binding->getDynamicOffsetForPipeline(ctx, layout, setIndex, updateFreq);

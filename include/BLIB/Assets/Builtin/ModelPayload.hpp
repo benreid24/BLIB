@@ -74,9 +74,7 @@ public:
      * @param i The index of the material to fetch
      * @return A ref to the asset of the material at the given index
      */
-    as::TypedRef<MaterialPayload> getMaterialRef(std::size_t i) const {
-        return materials.getRef(i);
-    }
+    as::TypedRef<MaterialPayload> getMaterialRef(std::size_t i) const { return materials.getRef(i); }
 
     /**
      * @brief Returns the number of materials in the model
@@ -96,9 +94,7 @@ public:
      * @param i The index of the animation to fetch
      * @return A ref to the asset of the animation at the given index
      */
-    as::TypedRef<Animation3DPayload> getAnimationRef(std::size_t i) const {
-        return animations.getRef(i);
-    }
+    as::TypedRef<Animation3DPayload> getAnimationRef(std::size_t i) const { return animations.getRef(i); }
 
     /**
      * @brief Returns the number of animations in the model
@@ -111,11 +107,11 @@ public:
     const std::pair<glm::vec3, glm::vec3>& getBoundingBox() const { return bounds; }
 
 private:
-    std::pair<glm::vec3, glm::vec3> bounds;
-    mdl::NodeSet nodes;
-    mdl::MeshSet meshes;
-    mdl::BoneSet bones;
-    as::DependencyList<MaterialPayload> materials;
+    std::pair<glm::vec3, glm::vec3>        bounds;
+    mdl::NodeSet                           nodes;
+    mdl::MeshSet                           meshes;
+    mdl::BoneSet                           bones;
+    as::DependencyList<MaterialPayload>    materials;
     as::DependencyList<Animation3DPayload> animations;
 
     friend class ModelDriver;
@@ -129,10 +125,14 @@ namespace refl
 template<>
 struct ReflectedObject<asi::ModelPayload> {
     inline static const auto spec = makeSpec<asi::ModelPayload>(
-        "ModelPayload", memberList(defineMember(1, "nodes", &asi::ModelPayload::nodes),
-                                   defineMember(2, "meshes", &asi::ModelPayload::meshes),
-                                   defineMember(3, "bones", &asi::ModelPayload::bones),
-                                   defineMember(4, "bounds", &asi::ModelPayload::bounds)));
+        "ModelPayload",
+        memberList(
+            defineMember(1, "nodes", &asi::ModelPayload::nodes),
+            defineMember(2, "meshes", &asi::ModelPayload::meshes),
+            defineMember(3, "bones", &asi::ModelPayload::bones),
+            defineMember(4, "bounds", &asi::ModelPayload::bounds)
+        )
+    );
 };
 } // namespace refl
 

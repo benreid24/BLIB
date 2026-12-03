@@ -22,7 +22,7 @@ struct Dummy {
     : d(d) {}
 
     ~Dummy() {
-        if (d) *d = true;
+        if (d) { *d = true; }
     }
 
     bool* d;
@@ -116,7 +116,7 @@ TEST(RingBuffer, PopEmpty) {
 
 TEST(RingBuffer, ClearDestructor) {
     RingBuffer<Dummy> buffer(2);
-    bool dcalls[] = {false, false, false};
+    bool              dcalls[] = {false, false, false};
 
     buffer.emplace_back(&dcalls[0]);
     buffer.emplace_back(&dcalls[1]);

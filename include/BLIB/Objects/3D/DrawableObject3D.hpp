@@ -55,10 +55,8 @@ protected:
      * @param ...args Arguments to the component's constructor
      */
     template<typename... TArgs>
-    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId,
-                            TArgs&&... args) {
-        DrawableObject<TCom>::createWithMaterial(
-            world, materialPipelineId, std::forward<TArgs>(args)...);
+    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId, TArgs&&... args) {
+        DrawableObject<TCom>::createWithMaterial(world, materialPipelineId, std::forward<TArgs>(args)...);
         Transform3D::create(world.engine().ecs(), this->entity());
         Outline3D::init(world.engine().ecs(), this->entity(), &this->component());
     }
@@ -74,10 +72,13 @@ protected:
      * @param ...args Arguments to the component's constructor
      */
     template<typename... TArgs>
-    void createWithMaterial(engine::World& world, std::uint32_t materialPipelineId,
-                            const bl::rc::res::MaterialRef& material, TArgs&&... args) {
-        DrawableObject<TCom>::createWithMaterial(
-            world, materialPipelineId, material, std::forward<TArgs>(args)...);
+    void createWithMaterial(
+        engine::World&                  world,
+        std::uint32_t                   materialPipelineId,
+        const bl::rc::res::MaterialRef& material,
+        TArgs&&... args
+    ) {
+        DrawableObject<TCom>::createWithMaterial(world, materialPipelineId, material, std::forward<TArgs>(args)...);
         Transform3D::create(world.engine().ecs(), this->entity());
         Outline3D::init(world.engine().ecs(), this->entity(), &this->component());
     }

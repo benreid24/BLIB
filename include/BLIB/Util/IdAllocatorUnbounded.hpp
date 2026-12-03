@@ -68,9 +68,9 @@ public:
     constexpr T endId() const;
 
 private:
-    T nextId;
+    T                 nextId;
     std::vector<bool> allocMap;
-    std::vector<T> freeStack;
+    std::vector<T>    freeStack;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -103,9 +103,8 @@ T IdAllocatorUnbounded<T>::allocate() {
 
 template<typename T>
 void IdAllocatorUnbounded<T>::release(T id) {
-    allocMap[id] = false;
-    const auto it =
-        std::lower_bound(freeStack.begin(), freeStack.end(), id, std::cmp_greater<T, T>);
+    allocMap[id]  = false;
+    const auto it = std::lower_bound(freeStack.begin(), freeStack.end(), id, std::cmp_greater<T, T>);
     freeStack.emplace(it, id);
 }
 

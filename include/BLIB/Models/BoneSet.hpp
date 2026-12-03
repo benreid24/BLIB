@@ -78,8 +78,8 @@ namespace refl
 {
 template<>
 struct ReflectedObject<mdl::BoneSet> {
-    inline static const auto spec = makeSpec<mdl::BoneSet>(
-        "BoneSet", memberList(defineMember(1, "bones", &mdl::BoneSet::bones)));
+    inline static const auto spec =
+        makeSpec<mdl::BoneSet>("BoneSet", memberList(defineMember(1, "bones", &mdl::BoneSet::bones)));
 };
 } // namespace refl
 

@@ -55,13 +55,11 @@ void ParticleSystem::update(std::mutex&, float dt, float realDt, float, float) {
     std::unique_lock lock(mutex);
 
     for (auto& p : singleSystems) {
-        engineThreadpool->queueTask(
-            [this, &p, dt, realDt]() { p.second->update(*engineThreadpool, dt, realDt); });
+        engineThreadpool->queueTask([this, &p, dt, realDt]() { p.second->update(*engineThreadpool, dt, realDt); });
     }
     for (auto& p : multiSystems) {
         for (auto& m : p.second) {
-            engineThreadpool->queueTask(
-                [this, &m, dt, realDt]() { m->update(*engineThreadpool, dt, realDt); });
+            engineThreadpool->queueTask([this, &m, dt, realDt]() { m->update(*engineThreadpool, dt, realDt); });
         }
     }
 }

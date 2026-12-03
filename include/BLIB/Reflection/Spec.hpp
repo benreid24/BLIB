@@ -19,9 +19,9 @@ namespace refl
  */
 template<typename ObjectType, typename MemberList, typename... TAttrs>
 struct Spec {
-    std::string_view name;
-    MemberList members;
-    AttributeList<TAttrs...> attributes;
+    std::string_view             name;
+    MemberList                   members;
+    AttributeList<TAttrs...>     attributes;
     constexpr static std::size_t memberCount = std::tuple_size<MemberList>::value;
 };
 
@@ -38,10 +38,12 @@ struct Spec {
  * @ingroup Reflection
  */
 template<typename ObjectType, typename MemberList, typename... TAttrs>
-Spec<ObjectType, MemberList, TAttrs...> makeSpec(std::string_view name, MemberList members,
-                                                 TAttrs&&... attrs) {
+Spec<ObjectType, MemberList, TAttrs...> makeSpec(std::string_view name, MemberList members, TAttrs&&... attrs) {
     return Spec<ObjectType, MemberList, TAttrs...>{
-        name, members, AttributeList<TAttrs...>{std::forward<TAttrs>(attrs)...}};
+        name,
+        members,
+        AttributeList<TAttrs...>{std::forward<TAttrs>(attrs)...}
+    };
 }
 
 } // namespace refl

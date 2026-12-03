@@ -56,9 +56,14 @@ public:
      * @param material The material to assign to the terrain
      * @param materialPipelineId The id of the material pipeline to render with
      */
-    void createEmptyGrid(engine::World& world, const glm::vec2& offset, const glm::vec2& size,
-                         float step, const bl::rc::res::MaterialRef& material = {},
-                         std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D);
+    void createEmptyGrid(
+        engine::World&                  world,
+        const glm::vec2&                offset,
+        const glm::vec2&                size,
+        float                           step,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Creates the terrain from a heightmap
@@ -71,9 +76,13 @@ public:
      * @param materialPipelineId The id of the material pipeline to render with
      */
     void createFromHeightmap(
-        engine::World& world, const ctr::Vector2D<float>& heightmap, const glm::vec2& offset,
-        const glm::vec2& size, const bl::rc::res::MaterialRef& material = {},
-        std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D);
+        engine::World&                  world,
+        const ctr::Vector2D<float>&     heightmap,
+        const glm::vec2&                offset,
+        const glm::vec2&                size,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Creates the terrain from a height function
@@ -89,9 +98,14 @@ public:
      */
     template<typename TFunc>
     void createFromHeightFunction(
-        engine::World& world, TFunc&& heightFunction, const glm::vec2& offset,
-        const glm::vec2& size, float step, const bl::rc::res::MaterialRef& material = {},
-        std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D);
+        engine::World&                  world,
+        TFunc&&                         heightFunction,
+        const glm::vec2&                offset,
+        const glm::vec2&                size,
+        float                           step,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Creates the terrain using Perlin noise centered around the origin (0, 0, 0)
@@ -108,11 +122,19 @@ public:
      * @param material The material to assign to the terrain
      * @param materialPipelineId The id of the material pipeline to render with
      */
-    void createFromNoise2d(engine::World& world, rand::Perlin<float>& perlin, float width,
-                           float height, float altitude, float step, unsigned int octaves,
-                           float persistence, float frequency,
-                           const bl::rc::res::MaterialRef& material = {},
-                           std::uint32_t materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D);
+    void createFromNoise2d(
+        engine::World&                  world,
+        rand::Perlin<float>&            perlin,
+        float                           width,
+        float                           height,
+        float                           altitude,
+        float                           step,
+        unsigned int                    octaves,
+        float                           persistence,
+        float                           frequency,
+        const bl::rc::res::MaterialRef& material           = {},
+        std::uint32_t                   materialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3D
+    );
 
     /**
      * @brief Regenerates the terrain using Perlin noise centered around the origin (0, 0, 0)
@@ -126,9 +148,16 @@ public:
      * @param persistence The persistence value to use for amplitude scaling during generation
      * @param frequency The frequency value to use for scaling during generation
      */
-    void regenerateFromNoise2d(rand::Perlin<float>& perlin, float width, float height,
-                               float altitude, float step, unsigned int octaves, float persistence,
-                               float frequency);
+    void regenerateFromNoise2d(
+        rand::Perlin<float>& perlin,
+        float                width,
+        float                height,
+        float                altitude,
+        float                step,
+        unsigned int         octaves,
+        float                persistence,
+        float                frequency
+    );
 
     /**
      * @brief Updates the terrain mesh from a heightmap
@@ -137,8 +166,7 @@ public:
      * @param offset The offset of the upper left corner in world coordinates
      * @param size The size of the terrain in world coordinates
      */
-    void updateFromHeightmap(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset,
-                             const glm::vec2& size);
+    void updateFromHeightmap(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset, const glm::vec2& size);
 
     /**
      * @brief Updates the terrain mesh from a heightmap
@@ -150,8 +178,12 @@ public:
      * @param populateVertexCb The callback function to populate the vertex data from the heightmap
      */
     template<typename TFunc>
-    void updateFromHeightmap(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset,
-                             const glm::vec2& size, TFunc&& populateVertexCb);
+    void updateFromHeightmap(
+        const ctr::Vector2D<float>& heightmap,
+        const glm::vec2&            offset,
+        const glm::vec2&            size,
+        TFunc&&                     populateVertexCb
+    );
 
     /**
      * @brief Updates the terrain mesh from a height function
@@ -163,8 +195,7 @@ public:
      * @param step The distance between each vertex in world coordinates
      */
     template<typename TFunc>
-    void updateFromHeightFunction(TFunc&& heightFunction, const glm::vec2& offset,
-                                  const glm::vec2& size, float step);
+    void updateFromHeightFunction(TFunc&& heightFunction, const glm::vec2& offset, const glm::vec2& size, float step);
 
     /**
      * @brief Returns the heightmap component for this terrain
@@ -192,8 +223,7 @@ public:
      * @param flags The postprocessing flags to use for navmesh generation
      * @return True if the navmesh was created successfully, false otherwise
      */
-    bool createNavmesh(const com::Navmesh::BuildParams& params,
-                       const com::Navmesh::PostprocessingFlags& flags = {});
+    bool createNavmesh(const com::Navmesh::BuildParams& params, const com::Navmesh::PostprocessingFlags& flags = {});
 
     /**
      * @brief Returns the navmesh component for this terrain
@@ -207,13 +237,12 @@ public:
 
 private:
     engine::World3D* world;
-    com::Heightmap* heightmap;
-    com::Navmesh* navmesh;
+    com::Heightmap*  heightmap;
+    com::Navmesh*    navmesh;
 
-    void createHeightmapComponent(engine::World& world);
-    void setIndices(unsigned int xCount, unsigned int yCount);
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(
-        JPH::Ref<JPH::PhysicsMaterial> material) override;
+    void                         createHeightmapComponent(engine::World& world);
+    void                         setIndices(unsigned int xCount, unsigned int yCount);
+    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
 };
 
 /**
@@ -221,8 +250,7 @@ private:
  *
  * @ingroup Objects
  */
-using HeightmapTerrainBasic =
-    HeightmapTerrain<rc::prim::Vertex3D, rc::cfg::MaterialPipelineIds::Mesh3D>;
+using HeightmapTerrainBasic = HeightmapTerrain<rc::prim::Vertex3D, rc::cfg::MaterialPipelineIds::Mesh3D>;
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
@@ -234,8 +262,13 @@ HeightmapTerrain<TVertex, MaterialPipelineId>::HeightmapTerrain()
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::createEmptyGrid(
-    engine::World& world, const glm::vec2& offset, const glm::vec2& size, float step,
-    const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+    engine::World&                  world,
+    const glm::vec2&                offset,
+    const glm::vec2&                size,
+    float                           step,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     const unsigned int xCount      = static_cast<unsigned int>(std::ceil(size.x / step) + 0.1f);
     const unsigned int yCount      = static_cast<unsigned int>(std::ceil(size.y / step) + 0.1f);
     const unsigned int vertexCount = xCount * yCount;
@@ -253,9 +286,13 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::createEmptyGrid(
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromHeightmap(
-    engine::World& world, const ctr::Vector2D<float>& heightmap, const glm::vec2& offset,
-    const glm::vec2& size, const bl::rc::res::MaterialRef& material,
-    std::uint32_t materialPipelineId) {
+    engine::World&                  world,
+    const ctr::Vector2D<float>&     heightmap,
+    const glm::vec2&                offset,
+    const glm::vec2&                size,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     const unsigned int vertexCount = heightmap.getWidth() * heightmap.getHeight();
     const unsigned int indexCount  = (heightmap.getWidth() - 1) * (heightmap.getHeight() - 1) * 6;
 
@@ -266,8 +303,8 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromHeightmap(
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightmap(
-    const ctr::Vector2D<float>& heightmap, const glm::vec2& offset, const glm::vec2& size) {
+void HeightmapTerrain<TVertex, MaterialPipelineId>::
+    updateFromHeightmap(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset, const glm::vec2& size) {
     this->heightmap->create(heightmap, offset, size);
     syncFromHeightmap();
 }
@@ -275,17 +312,29 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightmap(
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 template<typename TFunc>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightmap(
-    const ctr::Vector2D<float>& heightmap, const glm::vec2& offset, const glm::vec2& size,
-    TFunc&& populateVertexCb) {
+    const ctr::Vector2D<float>& heightmap,
+    const glm::vec2&            offset,
+    const glm::vec2&            size,
+    TFunc&&                     populateVertexCb
+) {
     this->heightmap->create(heightmap, offset, size);
     syncFromHeightmap(populateVertexCb);
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromNoise2d(
-    engine::World& world, rand::Perlin<float>& perlin, float width, float height, float altitude,
-    float step, unsigned int octaves, float persistence, float frequency,
-    const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+    engine::World&                  world,
+    rand::Perlin<float>&            perlin,
+    float                           width,
+    float                           height,
+    float                           altitude,
+    float                           step,
+    unsigned int                    octaves,
+    float                           persistence,
+    float                           frequency,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     this->createWithMaterial(world, materialPipelineId, material);
     this->component().create(world.engine().renderer(), 1, 1);
     createHeightmapComponent(world);
@@ -294,8 +343,15 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromNoise2d(
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::regenerateFromNoise2d(
-    rand::Perlin<float>& perlin, float width, float height, float altitude, float step,
-    unsigned int octaves, float persistence, float frequency) {
+    rand::Perlin<float>& perlin,
+    float                width,
+    float                height,
+    float                altitude,
+    float                step,
+    unsigned int         octaves,
+    float                persistence,
+    float                frequency
+) {
     const unsigned int xCount = std::ceil(width / step) + 0.1f;
     const unsigned int yCount = std::ceil(height / step) + 0.1f;
 
@@ -305,11 +361,10 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::regenerateFromNoise2d(
     // gen heightmap
     for (unsigned int x = 0; x < xCount; ++x) {
         for (unsigned int y = 0; y < yCount; ++y) {
-            const float xf = static_cast<float>(x) * step - width * 0.5f;
-            const float zf = static_cast<float>(y) * step - height * 0.5f;
-            float normal =
-                perlin.octave2DNormalized(xf * frequency, zf * frequency, octaves, persistence);
-            normal                     = (normal + 1.f) * 0.5f; // map to [0,1]
+            const float xf     = static_cast<float>(x) * step - width * 0.5f;
+            const float zf     = static_cast<float>(y) * step - height * 0.5f;
+            float       normal = perlin.octave2DNormalized(xf * frequency, zf * frequency, octaves, persistence);
+            normal             = (normal + 1.f) * 0.5f; // map to [0,1]
             heightmap->heightmap(x, y) = normal * altitude;
         }
     }
@@ -320,8 +375,14 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::regenerateFromNoise2d(
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 template<typename TFunc>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromHeightFunction(
-    engine::World& world, TFunc&& heightFunction, const glm::vec2& offset, const glm::vec2& size,
-    float step, const bl::rc::res::MaterialRef& material, std::uint32_t materialPipelineId) {
+    engine::World&                  world,
+    TFunc&&                         heightFunction,
+    const glm::vec2&                offset,
+    const glm::vec2&                size,
+    float                           step,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     const unsigned int xCount      = static_cast<unsigned int>(std::ceil(size.x / step) + 0.1f);
     const unsigned int yCount      = static_cast<unsigned int>(std::ceil(size.y / step) + 0.1f);
     const unsigned int vertexCount = xCount * yCount;
@@ -335,8 +396,8 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::createFromHeightFunction(
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 template<typename TFunc>
-void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightFunction(
-    TFunc&& heightFunction, const glm::vec2& offset, const glm::vec2& size, float step) {
+void HeightmapTerrain<TVertex, MaterialPipelineId>::
+    updateFromHeightFunction(TFunc&& heightFunction, const glm::vec2& offset, const glm::vec2& size, float step) {
     const unsigned int xCount = static_cast<unsigned int>(std::ceil(size.x / step) + 0.1f);
     const unsigned int yCount = static_cast<unsigned int>(std::ceil(size.y / step) + 0.1f);
 
@@ -346,10 +407,8 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::updateFromHeightFunction(
 
     for (unsigned int x = 0; x < xCount; ++x) {
         for (unsigned int y = 0; y < yCount; ++y) {
-            const float xf =
-                static_cast<float>(x) / static_cast<float>(xCount - 1) * size.x + offset.x;
-            const float zf =
-                static_cast<float>(y) / static_cast<float>(yCount - 1) * size.y + offset.y;
+            const float xf             = static_cast<float>(x) / static_cast<float>(xCount - 1) * size.x + offset.x;
+            const float zf             = static_cast<float>(y) / static_cast<float>(yCount - 1) * size.y + offset.y;
             heightmap->heightmap(x, y) = heightFunction(glm::vec2(xf, zf));
         }
     }
@@ -363,11 +422,9 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap() {
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-bool HeightmapTerrain<TVertex, MaterialPipelineId>::createNavmesh(
-    const com::Navmesh::BuildParams& params, const com::Navmesh::PostprocessingFlags& flags) {
-    if (!navmesh) {
-        navmesh = world->engine().ecs().emplaceComponent<com::Navmesh>(this->entity());
-    }
+bool HeightmapTerrain<TVertex, MaterialPipelineId>::
+    createNavmesh(const com::Navmesh::BuildParams& params, const com::Navmesh::PostprocessingFlags& flags) {
+    if (!navmesh) { navmesh = world->engine().ecs().emplaceComponent<com::Navmesh>(this->entity()); }
 
     com::Navmesh::GeometryInput geometry;
     geometry.vertices     = &this->component().gpuBuffer.vertices()[0].pos;
@@ -383,8 +440,8 @@ bool HeightmapTerrain<TVertex, MaterialPipelineId>::createNavmesh(
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 template<typename TFunc>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap(TFunc&& populateVertex) {
-    const glm::vec2& size          = heightmap->size;
-    const glm::vec2& offset        = heightmap->offset;
+    const glm::vec2&   size        = heightmap->size;
+    const glm::vec2&   offset      = heightmap->offset;
     const unsigned int xCount      = heightmap->heightmap.getWidth();
     const unsigned int yCount      = heightmap->heightmap.getHeight();
     const unsigned int vertexCount = xCount * yCount;
@@ -395,10 +452,8 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap(TFunc&& po
 
     for (unsigned int x = 0; x < xCount; ++x) {
         for (unsigned int y = 0; y < yCount; ++y) {
-            const float xf =
-                static_cast<float>(x) / static_cast<float>(xCount - 1) * size.x + offset.x;
-            const float zf =
-                static_cast<float>(y) / static_cast<float>(yCount - 1) * size.y + offset.y;
+            const float     xf = static_cast<float>(x) / static_cast<float>(xCount - 1) * size.x + offset.x;
+            const float     zf = static_cast<float>(y) / static_cast<float>(yCount - 1) * size.y + offset.y;
             const glm::vec3 pos(xf, heightmap->heightmap(x, y), zf);
             populateVertex(pos, indexBuffer.vertices()[x + y * xCount]);
         }
@@ -412,24 +467,24 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap(TFunc&& po
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-void HeightmapTerrain<TVertex, MaterialPipelineId>::populateVertexDefault(const glm::vec3& pos,
-                                                                          TVertex& v) {
+void HeightmapTerrain<TVertex, MaterialPipelineId>::populateVertexDefault(const glm::vec3& pos, TVertex& v) {
     v.pos = pos;
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::commitUpdate() {
-    TVertex::computeTBN(this->component().gpuBuffer.vertices().data(),
-                        this->component().gpuBuffer.indices().data(),
-                        this->component().gpuBuffer.indices().size());
+    TVertex::computeTBN(
+        this->component().gpuBuffer.vertices().data(),
+        this->component().gpuBuffer.indices().data(),
+        this->component().gpuBuffer.indices().size()
+    );
 
     this->component().gpuBuffer.queueTransfer();
     this->component().getDrawParametersForEdit() = this->component().gpuBuffer.getDrawParameters();
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-void HeightmapTerrain<TVertex, MaterialPipelineId>::setIndices(unsigned int xCount,
-                                                               unsigned int yCount) {
+void HeightmapTerrain<TVertex, MaterialPipelineId>::setIndices(unsigned int xCount, unsigned int yCount) {
     auto& indexBuffer = this->component().gpuBuffer;
     for (unsigned int x = 0; x < xCount - 1; ++x) {
         for (unsigned int y = 0; y < yCount - 1; ++y) {
@@ -445,9 +500,9 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::setIndices(unsigned int xCou
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-JPH::Ref<JPH::Shape> HeightmapTerrain<TVertex, MaterialPipelineId>::createPhysicsShape(
-    JPH::Ref<JPH::PhysicsMaterial> material) {
-    ctr::Vector2D<float> localHeightmap;
+JPH::Ref<JPH::Shape>
+HeightmapTerrain<TVertex, MaterialPipelineId>::createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) {
+    ctr::Vector2D<float>  localHeightmap;
     ctr::Vector2D<float>* usedHeightmap = &heightmap->heightmap;
     if (usedHeightmap->getWidth() != usedHeightmap->getHeight()) {
         const unsigned int s = std::max(usedHeightmap->getWidth(), usedHeightmap->getHeight());
@@ -464,25 +519,23 @@ JPH::Ref<JPH::Shape> HeightmapTerrain<TVertex, MaterialPipelineId>::createPhysic
     }
 
     const JPH::Vec3 offset(heightmap->offset.x, 0.f, heightmap->offset.y);
-    const JPH::Vec3 scale(static_cast<float>(usedHeightmap->getWidth()) / heightmap->size.x,
-                          1.f,
-                          static_cast<float>(usedHeightmap->getHeight()) / heightmap->size.y);
+    const JPH::Vec3 scale(
+        static_cast<float>(usedHeightmap->getWidth()) / heightmap->size.x,
+        1.f,
+        static_cast<float>(usedHeightmap->getHeight()) / heightmap->size.y
+    );
 
     std::vector<std::uint8_t> materialIndices;
-    JPH::PhysicsMaterialList materialList;
-    std::uint8_t* materialIndicesPtr = nullptr;
+    JPH::PhysicsMaterialList  materialList;
+    std::uint8_t*             materialIndicesPtr = nullptr;
     if (material.GetPtr()) {
         materialIndices.resize(usedHeightmap->getArea(), 0);
         materialIndicesPtr = materialIndices.data();
         materialList.push_back(material);
     }
 
-    JPH::HeightFieldShapeSettings settings(usedHeightmap->dataPtr(),
-                                           offset,
-                                           scale,
-                                           usedHeightmap->getWidth(),
-                                           materialIndicesPtr,
-                                           materialList);
+    JPH::HeightFieldShapeSettings
+        settings(usedHeightmap->dataPtr(), offset, scale, usedHeightmap->getWidth(), materialIndicesPtr, materialList);
     return settings.Create().Get();
 }
 

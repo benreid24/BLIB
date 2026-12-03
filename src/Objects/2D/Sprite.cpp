@@ -13,23 +13,20 @@ Sprite::Sprite(engine::World& world, rc::res::TextureRef texture, const sf::Floa
     create(world, texture, region);
 }
 
-Sprite::Sprite(engine::World& world, ecs::Entity existing, rc::res::TextureRef texture,
-               const sf::FloatRect& region) {
+Sprite::Sprite(engine::World& world, ecs::Entity existing, rc::res::TextureRef texture, const sf::FloatRect& region) {
     create(world, existing, texture, region);
 }
 
-void Sprite::create(engine::World& world, rc::res::TextureRef texture,
-                    const sf::FloatRect& region) {
+void Sprite::create(engine::World& world, rc::res::TextureRef texture, const sf::FloatRect& region) {
     DrawableObject2D::create(world, world.engine().renderer(), texture, region);
     Textured::create(world.engine().renderer(), &material(), texture);
     OverlayScalable::setLocalSize(component().getSize());
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
 }
 
-void Sprite::create(engine::World& world, ecs::Entity existing, rc::res::TextureRef texture,
-                    const sf::FloatRect& region) {
-    DrawableObject2D::createComponentOnly(
-        world, existing, world.engine().renderer(), texture, region);
+void Sprite::
+    create(engine::World& world, ecs::Entity existing, rc::res::TextureRef texture, const sf::FloatRect& region) {
+    DrawableObject2D::createComponentOnly(world, existing, world.engine().renderer(), texture, region);
     Textured::create(world.engine().renderer(), &material(), texture);
     OverlayScalable::setLocalSize(component().getSize());
     component().setContainsTransparency(Textured::getTexture()->containsTransparency());
@@ -53,9 +50,7 @@ void Sprite::setTextureSource(const sf::FloatRect& src) { component().setTexture
 
 void Sprite::setColor(const rc::Color& color) { component().setColor(color); }
 
-void Sprite::scaleToSize(const glm::vec2& size) {
-    getTransform().setScale(size / OverlayScalable::getLocalSize());
-}
+void Sprite::scaleToSize(const glm::vec2& size) { getTransform().setScale(size / OverlayScalable::getLocalSize()); }
 
 void Sprite::ensureLocalSizeUpdated() {}
 

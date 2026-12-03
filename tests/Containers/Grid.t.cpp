@@ -59,7 +59,7 @@ TEST(Grid, Clear) {
 
 TEST(Grid, IterateRegion) {
     std::unordered_set<int> inRegion({15, 10, 30});
-    Grid<int> grid(sf::FloatRect{{0.f, 0.f}, {100.f, 100.f}}, 10.f, 10.f);
+    Grid<int>               grid(sf::FloatRect{{0.f, 0.f}, {100.f, 100.f}}, 10.f, 10.f);
 
     // in region
     grid.add({35.f, 35.f}, 15);
@@ -82,7 +82,7 @@ TEST(Grid, IterateRegion) {
 
 TEST(Grid, IterateCells) {
     std::unordered_set<int> inRegion({15, 10, 30});
-    Grid<int> grid(sf::FloatRect{{0.f, 0.f}, {100.f, 100.f}}, 10.f, 10.f);
+    Grid<int>               grid(sf::FloatRect{{0.f, 0.f}, {100.f, 100.f}}, 10.f, 10.f);
 
     // in region
     grid.add({45.f, 45.f}, 15);

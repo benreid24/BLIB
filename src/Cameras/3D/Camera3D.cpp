@@ -39,7 +39,7 @@ void Camera3D::setFov(float f) {
 }
 
 void Camera3D::refreshViewMatrix(glm::mat4& view) {
-    glm::vec3 pos             = position;
+    glm::vec3          pos    = position;
     com::Orientation3D orient = orientation;
     for (auto& a : affectors) { a->applyOnView(pos, orient); }
 

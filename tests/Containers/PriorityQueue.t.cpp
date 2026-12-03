@@ -15,9 +15,7 @@ struct AscendingPriority {
 
 // Priority function: higher int value = higher priority
 struct DescendingPriority {
-    std::uint64_t operator()(int value) const {
-        return static_cast<std::uint64_t>(1000 - value);
-    }
+    std::uint64_t operator()(int value) const { return static_cast<std::uint64_t>(1000 - value); }
 };
 
 // Priority function for a struct, based on a field
@@ -27,14 +25,12 @@ struct Item {
 };
 
 struct ItemPriority {
-    std::uint64_t operator()(const Item& item) const {
-        return static_cast<std::uint64_t>(item.urgency);
-    }
+    std::uint64_t operator()(const Item& item) const { return static_cast<std::uint64_t>(item.urgency); }
 };
 
-using IntQueue   = PriorityQueue<int, AscendingPriority>;
-using IntQueueD  = PriorityQueue<int, DescendingPriority>;
-using ItemQueue  = PriorityQueue<Item, ItemPriority>;
+using IntQueue  = PriorityQueue<int, AscendingPriority>;
+using IntQueueD = PriorityQueue<int, DescendingPriority>;
+using ItemQueue = PriorityQueue<Item, ItemPriority>;
 
 TEST(PriorityQueue, DefaultEmpty) {
     IntQueue q;
@@ -84,9 +80,12 @@ TEST(PriorityQueue, PopDrainsInPriorityOrder) {
     q.push(10);
     q.push(30);
     q.push(20);
-    EXPECT_EQ(q.front(), 10); q.pop();
-    EXPECT_EQ(q.front(), 20); q.pop();
-    EXPECT_EQ(q.front(), 30); q.pop();
+    EXPECT_EQ(q.front(), 10);
+    q.pop();
+    EXPECT_EQ(q.front(), 20);
+    q.pop();
+    EXPECT_EQ(q.front(), 30);
+    q.pop();
     EXPECT_TRUE(q.empty());
 }
 
@@ -131,28 +130,28 @@ TEST(PriorityQueue, EmplaceMultipleOrdering) {
 
 TEST(PriorityQueue, ReferenceDerefStar) {
     IntQueue q;
-    auto ref = q.push(42);
+    auto     ref = q.push(42);
     EXPECT_EQ(*ref, 42);
 }
 
 TEST(PriorityQueue, ReferenceDerefArrow) {
     ItemQueue q;
-    auto ref = q.emplace(Item{7, 5});
+    auto      ref = q.emplace(Item{7, 5});
     EXPECT_EQ(ref->id, 7);
     EXPECT_EQ(ref->urgency, 5);
 }
 
 TEST(PriorityQueue, ReferenceEqualitySameRef) {
     IntQueue q;
-    auto ref = q.push(1);
-    auto copy = ref;
+    auto     ref  = q.push(1);
+    auto     copy = ref;
     EXPECT_EQ(ref, copy);
 }
 
 TEST(PriorityQueue, ReferenceInequalityDifferentElements) {
     IntQueue q;
-    auto ref1 = q.push(1);
-    auto ref2 = q.push(2);
+    auto     ref1 = q.push(1);
+    auto     ref2 = q.push(2);
     EXPECT_NE(ref1, ref2);
 }
 
@@ -161,7 +160,7 @@ TEST(PriorityQueue, DefaultConstructedReferenceIsNulllike) {
     // A default-constructed reference should not crash on construction
     // and should compare not-equal to a valid reference
     IntQueue q;
-    auto valid = q.push(1);
+    auto     valid = q.push(1);
     EXPECT_NE(ref, valid);
 }
 
@@ -182,8 +181,8 @@ TEST(PriorityQueue, RepositionToHigherPriority) {
     // We simulate by using a custom priority function that reads from the value itself
     // We'll use ItemQueue and mutate the urgency field via the reference, then reposition
     ItemQueue q;
-    auto ref1 = q.emplace(Item{1, 5});
-    auto ref2 = q.emplace(Item{2, 10});
+    auto      ref1 = q.emplace(Item{1, 5});
+    auto      ref2 = q.emplace(Item{2, 10});
     // Item{2} is at front (urgency 10 > 5)
     EXPECT_EQ(q.front().id, 2);
     // Mutate item 1's urgency to make it highest priority, then reposition
@@ -195,7 +194,7 @@ TEST(PriorityQueue, RepositionToHigherPriority) {
 
 TEST(PriorityQueue, RepositionToLowerPriority) {
     ItemQueue q;
-    auto ref1 = q.emplace(Item{1, 20});
+    auto      ref1 = q.emplace(Item{1, 20});
     q.emplace(Item{2, 10});
     EXPECT_EQ(q.front().id, 1);
     // Lower item 1's urgency so item 2 becomes highest
@@ -236,9 +235,9 @@ TEST(PriorityQueue, MultipleBucketsAllDrained) {
 
 TEST(PriorityQueue, PushReturnsValidReferenceAfterMultiplePushes) {
     IntQueue q;
-    auto ref1 = q.push(10);
-    auto ref2 = q.push(20);
-    auto ref3 = q.push(30);
+    auto     ref1 = q.push(10);
+    auto     ref2 = q.push(20);
+    auto     ref3 = q.push(30);
     EXPECT_EQ(*ref1, 10);
     EXPECT_EQ(*ref2, 20);
     EXPECT_EQ(*ref3, 30);

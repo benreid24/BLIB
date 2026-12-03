@@ -1,8 +1,8 @@
 #ifndef BLIB_MENU_SELECTORS_ARROWSELECTOR_HPP
 #define BLIB_MENU_SELECTORS_ARROWSELECTOR_HPP
 
-#include <BLIB/Objects/2D/Triangle.hpp>
 #include <BLIB/Interfaces/Menu/Selector.hpp>
+#include <BLIB/Objects/2D/Triangle.hpp>
 
 namespace bl
 {
@@ -71,8 +71,8 @@ public:
     virtual void draw(rc::scene::CodeScene::RenderContext& ctx) override;
 
 private:
-    const float width;
-    const sf::Color fillColor;
+    const float        width;
+    const sf::Color    fillColor;
     obj::o2d::Triangle triangle;
 
     ArrowSelector(float width, const sf::Color& f);

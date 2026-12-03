@@ -9,13 +9,9 @@ namespace o2d
 BatchSpriteSimple::BatchSpriteSimple()
 : owner(nullptr) {}
 
-BatchSpriteSimple::BatchSpriteSimple(BatchedSprites& batch, const sf::FloatRect& src) {
-    create(batch, src);
-}
+BatchSpriteSimple::BatchSpriteSimple(BatchedSprites& batch, const sf::FloatRect& src) { create(batch, src); }
 
-BatchSpriteSimple::BatchSpriteSimple(BatchedSprites& batch, std::span<sf::FloatRect> src) {
-    create(batch, src);
-}
+BatchSpriteSimple::BatchSpriteSimple(BatchedSprites& batch, std::span<sf::FloatRect> src) { create(batch, src); }
 
 BatchSpriteSimple::~BatchSpriteSimple() { remove(); }
 
@@ -32,10 +28,10 @@ void BatchSpriteSimple::create(BatchedSprites& batch, const sf::FloatRect& sourc
     alloc.getIndices()[5] = 3 + alloc.getInfo().vertexStart;
 
     rc::prim::Vertex* vertices = alloc.getVertices();
-    const float leftX          = source.position.x / owner->getTexture()->size().x;
-    const float topY           = source.position.y / owner->getTexture()->size().y;
-    const float rightX  = (source.position.x + source.size.x) / owner->getTexture()->size().x;
-    const float bottomY = (source.position.y + source.size.y) / owner->getTexture()->size().y;
+    const float       leftX    = source.position.x / owner->getTexture()->size().x;
+    const float       topY     = source.position.y / owner->getTexture()->size().y;
+    const float       rightX   = (source.position.x + source.size.x) / owner->getTexture()->size().x;
+    const float       bottomY  = (source.position.y + source.size.y) / owner->getTexture()->size().y;
 
     vertices[0].texCoord = owner->getTexture()->convertCoord({leftX, topY});
     vertices[0].pos      = {0.f, 0.f, 0.f};
@@ -61,7 +57,7 @@ void BatchSpriteSimple::create(BatchedSprites& batch, std::span<const sf::FloatR
 
     for (unsigned int i = 0; i < src.size(); ++i) {
         const std::uint32_t indexOffset = alloc.getInfo().vertexStart + i * 4;
-        const std::size_t ii            = i * 6;
+        const std::size_t   ii          = i * 6;
         alloc.getIndices()[0 + ii]      = 0 + indexOffset;
         alloc.getIndices()[1 + ii]      = 1 + indexOffset;
         alloc.getIndices()[2 + ii]      = 2 + indexOffset;
@@ -69,12 +65,12 @@ void BatchSpriteSimple::create(BatchedSprites& batch, std::span<const sf::FloatR
         alloc.getIndices()[4 + ii]      = 2 + indexOffset;
         alloc.getIndices()[5 + ii]      = 3 + indexOffset;
 
-        const sf::FloatRect& source = src[i];
-        rc::prim::Vertex* vertices  = &alloc.getVertices()[i * 4];
-        const float leftX           = source.position.x / owner->getTexture()->size().x;
-        const float topY            = source.position.y / owner->getTexture()->size().y;
-        const float rightX  = (source.position.x + source.size.x) / owner->getTexture()->size().x;
-        const float bottomY = (source.position.y + source.size.y) / owner->getTexture()->size().y;
+        const sf::FloatRect& source   = src[i];
+        rc::prim::Vertex*    vertices = &alloc.getVertices()[i * 4];
+        const float          leftX    = source.position.x / owner->getTexture()->size().x;
+        const float          topY     = source.position.y / owner->getTexture()->size().y;
+        const float          rightX   = (source.position.x + source.size.x) / owner->getTexture()->size().x;
+        const float          bottomY  = (source.position.y + source.size.y) / owner->getTexture()->size().y;
 
         vertices[0].texCoord = owner->getTexture()->convertCoord({leftX, topY});
         vertices[0].pos      = {0.f, 0.f, 0.f};

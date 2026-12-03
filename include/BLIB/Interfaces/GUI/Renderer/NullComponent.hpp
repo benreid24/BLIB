@@ -28,16 +28,16 @@ public:
     virtual ~NullComponent() = default;
 
 private:
-    virtual void setVisible(bool) override {}
-    virtual void onElementUpdated() override {}
-    virtual void onRenderSettingChange() override {}
+    virtual void        setVisible(bool) override {}
+    virtual void        onElementUpdated() override {}
+    virtual void        onRenderSettingChange() override {}
     virtual ecs::Entity getEntity() const override { return ecs::InvalidEntity; }
-    virtual void doCreate(engine::World&, Renderer&) override {}
-    virtual void doSceneAdd(rc::Overlay*) override {}
-    virtual void doSceneRemove() override {}
-    virtual void notifyUIState(UIState) override {}
-    virtual void handleAcquisition() override {}
-    virtual void handleMove() override {}
+    virtual void        doCreate(engine::World&, Renderer&) override {}
+    virtual void        doSceneAdd(rc::Overlay*) override {}
+    virtual void        doSceneRemove() override {}
+    virtual void        notifyUIState(UIState) override {}
+    virtual void        handleAcquisition() override {}
+    virtual void        handleMove() override {}
 };
 
 } // namespace rdr

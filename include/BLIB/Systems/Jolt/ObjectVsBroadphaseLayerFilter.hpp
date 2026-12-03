@@ -40,8 +40,7 @@ public:
      * @param inLayer2 The broadphase layer
      * @return True if the two layers should collide, false otherwise
      */
-    virtual bool ShouldCollide(JPH::ObjectLayer inLayer1,
-                               JPH::BroadPhaseLayer inLayer2) const override;
+    virtual bool ShouldCollide(JPH::ObjectLayer inLayer1, JPH::BroadPhaseLayer inLayer2) const override;
 
     /**
      * @brief Updates the mapping based on object layer collision and broadphase layer mapping
@@ -49,8 +48,10 @@ public:
      * @param objectPairLayerFilter The object layer pair filter to use for collision testing
      * @param broadphaseLayerInterface The broadphase layer mapping
      */
-    void update(const ObjectLayerPairFilter& objectPairLayerFilter,
-                const BroadPhaseLayerInterface& broadphaseLayerInterface);
+    void update(
+        const ObjectLayerPairFilter&    objectPairLayerFilter,
+        const BroadPhaseLayerInterface& broadphaseLayerInterface
+    );
 
 private:
     std::array<JPH::BroadPhaseLayer::Type, com::Physics3D::MaxObjectLayers> objectLayerMasks;

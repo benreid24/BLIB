@@ -24,9 +24,8 @@ void Texture::makeFromRaw(unsigned int width, unsigned int height, const aiTexel
 }
 
 void Texture::makeFromFile(const std::string& file, const std::string& modelPath) {
-    const std::string rel = util::FileUtil::joinPath(modelPath, file);
-    const std::string relBaseName =
-        util::FileUtil::joinPath(modelPath, util::FileUtil::getBaseName(file));
+    const std::string rel         = util::FileUtil::joinPath(modelPath, file);
+    const std::string relBaseName = util::FileUtil::joinPath(modelPath, util::FileUtil::getBaseName(file));
     if (util::FileUtil::exists(relBaseName)) { texture = relBaseName; }
     else if (util::FileUtil::exists(rel)) { texture = rel; }
     else { texture = file; }

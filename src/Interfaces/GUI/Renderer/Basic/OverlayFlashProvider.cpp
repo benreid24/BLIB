@@ -24,8 +24,7 @@ void OverlayFlashProvider::update(float dt) {
             cover.setHidden(true);
         }
         else {
-            cover.setFillColor(sf::Color(
-                255, 255, 255, 50.f + std::abs(std::sin(flashTime * 4.f * math::Pi) * 120.f)));
+            cover.setFillColor(sf::Color(255, 255, 255, 50.f + std::abs(std::sin(flashTime * 4.f * math::Pi) * 120.f)));
         }
     }
 }
@@ -36,13 +35,12 @@ void OverlayFlashProvider::flashElement(Element* element) {
         flashTime      = 0.f;
         cover.setHidden(false);
 
-        com::Transform2D* pos =
-            enginePtr->ecs().getComponent<com::Transform2D>(element->getComponent()->getEntity());
+        com::Transform2D* pos = enginePtr->ecs().getComponent<com::Transform2D>(element->getComponent()->getEntity());
         cover.getTransform().setDepth(
-            std::min(pos ? pos->getGlobalDepth() - 600.f : cam::OverlayCamera::MinDepth,
-                     cam::OverlayCamera::MinDepth));
-        cover.getTransform().setPosition(
-            glm::vec2(element->getAcquisition().position.x, element->getAcquisition().position.y));
+            std::min(pos ? pos->getGlobalDepth() - 600.f : cam::OverlayCamera::MinDepth, cam::OverlayCamera::MinDepth)
+        );
+        cover.getTransform()
+            .setPosition(glm::vec2(element->getAcquisition().position.x, element->getAcquisition().position.y));
         cover.scaleToSize({element->getAcquisition().size.x, element->getAcquisition().size.y});
     }
 }
@@ -53,9 +51,7 @@ void OverlayFlashProvider::doCreate(engine::World& world) {
     cover.setHidden(true);
 }
 
-void OverlayFlashProvider::doSceneAdd(rc::Overlay* scene) {
-    cover.addToScene(scene, rc::UpdateSpeed::Static);
-}
+void OverlayFlashProvider::doSceneAdd(rc::Overlay* scene) { cover.addToScene(scene, rc::UpdateSpeed::Static); }
 
 void OverlayFlashProvider::doSceneRemove() { cover.removeFromScene(); }
 

@@ -20,7 +20,7 @@ namespace
 constexpr unsigned int UnsetStep = std::numeric_limits<unsigned int>::max();
 
 struct VisitorStep {
-    Task* task;
+    Task*        task;
     unsigned int step;
 
     VisitorStep()
@@ -41,8 +41,7 @@ Timeline::TaskGroup::TaskGroup(GraphAsset* output)
 
 Timeline::TimelineStage::TimelineStage() { taskGroups.reserve(4); }
 
-Timeline::Timeline(engine::Engine& engine, Renderer& renderer, RenderTarget* target, Scene* scene,
-                   GraphAssetPool* pool)
+Timeline::Timeline(engine::Engine& engine, Renderer& renderer, RenderTarget* target, Scene* scene, GraphAssetPool* pool)
 : engine(engine)
 , renderer(renderer)
 , observer(target)
@@ -77,9 +76,7 @@ void Timeline::build(std::vector<std::unique_ptr<Task>>& tasks, GraphAsset* fina
 
     const auto resetAssetIndices = [this](Task* task) {
         for (GraphAsset* output : task->assets.outputs) { output->firstAvailableStep = UnsetStep; }
-        for (GraphAsset* asset : task->assets.requiredInputs) {
-            asset->firstAvailableStep = UnsetStep;
-        }
+        for (GraphAsset* asset : task->assets.requiredInputs) { asset->firstAvailableStep = UnsetStep; }
         for (GraphAsset* asset : task->assets.optionalInputs) {
             if (asset) { asset->firstAvailableStep = UnsetStep; }
         }
@@ -109,8 +106,7 @@ void Timeline::build(std::vector<std::unique_ptr<Task>>& tasks, GraphAsset* fina
 
     const auto createAsset = [this, &initCtx](GraphAsset* asset) {
         if (asset->asset->create(initCtx, pool)) {
-            emitter.emit<event::SceneGraphAssetInitialized>(
-                {.target = observer, .scene = scene, .asset = asset});
+            emitter.emit<event::SceneGraphAssetInitialized>({.target = observer, .scene = scene, .asset = asset});
         }
     };
 
@@ -152,14 +148,11 @@ void Timeline::build(std::vector<std::unique_ptr<Task>>& tasks, GraphAsset* fina
         const unsigned int nextStep = current.step + 1;
 
         for (GraphAsset* output : current.task->assets.outputs) {
-            if (output->firstAvailableStep == UnsetStep ||
-                output->firstAvailableStep < current.step) {
+            if (output->firstAvailableStep == UnsetStep || output->firstAvailableStep < current.step) {
                 output->firstAvailableStep = current.step;
 
                 for (auto& task : tasks) {
-                    if (isInput(output, task.get())) {
-                        tasksToVisit.emplace_back(task.get(), nextStep);
-                    }
+                    if (isInput(output, task.get())) { tasksToVisit.emplace_back(task.get(), nextStep); }
                 }
             }
             output->firstAvailableStep = std::max(output->firstAvailableStep, current.step);

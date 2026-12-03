@@ -22,8 +22,8 @@ namespace priv
 template<typename T>
 struct PayloadDirect {
     RefPoolDirect<T>* owner;
-    T value;
-    unsigned int refCount;
+    T                 value;
+    unsigned int      refCount;
 
     template<typename... TArgs>
     PayloadDirect(RefPoolDirect<T>* owner, TArgs&&... args)

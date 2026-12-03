@@ -31,22 +31,22 @@ Button::Button(const Element::Ptr& child)
 const Element::Ptr& Button::getChild() const { return child; }
 
 sf::Vector2f Button::minimumRequisition() const {
-    sf::Vector2f area = child->getRequisition();
-    const float buffer =
-        renderSettings().outlineThickness.value_or(DefaultOutlineThickness) + childPadding;
+    sf::Vector2f area   = child->getRequisition();
+    const float  buffer = renderSettings().outlineThickness.value_or(DefaultOutlineThickness) + childPadding;
     area.x += buffer * 2.f;
     area.y += buffer * 2.f;
     return area;
 }
 
 void Button::onAcquisition() {
-    const float buffer =
-        renderSettings().outlineThickness.value_or(DefaultOutlineThickness) + childPadding;
+    const float buffer = renderSettings().outlineThickness.value_or(DefaultOutlineThickness) + childPadding;
     Packer::manuallyPackElement(
         child,
         sf::FloatRect{
             {getAcquisition().position.x + buffer, getAcquisition().position.y + buffer},
-            {getAcquisition().size.x - buffer * 2.f, getAcquisition().size.y - buffer * 2.f}});
+            {getAcquisition().size.x - buffer * 2.f, getAcquisition().size.y - buffer * 2.f}
+        }
+    );
 }
 
 bool Button::propagateEvent(const Event& event) {
@@ -54,9 +54,7 @@ bool Button::propagateEvent(const Event& event) {
     return false; // so the button can have proper mouseover and click events
 }
 
-rdr::Component* Button::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Button>(*this);
-}
+rdr::Component* Button::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Button>(*this); }
 
 void Button::setChildPadding(float p, bool d) {
     childPadding = p;

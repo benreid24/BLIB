@@ -14,9 +14,12 @@ JobSystem::JobSystem(util::ThreadPool& threadPool)
 
 int JobSystem::GetMaxConcurrency() const { return threadPool.threadCount(); }
 
-JobSystem::JobHandle JobSystem::CreateJob(const char* inName, JPH::ColorArg inColor,
-                                          const JobFunction& inJobFunction,
-                                          std::uint32_t inNumDependencies) {
+JobSystem::JobHandle JobSystem::CreateJob(
+    const char*        inName,
+    JPH::ColorArg      inColor,
+    const JobFunction& inJobFunction,
+    std::uint32_t      inNumDependencies
+) {
     ctr::ObjectPool<Job>::Iterator it = jobs.end();
     do {
         std::unique_lock lock(poolMutex);

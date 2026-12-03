@@ -23,11 +23,9 @@ TEST_F(RepositoryTest, PlaylistDriver) {
     constexpr unsigned int ChannelCount = 1;
 
     std::vector<std::int16_t> samples(SampleCount);
-    for (unsigned int i = 0; i < SampleCount; ++i) {
-        samples[i] = static_cast<std::int16_t>((i % 256) * 256 - 32768);
-    }
+    for (unsigned int i = 0; i < SampleCount; ++i) { samples[i] = static_cast<std::int16_t>((i % 256) * 256 - 32768); }
 
-    rand::UUID playlistUuid;
+    rand::UUID                playlistUuid;
     std::array<rand::UUID, 2> songUuids;
     {
         Repository repo(Mode::Editor, AssetDirectory);
@@ -40,8 +38,8 @@ TEST_F(RepositoryTest, PlaylistDriver) {
             musicParams.sampleRate   = SampleRate;
             musicParams.channelMap   = {sf::SoundChannel::Mono};
 
-            auto songAsset = repo.createAsset<asi::MusicPayload>(
-                std::string("PlaylistSong") + std::to_string(i), musicParams);
+            auto songAsset =
+                repo.createAsset<asi::MusicPayload>(std::string("PlaylistSong") + std::to_string(i), musicParams);
             ASSERT_TRUE(songAsset.isValid());
             songUuids[i] = songAsset.getUUID();
         }

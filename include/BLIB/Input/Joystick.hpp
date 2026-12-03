@@ -16,11 +16,11 @@ namespace input
  * @ingroup Input
  */
 struct Joystick {
-    sf::Joystick::Axis verticalAxis   = sf::Joystick::Axis::Y;
-    sf::Joystick::Axis horizontalAxis = sf::Joystick::Axis::X;
-    bool verticalInverted             = false;
-    bool horizontalInverted           = false;
-    glm::vec2 cachedPosition          = {}; // not normalized
+    sf::Joystick::Axis verticalAxis       = sf::Joystick::Axis::Y;
+    sf::Joystick::Axis horizontalAxis     = sf::Joystick::Axis::X;
+    bool               verticalInverted   = false;
+    bool               horizontalInverted = false;
+    glm::vec2          cachedPosition     = {}; // not normalized
 
     /**
      * @brief Reads the joystick value into a normalized vector

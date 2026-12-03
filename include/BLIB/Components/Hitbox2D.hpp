@@ -16,7 +16,11 @@ namespace com
 class Hitbox2D {
 public:
     /// The different shapes the hitbox can be
-    enum Type { Point, Circle, Rectangle };
+    enum Type {
+        Point,
+        Circle,
+        Rectangle
+    };
 
     /**
      * @brief Creates a hitbox that is just a point
@@ -111,10 +115,10 @@ public:
 
 private:
     Transform2D* transform;
-    Type type;
+    Type         type;
     union {
         glm::vec2 size;
-        float radius;
+        float     radius;
     };
 };
 

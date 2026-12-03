@@ -22,9 +22,13 @@ AutoExposureAccumulateTask::AutoExposureAccumulateTask()
 , renderer(nullptr)
 , scene(nullptr) {
     assetTags.requiredInputs.emplace_back(rg::TaskInput(rg::AssetTags::RenderedSceneOutput));
-    assetTags.outputs.emplace_back(rg::TaskOutput({rg::AssetTags::AutoExposureWorkBuffer},
-                                                  {rg::TaskOutput::CreatedByTask},
-                                                  {rg::TaskOutput::Exclusive}));
+    assetTags.outputs.emplace_back(
+        rg::TaskOutput(
+            {rg::AssetTags::AutoExposureWorkBuffer},
+            {rg::TaskOutput::CreatedByTask},
+            {rg::TaskOutput::Exclusive}
+        )
+    );
 }
 
 void AutoExposureAccumulateTask::create(const rg::InitContext& ctx) {
@@ -38,11 +42,10 @@ void AutoExposureAccumulateTask::onGraphInit() {
     input              = dynamic_cast<FramebufferAsset*>(&assets.requiredInputs[0]->asset.get());
     if (!input) { throw std::runtime_error("Got bad input"); }
 
-    vk::ComputePipeline* accum = &renderer->computePipelineCache().getPipeline(
-        cfg::ComputePipelineIds::AutoExposureAccumulate);
+    vk::ComputePipeline* accum =
+        &renderer->computePipelineCache().getPipeline(cfg::ComputePipelineIds::AutoExposureAccumulate);
     pipeline.init(accum, *target->getDescriptorSetCache(scene));
-    pipeline.getDescriptorSet<dsi::InputAttachmentInstance>(0)->initAttachments(
-        input->getAttachmentSets(), sampler);
+    pipeline.getDescriptorSet<dsi::InputAttachmentInstance>(0)->initAttachments(input->getAttachmentSets(), sampler);
 }
 
 void AutoExposureAccumulateTask::execute(const rg::ExecutionContext& ctx, rg::Asset*) {

@@ -7,9 +7,7 @@ namespace bl
 {
 namespace gui
 {
-Canvas::Ptr Canvas::create(unsigned int w, unsigned int h, rc::SceneRef scene) {
-    return Ptr(new Canvas(w, h, scene));
-}
+Canvas::Ptr Canvas::create(unsigned int w, unsigned int h, rc::SceneRef scene) { return Ptr(new Canvas(w, h, scene)); }
 
 Canvas::Canvas(unsigned int w, unsigned int h, rc::SceneRef scene)
 : Element()
@@ -27,7 +25,7 @@ Canvas::Canvas(unsigned int w, unsigned int h, rc::SceneRef scene)
 void Canvas::resize(unsigned int w, unsigned int h, bool resetScale) {
     textureSize.x = w;
     textureSize.y = h;
-    if (resetScale) size.reset();
+    if (resetScale) { size.reset(); }
     setScale();
     makeDirty();
 }
@@ -35,7 +33,7 @@ void Canvas::resize(unsigned int w, unsigned int h, bool resetScale) {
 void Canvas::scaleToSize(const sf::Vector2f& s, bool md) {
     size = s;
     setScale();
-    if (md) makeDirty();
+    if (md) { makeDirty(); }
 }
 
 void Canvas::setFillAcquisition(bool fill, bool mar) {
@@ -47,16 +45,14 @@ void Canvas::setFillAcquisition(bool fill, bool mar) {
 
 sf::Vector2f Canvas::minimumRequisition() const { return size.value_or(sf::Vector2f(textureSize)); }
 
-rdr::Component* Canvas::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<Canvas>(*this);
-}
+rdr::Component* Canvas::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<Canvas>(*this); }
 
 void Canvas::setScale() {
-const sf::Vector2f origSize(textureSize);
-sf::Vector2f area = size.value_or(origSize);
-if (fillAcq) {
-    area.x = getAcquisition().size.x;
-    area.y = getAcquisition().size.y;
+    const sf::Vector2f origSize(textureSize);
+    sf::Vector2f       area = size.value_or(origSize);
+    if (fillAcq) {
+        area.x = getAcquisition().size.x;
+        area.y = getAcquisition().size.y;
     }
     scale.x = area.x / origSize.x;
     scale.y = area.y / origSize.y;
@@ -68,7 +64,8 @@ if (fillAcq) {
         getRenderSettings().horizontalAlignment.value_or(RenderSettings::Center),
         getRenderSettings().horizontalAlignment.value_or(RenderSettings::Center),
         getAcquisition(),
-        {origSize.x * scale.x, origSize.y * scale.y});
+        {origSize.x * scale.x, origSize.y * scale.y}
+    );
 
     if (getComponent()) { getComponent()->onElementUpdated(); }
 }

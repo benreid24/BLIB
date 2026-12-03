@@ -1,6 +1,6 @@
 #include <BLIB/ECS.hpp>
-#include <BLIB/Signals/Listener.hpp>
 #include <BLIB/Random/Random.hpp>
+#include <BLIB/Signals/Listener.hpp>
 #include <gtest/gtest.h>
 
 namespace bl
@@ -50,7 +50,7 @@ TEST(ECS, EntitySingleComponent) {
     Registry testRegistry;
 
     Entity e = testRegistry.createEntity(0);
-    int* c   = testRegistry.addComponent<int>(e, 5);
+    int*   c = testRegistry.addComponent<int>(e, 5);
     ASSERT_NE(c, nullptr);
     EXPECT_EQ(*c, 5);
 
@@ -86,9 +86,9 @@ TEST(ECS, MultipleEntitiesSingleComponent) {
 TEST(ECS, EntityMultipleComponents) {
     Registry testRegistry;
 
-    Entity e = testRegistry.createEntity(0);
-    int* ca  = testRegistry.addComponent<int>(e, 5);
-    char* cb = testRegistry.addComponent<char>(e, 'a');
+    Entity e  = testRegistry.createEntity(0);
+    int*   ca = testRegistry.addComponent<int>(e, 5);
+    char*  cb = testRegistry.addComponent<char>(e, 'a');
     ASSERT_NE(ca, nullptr);
     EXPECT_EQ(*ca, 5);
     ASSERT_NE(cb, nullptr);
@@ -143,8 +143,8 @@ TEST(ECS, MultipleEntitiesMultipleComponents) {
 TEST(ECS, ComponentDestroyed) {
     Registry testRegistry;
 
-    bool destroyed = false;
-    Entity e       = testRegistry.createEntity(0);
+    bool   destroyed = false;
+    Entity e         = testRegistry.createEntity(0);
     testRegistry.emplaceComponent<DestroyTestComponent>(e, std::ref(destroyed));
     testRegistry.removeComponent<DestroyTestComponent>(e);
     testRegistry.flushDeletions();
@@ -169,7 +169,7 @@ TEST(ECS, ComponentIterate) {
     std::unordered_map<Entity, int> values;
     for (unsigned int i = 0; i < MaxEntities; ++i) {
         const Entity e = testRegistry.createEntity(0);
-        const int v    = rand::Random::get<int>(0, 100000);
+        const int    v = rand::Random::get<int>(0, 100000);
         testRegistry.addComponent<int>(e, v);
         values.emplace(e, v);
     }
@@ -192,11 +192,11 @@ TEST(ECS, ViewIterate) {
     std::unordered_map<Entity, std::pair<int, char>> ogValues;
     std::unordered_map<Entity, std::pair<int, char>> afterRmValues;
     std::unordered_map<Entity, std::pair<int, char>> afterAddValues;
-    std::vector<Entity> toRemove;
-    std::vector<Entity> toAdd;
+    std::vector<Entity>                              toRemove;
+    std::vector<Entity>                              toAdd;
     for (unsigned int i = 0; i < MaxEntities; ++i) {
         const Entity e = testRegistry.createEntity(0);
-        const int v    = rand::Random::get<int>(0, 100000);
+        const int    v = rand::Random::get<int>(0, 100000);
         testRegistry.addComponent<int>(e, v);
         if (rand::Random::get<int>(0, 100) < 50) {
             const char cv = rand::Random::get<char>('a', 'z');
@@ -215,7 +215,7 @@ TEST(ECS, ViewIterate) {
     ASSERT_EQ(view, viewCheck);
 
     const auto visitor = [](std::unordered_map<Entity, std::pair<int, char>>& values,
-                            ComponentSet<Require<int, char>>& cs) {
+                            ComponentSet<Require<int, char>>&                 cs) {
         const auto it = values.find(cs.entity());
         ASSERT_NE(it, values.end());
         EXPECT_EQ(it->second.first, *cs.get<int>());
@@ -514,10 +514,8 @@ TEST(ECS, ParentAwareVersionedTrait) {
     Entity child  = testRegistry.createEntity(0);
     Entity parent = testRegistry.createEntity(0);
 
-    ParentVersionedComponent& childCom =
-        *testRegistry.emplaceComponent<ParentVersionedComponent>(child);
-    ParentVersionedComponent& parentCom =
-        *testRegistry.emplaceComponent<ParentVersionedComponent>(parent);
+    ParentVersionedComponent& childCom  = *testRegistry.emplaceComponent<ParentVersionedComponent>(child);
+    ParentVersionedComponent& parentCom = *testRegistry.emplaceComponent<ParentVersionedComponent>(parent);
 
     // verify components are dirty to start
     EXPECT_TRUE(childCom.refreshRequired());
@@ -558,52 +556,56 @@ TEST(ECS, ParentAwareVersionedTrait) {
 TEST(ECS, DestroyByFlags) {
     Registry testRegistry;
 
-    Entity toBeDestroyed[]       = {testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy),
-                                    testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy)};
+    Entity toBeDestroyed[] = {
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy),
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy)
+    };
     const std::size_t nDestroyed = std::size(toBeDestroyed);
 
-    Entity toLive[]         = {testRegistry.createEntity(0, Flags::None),
-                               testRegistry.createEntity(0, Flags::Dummy),
-                               testRegistry.createEntity(0, Flags::Dummy),
-                               testRegistry.createEntity(0, Flags::Dummy),
-                               testRegistry.createEntity(0, Flags::None)};
+    Entity toLive[] = {
+        testRegistry.createEntity(0, Flags::None),
+        testRegistry.createEntity(0, Flags::Dummy),
+        testRegistry.createEntity(0, Flags::Dummy),
+        testRegistry.createEntity(0, Flags::Dummy),
+        testRegistry.createEntity(0, Flags::None)
+    };
     const std::size_t nLive = std::size(toLive);
 
     EXPECT_EQ(testRegistry.destroyAllWorldEntities(), nDestroyed);
     testRegistry.flushDeletions();
-    for (std::size_t i = 0; i < nDestroyed; ++i) {
-        EXPECT_FALSE(testRegistry.entityExists(toBeDestroyed[i]));
-    }
+    for (std::size_t i = 0; i < nDestroyed; ++i) { EXPECT_FALSE(testRegistry.entityExists(toBeDestroyed[i])); }
     for (std::size_t i = 0; i < nLive; ++i) { EXPECT_TRUE(testRegistry.entityExists(toLive[i])); }
 }
 
 TEST(ECS, DestroyInWorld) {
     Registry testRegistry;
 
-    Entity toBeDestroyed[]       = {testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy),
-                                    testRegistry.createEntity(0, Flags::WorldObject),
-                                    testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy)};
+    Entity toBeDestroyed[] = {
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy),
+        testRegistry.createEntity(0, Flags::WorldObject),
+        testRegistry.createEntity(0, Flags::WorldObject | Flags::Dummy)
+    };
     const std::size_t nDestroyed = std::size(toBeDestroyed);
 
-    Entity toLive[]         = {testRegistry.createEntity(1, Flags::None),
-                               testRegistry.createEntity(1, Flags::Dummy),
-                               testRegistry.createEntity(1, Flags::Dummy),
-                               testRegistry.createEntity(1, Flags::Dummy),
-                               testRegistry.createEntity(1, Flags::None)};
+    Entity toLive[] = {
+        testRegistry.createEntity(1, Flags::None),
+        testRegistry.createEntity(1, Flags::Dummy),
+        testRegistry.createEntity(1, Flags::Dummy),
+        testRegistry.createEntity(1, Flags::Dummy),
+        testRegistry.createEntity(1, Flags::None)
+    };
     const std::size_t nLive = std::size(toLive);
 
     EXPECT_EQ(testRegistry.destroyEntitiesInWorld(0), nDestroyed);
     testRegistry.flushDeletions();
-    for (std::size_t i = 0; i < nDestroyed; ++i) {
-        EXPECT_FALSE(testRegistry.entityExists(toBeDestroyed[i]));
-    }
+    for (std::size_t i = 0; i < nDestroyed; ++i) { EXPECT_FALSE(testRegistry.entityExists(toBeDestroyed[i])); }
     for (std::size_t i = 0; i < nLive; ++i) { EXPECT_TRUE(testRegistry.entityExists(toLive[i])); }
 }
 
@@ -620,7 +622,7 @@ struct RemoveEventCounter : public sig::Listener<event::ComponentRemoved<int>> {
 } // namespace
 
 TEST(ECS, ComponentRemovedEvents) {
-    Registry testRegistry;
+    Registry           testRegistry;
     RemoveEventCounter counter;
     counter.subscribe(testRegistry.getSignalChannel());
 

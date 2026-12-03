@@ -132,17 +132,17 @@ public:
     std::shared_ptr<bool> getAliveFlag();
 
 private:
-    engine::World& world;
-    GUI& gui;
-    FactoryTable& factory;
-    rc::Overlay* overlay;
+    engine::World&                                     world;
+    GUI&                                               gui;
+    FactoryTable&                                      factory;
+    rc::Overlay*                                       overlay;
     std::unordered_map<const Element*, Component::Ptr> components;
-    std::shared_ptr<bool> alive;
+    std::shared_ptr<bool>                              alive;
 
-    FlashProvider::Ptr flashProvider;
+    FlashProvider::Ptr     flashProvider;
     HighlightProvider::Ptr highlightProvider;
-    TooltipProvider::Ptr tooltipProvider;
-    Element* currentTooltip;
+    TooltipProvider::Ptr   tooltipProvider;
+    Element*               currentTooltip;
 };
 
 } // namespace rdr

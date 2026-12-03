@@ -184,7 +184,7 @@ public:
 private:
     struct Buffer {
         std::span<const char> data;
-        std::size_t pos;
+        std::size_t           pos;
 
         Buffer(std::span<const char> data)
         : data(data)
@@ -193,7 +193,7 @@ private:
 
     struct FileSection {
         std::ifstream file;
-        std::size_t offset;
+        std::size_t   offset;
 
         FileSection(const std::string& path, std::size_t offset)
         : file(path, std::ios::binary)
@@ -201,7 +201,7 @@ private:
     };
 
     std::variant<std::monostate, std::ifstream, FileSection, Buffer, std::istream*> stream;
-    std::size_t knownSize;
+    std::size_t                                                                     knownSize;
 };
 
 } // namespace stream

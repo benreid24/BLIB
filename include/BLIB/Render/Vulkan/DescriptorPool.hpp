@@ -39,7 +39,7 @@ public:
         SetBindingInfo();
 
         std::array<VkDescriptorSetLayoutBinding, cfg::Limits::MaxDescriptorBindings> bindings;
-        std::uint32_t bindingCount;
+        std::uint32_t                                                                bindingCount;
     };
 
     /// Handle to an allocation from the pool
@@ -92,7 +92,7 @@ public:
         void release(const VkDescriptorSet* sets = nullptr);
 
     private:
-        DescriptorPool* pool;
+        DescriptorPool*                 pool;
         std::list<Allocation>::iterator it;
 
         AllocationHandle(DescriptorPool* p, std::list<Allocation>::iterator allocIt);
@@ -119,8 +119,8 @@ public:
      * @param dedicatedPool Whether or not to use a dedicated descriptor pool for the allocation
      * @return A handle that may be used to release the allocated sets
      */
-    AllocationHandle allocate(VkDescriptorSetLayout layout, VkDescriptorSet* sets,
-                              std::size_t setCount, bool dedicatedPool = false);
+    AllocationHandle
+    allocate(VkDescriptorSetLayout layout, VkDescriptorSet* sets, std::size_t setCount, bool dedicatedPool = false);
 
     /**
      * @brief Releases descriptor sets allocated from this pool
@@ -137,23 +137,26 @@ private:
         ~Subpool();
 
         bool canAllocate(const SetBindingInfo& allocInfo, std::size_t setCount) const;
-        void allocate(const SetBindingInfo& allocInfo, VkDescriptorSetLayout layout,
-                      VkDescriptorSet* sets, std::size_t setCount);
-        void release(const SetBindingInfo& allocInfo, const VkDescriptorSet* sets,
-                     std::size_t setCount);
+        void allocate(
+            const SetBindingInfo& allocInfo,
+            VkDescriptorSetLayout layout,
+            VkDescriptorSet*      sets,
+            std::size_t           setCount
+        );
+        void release(const SetBindingInfo& allocInfo, const VkDescriptorSet* sets, std::size_t setCount);
 
-        VulkanLayer& vulkanState;
-        VkDescriptorPool pool;
-        unsigned int freeSets;
+        VulkanLayer&                               vulkanState;
+        VkDescriptorPool                           pool;
+        unsigned int                               freeSets;
         std::array<unsigned int, BindingTypeCount> available;
     };
 
     struct Allocation {
         std::list<Subpool>::iterator pool;
-        bool dedicated;
-        VkDescriptorSetLayout layout;
-        std::size_t setCount;
-        const VkDescriptorSet* sets;
+        bool                         dedicated;
+        VkDescriptorSetLayout        layout;
+        std::size_t                  setCount;
+        const VkDescriptorSet*       sets;
 
         Allocation(bool ded, VkDescriptorSetLayout ly, std::size_t set, const VkDescriptorSet* sets)
         : dedicated(ded)
@@ -162,11 +165,11 @@ private:
         , sets(sets) {}
     };
 
-    VulkanLayer& vulkanState;
-    std::mutex mutex;
+    VulkanLayer&                                              vulkanState;
+    std::mutex                                                mutex;
     std::unordered_map<VkDescriptorSetLayout, SetBindingInfo> layoutMap;
-    std::list<Subpool> pools;
-    std::list<Allocation> allocations;
+    std::list<Subpool>                                        pools;
+    std::list<Allocation>                                     allocations;
 
     DescriptorPool(VulkanLayer& vulkanState);
     void init();

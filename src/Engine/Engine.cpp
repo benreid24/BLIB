@@ -18,11 +18,9 @@ namespace engine
 namespace
 {
 constexpr std::int64_t MinFrameLengthMicroseconds = 100;
-Engine* instance                                  = nullptr;
+Engine*                instance                   = nullptr;
 
-float toSeconds(std::uint64_t microseconds) {
-    return static_cast<float>(microseconds) / 1'000'000.f;
-}
+float toSeconds(std::uint64_t microseconds) { return static_cast<float>(microseconds) / 1'000'000.f; }
 
 std::uint64_t scaleTime(std::uint64_t microseconds, float scale) {
     return static_cast<std::uint64_t>(static_cast<float>(microseconds) * scale);
@@ -44,15 +42,12 @@ Engine::Engine(const Settings& settings)
 , input(*this)
 , schedulers(workers, fastTaskWorkers, longTaskWorkers) {
     if (!instance) { instance = this; }
-    else {
-        BL_LOG_WARN << "Multiple engine instances created. Some features may break or misbehave";
-    }
+    else { BL_LOG_WARN << "Multiple engine instances created. Some features may break or misbehave"; }
 
     Configuration::setFixedConfig(settings);
     settings.syncToConfig();
     if (!Configuration::load()) {
-        BL_LOG_WARN << "Failed to load engine configuration from file: "
-                    << Configuration::fixedConfig().configFilePath;
+        BL_LOG_WARN << "Failed to load engine configuration from file: " << Configuration::fixedConfig().configFilePath;
     }
 
     systems().registerSystem<sys::TogglerSystem>();
@@ -81,27 +76,19 @@ Engine::~Engine() {
     longTaskWorkers.shutdown();
     workers.shutdown();
     signalChannel.shutdown();
-    if (rendererInstance.has_value()) {
-        vkCheck(vkDeviceWaitIdle(rendererInstance.value().vulkanState().getDevice()));
-    }
+    if (rendererInstance.has_value()) { vkCheck(vkDeviceWaitIdle(rendererInstance.value().vulkanState().getDevice())); }
 
     while (!states.empty()) {
-        if (states.top().use_count() != 1) {
-            BL_LOG_ERROR << "Dangling pointer to state: " << states.top()->name();
-        }
+        if (states.top().use_count() != 1) { BL_LOG_ERROR << "Dangling pointer to state: " << states.top()->name(); }
         states.pop();
     }
-    if (newState && newState.use_count() != 1) {
-        BL_LOG_ERROR << "Dangling pointer to state: " << newState->name();
-    }
+    if (newState && newState.use_count() != 1) { BL_LOG_ERROR << "Dangling pointer to state: " << newState->name(); }
     newState.reset();
 
     players.clear();
     for (auto& worldRef : worlds) {
         if (worldRef.isValid()) {
-            if (worldRef.refCount() > 1) {
-                BL_LOG_WARN << "Dangling reference(s) to world " << worldRef->worldIndex();
-            }
+            if (worldRef.refCount() > 1) { BL_LOG_WARN << "Dangling reference(s) to world " << worldRef->worldIndex(); }
             worldRef.release();
         }
     }
@@ -123,8 +110,11 @@ Engine::~Engine() {
 void Engine::pushState(State::Ptr next) {
     flags().set(Flags::_priv_PushState);
     if (newState) {
-        BL_LOG_WARN << "pushState called with state " << next->name()
-                    << " replaces currently queued next state " << newState->name();
+        BL_LOG_WARN
+            << "pushState called with state "
+            << next->name()
+            << " replaces currently queued next state "
+            << newState->name();
     }
     newState = next;
 }
@@ -132,8 +122,11 @@ void Engine::pushState(State::Ptr next) {
 void Engine::replaceState(State::Ptr next) {
     flags().set(Flags::_priv_ReplaceState);
     if (newState) {
-        BL_LOG_WARN << "replaceState called with state " << next->name()
-                    << " replaces currently queued next state " << newState->name();
+        BL_LOG_WARN
+            << "replaceState called with state "
+            << next->name()
+            << " replaces currently queued next state "
+            << newState->name();
     }
     newState = next;
 }
@@ -185,8 +178,7 @@ void Engine::finalSetup() {
     inputSystem().loadFromConfig();
     input.saveToConfig();
 
-    BL_LOG_INFO << "Writing back engine configuration to file: "
-                << Configuration::fixedConfig().configFilePath;
+    BL_LOG_INFO << "Writing back engine configuration to file: " << Configuration::fixedConfig().configFilePath;
     Configuration::save();
 }
 
@@ -200,29 +192,28 @@ bool Engine::loop() {
     logging::Config::setIsBuffering(true);
     eventEmitter.emit<event::Startup>({states.top()});
 
-    sf::Clock loopTimer;        // measures duration of entire loop top to bottom
-    sf::Clock updateOuterTimer; // measure duration from update tick start to start
+    sf::Clock   loopTimer;        // measures duration of entire loop top to bottom
+    sf::Clock   updateOuterTimer; // measure duration from update tick start to start
     const float minFrameLengthSeconds =
         engineSettings.maximumFramerate() > 0.f ? 1.f / engineSettings.maximumFramerate() : 0.f;
     // always limit to at least 100us to avoid issues with SFML time resolution
-    const std::int64_t minFrameLength = std::max(
-        static_cast<std::int64_t>(minFrameLengthSeconds * 1'000'000.f), MinFrameLengthMicroseconds);
+    const std::int64_t minFrameLength =
+        std::max(static_cast<std::int64_t>(minFrameLengthSeconds * 1'000'000.f), MinFrameLengthMicroseconds);
     std::uint64_t lag = 0;
 
-    sf::Clock updateMeasureTimer; // measures duration of update ticks
+    sf::Clock     updateMeasureTimer; // measures duration of update ticks
     std::uint64_t updateTimestep    = engineSettings.updateTimestepMicroseconds();
     std::uint64_t averageUpdateTime = engineSettings.updateTimestepMicroseconds();
 
-    float lastWarnTime = -6.f; // always log first warning
-    bool followupLog   = false;
-    auto fallBehindWarning =
-        [&lastWarnTime, &updateMeasureTimer, &followupLog](std::uint64_t behind) {
-            if (updateMeasureTimer.getElapsedTime().asSeconds() - lastWarnTime >= 5.f) {
-                lastWarnTime = updateMeasureTimer.getElapsedTime().asSeconds();
-                followupLog  = true;
-                BL_LOG_WARN << "Can't catch up, running " << toSeconds(behind) << " seconds behind";
-            }
-        };
+    float lastWarnTime      = -6.f; // always log first warning
+    bool  followupLog       = false;
+    auto  fallBehindWarning = [&lastWarnTime, &updateMeasureTimer, &followupLog](std::uint64_t behind) {
+        if (updateMeasureTimer.getElapsedTime().asSeconds() - lastWarnTime >= 5.f) {
+            lastWarnTime = updateMeasureTimer.getElapsedTime().asSeconds();
+            followupLog  = true;
+            BL_LOG_WARN << "Can't catch up, running " << toSeconds(behind) << " seconds behind";
+        }
+    };
     auto skipUpdatesInfo = [&followupLog](int frameCount) {
         if (followupLog) {
             followupLog = false;
@@ -231,23 +222,18 @@ bool Engine::loop() {
     };
 
     sf::Clock fpsTimer;
-    float frameCount = 0.f;
+    float     frameCount = 0.f;
 
-    const auto resetTimers = [&updateMeasureTimer,
-                              &loopTimer,
-                              &updateOuterTimer,
-                              &lag,
-                              &fpsTimer,
-                              &lastWarnTime,
-                              &followupLog]() {
-        updateMeasureTimer.restart();
-        loopTimer.restart();
-        updateOuterTimer.restart();
-        fpsTimer.restart();
-        lag          = 0;
-        lastWarnTime = -6.f;
-        followupLog  = false;
-    };
+    const auto resetTimers =
+        [&updateMeasureTimer, &loopTimer, &updateOuterTimer, &lag, &fpsTimer, &lastWarnTime, &followupLog]() {
+            updateMeasureTimer.restart();
+            loopTimer.restart();
+            updateOuterTimer.restart();
+            fpsTimer.restart();
+            lag          = 0;
+            lastWarnTime = -6.f;
+            followupLog  = false;
+        };
 
     while (true) {
         // Clear flags from last loop
@@ -260,28 +246,30 @@ bool Engine::loop() {
                 eventEmitter.emit<sf::Event>(event.value());
 
                 bool shouldExit = false;
-                event->visit(util::Visitor{
-                    [this, &shouldExit](const sf::Event::Closed&) {
-                        eventEmitter.emit<event::Shutdown>({event::Shutdown::WindowClosed});
-                        renderThreadShouldRun = false;
-                        renderingCv.notify_one();
-                        shouldExit = true;
-                    },
-                    [this](const sf::Event::Resized& resize) { handleResize(resize, true); },
-                    [this, &updateOuterTimer, &loopTimer, &shouldExit](
-                        const sf::Event::FocusLost&) {
-                        eventEmitter.emit<event::Paused>({});
-                        if (!awaitFocus()) {
+                event->visit(
+                    util::Visitor{
+                        [this, &shouldExit](const sf::Event::Closed&) {
                             eventEmitter.emit<event::Shutdown>({event::Shutdown::WindowClosed});
+                            renderThreadShouldRun = false;
+                            renderingCv.notify_one();
                             shouldExit = true;
+                        },
+                        [this](const sf::Event::Resized& resize) { handleResize(resize, true); },
+                        [this, &updateOuterTimer, &loopTimer, &shouldExit](const sf::Event::FocusLost&) {
+                            eventEmitter.emit<event::Paused>({});
+                            if (!awaitFocus()) {
+                                eventEmitter.emit<event::Shutdown>({event::Shutdown::WindowClosed});
+                                shouldExit = true;
+                            }
+                            eventEmitter.emit<event::Resumed>({});
+                            updateOuterTimer.restart();
+                            loopTimer.restart();
+                        },
+                        [](const auto&) {
+                            // catch all
                         }
-                        eventEmitter.emit<event::Resumed>({});
-                        updateOuterTimer.restart();
-                        loopTimer.restart();
-                    },
-                    [](const auto&) {
-                        // catch all
-                    }});
+                    }
+                );
                 if (shouldExit) { return true; }
                 event = rendererInstance->getWindow().pollEvent();
             }
@@ -294,7 +282,7 @@ bool Engine::loop() {
         lag += scaleTime(elapsedTime, timeScale);
         if (elapsedTime > 0) { updateOuterTimer.restart(); }
         const std::int64_t startingLag = lag;
-        std::uint64_t totalDt          = 0;
+        std::uint64_t      totalDt     = 0;
         updateMeasureTimer.restart();
 
         // update until caught up
@@ -303,11 +291,11 @@ bool Engine::loop() {
             totalDt += updateTimestep;
             lag -= updateTimestep;
 
-            const std::int64_t updateStart = updateMeasureTimer.getElapsedTime().asMicroseconds();
-            const float dt                 = toSeconds(updateTimestep);
-            const float realDt             = toRealSeconds(updateTimestep, timeScale);
-            const float lagSeconds         = toSeconds(lag);
-            const float realLagSeconds     = toRealSeconds(lag, timeScale);
+            const std::int64_t updateStart    = updateMeasureTimer.getElapsedTime().asMicroseconds();
+            const float        dt             = toSeconds(updateTimestep);
+            const float        realDt         = toRealSeconds(updateTimestep, timeScale);
+            const float        lagSeconds     = toSeconds(lag);
+            const float        realLagSeconds = toRealSeconds(lag, timeScale);
 
             // dispatch scheduled tasks
             schedulers.update(dt, realDt);
@@ -315,13 +303,15 @@ bool Engine::loop() {
             // core update game logic
             input.update();
             states.top()->update(*this, dt, realDt);
-            ecsSystems.update(FrameStage::FrameStart,
-                              FrameStage::MARKER_OncePerFrame,
-                              states.top()->systemsMask(),
-                              dt,
-                              realDt,
-                              lagSeconds,
-                              realLagSeconds);
+            ecsSystems.update(
+                FrameStage::FrameStart,
+                FrameStage::MARKER_OncePerFrame,
+                states.top()->systemsMask(),
+                dt,
+                realDt,
+                lagSeconds,
+                realLagSeconds
+            );
             signalChannel.syncDeferred();
 
             // check if we should end early
@@ -332,31 +322,32 @@ bool Engine::loop() {
 
             // handle timing
             const std::int64_t updateEnd = updateMeasureTimer.getElapsedTime().asMicroseconds();
-            averageUpdateTime = (8 * averageUpdateTime + 2 * (updateEnd - updateStart)) / 10;
+            averageUpdateTime            = (8 * averageUpdateTime + 2 * (updateEnd - updateStart)) / 10;
             if (updateEnd > startingLag * 11 / 10) {
                 fallBehindWarning(updateEnd - startingLag);
                 if (engineSettings.allowVariableTimestep()) {
                     const float newTs = updateTimestep * 21 / 20;
-                    BL_LOG_INFO << "Adjusting update timestep from " << updateTimestep << "s to "
-                                << newTs << "s";
+                    BL_LOG_INFO << "Adjusting update timestep from " << updateTimestep << "s to " << newTs << "s";
                     updateTimestep    = newTs;
                     averageUpdateTime = updateTimestep;
                 }
                 else {
-                    skipUpdatesInfo(
-                        std::ceil(static_cast<float>(lag) / static_cast<float>(updateTimestep)));
+                    skipUpdatesInfo(std::ceil(static_cast<float>(lag) / static_cast<float>(updateTimestep)));
                     lag = 0;
                 }
             }
         }
 
         // update timing
-        if (averageUpdateTime < updateTimestep * 9 / 10 &&
-            updateTimestep > engineSettings.updateTimestepMicroseconds()) {
-            const std::uint64_t newTs =
-                std::max(engineSettings.updateTimestepMicroseconds(), updateTimestep * 19 / 20);
-            BL_LOG_INFO << "Performance improved, adjusting timestep from "
-                        << toSeconds(updateTimestep) << "s to " << toSeconds(newTs) << "s";
+        if (averageUpdateTime < updateTimestep * 9 / 10
+            && updateTimestep > engineSettings.updateTimestepMicroseconds()) {
+            const std::uint64_t newTs = std::max(engineSettings.updateTimestepMicroseconds(), updateTimestep * 19 / 20);
+            BL_LOG_INFO
+                << "Performance improved, adjusting timestep from "
+                << toSeconds(updateTimestep)
+                << "s to "
+                << toSeconds(newTs)
+                << "s";
             updateTimestep = newTs;
         }
 
@@ -417,13 +408,15 @@ bool Engine::loop() {
             // signal render next frame
             if (rendererInstance.has_value()) {
                 // run once per frame systems
-                ecsSystems.update(FrameStage::MARKER_OncePerFrame,
-                                  FrameStage::COUNT,
-                                  states.top()->systemsMask(),
-                                  toSeconds(totalDt),
-                                  toRealSeconds(totalDt, timeScale),
-                                  toSeconds(lag),
-                                  toRealSeconds(lag, timeScale));
+                ecsSystems.update(
+                    FrameStage::MARKER_OncePerFrame,
+                    FrameStage::COUNT,
+                    states.top()->systemsMask(),
+                    toSeconds(totalDt),
+                    toRealSeconds(totalDt, timeScale),
+                    toSeconds(lag),
+                    toRealSeconds(lag, timeScale)
+                );
 
                 // flush scene object changes
                 rendererInstance->syncSceneObjects();
@@ -448,12 +441,14 @@ bool Engine::loop() {
             loopTimer.restart();
 
             frameCount += 1.f;
-            if (rendererInstance && fpsTimer.getElapsedTime().asSeconds() >= 1.f &&
-                engineSettings.logFps()) {
+            if (rendererInstance && fpsTimer.getElapsedTime().asSeconds() >= 1.f && engineSettings.logFps()) {
                 const float fps = frameCount / fpsTimer.getElapsedTime().asSeconds();
                 rendererInstance->getWindow().getSfWindow().setTitle(
-                    rendererInstance->getSettings().getWindowSettings().title() + " (" +
-                    std::to_string(int(std::roundf(fps))) + " fps)");
+                    rendererInstance->getSettings().getWindowSettings().title()
+                    + " ("
+                    + std::to_string(int(std::roundf(fps)))
+                    + " fps)"
+                );
                 frameCount = 0.f;
                 fpsTimer.restart();
             }
@@ -495,12 +490,11 @@ bool Engine::awaitFocus() {
 }
 
 void Engine::handleResize(const sf::Event::Resized& resize, bool ss) {
-    if (!rendererInstance.has_value()) return;
+    if (!rendererInstance.has_value()) { return; }
 
     if (ss) {
         auto& windowSettings = rendererInstance->getSettings().getWindowSettings();
-        windowSettings.withVideoMode(
-            sf::VideoMode(resize.size, windowSettings.videoMode().bitsPerPixel));
+        windowSettings.withVideoMode(sf::VideoMode(resize.size, windowSettings.videoMode().bitsPerPixel));
 
         // will contain updated windowSettings
         rc::CreationSettings params = rendererInstance->getCreationSettings();
@@ -526,9 +520,7 @@ void Engine::postStateChange(State::Ptr& prev) {
     assetRepository.releaseUnused();
 }
 
-pcl::ParticleSystem& Engine::particleSystem() {
-    return ecsSystems.getSystem<pcl::ParticleSystem>();
-}
+pcl::ParticleSystem& Engine::particleSystem() { return ecsSystems.getSystem<pcl::ParticleSystem>(); }
 
 Player& Engine::addPlayer() {
     auto& observer = rendererInstance->addObserver();
@@ -539,8 +531,8 @@ Player& Engine::addPlayer() {
 }
 
 void Engine::removePlayer(int i) {
-    const unsigned int j = i >= 0 ? i : players.size() - 1;
-    auto it              = players.begin() + j;
+    const unsigned int j  = i >= 0 ? i : players.size() - 1;
+    auto               it = players.begin() + j;
     eventEmitter.emit<event::PlayerRemoved>({**it});
     rendererInstance->removeObserver(j);
     input.removeActor(j);

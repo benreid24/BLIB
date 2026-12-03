@@ -131,9 +131,7 @@ public:
     std::span<const char> getBuffer() const;
 
 private:
-    std::variant<std::monostate, std::ofstream, std::ostream*, std::vector<char>,
-                 std::vector<char>*>
-        stream;
+    std::variant<std::monostate, std::ofstream, std::ostream*, std::vector<char>, std::vector<char>*> stream;
 };
 
 /**

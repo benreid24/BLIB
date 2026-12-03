@@ -36,33 +36,32 @@ public:
     }
 
     virtual void process(const sf::Event& event) override {
-        event.visit(bl::util::Visitor{[this](const sf::Event::MouseWheelScrolled& e) {
-                                          distance *= 1.f - e.delta * DistancePercentPerTick;
-                                      },
-                                      [this](const sf::Event::MouseButtonPressed& e) {
-                                          if (e.button == sf::Mouse::Button::Left) {
-                                              dragging = true;
-                                              prevDrag = glm::vec2(e.position.x, e.position.y);
-                                          }
-                                      },
-                                      [this](const sf::Event::MouseButtonReleased& e) {
-                                          if (e.button == sf::Mouse::Button::Left) {
-                                              dragging = false;
-                                          }
-                                      },
-                                      [this](const sf::Event::MouseMoved& e) {
-                                          if (dragging) {
-                                              const glm::vec2 pos(e.position.x, e.position.y);
-                                              const glm::vec2 diff = pos - prevDrag;
-                                              prevDrag             = pos;
+        event.visit(
+            bl::util::Visitor{
+                [this](const sf::Event::MouseWheelScrolled& e) { distance *= 1.f - e.delta * DistancePercentPerTick; },
+                [this](const sf::Event::MouseButtonPressed& e) {
+                    if (e.button == sf::Mouse::Button::Left) {
+                        dragging = true;
+                        prevDrag = glm::vec2(e.position.x, e.position.y);
+                    }
+                },
+                [this](const sf::Event::MouseButtonReleased& e) {
+                    if (e.button == sf::Mouse::Button::Left) { dragging = false; }
+                },
+                [this](const sf::Event::MouseMoved& e) {
+                    if (dragging) {
+                        const glm::vec2 pos(e.position.x, e.position.y);
+                        const glm::vec2 diff = pos - prevDrag;
+                        prevDrag             = pos;
 
-                                              yaw += diff.x * YawPerPixel;
-                                              pitch += diff.y * PitchPerPixel;
-                                          }
-                                      },
-                                      [](const auto&) {}
+                        yaw += diff.x * YawPerPixel;
+                        pitch += diff.y * PitchPerPixel;
+                    }
+                },
+                [](const auto&) {}
 
-        });
+            }
+        );
     }
 
 private:
@@ -70,7 +69,7 @@ private:
     float yaw;
     float pitch;
 
-    bool dragging;
+    bool      dragging;
     glm::vec2 prevDrag;
 };
 
@@ -102,27 +101,27 @@ public:
     }
 
 private:
-    bl::rc::Renderer* renderer;
-    CameraController* controller;
+    bl::rc::Renderer*       renderer;
+    CameraController*       controller;
     bl::rc::scene::Scene3D* scene;
-    bl::obj::o3d::Skybox skybox;
+    bl::obj::o3d::Skybox    skybox;
 
     bl::obj::o3d::VertexBuffer floor;
-    bl::obj::o3d::Cube cube1;
-    bl::obj::o3d::Cube cube2;
-    bl::obj::o3d::Cube cube3;
-    bl::obj::o3d::Cube cube4;
-    bl::obj::o3d::Cube cube5;
-    bl::obj::o3d::Cube cube6;
-    bl::obj::o3d::Cube cube7;
+    bl::obj::o3d::Cube         cube1;
+    bl::obj::o3d::Cube         cube2;
+    bl::obj::o3d::Cube         cube3;
+    bl::obj::o3d::Cube         cube4;
+    bl::obj::o3d::Cube         cube5;
+    bl::obj::o3d::Cube         cube6;
+    bl::obj::o3d::Cube         cube7;
 
-    bl::obj::o3d::ModelStatic model1;
-    bl::obj::o3d::ModelStatic model2;
+    bl::obj::o3d::ModelStatic   model1;
+    bl::obj::o3d::ModelStatic   model2;
     bl::obj::o3d::ModelSkeletal shark;
 
     bl::obj::o3d::Sphere light1;
     bl::obj::o3d::Sphere light2;
-    bl::obj::o3d::Cone light3;
+    bl::obj::o3d::Cone   light3;
 
     virtual const char* name() const override { return "DemoState"; }
 
@@ -138,9 +137,9 @@ private:
         controller = cam->pushController<CameraController>();
 
         auto woodTexture = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/wood.png"),
-            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/wood.png"),
+            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true}
+        );
         auto woodMaterial = engine.renderer().materialPool().getOrCreateFromTexture(woodTexture);
 
         // set renderer settings
@@ -166,61 +165,64 @@ private:
         floor.commit();
         floor.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
-        auto skyboxTopTexture = engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-            "Resources/Textures/skybox/top.jpg");
-        auto skyboxBottomTexture = engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-            "Resources/Textures/skybox/bottom.jpg");
-        auto skyboxLeftTexture = engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-            "Resources/Textures/skybox/left.jpg");
-        auto skyboxRightTexture = engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-            "Resources/Textures/skybox/right.jpg");
-        auto skyboxFrontTexture = engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-            "Resources/Textures/skybox/front.jpg");
-        auto skyboxBackTexture = engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-            "Resources/Textures/skybox/back.jpg");
-        const bl::asi::CubemapPayload::CreateParams cubemapParams(skyboxTopTexture,
-                                                                  skyboxBottomTexture,
-                                                                  skyboxLeftTexture,
-                                                                  skyboxRightTexture,
-                                                                  skyboxFrontTexture,
-                                                                  skyboxBackTexture);
-        auto skyboxCubemap =
-            engine.assets().createAsset<bl::asi::CubemapPayload>("SkyboxCubemap", cubemapParams);
+        auto skyboxTopTexture =
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/skybox/top.jpg");
+        auto skyboxBottomTexture =
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/skybox/bottom.jpg");
+        auto skyboxLeftTexture =
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/skybox/left.jpg");
+        auto skyboxRightTexture =
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/skybox/right.jpg");
+        auto skyboxFrontTexture =
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/skybox/front.jpg");
+        auto skyboxBackTexture =
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/skybox/back.jpg");
+        const bl::asi::CubemapPayload::CreateParams cubemapParams(
+            skyboxTopTexture,
+            skyboxBottomTexture,
+            skyboxLeftTexture,
+            skyboxRightTexture,
+            skyboxFrontTexture,
+            skyboxBackTexture
+        );
+        auto skyboxCubemap = engine.assets().createAsset<bl::asi::CubemapPayload>("SkyboxCubemap", cubemapParams);
 
         skybox.create(*world, skyboxCubemap);
         skybox.addToScene(scene);
 
         auto containerTexture = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/container.jpg"),
-            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/container.jpg"),
+            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit}
+        );
         auto material = engine.renderer().materialPool().getOrCreateFromTexture(containerTexture);
 
         auto brickTexture = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/bricks2.jpg"),
-            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/bricks2.jpg"),
+            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true}
+        );
         auto brickNormal = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/bricks2_normal.jpg"),
-            {.genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/bricks2_normal.jpg"),
+            {.genMipmaps = true}
+        );
         auto brickParallax = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/bricks2_disp.jpg"),
-            {.genMipmaps = true});
-        auto brickMaterial = engine.renderer().materialPool().getOrCreateFromNormalAndParallax(
-            brickTexture, brickNormal, brickParallax, 0.1f);
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/bricks2_disp.jpg"),
+            {.genMipmaps = true}
+        );
+        auto brickMaterial = engine.renderer()
+                                 .materialPool()
+                                 .getOrCreateFromNormalAndParallax(brickTexture, brickNormal, brickParallax, 0.1f);
 
         auto toyBoxNormal = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/toy_box_normal.png"),
-            {.genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/toy_box_normal.png"),
+            {.genMipmaps = true}
+        );
         auto toyBoxParallax = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/toy_box_disp.png"),
-            {.genMipmaps = true});
-        auto toyBoxMaterial = engine.renderer().materialPool().getOrCreateFromNormalAndParallax(
-            woodTexture, toyBoxNormal, toyBoxParallax, 0.1f);
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/toy_box_disp.png"),
+            {.genMipmaps = true}
+        );
+        auto toyBoxMaterial = engine.renderer()
+                                  .materialPool()
+                                  .getOrCreateFromNormalAndParallax(woodTexture, toyBoxNormal, toyBoxParallax, 0.1f);
 
         cube1.create(*world, 1.f, brickMaterial, bl::rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
         cube1.getTransform().setPosition({0.f, 0.501f, 0.f});
@@ -239,15 +241,15 @@ private:
         cube4.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
         auto diffuse = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/container2.png"),
-            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/container2.png"),
+            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true}
+        );
         auto specular = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/container2_specular.png"),
-            {.genMipmaps = true});
-        auto material2 =
-            engine.renderer().materialPool().getOrCreateFromDiffuseAndSpecular(diffuse, specular);
+            engine.assets()
+                .getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/container2_specular.png"),
+            {.genMipmaps = true}
+        );
+        auto material2 = engine.renderer().materialPool().getOrCreateFromDiffuseAndSpecular(diffuse, specular);
 
         cube5.create(*world, 1.f, material2, bl::rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
         cube5.getTransform().setPosition({2.f, 1.501f, -2.f});
@@ -258,27 +260,28 @@ private:
         cube6.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
         auto diffuse3 = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/brickwall.jpg"),
-            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/brickwall.jpg"),
+            {.format = bl::rc::vk::CommonTextureFormats::SRGBA32Bit, .genMipmaps = true}
+        );
         auto normal3 = engine.renderer().texturePool().getOrLoadTexture(
-            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>(
-                "Resources/Textures/brickwall_normal.jpg"),
-            {.genMipmaps = true});
+            engine.assets().getAssetFromSourcePath<bl::asi::TexturePayload>("Resources/Textures/brickwall_normal.jpg"),
+            {.genMipmaps = true}
+        );
         auto material3 = engine.renderer().materialPool().create(
             diffuse3,
             diffuse3,
             normal3,
             engine.renderer().materialPool().getDefaultParallaxMap(),
             0.f,
-            0.5f);
+            0.5f
+        );
 
         cube7.create(*world, 1.f, material3, bl::rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
         cube7.getTransform().setPosition({2.f, 1.75f, 0.f});
         cube7.addToScene(scene, bl::rc::UpdateSpeed::Static);
 
-        auto model = engine.assets().getAssetFromSourcePath<bl::asi::ModelPayload>(
-            "Resources/Models/backpack/backpack.obj");
+        auto model =
+            engine.assets().getAssetFromSourcePath<bl::asi::ModelPayload>("Resources/Models/backpack/backpack.obj");
         model->flipUVs(); // this model has inverted V coords
         model1.create(*world, model);
         model1.getTransform().setPosition({-1.f, 3.1f, 0.5f});
@@ -322,8 +325,7 @@ private:
         light3.getTransform().getOrientationForChange().setFaceDirection(light3PointAt);
         light3.getTransform().getOrientationForChange().applyPitch(-90.f);
         light3.setColor(light3Color);
-        light3.component().setPipelineSpecialization(
-            bl::rc::cfg::Specializations3D::LightingDisabled);
+        light3.component().setPipelineSpecialization(bl::rc::cfg::Specializations3D::LightingDisabled);
         light3.addToScene(scene, bl::rc::UpdateSpeed::Static);
         auto light3Handle = scene->getLighting().createSpotlightWithShadow();
         light3Handle.get().getColor().setLighting(light3Color.toVec3());
@@ -331,8 +333,8 @@ private:
         light3Handle.get().getAttenuation().linear    = 0.1f;
         light3Handle.get().getAttenuation().quadratic = 0.05f;
         light3Handle.get().getAttenuation().updateRadius();
-        light3Handle.get().setPosition(light3.getTransform().getPosition() +
-                                       light3.getTransform().getGlobalForwardDir() * 0.2f);
+        light3Handle.get()
+            .setPosition(light3.getTransform().getPosition() + light3.getTransform().getGlobalForwardDir() * 0.2f);
         light3Handle.get().pointAt(light3PointAt);
 
         // light1Handle.removeFromScene();
@@ -358,13 +360,15 @@ private:
 
 int main() {
     bl::logging::Config::configureOutput(std::cout, bl::logging::Config::Debug);
-    const bl::engine::Settings engineSettings =
-        bl::engine::Settings().withRenderer(bl::rc::CreationSettings().withWindowSettings(
+    const bl::engine::Settings engineSettings = bl::engine::Settings().withRenderer(
+        bl::rc::CreationSettings().withWindowSettings(
             bl::rc::WindowSettings()
                 .withVideoMode(sf::VideoMode({1920, 1080}, 32))
                 .withStyle(sf::Style::Close | sf::Style::Titlebar | sf::Style::Resize)
                 .withTitle("3D Graphics Demo")
-                .withLetterBoxOnResize(false)));
+                .withLetterBoxOnResize(false)
+        )
+    );
     bl::engine::Engine engine(engineSettings);
 
     engine.run(std::make_shared<DemoState>());

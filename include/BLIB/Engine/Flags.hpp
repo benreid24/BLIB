@@ -26,9 +26,9 @@ public:
      *
      */
     enum Flag : std::uint32_t {
-        None      = 0,        /// Special value indicating that no flags are set
-        Terminate = 0x1,      /// Terminates the Engine's run() method
-        PopState  = 0x1 << 1, /// Returns to the previous state. Terminates if no previous state
+        None               = 0,        /// Special value indicating that no flags are set
+        Terminate          = 0x1,      /// Terminates the Engine's run() method
+        PopState           = 0x1 << 1, /// Returns to the previous state. Terminates if no previous state
         _priv_PushState    = 0x1 << 2, /// Used internally by the engine, do not use directly
         _priv_ReplaceState = 0x1 << 3  /// Used internally by the engine, do not use directly
     };

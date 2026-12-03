@@ -8,9 +8,12 @@ namespace asi
 {
 FileDriver::FileDriver()
 : Driver(
-      as::bdl::AssetBundleConfig{.affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
-                                 .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
-                                 .onMount = as::bdl::AssetBundleConfig::OnMount::WhenRequested}) {}
+      as::bdl::AssetBundleConfig{
+          .affinity  = as::bdl::AssetBundleConfig::Affinity::Parent,
+          .selection = as::bdl::AssetBundleConfig::Selection::NonRoot,
+          .onMount   = as::bdl::AssetBundleConfig::OnMount::WhenRequested
+      }
+  ) {}
 
 bool FileDriver::doCreate(as::CreateContext& ctx, FilePayload& payload) {
     if (!ctx.getCustomData().getPath().empty()) {
@@ -33,7 +36,8 @@ bool FileDriver::doWrite(as::WriteContext& ctx, const FilePayload& payload) {
         stream::OutputStream output;
         if (!ctx.setupWriteStream("file", output)) { return false; }
         output.write(payload.getData().data(), payload.getData().size());
-    } catch (const stream::StreamError& e) {
+    }
+    catch (const stream::StreamError& e) {
         BL_LOG_ERROR << "Failed to write file asset: " << e.what();
         return false;
     }

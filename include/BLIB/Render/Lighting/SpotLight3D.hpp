@@ -72,9 +72,7 @@ public:
      *
      * @param outerCutoffDegrees The outer cutoff angle in degrees
      */
-    void setOuterCutoffDegrees(float outerCutoffDegrees) {
-        outerCutoff = glm::radians(outerCutoffDegrees);
-    }
+    void setOuterCutoffDegrees(float outerCutoffDegrees) { outerCutoff = glm::radians(outerCutoffDegrees); }
 
     /**
      * @brief Set the outer cutoff angle of the light in radians
@@ -155,9 +153,9 @@ protected:
     alignas(16) glm::vec3 pos;
     float cutoff;
     alignas(16) glm::vec3 dir;
-    float outerCutoff;
+    float       outerCutoff;
     Attenuation attenuation;
-    Color3D color;
+    Color3D     color;
 
     friend class Scene3DLighting;
 };

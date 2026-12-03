@@ -26,8 +26,13 @@ public:
      * @param minRadius Smallest radius of the orbit
      * @param maxRadius Largest radius of the orbit
      */
-    OrbiterController(const glm::vec3& center, float period, const glm::vec3& normal,
-                      float minRadius, float maxRadius = -1.f);
+    OrbiterController(
+        const glm::vec3& center,
+        float            period,
+        const glm::vec3& normal,
+        float            minRadius,
+        float            maxRadius = -1.f
+    );
 
     /**
      * @brief Destroys the controller
@@ -73,9 +78,9 @@ public:
 private:
     glm::vec3 center;
     glm::vec3 a, b;
-    float radiusCenter, radiusFluc;
-    float period, periodInverse;
-    float time;
+    float     radiusCenter, radiusFluc;
+    float     period, periodInverse;
+    float     time;
 };
 
 } // namespace c3d

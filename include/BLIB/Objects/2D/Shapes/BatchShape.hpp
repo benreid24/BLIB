@@ -75,15 +75,15 @@ protected:
     virtual void notifyDirty() override;
 
 private:
-    engine::Engine* engine;
-    BatchedShapes* owner;
-    com::Transform2D transform;
+    engine::Engine*                        engine;
+    BatchedShapes*                         owner;
+    com::Transform2D                       transform;
     rc::buf::BatchIndexBuffer::AllocHandle alloc;
-    bool dirty;
-    engine::Systems::TaskHandle updateHandle;
+    bool                                   dirty;
+    engine::Systems::TaskHandle            updateHandle;
 
     virtual void ensureUpdated() override;
-    void updateVertices();
+    void         updateVertices();
 };
 
 } // namespace s2d

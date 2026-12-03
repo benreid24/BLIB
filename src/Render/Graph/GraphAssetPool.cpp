@@ -12,8 +12,7 @@ namespace rc
 namespace rg
 {
 
-GraphAssetPool::GraphAssetPool(Renderer& renderer, AssetPool& pool, RenderTarget* owner,
-                               Scene* scene)
+GraphAssetPool::GraphAssetPool(Renderer& renderer, AssetPool& pool, RenderTarget* owner, Scene* scene)
 : owner(owner)
 , scene(scene)
 , pool(pool) {
@@ -24,8 +23,7 @@ AssetRef GraphAssetPool::getAssetForAsset(std::string_view tag, std::string_view
     auto it = assets.find(tag);
     if (it != assets.end() && !it->second.empty()) {
         if (it->second.size() > 1) {
-            BL_LOG_WARN << "More than one asset found for asset dependency: " << tag
-                        << ". Choosing first";
+            BL_LOG_WARN << "More than one asset found for asset dependency: " << tag << ". Choosing first";
         }
         return it->second.front().asset;
     }
@@ -37,35 +35,31 @@ AssetRef GraphAssetPool::getAssetForAsset(std::string_view tag, std::string_view
 
 GraphAsset* GraphAssetPool::getFinalOutput() {
     auto& set = assets[AssetTags::FinalFrameOutput];
-    if (set.size() != 1) {
-        throw std::runtime_error("Swap frame output is missing from asset pool");
-    }
+    if (set.size() != 1) { throw std::runtime_error("Swap frame output is missing from asset pool"); }
     return &set.front();
 }
 
-GraphAsset* GraphAssetPool::getAssetForOutput(std::string_view tag, Task* task,
-                                              std::string_view purpose) {
+GraphAsset* GraphAssetPool::getAssetForOutput(std::string_view tag, Task* task, std::string_view purpose) {
     Asset* asset = pool.getAsset(tag, task != nullptr ? this : nullptr);
     if (asset) {
         // dont return non-external assets for inputs
         if (!task && !asset->isExternal()) { return nullptr; }
 
-        auto& set            = assets[tag];
-        const bool createNew = !asset->isExternal() || set.empty();
-        GraphAsset* ga       = createNew ? &set.emplace_back(asset) : &set.front();
+        auto&       set       = assets[tag];
+        const bool  createNew = !asset->isExternal() || set.empty();
+        GraphAsset* ga        = createNew ? &set.emplace_back(asset) : &set.front();
         setPurpose(*ga, purpose);
-        if (createNew) {
-            emitter.emit<event::SceneGraphAssetCreated>(
-                {.target = owner, .scene = scene, .asset = ga});
-        }
+        if (createNew) { emitter.emit<event::SceneGraphAssetCreated>({.target = owner, .scene = scene, .asset = ga}); }
         return ga;
     }
     return nullptr;
 }
 
 GraphAsset* GraphAssetPool::getAssetForSharedOutput(
-    std::string_view tag, const decltype(TaskOutput::sharedWith)& sharedWith,
-    std::string_view purpose) {
+    std::string_view                        tag,
+    const decltype(TaskOutput::sharedWith)& sharedWith,
+    std::string_view                        purpose
+) {
     const auto it = assets.find(tag);
     if (it != assets.end()) {
         for (auto& asset : it->second) {
@@ -95,7 +89,7 @@ GraphAsset* GraphAssetPool::getAssetForInput(std::string_view tag, std::string_v
 }
 
 GraphAsset* GraphAssetPool::createAsset(std::string_view tag, std::string_view purpose) {
-    auto& set         = assets[tag];
+    auto&       set   = assets[tag];
     GraphAsset& asset = set.emplace_back(pool.getOrCreateAsset(tag, this));
     setPurpose(asset, purpose);
     emitter.emit<event::SceneGraphAssetCreated>({.target = owner, .scene = scene, .asset = &asset});
@@ -109,9 +103,14 @@ void GraphAssetPool::reset() {
 
 void GraphAssetPool::setPurpose(GraphAsset& asset, std::string_view purpose) {
     if (!asset.asset->purpose.empty() && !purpose.empty() && asset.asset->purpose != purpose) {
-        BL_LOG_WARN << "Same asset (" << asset.asset->getTag()
-                    << ") used for multiple purposes: " << asset.asset->purpose << " and "
-                    << purpose << ". This may cause issues with descriptor sets";
+        BL_LOG_WARN
+            << "Same asset ("
+            << asset.asset->getTag()
+            << ") used for multiple purposes: "
+            << asset.asset->purpose
+            << " and "
+            << purpose
+            << ". This may cause issues with descriptor sets";
     }
     asset.asset->purpose = purpose;
 }

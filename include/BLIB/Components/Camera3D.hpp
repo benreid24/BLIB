@@ -79,10 +79,10 @@ public:
 
 private:
     engine::Engine& engine;
-    Transform3D* transform;
-    Transform3D localTransform;
-    glm::vec3 localPosition;
-    float fov;
+    Transform3D*    transform;
+    Transform3D     localTransform;
+    glm::vec3       localPosition;
+    float           fov;
 };
 
 } // namespace com

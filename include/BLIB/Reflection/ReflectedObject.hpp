@@ -40,16 +40,18 @@ void visit(ObjectType& object, VisitorType&& visitor) {
     using Reflected = ReflectedObject<ObjectType>;
 
     using TSpec = std::decay_t<decltype(ReflectedObject<ObjectType>::spec)>;
-    static_assert(detail::IsSpec<TSpec>::value,
-                  "ReflectedObject<T>::spec() must return a refl::Spec");
+    static_assert(detail::IsSpec<TSpec>::value, "ReflectedObject<T>::spec() must return a refl::Spec");
 
     std::apply(
         [&object, &visitor](const auto&... member) {
-            static_assert((detail::IsMemberT<std::decay_t<decltype(member)>>::value && ...),
-                          "ReflectedObject members must be of type Member");
+            static_assert(
+                (detail::IsMemberT<std::decay_t<decltype(member)>>::value && ...),
+                "ReflectedObject members must be of type Member"
+            );
             (visitor(member, member.getMember(object)), ...);
         },
-        Reflected::spec.members);
+        Reflected::spec.members
+    );
 }
 
 /**
@@ -66,16 +68,18 @@ void visit(const ObjectType& object, VisitorType&& visitor) {
     using Reflected = ReflectedObject<ObjectType>;
 
     using TSpec = std::decay_t<decltype(ReflectedObject<ObjectType>::spec)>;
-    static_assert(detail::IsSpec<TSpec>::value,
-                  "ReflectedObject<T>::spec() must return a refl::Spec");
+    static_assert(detail::IsSpec<TSpec>::value, "ReflectedObject<T>::spec() must return a refl::Spec");
 
     std::apply(
         [&object, &visitor](const auto&... member) {
-            static_assert((detail::IsMemberT<std::decay_t<decltype(member)>>::value && ...),
-                          "ReflectedObject members must be of type Member");
+            static_assert(
+                (detail::IsMemberT<std::decay_t<decltype(member)>>::value && ...),
+                "ReflectedObject members must be of type Member"
+            );
             (visitor(member, member.getMember(object)), ...);
         },
-        Reflected::spec.members);
+        Reflected::spec.members
+    );
 }
 
 /**
@@ -95,8 +99,7 @@ constexpr std::string_view name = ReflectedObject<T>::spec.name;
  */
 template<typename T>
 std::string getNameSafe() {
-    return ReflectedObject<T>::spec.name.empty() ? typeid(T).name() :
-                                                   std::string(ReflectedObject<T>::spec.name);
+    return ReflectedObject<T>::spec.name.empty() ? typeid(T).name() : std::string(ReflectedObject<T>::spec.name);
 }
 
 /**

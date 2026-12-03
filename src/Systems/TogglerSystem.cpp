@@ -9,9 +9,7 @@ namespace sys
 TogglerSystem::TogglerSystem()
 : System(engine::FrameStage::Update0, engine::StateMask::All) {}
 
-void TogglerSystem::init(engine::Engine& engine) {
-    pool = &engine.ecs().getAllComponents<com::Toggler>();
-}
+void TogglerSystem::init(engine::Engine& engine) { pool = &engine.ecs().getAllComponents<com::Toggler>(); }
 
 void TogglerSystem::update(std::mutex&, float dt, float, float, float) {
     pool->forEach([dt](ecs::Entity, com::Toggler& tog) {

@@ -140,8 +140,8 @@ public:
     void forAllInCellAndNeighbors(const glm::vec2& cellPoint, const TCallback& cb);
 
 private:
-    sf::Vector2f origin;
-    float cellWidth, cellHeight;
+    sf::Vector2f   origin;
+    float          cellWidth, cellHeight;
     Vector2D<Cell> cells;
 
     void doAdd(Cell& cell, T val);
@@ -201,7 +201,7 @@ template<typename T>
 void Grid<T>::move(const sf::Vector2f& oldPos, const sf::Vector2f& newPos, T val) {
     const sf::Vector2u oi = getIndexAtPosition(oldPos);
     const sf::Vector2u ni = getIndexAtPosition(newPos);
-    if (oi == ni) return;
+    if (oi == ni) { return; }
 
     doRemove(cells(oi.x, oi.y), val);
     doAdd(cells(ni.x, ni.y), val);
@@ -239,18 +239,16 @@ const typename Grid<T>::Cell& Grid<T>::getCellByIndex(const sf::Vector2u& i) {
 template<typename T>
 template<typename TCb>
 void Grid<T>::forAllInRegion(const sf::FloatRect& region, const TCb& cb) {
-    static_assert(std::is_invocable<TCb, T>::value,
-                  "Visitor signature is void(T val) or bool(T val");
+    static_assert(std::is_invocable<TCb, T>::value, "Visitor signature is void(T val) or bool(T val");
 
     const sf::Vector2u sp = getIndexAtPosition({region.position.x, region.position.y});
-    const sf::Vector2u ep =
-        getIndexAtPosition({region.position.x + region.size.x, region.position.y + region.size.y});
+    const sf::Vector2u ep = getIndexAtPosition({region.position.x + region.size.x, region.position.y + region.size.y});
     for (unsigned int x = sp.x; x <= ep.x; ++x) {
         for (unsigned int y = sp.y; y <= ep.y; ++y) {
             Cell& cell = cells(x, y);
             for (T val : cell) {
                 if constexpr (std::is_same_v<std::invoke_result_t<TCb, T>, bool>) {
-                    if (cb(val)) return;
+                    if (cb(val)) { return; }
                 }
                 else { cb(val); }
             }
@@ -261,8 +259,7 @@ void Grid<T>::forAllInRegion(const sf::FloatRect& region, const TCb& cb) {
 template<typename T>
 template<typename TCb>
 void Grid<T>::forAllInCellAndNeighbors(const sf::Vector2f& pos, const TCb& cb) {
-    static_assert(std::is_invocable<TCb, T>::value,
-                  "Visitor signature is void(T val) or bool(T val");
+    static_assert(std::is_invocable<TCb, T>::value, "Visitor signature is void(T val) or bool(T val");
 
     const sf::Vector2u i  = getIndexAtPosition(pos);
     const unsigned int sx = i.x > 0 ? i.x - 1 : 0;
@@ -275,7 +272,7 @@ void Grid<T>::forAllInCellAndNeighbors(const sf::Vector2f& pos, const TCb& cb) {
             Cell& cell = cells(x, y);
             for (T val : cell) {
                 if constexpr (std::is_same_v<std::invoke_result_t<TCb, T>, bool>) {
-                    if (cb(val)) return;
+                    if (cb(val)) { return; }
                 }
                 else { cb(val); }
             }
@@ -286,8 +283,7 @@ void Grid<T>::forAllInCellAndNeighbors(const sf::Vector2f& pos, const TCb& cb) {
 template<typename T>
 template<typename TCb>
 void Grid<T>::forAllInCellAndNeighbors(const glm::vec2& pos, const TCb& cb) {
-    static_assert(std::is_invocable<TCb, T>::value,
-                  "Visitor signature is void(T val) or bool(T val");
+    static_assert(std::is_invocable<TCb, T>::value, "Visitor signature is void(T val) or bool(T val");
     forAllInCellAndNeighbors(sf::Vector2f(pos.x, pos.y), cb);
 }
 

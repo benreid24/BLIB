@@ -45,8 +45,7 @@ void ReadWriteLock::unlockWrite() {
     std::unique_lock lock(mutex);
 
 #ifdef BLIB_DEBUG
-    if (!writeLocker.has_value() || writeLocker.value() != std::this_thread::get_id() ||
-        recursiveWriteLock == 0) {
+    if (!writeLocker.has_value() || writeLocker.value() != std::this_thread::get_id() || recursiveWriteLock == 0) {
         throw std::runtime_error("Invalid call to unlockWrite()");
     }
 #endif

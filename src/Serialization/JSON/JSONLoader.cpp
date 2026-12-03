@@ -36,7 +36,7 @@ std::string Loader::error() {
 
 void Loader::skipWhitespace() {
     while (isValid() && isWhitespace(input.peek())) {
-        if (input.get() == '\n') currentLine += 1;
+        if (input.get() == '\n') { currentLine += 1; }
     }
 }
 
@@ -64,25 +64,25 @@ bool Loader::loadValue(Value& result) {
     if (isNumeric(input.peek())) { return loadNumeric(result); }
     if (input.peek() == '"') {
         std::string str;
-        if (!loadString(str)) return false;
+        if (!loadString(str)) { return false; }
         result = str;
         return true;
     }
     if (input.peek() == 't' || input.peek() == 'f') {
         bool rb = false;
-        if (!loadBool(rb)) return false;
+        if (!loadBool(rb)) { return false; }
         result = rb;
         return true;
     }
     if (input.peek() == '{') {
         Group grp;
-        if (!loadGroup(grp)) return false;
+        if (!loadGroup(grp)) { return false; }
         result = grp;
         return true;
     }
     if (input.peek() == '[') {
         List list;
-        if (!loadList(list)) return false;
+        if (!loadList(list)) { return false; }
         result = list;
         return true;
     }
@@ -121,8 +121,7 @@ bool Loader::loadBool(bool& result) {
     }
     else {
         valid = false;
-        BL_LOG_ERROR << error() << "Unexpected character '" << static_cast<char>(input.peek())
-                     << "'";
+        BL_LOG_ERROR << error() << "Unexpected character '" << static_cast<char>(input.peek()) << "'";
         return false;
     }
     valid = false;
@@ -176,7 +175,7 @@ bool Loader::loadString(std::string& result) {
             input.get();
             while (input.peek() != '"') {
                 const char n = input.get();
-                if (n == '\n') currentLine += 1;
+                if (n == '\n') { currentLine += 1; }
 
                 if (n == '\\') {
                     const char c = input.get();
@@ -202,8 +201,7 @@ bool Loader::loadString(std::string& result) {
             skipSymbol(); // closing quote
             return true;
         }
-        BL_LOG_ERROR << error() << "Unexpected symbol '" << static_cast<char>(input.peek())
-                     << "' expecting '\"'";
+        BL_LOG_ERROR << error() << "Unexpected symbol '" << static_cast<char>(input.peek()) << "' expecting '\"'";
         valid = false;
     }
     return false;
@@ -212,7 +210,7 @@ bool Loader::loadString(std::string& result) {
 bool Loader::loadList(List& result) {
     result.clear();
 
-    if (!isValid()) return false;
+    if (!isValid()) { return false; }
     stream::StreamUtil::skipWhitespace(input);
 
     if (input.peek() != '[') {
@@ -224,13 +222,11 @@ bool Loader::loadList(List& result) {
 
     while (input.peek() != ']' && isValid()) {
         result.emplace_back(0);
-        if (!loadValue(result.back())) return false;
-        if (input.peek() == ',')
-            skipSymbol();
+        if (!loadValue(result.back())) { return false; }
+        if (input.peek() == ',') { skipSymbol(); }
         else if (input.peek() != ']') {
             valid = false;
-            BL_LOG_ERROR << error() << "Expecting ',' got '" << static_cast<char>(input.peek())
-                         << "'\n";
+            BL_LOG_ERROR << error() << "Expecting ',' got '" << static_cast<char>(input.peek()) << "'\n";
             return false;
         }
     }
@@ -242,37 +238,37 @@ bool Loader::loadList(List& result) {
 bool Loader::loadGroup(Group& result) {
     result.clear();
 
-    if (!isValid()) return false;
+    if (!isValid()) { return false; }
 
     stream::StreamUtil::skipWhitespace(input);
     if (input.peek() != '{') {
         valid = false;
-        BL_LOG_ERROR << error() << "Expecting '{' but got '" << static_cast<char>(input.peek())
-                     << "'\n";
+        BL_LOG_ERROR << error() << "Expecting '{' but got '" << static_cast<char>(input.peek()) << "'\n";
         return false;
     }
     skipSymbol();
 
     while (input.peek() != '}' && isValid()) {
         std::string name;
-        if (!loadString(name)) return false;
+        if (!loadString(name)) { return false; }
         if (input.peek() != ':') {
             valid = false;
-            BL_LOG_ERROR << error() << "Expecting ':' after field name got '"
-                         << static_cast<char>(input.peek()) << "'\n";
+            BL_LOG_ERROR
+                << error()
+                << "Expecting ':' after field name got '"
+                << static_cast<char>(input.peek())
+                << "'\n";
             return false;
         }
         skipSymbol();
 
         result.addField(name, Value{false});
         Value& val = *result.getField(name);
-        if (!loadValue(val)) return false;
-        if (input.peek() == ',')
-            skipSymbol();
+        if (!loadValue(val)) { return false; }
+        if (input.peek() == ',') { skipSymbol(); }
         else if (input.peek() != '}') {
             valid = false;
-            BL_LOG_ERROR << error() << "Expecting ',' got '" << static_cast<char>(input.peek())
-                         << "'\n";
+            BL_LOG_ERROR << error() << "Expecting ',' got '" << static_cast<char>(input.peek()) << "'\n";
             return false;
         }
     }

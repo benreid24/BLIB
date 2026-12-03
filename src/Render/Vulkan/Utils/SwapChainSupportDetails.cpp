@@ -11,9 +11,7 @@ namespace
 {
 bool isIdealColorSpace(VkColorSpaceKHR space) { return space == VK_COLORSPACE_SRGB_NONLINEAR_KHR; }
 
-bool isIdealFormat(VkFormat format) {
-    return format == VK_FORMAT_B8G8R8A8_UNORM || format == VK_FORMAT_R8G8B8A8_UNORM;
-}
+bool isIdealFormat(VkFormat format) { return format == VK_FORMAT_B8G8R8A8_UNORM || format == VK_FORMAT_R8G8B8A8_UNORM; }
 } // namespace
 
 SwapChainSupportDetails::SwapChainSupportDetails(VkPhysicalDevice device, VkSurfaceKHR surface) {
@@ -27,16 +25,14 @@ void SwapChainSupportDetails::populate(VkPhysicalDevice device, VkSurfaceKHR sur
     vkCheck(vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr));
     if (formatCount != 0) {
         formats.resize(formatCount);
-        vkCheck(
-            vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, formats.data()));
+        vkCheck(vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, formats.data()));
     }
 
     std::uint32_t presentModeCount;
     vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, nullptr);
     if (presentModeCount != 0) {
         presentModes.resize(presentModeCount);
-        vkGetPhysicalDeviceSurfacePresentModesKHR(
-            device, surface, &presentModeCount, presentModes.data());
+        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, presentModes.data());
     }
 }
 
@@ -49,8 +45,7 @@ const VkSurfaceFormatKHR& SwapChainSupportDetails::swapSurfaceFormat() const {
 }
 
 VkPresentModeKHR SwapChainSupportDetails::presentationMode(bool noVsync) const {
-    const VkPresentModeKHR requestedMode =
-        noVsync ? VK_PRESENT_MODE_IMMEDIATE_KHR : VK_PRESENT_MODE_MAILBOX_KHR;
+    const VkPresentModeKHR requestedMode = noVsync ? VK_PRESENT_MODE_IMMEDIATE_KHR : VK_PRESENT_MODE_MAILBOX_KHR;
     for (const VkPresentModeKHR mode : presentModes) {
         if (mode == requestedMode) { return mode; }
     }
@@ -60,18 +55,14 @@ VkPresentModeKHR SwapChainSupportDetails::presentationMode(bool noVsync) const {
 }
 
 VkExtent2D SwapChainSupportDetails::swapExtent(const sf::Vector2u& windowSize) const {
-    if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max()) {
-        return capabilities.currentExtent;
-    }
+    if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max()) { return capabilities.currentExtent; }
     else {
         VkExtent2D actualExtent = {windowSize.x, windowSize.y};
 
-        actualExtent.width  = std::clamp(actualExtent.width,
-                                        capabilities.minImageExtent.width,
-                                        capabilities.maxImageExtent.width);
-        actualExtent.height = std::clamp(actualExtent.height,
-                                         capabilities.minImageExtent.height,
-                                         capabilities.maxImageExtent.height);
+        actualExtent.width =
+            std::clamp(actualExtent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
+        actualExtent.height =
+            std::clamp(actualExtent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
 
         return actualExtent;
     }

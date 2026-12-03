@@ -50,8 +50,8 @@ public:
      */
     struct AllocResult {
         Range range;
-        bool poolExpanded;
-        T newPoolSize;
+        bool  poolExpanded;
+        T     newPoolSize;
     };
 
     /**
@@ -94,7 +94,7 @@ public:
     constexpr T poolSize() const;
 
 private:
-    T totalSize;
+    T                  totalSize;
     std::vector<Range> freeRanges;
 };
 

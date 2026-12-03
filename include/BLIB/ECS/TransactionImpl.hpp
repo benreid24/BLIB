@@ -2,7 +2,7 @@
 #define BLIB_ECS_TRANSACTIONIMPL_HPP
 
 #ifndef BLIB_ECS_REGISTRY_HPP
-#error "Internal file included out of order"
+    #error "Internal file included out of order"
 #endif
 
 #include <BLIB/ECS/Transaction.hpp>

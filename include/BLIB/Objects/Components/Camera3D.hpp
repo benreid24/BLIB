@@ -35,9 +35,12 @@ public:
      * @param fov The field of view of the camera in degrees
      * @param roll The roll angle of the camera in degrees
      */
-    void attachCamera(const glm::vec3& offset       = {},
-                      const glm::vec3& localFaceDir = glm::vec3(0.f, 0.f, -1.f), float fov = 90.f,
-                      float roll = 0.f);
+    void attachCamera(
+        const glm::vec3& offset       = {},
+        const glm::vec3& localFaceDir = glm::vec3(0.f, 0.f, -1.f),
+        float            fov          = 90.f,
+        float            roll         = 0.f
+    );
 
     /**
      * @brief Removes the camera component from the object

@@ -87,14 +87,18 @@ public:
      * @param matIdx The material index for the mesh
      * @param skinned Whether the mesh is skinned
      */
-    void init(const std::vector<Vertex>& vertices, const std::vector<std::uint32_t>& indices,
-              std::uint32_t matIdx, bool skinned = false);
+    void init(
+        const std::vector<Vertex>&        vertices,
+        const std::vector<std::uint32_t>& indices,
+        std::uint32_t                     matIdx,
+        bool                              skinned = false
+    );
 
 private:
-    std::vector<Vertex> vertices;
+    std::vector<Vertex>        vertices;
     std::vector<std::uint32_t> indices;
-    std::uint32_t materialIndex;
-    bool isSkinned;
+    std::uint32_t              materialIndex;
+    bool                       isSkinned;
 
     void transformVertices(const std::vector<Vertex>& src, const glm::mat4& transform);
 
@@ -108,10 +112,14 @@ namespace refl
 template<>
 struct ReflectedObject<mdl::Mesh> {
     inline static const auto spec = makeSpec<mdl::Mesh>(
-        "Mesh", memberList(defineMember(1, "vertices", &mdl::Mesh::vertices),
-                           defineMember(2, "indices", &mdl::Mesh::indices),
-                           defineMember(3, "materialIndex", &mdl::Mesh::materialIndex),
-                           defineMember(4, "isSkinned", &mdl::Mesh::isSkinned)));
+        "Mesh",
+        memberList(
+            defineMember(1, "vertices", &mdl::Mesh::vertices),
+            defineMember(2, "indices", &mdl::Mesh::indices),
+            defineMember(3, "materialIndex", &mdl::Mesh::materialIndex),
+            defineMember(4, "isSkinned", &mdl::Mesh::isSkinned)
+        )
+    );
 };
 } // namespace refl
 

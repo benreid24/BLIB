@@ -42,8 +42,11 @@ public:
      * @param play True to begin playing immediately, false to start paused
      * @param forceLoop True to loop the animation, false to use the animation's loop setting
      */
-    void createNewPlayer(const as::TypedRef<asi::Animation2DSetPayload> animation,
-                         bool play = false, bool forceLoop = false);
+    void createNewPlayer(
+        const as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                           play      = false,
+        bool                                           forceLoop = false
+    );
 
     /**
      * @brief Returns the animation player for this animation
@@ -69,8 +72,7 @@ protected:
      * @param player The entity with the player component
      * @param material The material of the entity
      */
-    void create(engine::World& world, ecs::Entity entity, ecs::Entity player,
-                com::MaterialInstance& material);
+    void create(engine::World& world, ecs::Entity entity, ecs::Entity player, com::MaterialInstance& material);
 
     /**
      * @brief Creates the animation components with a dedicated player component on this entity
@@ -82,15 +84,20 @@ protected:
      * @param play True to begin playing immediately, false to start paused
      * @param forceLoop True to loop the animation, false to use the animation's loop setting
      */
-    void create(engine::World& world, ecs::Entity entity, com::MaterialInstance& material,
-                const as::TypedRef<asi::Animation2DSetPayload> animation, bool play,
-                bool forceLoop);
+    void create(
+        engine::World&                                 world,
+        ecs::Entity                                    entity,
+        com::MaterialInstance&                         material,
+        const as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                           play,
+        bool                                           forceLoop
+    );
 
 private:
-    const bool forSlideshow;
-    engine::World* world;
-    ecs::Entity me;
-    ecs::Entity playerEntity;
+    const bool              forSlideshow;
+    engine::World*          world;
+    ecs::Entity             me;
+    ecs::Entity             playerEntity;
     com::Animation2DPlayer* player;
 
     void addPlayerDep();

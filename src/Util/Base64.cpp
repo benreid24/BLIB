@@ -28,7 +28,7 @@ std::string Base64::encode(std::span<const char> data) {
 }
 
 bool Base64::decode(const std::string& encoded, std::vector<char>& result) {
-    if (encoded.size() % 4 != 0) return false;
+    if (encoded.size() % 4 != 0) { return false; }
     result.clear();
     result.reserve((encoded.size() / 4) * 3);
     for (std::size_t i = 0; i < encoded.size(); i += 4) {
@@ -36,7 +36,7 @@ bool Base64::decode(const std::string& encoded, std::vector<char>& result) {
         const char c2 = encoded[i + 1];
         const char c3 = encoded[i + 2];
         const char c4 = encoded[i + 3];
-        if (c1 == '=' || c2 == '=') return false;
+        if (c1 == '=' || c2 == '=') { return false; }
         const auto b1 = static_cast<unsigned char>(std::strchr(Table, c1) - Table);
         const auto b2 = static_cast<unsigned char>(std::strchr(Table, c2) - Table);
         result.push_back(static_cast<char>((b1 << 2) | (b2 >> 4)));

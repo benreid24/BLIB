@@ -69,8 +69,9 @@ bool BatchSlideshow::isCreated() const { return owner != nullptr; }
 void BatchSlideshow::markDirty() {
     dirty = true;
     if (autoCommit && owner && !updateHandle.isQueued()) {
-        updateHandle = engine->systems().addFrameTask(engine::FrameStage::RendererDataSync,
-                                                      std::bind(&BatchSlideshow::commit, this));
+        updateHandle =
+            engine->systems()
+                .addFrameTask(engine::FrameStage::RendererDataSync, std::bind(&BatchSlideshow::commit, this));
     }
 }
 
@@ -103,7 +104,7 @@ void BatchSlideshow::commit() {
         }
 
         rc::prim::SlideshowVertex* vertices = alloc.getVertices();
-        const sf::FloatRect src(player->getAnimation()->getFrame(0).shards.front().source);
+        const sf::FloatRect        src(player->getAnimation()->getFrame(0).shards.front().source);
         vertices[0].pos = {0.f, 0.f, 0.f};
         vertices[1].pos = {src.size.x, 0.f, 0.f};
         vertices[2].pos = {src.size.x, src.size.y, 0.f};
@@ -129,8 +130,7 @@ com::Animation2DPlayer* BatchSlideshow::validatePlayer(ecs::Entity ent) {
         return nullptr;
     }
     if (!player->isForSlideshow()) {
-        BL_LOG_ERROR << "Given animation player entity " << ent
-                     << " is not configured for Slideshow animations";
+        BL_LOG_ERROR << "Given animation player entity " << ent << " is not configured for Slideshow animations";
         return nullptr;
     }
     return player;
@@ -143,8 +143,7 @@ void BatchSlideshow::addPlayerDep() {
 }
 
 void BatchSlideshow::removePlayerDep() {
-    if (playerEntity != ecs::InvalidEntity && owner &&
-        engine->ecs().entityExists(owner->entity())) {
+    if (playerEntity != ecs::InvalidEntity && owner && engine->ecs().entityExists(owner->entity())) {
         engine->ecs().removeDependencyAndDestroyIfPossible(playerEntity, owner->entity());
     }
 }

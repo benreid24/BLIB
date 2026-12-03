@@ -41,10 +41,14 @@ private:
     const bool isVirtual;
 
     // called by Renderer
-    Observer(engine::Engine& engine, Renderer& renderer, rg::AssetFactory& factory, bool isCommon,
-             bool isVirtual);
-    void assignRegion(const sf::Vector2u& windowSize, const sf::Rect<std::uint32_t>& parentRegion,
-                      unsigned int observerCount, unsigned int index, bool topBottomFirst);
+    Observer(engine::Engine& engine, Renderer& renderer, rg::AssetFactory& factory, bool isCommon, bool isVirtual);
+    void assignRegion(
+        const sf::Vector2u&            windowSize,
+        const sf::Rect<std::uint32_t>& parentRegion,
+        unsigned int                   observerCount,
+        unsigned int                   index,
+        bool                           topBottomFirst
+    );
 
     friend class bl::rc::Renderer;
     friend class engine::Player;

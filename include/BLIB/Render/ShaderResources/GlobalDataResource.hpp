@@ -20,7 +20,7 @@ namespace sri
  */
 struct SettingsUniformPayload {
     Settings::AutoHdrSettings hdrSettings;
-    float gamma;
+    float                     gamma;
 };
 
 /**
@@ -28,8 +28,8 @@ struct SettingsUniformPayload {
  *
  * @ingroup Renderer
  */
-using SettingsUniformResource = sr::BufferShaderResource<
-    buf::BufferSingleDeviceLocalSourced<SettingsUniformPayload, buf::Role::UBOBindSlots>, 2>;
+using SettingsUniformResource =
+    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourced<SettingsUniformPayload, buf::Role::UBOBindSlots>, 2>;
 
 /**
  * @brief Resource key for the global renderer settings
@@ -55,16 +55,14 @@ struct FrameDataUniformPayload {
  *
  * @ingroup Renderer
  */
-using FrameDataUniformResource =
-    sr::BufferShaderResource<buf::BufferDoubleStagedUBO<FrameDataUniformPayload>, 1>;
+using FrameDataUniformResource = sr::BufferShaderResource<buf::BufferDoubleStagedUBO<FrameDataUniformPayload>, 1>;
 
 /**
  * @brief Resource key for the frame timing shader resource
  *
  * @ingroup Renderer
  */
-constexpr sr::Key<FrameDataUniformResource> FrameDataUniformResourceKey{
-    "__builtin_FrameDataUniform"};
+constexpr sr::Key<FrameDataUniformResource> FrameDataUniformResourceKey{"__builtin_FrameDataUniform"};
 
 /**
  * @brief Shader payload for dynamic settings that get changed by compute shaders
@@ -81,16 +79,14 @@ struct DynamicSettingsUniformPayload {
  * @ingroup Renderer
  */
 using DynamicSettingsUniformResource =
-    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedSSBO<DynamicSettingsUniformPayload>,
-                             1>;
+    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedSSBO<DynamicSettingsUniformPayload>, 1>;
 
 /**
  * @brief Resource key for the dynamic settings shader resource
  *
  * @ingroup Renderer
  */
-constexpr sr::Key<DynamicSettingsUniformResource> DynamicSettingsUniformResourceKey{
-    "__builtin_DynamicSettings"};
+constexpr sr::Key<DynamicSettingsUniformResource> DynamicSettingsUniformResourceKey{"__builtin_DynamicSettings"};
 
 } // namespace sri
 } // namespace rc

@@ -155,9 +155,8 @@ struct FileUtil {
      * @param recursive Whether or not to include files in subdirectories
      * @return std::vector<std::string> List of file paths. Names include path parameter
      */
-    static std::vector<std::string> listDirectory(const std::string& path,
-                                                  const std::string& ext = "",
-                                                  bool recursive         = true);
+    static std::vector<std::string>
+    listDirectory(const std::string& path, const std::string& ext = "", bool recursive = true);
 
     /**
      * @brief Lists the folders in a given directory. Results are not joined with the root dir
@@ -225,8 +224,7 @@ struct FileUtil {
      * @param recursive True to copy recursively
      * @return True on success, false on error
      */
-    static bool copyDirectoryContents(const std::string& src, const std::string& dest,
-                                      bool recursive);
+    static bool copyDirectoryContents(const std::string& src, const std::string& dest, bool recursive);
 
     /**
      * @brief Moves a directory from src to dest

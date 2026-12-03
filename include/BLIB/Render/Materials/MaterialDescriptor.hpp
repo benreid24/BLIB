@@ -19,10 +19,10 @@ struct alignas(32) MaterialDescriptor {
     std::uint32_t normalTextureId;
     std::uint32_t specularTextureId;
     std::uint32_t parallaxTextureId;
-    float shininess;
-    float heightScale;
-    float padding0;
-    float padding1;
+    float         shininess;
+    float         heightScale;
+    float         padding0;
+    float         padding1;
 };
 
 } // namespace mat

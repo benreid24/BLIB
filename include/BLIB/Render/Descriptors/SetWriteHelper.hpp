@@ -73,9 +73,9 @@ public:
     void performWrite(VkDevice device);
 
 private:
-    std::vector<VkWriteDescriptorSet> setWrites;
+    std::vector<VkWriteDescriptorSet>   setWrites;
     std::vector<VkDescriptorBufferInfo> bufferInfos;
-    std::vector<VkDescriptorImageInfo> imageInfos;
+    std::vector<VkDescriptorImageInfo>  imageInfos;
 };
 
 } // namespace ds

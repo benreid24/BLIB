@@ -35,7 +35,7 @@ public:
      */
     class LayoutParams {
         struct DescriptorSet {
-            std::type_index factoryType;
+            std::type_index                           factoryType;
             std::unique_ptr<ds::DescriptorSetFactory> factory;
 
             DescriptorSet()
@@ -64,59 +64,53 @@ public:
         template<typename TFactory, typename... TArgs>
         void addDescriptorSet(TArgs&&... args) {
 #ifdef BLIB_DEBUG
-            if (descriptorSets.size() >= 4) {
-                throw std::runtime_error("Exceeded 4 descriptor sets");
-            }
+            if (descriptorSets.size() >= 4) { throw std::runtime_error("Exceeded 4 descriptor sets"); }
 #endif
 
-            descriptorSets.emplace_back(typeid(TFactory),
-                                        std::make_unique<TFactory>(std::forward<TArgs>(args)...));
+            descriptorSets.emplace_back(typeid(TFactory), std::make_unique<TFactory>(std::forward<TArgs>(args)...));
         }
 
         template<typename TFactory, typename... TArgs>
         void replaceDescriptorSet(unsigned int i, TArgs&&... args) {
             descriptorSets[i].factoryType = typeid(TFactory);
-            descriptorSets[i].factory = std::make_unique<TFactory>(std::forward<TArgs>(args)...);
+            descriptorSets[i].factory     = std::make_unique<TFactory>(std::forward<TArgs>(args)...);
         }
 
         void removeDescriptorSet(unsigned int i) { descriptorSets.erase(i); }
 
-        void addPushConstantRange(std::uint32_t offset, std::uint32_t size,
-                                  VkShaderStageFlags shaderStages = VK_SHADER_STAGE_ALL_GRAPHICS) {
+        void addPushConstantRange(
+            std::uint32_t      offset,
+            std::uint32_t      size,
+            VkShaderStageFlags shaderStages = VK_SHADER_STAGE_ALL_GRAPHICS
+        ) {
 #ifdef BLIB_DEBUG
-            if (pushConstants.size() >= 4) {
-                throw std::runtime_error("Exceeded 4 push constant ranges");
-            }
+            if (pushConstants.size() >= 4) { throw std::runtime_error("Exceeded 4 push constant ranges"); }
 #endif
 
             pushConstants.push_back(VkPushConstantRange{shaderStages, offset, size});
         }
 
         bool operator==(const LayoutParams& right) const {
-            if (descriptorSets.size() != right.descriptorSets.size() ||
-                pushConstants.size() != right.pushConstants.size()) {
+            if (descriptorSets.size() != right.descriptorSets.size()
+                || pushConstants.size() != right.pushConstants.size()) {
                 return false;
             }
 
             for (std::uint32_t i = 0; i < descriptorSets.size(); ++i) {
-                if (descriptorSets[i].factoryType != right.descriptorSets[i].factoryType) {
-                    return false;
-                }
+                if (descriptorSets[i].factoryType != right.descriptorSets[i].factoryType) { return false; }
             }
 
             for (std::uint32_t i = 0; i < pushConstants.size(); ++i) {
                 if (pushConstants[i].offset != right.pushConstants[i].offset) { return false; }
                 if (pushConstants[i].size != right.pushConstants[i].size) { return false; }
-                if (pushConstants[i].stageFlags != right.pushConstants[i].stageFlags) {
-                    return false;
-                }
+                if (pushConstants[i].stageFlags != right.pushConstants[i].stageFlags) { return false; }
             }
 
             return true;
         }
 
     private:
-        ctr::StaticVector<DescriptorSet, 4> descriptorSets;
+        ctr::StaticVector<DescriptorSet, 4>       descriptorSets;
         ctr::StaticVector<VkPushConstantRange, 4> pushConstants;
 
         friend struct std::hash<LayoutParams>;
@@ -148,8 +142,10 @@ public:
      * @param cache Descriptor set cache to use when creating or fetching sets
      * @param descriptors Vector of descriptor sets to populate
      */
-    void createDescriptorSets(ds::DescriptorSetInstanceCache& cache,
-                              std::vector<ds::DescriptorSetInstance*>& descriptors) const;
+    void createDescriptorSets(
+        ds::DescriptorSetInstanceCache&          cache,
+        std::vector<ds::DescriptorSetInstance*>& descriptors
+    ) const;
 
     /**
      * @brief Initializes the given array of descriptor sets and returns the number of sets
@@ -158,8 +154,7 @@ public:
      * @param sets Pointer to an array of descriptor set pointers
      * @return The number of descriptor sets used by this layout
      */
-    std::uint32_t initDescriptorSets(ds::DescriptorSetInstanceCache& cache,
-                                     ds::DescriptorSetInstance** sets) const;
+    std::uint32_t initDescriptorSets(ds::DescriptorSetInstanceCache& cache, ds::DescriptorSetInstance** sets) const;
 
     /**
      * @brief Returns the number of descriptor sets in this layout
@@ -172,13 +167,11 @@ public:
      * @param i The index of the descriptor set factory to get
      * @return A pointer to the descriptor set factory
      */
-    ds::DescriptorSetFactory* getDescriptorSetFactory(std::uint32_t i) const {
-        return descriptorSets[i];
-    }
+    ds::DescriptorSetFactory* getDescriptorSetFactory(std::uint32_t i) const { return descriptorSets[i]; }
 
 private:
-    Renderer& renderer;
-    VkPipelineLayout layout;
+    Renderer&                                       renderer;
+    VkPipelineLayout                                layout;
     ctr::StaticVector<ds::DescriptorSetFactory*, 4> descriptorSets;
 };
 
@@ -201,9 +194,10 @@ struct hash<bl::rc::vk::PipelineLayout::LayoutParams> {
             result          = bl::util::hashCombine(result, nh);
         }
         for (size_t i = 0; i < params.pushConstants.size(); ++i) {
-            const size_t nh =
-                bl::util::hashCombine(hash<std::uint32_t>()(params.pushConstants[i].offset),
-                                      hash<std::uint32_t>()(params.pushConstants[i].size));
+            const size_t nh = bl::util::hashCombine(
+                hash<std::uint32_t>()(params.pushConstants[i].offset),
+                hash<std::uint32_t>()(params.pushConstants[i].size)
+            );
             result = bl::util::hashCombine(result, nh);
         }
         return result;

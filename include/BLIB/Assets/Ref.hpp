@@ -111,7 +111,7 @@ public:
 
 private:
     Repository* repo;
-    Asset* asset;
+    Asset*      asset;
 
     Ref(Repository* repo, Asset* asset);
     void addRef();

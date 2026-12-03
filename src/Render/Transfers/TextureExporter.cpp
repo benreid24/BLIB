@@ -55,28 +55,30 @@ void TextureExporter::onFrameEnd() {
 }
 
 TextureExport* TextureExporter::exportSwapImage() {
-    const auto& frame =
-        owner.getSwapchain().swapFrameAtIndex(owner.vulkanState().currentFrameIndex());
-    auto& te = exports.emplace_back(
+    const auto& frame = owner.getSwapchain().swapFrameAtIndex(owner.vulkanState().currentFrameIndex());
+    auto&       te    = exports.emplace_back(
         owner.vulkanState(),
         *this,
         frame.getImage(0),
         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
         VkExtent3D{frame.getRenderExtent().width, frame.getRenderExtent().height, 1},
         VK_IMAGE_ASPECT_COLOR_BIT,
-        owner.getSwapchain().swapImageFormat());
+        owner.getSwapchain().swapImageFormat()
+    );
     queuedExports.emplace_back(&te);
     return &te;
 }
 
 TextureExport* TextureExporter::exportTexture(const res::TextureRef& t) {
-    auto& te = exports.emplace_back(owner.vulkanState(),
-                                    *this,
-                                    t->getImage(),
-                                    t->getCurrentImageLayout(),
-                                    VkExtent3D{t->rawSize().x, t->rawSize().y, 1},
-                                    VK_IMAGE_ASPECT_COLOR_BIT,
-                                    t->getFormat());
+    auto& te = exports.emplace_back(
+        owner.vulkanState(),
+        *this,
+        t->getImage(),
+        t->getCurrentImageLayout(),
+        VkExtent3D{t->rawSize().x, t->rawSize().y, 1},
+        VK_IMAGE_ASPECT_COLOR_BIT,
+        t->getFormat()
+    );
     queuedExports.emplace_back(&te);
     return &te;
 }

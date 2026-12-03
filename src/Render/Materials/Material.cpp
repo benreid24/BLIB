@@ -9,9 +9,14 @@ namespace mat
 Material::Material()
 : shininess(0.5f) {}
 
-Material::Material(const res::TextureRef& diffuse, const res::TextureRef& specular,
-                   const res::TextureRef& normal, const res::TextureRef& parallax,
-                   float heightScale, float shininess)
+Material::Material(
+    const res::TextureRef& diffuse,
+    const res::TextureRef& specular,
+    const res::TextureRef& normal,
+    const res::TextureRef& parallax,
+    float                  heightScale,
+    float                  shininess
+)
 : texture(diffuse)
 , specularMap(specular)
 , normalMap(normal)

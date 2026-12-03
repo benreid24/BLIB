@@ -8,8 +8,7 @@ namespace rc
 {
 namespace ds
 {
-DescriptorSetInstance::DescriptorSetInstance(EntityBindMode bindMode,
-                                             SpeedBucketSetting speedSetting)
+DescriptorSetInstance::DescriptorSetInstance(EntityBindMode bindMode, SpeedBucketSetting speedSetting)
 : bindless(bindMode == Bindless)
 , speedBind(speedSetting == RebindForNewSpeed) {}
 

@@ -1,7 +1,7 @@
 #include <BLIB/Render/Vulkan/DescriptorSet.hpp>
 
-#include <BLIB/Render/Renderer.hpp>
 #include <BLIB/Random/Random.hpp>
+#include <BLIB/Render/Renderer.hpp>
 #include <unordered_map>
 
 namespace bl
@@ -55,14 +55,13 @@ void DescriptorSet::release() {
 
 void DescriptorSet::deferRelease() {
     if (set) {
-        renderer->getCleanupManager().add(
-            [alloc = alloc, set = set]() mutable { alloc.release(&set); });
+        renderer->getCleanupManager().add([alloc = alloc, set = set]() mutable { alloc.release(&set); });
         set = nullptr;
     }
 }
 
-void DescriptorSet::bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint bindPoint,
-                         VkPipelineLayout layout, std::uint32_t index) {
+void DescriptorSet::
+    bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint bindPoint, VkPipelineLayout layout, std::uint32_t index) {
     vkCmdBindDescriptorSets(commandBuffer, bindPoint, layout, index, 1, &set, 0, nullptr);
 }
 

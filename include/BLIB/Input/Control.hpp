@@ -34,9 +34,9 @@ struct Control {
      */
     struct Config {
         union {
-            Trigger::Config trigger;
+            Trigger::Config            trigger;
             DirectionalControl::Config directional;
-            MovementControl::Config movement;
+            MovementControl::Config    movement;
         };
     };
 
@@ -76,11 +76,11 @@ struct Control {
     std::string toString() const;
 
     const bool isJoystickControl;
-    Type type;
+    Type       type;
     union {
-        Trigger triggerControl;
+        Trigger            triggerControl;
         DirectionalControl directionalControl;
-        MovementControl movementControl;
+        MovementControl    movementControl;
     };
 };
 

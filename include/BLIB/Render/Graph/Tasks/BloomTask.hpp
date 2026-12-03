@@ -32,12 +32,12 @@ public:
     virtual ~BloomTask() = default;
 
 private:
-    Renderer* renderer;
-    FramebufferAsset* input;
-    BloomColorAttachmentPairAsset* output;
-    vk::Pipeline* filterHighlightPipeline;
-    vk::Pipeline* blurPipeline;
-    buf::IndexBuffer indexBuffer;
+    Renderer*                                   renderer;
+    FramebufferAsset*                           input;
+    BloomColorAttachmentPairAsset*              output;
+    vk::Pipeline*                               filterHighlightPipeline;
+    vk::Pipeline*                               blurPipeline;
+    buf::IndexBuffer                            indexBuffer;
     std::optional<dsi::InputAttachmentInstance> inputAttachmentDescriptor;
     std::optional<dsi::InputAttachmentInstance> output1Descriptor;
     std::optional<dsi::InputAttachmentInstance> output2Descriptor;

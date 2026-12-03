@@ -12,24 +12,24 @@ namespace engine
 namespace
 {
 template<typename T>
-void parseValue(const std::string& type, const std::string& value, const std::string& key,
-                unsigned int line) {
-    T parsed = T();
+void parseValue(const std::string& type, const std::string& value, const std::string& key, unsigned int line) {
+    T                 parsed = T();
     std::stringstream parser(value);
     parser >> parsed;
     if (!parser.eof()) {
-        BL_LOG_WARN << "Bad " << type << " for key'" << key << "' on line " << line
-                    << ". value: " << value;
+        BL_LOG_WARN << "Bad " << type << " for key'" << key << "' on line " << line << ". value: " << value;
     }
     else { Configuration::set<T>(key, parsed, true); }
 }
 
 template<typename T>
 void saveValues(
-    std::ofstream& output, char code,
-    std::unordered_map<std::type_index, std::unordered_map<std::string, std::any>>& config) {
+    std::ofstream&                                                                  output,
+    char                                                                            code,
+    std::unordered_map<std::type_index, std::unordered_map<std::string, std::any>>& config
+) {
     const auto tkey = std::type_index(typeid(T));
-    auto it         = config.find(tkey);
+    auto       it   = config.find(tkey);
     if (it != config.end()) {
         for (const auto& pair : it->second) {
             output << code << pair.first << "=" << std::any_cast<T>(pair.second) << "\n";
@@ -38,10 +38,9 @@ void saveValues(
 }
 
 template<typename T>
-void logValues(
-    std::unordered_map<std::type_index, std::unordered_map<std::string, std::any>>& config) {
+void logValues(std::unordered_map<std::type_index, std::unordered_map<std::string, std::any>>& config) {
     const auto tkey = std::type_index(typeid(T));
-    auto it         = config.find(tkey);
+    auto       it   = config.find(tkey);
     if (it != config.end()) {
         for (const auto& pair : it->second) {
             BL_LOG_INFO << "Config " << pair.first << "=" << std::any_cast<T>(pair.second);
@@ -53,8 +52,10 @@ void logValues(
 
 Configuration::Configuration() {
     Settings defaultSettings;
-    setFixedConfigInstance(std::string(defaultSettings.applicationName()),
-                           std::string(defaultSettings.configFilePath()));
+    setFixedConfigInstance(
+        std::string(defaultSettings.applicationName()),
+        std::string(defaultSettings.configFilePath())
+    );
 }
 
 Configuration& Configuration::get() {
@@ -72,32 +73,30 @@ void Configuration::setFixedConfig(const std::string& appName, const std::string
     get().setFixedConfigInstance(appName, configFilePath);
 }
 
-void Configuration::setFixedConfigInstance(const std::string& appName,
-                                           const std::string& configFilePath) {
-    fixed.appName       = appName;
-    fixed.dataDirectory = util::FileUtil::getDataDirectory(fixed.appName);
-    fixed.configFilePath =
-        util::FileUtil::joinPath(fixed.dataDirectory, std::string(configFilePath));
+void Configuration::setFixedConfigInstance(const std::string& appName, const std::string& configFilePath) {
+    fixed.appName        = appName;
+    fixed.dataDirectory  = util::FileUtil::getDataDirectory(fixed.appName);
+    fixed.configFilePath = util::FileUtil::joinPath(fixed.dataDirectory, std::string(configFilePath));
 }
 
 bool Configuration::load(const std::string& file) {
     BL_LOG_INFO << "Loading configuration from " << file;
 
     std::ifstream input(file.c_str(), std::ios::in);
-    if (!input.good()) return false;
+    if (!input.good()) { return false; }
 
     unsigned int lineNo = 1;
     while (input.good()) {
         std::string lineStr;
         std::getline(input, lineStr);
-        if (lineStr.empty()) break;
+        if (lineStr.empty()) { break; }
 
         std::stringstream line(lineStr);
-        std::string key, value;
-        const char t = line.get();
-        if (line.eof()) return false;
+        std::string       key, value;
+        const char        t = line.get();
+        if (line.eof()) { return false; }
         std::getline(line, key, '=');
-        if (line.eof()) return false;
+        if (line.eof()) { return false; }
         std::getline(line, value);
 
         switch (t) {
@@ -124,8 +123,15 @@ bool Configuration::load(const std::string& file) {
             break;
 
         default:
-            BL_LOG_WARN << "Invalid type '" << t << "'"
-                        << "on line " << lineNo << " (" << lineStr << ")";
+            BL_LOG_WARN
+                << "Invalid type '"
+                << t
+                << "'"
+                << "on line "
+                << lineNo
+                << " ("
+                << lineStr
+                << ")";
             break;
         }
         ++lineNo;
@@ -140,7 +146,7 @@ bool Configuration::load() { return load(get().fixed.configFilePath); }
 
 bool Configuration::save(const std::string& file) {
     std::ofstream output(file.c_str(), std::ios::out);
-    if (!output.good()) return false;
+    if (!output.good()) { return false; }
 
     audio::AudioSystem::saveToConfig();
 

@@ -31,7 +31,7 @@ public:
     virtual ~RenderOverlayTask() = default;
 
 private:
-    SceneAsset* scene;
+    SceneAsset*   scene;
     unsigned int* observerIndexOverride;
 
     virtual void create(const rg::InitContext& ctx) override;

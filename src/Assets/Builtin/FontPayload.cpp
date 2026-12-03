@@ -29,9 +29,10 @@ inline T reinterpret(const U& input) {
 
 // Combine outline thickness, boldness and font glyph index into a single 64-bit key
 std::uint64_t combine(std::uint8_t size, float outlineThickness, bool bold, std::uint32_t index) {
-    return (static_cast<std::uint64_t>(reinterpret<std::uint32_t>(outlineThickness)) << 32) |
-           (static_cast<std::uint64_t>(bold) << 31) | (static_cast<std::uint64_t>(size) << 32) |
-           index;
+    return (static_cast<std::uint64_t>(reinterpret<std::uint32_t>(outlineThickness)) << 32)
+         | (static_cast<std::uint64_t>(bold) << 31)
+         | (static_cast<std::uint64_t>(size) << 32)
+         | index;
 }
 } // namespace
 
@@ -49,9 +50,7 @@ FontPayload::FontPayload(const as::Payload::ConstructContext& ctx)
 
     // Reserve a 2x2 white square for texturing underlines
     for (unsigned int x = 0; x < 2; ++x) {
-        for (unsigned int y = 0; y < 2; ++y) {
-            texture.setPixel({x, y}, sf::Color(255, 255, 255, 255));
-        }
+        for (unsigned int y = 0; y < 2; ++y) { texture.setPixel({x, y}, sf::Color(255, 255, 255, 255)); }
     }
 
 #ifdef SFML_SYSTEM_ANDROID
@@ -79,11 +78,14 @@ bool FontPayload::loadFromMemory() {
 
     // Load the new font face from the specified file
     FT_Face face;
-    if (FT_New_Memory_Face(static_cast<FT_Library>(m_library),
-                           reinterpret_cast<const FT_Byte*>(buffer.data()),
-                           static_cast<FT_Long>(buffer.size()),
-                           0,
-                           &face) != 0) {
+    if (FT_New_Memory_Face(
+            static_cast<FT_Library>(m_library),
+            reinterpret_cast<const FT_Byte*>(buffer.data()),
+            static_cast<FT_Long>(buffer.size()),
+            0,
+            &face
+        )
+        != 0) {
         BL_LOG_ERROR << "Failed to load font from memory (failed to create the font face)";
         return false;
     }
@@ -116,14 +118,12 @@ bool FontPayload::loadFromMemory() {
 
 const FontPayload::Info& FontPayload::getInfo() const { return m_info; }
 
-const sf::Glyph& FontPayload::getGlyph(std::uint32_t codePoint, unsigned int characterSize,
-                                       bool bold, float outlineThickness) const {
+const sf::Glyph&
+FontPayload::getGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness) const {
     // Build the key by combining the glyph index (based on code point), bold flag, and outline
     // thickness
-    std::uint64_t key = combine(characterSize,
-                                outlineThickness,
-                                bold,
-                                FT_Get_Char_Index(static_cast<FT_Face>(m_face), codePoint));
+    std::uint64_t key =
+        combine(characterSize, outlineThickness, bold, FT_Get_Char_Index(static_cast<FT_Face>(m_face), codePoint));
 
     // Search the glyph into the cache
     GlyphTable::const_iterator it = glyphs.find(key);
@@ -133,8 +133,8 @@ const sf::Glyph& FontPayload::getGlyph(std::uint32_t codePoint, unsigned int cha
     }
     else {
         // Not found: we have to load it
-        needsUpload      = true;
-        sf ::Glyph glyph = loadGlyph(codePoint, characterSize, bold, outlineThickness);
+        needsUpload     = true;
+        sf::Glyph glyph = loadGlyph(codePoint, characterSize, bold, outlineThickness);
         return glyphs.insert(std::make_pair(key, glyph)).first->second;
     }
 }
@@ -143,10 +143,9 @@ bool FontPayload::hasGlyph(std::uint32_t codePoint) const {
     return FT_Get_Char_Index(static_cast<FT_Face>(m_face), codePoint) != 0;
 }
 
-float FontPayload::getKerning(std::uint32_t first, std::uint32_t second, unsigned int characterSize,
-                              bool bold) const {
+float FontPayload::getKerning(std::uint32_t first, std::uint32_t second, unsigned int characterSize, bool bold) const {
     // Special case where first or second is 0 (null character)
-    if (first == 0 || second == 0) return 0.f;
+    if (first == 0 || second == 0) { return 0.f; }
 
     FT_Face face = static_cast<FT_Face>(m_face);
 
@@ -162,17 +161,16 @@ float FontPayload::getKerning(std::uint32_t first, std::uint32_t second, unsigne
         // Get the kerning vector if present
         FT_Vector kerning;
         kerning.x = kerning.y = 0;
-        if (FT_HAS_KERNING(face))
-            FT_Get_Kerning(face, index1, index2, FT_KERNING_UNFITTED, &kerning);
+        if (FT_HAS_KERNING(face)) { FT_Get_Kerning(face, index1, index2, FT_KERNING_UNFITTED, &kerning); }
 
         // X advance is already in pixels for bitmap fonts
-        if (!FT_IS_SCALABLE(face)) return static_cast<float>(kerning.x);
+        if (!FT_IS_SCALABLE(face)) { return static_cast<float>(kerning.x); }
 
         // Combine kerning with compensation deltas and return the X advance
         // Flooring is required as we use FT_KERNING_UNFITTED flag which is not quantized in 64
         // based grid
-        return std::floor((secondLsbDelta - firstRsbDelta + static_cast<float>(kerning.x) + 32) /
-                          static_cast<float>(1 << 6));
+        return std::
+            floor((secondLsbDelta - firstRsbDelta + static_cast<float>(kerning.x) + 32) / static_cast<float>(1 << 6));
     }
     else {
         // Invalid font
@@ -194,11 +192,10 @@ float FontPayload::getUnderlinePosition(unsigned int characterSize) const {
 
     if (face && setCurrentSize(characterSize)) {
         // Return a fixed position if font is a bitmap font
-        if (!FT_IS_SCALABLE(face)) return static_cast<float>(characterSize) / 10.f;
+        if (!FT_IS_SCALABLE(face)) { return static_cast<float>(characterSize) / 10.f; }
 
-        return -static_cast<float>(
-                   FT_MulFix(face->underline_position, face->size->metrics.y_scale)) /
-               static_cast<float>(1 << 6);
+        return -static_cast<float>(FT_MulFix(face->underline_position, face->size->metrics.y_scale))
+             / static_cast<float>(1 << 6);
     }
     else { return 0.f; }
 }
@@ -208,11 +205,10 @@ float FontPayload::getUnderlineThickness(unsigned int characterSize) const {
 
     if (face && setCurrentSize(characterSize)) {
         // Return a fixed thickness if font is a bitmap font
-        if (!FT_IS_SCALABLE(face)) return static_cast<float>(characterSize) / 14.f;
+        if (!FT_IS_SCALABLE(face)) { return static_cast<float>(characterSize) / 14.f; }
 
-        return static_cast<float>(
-                   FT_MulFix(face->underline_thickness, face->size->metrics.y_scale)) /
-               static_cast<float>(1 << 6);
+        return static_cast<float>(FT_MulFix(face->underline_thickness, face->size->metrics.y_scale))
+             / static_cast<float>(1 << 6);
     }
     else { return 0.f; }
 }
@@ -223,16 +219,16 @@ void FontPayload::cleanup(bool freeBuffer) {
     // Check if we must destroy the FreeType pointers
     if (m_library) {
         // Destroy the stroker
-        if (m_stroker) FT_Stroker_Done(static_cast<FT_Stroker>(m_stroker));
+        if (m_stroker) { FT_Stroker_Done(static_cast<FT_Stroker>(m_stroker)); }
 
         // Destroy the font face
-        if (m_face) FT_Done_Face(static_cast<FT_Face>(m_face));
+        if (m_face) { FT_Done_Face(static_cast<FT_Face>(m_face)); }
 
         // Destroy the stream rec instance, if any (must be done after FT_Done_Face!)
-        if (m_streamRec) delete static_cast<FT_StreamRec*>(m_streamRec);
+        if (m_streamRec) { delete static_cast<FT_StreamRec*>(m_streamRec); }
 
         // Close the library
-        if (m_library) FT_Done_FreeType(static_cast<FT_Library>(m_library));
+        if (m_library) { FT_Done_FreeType(static_cast<FT_Library>(m_library)); }
     }
 
     // Reset members
@@ -249,31 +245,31 @@ void FontPayload::cleanup(bool freeBuffer) {
     if (freeBuffer) { buffer.clear(); }
 }
 
-sf::Glyph FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold,
-                                 float outlineThickness) const {
+sf::Glyph
+FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int characterSize, bool bold, float outlineThickness) const {
     // The glyph to return
     sf::Glyph glyph;
 
     // First, transform our ugly void* to a FT_Face
     FT_Face face = static_cast<FT_Face>(m_face);
-    if (!face) return glyph;
+    if (!face) { return glyph; }
 
     // Set the character size
-    if (!setCurrentSize(characterSize)) return glyph;
+    if (!setCurrentSize(characterSize)) { return glyph; }
 
     // Load the glyph corresponding to the code point
     FT_Int32 flags = FT_LOAD_TARGET_NORMAL | FT_LOAD_FORCE_AUTOHINT;
-    if (outlineThickness != 0) flags |= FT_LOAD_NO_BITMAP;
-    if (FT_Load_Char(face, codePoint, flags) != 0) return glyph;
+    if (outlineThickness != 0) { flags |= FT_LOAD_NO_BITMAP; }
+    if (FT_Load_Char(face, codePoint, flags) != 0) { return glyph; }
 
     // Retrieve the glyph
     FT_Glyph glyphDesc;
-    if (FT_Get_Glyph(face->glyph, &glyphDesc) != 0) return glyph;
+    if (FT_Get_Glyph(face->glyph, &glyphDesc) != 0) { return glyph; }
 
     // Apply bold and outline (there is no fallback for outline) if necessary -- first technique
     // using outline (highest quality)
-    FT_Pos weight = 1 << 6;
-    bool outline  = (glyphDesc->format == FT_GLYPH_FORMAT_OUTLINE);
+    FT_Pos weight  = 1 << 6;
+    bool   outline = (glyphDesc->format == FT_GLYPH_FORMAT_OUTLINE);
     if (outline) {
         if (bold) {
             FT_OutlineGlyph outlineGlyph = reinterpret_cast<FT_OutlineGlyph>(glyphDesc);
@@ -283,11 +279,13 @@ sf::Glyph FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int character
         if (outlineThickness != 0) {
             FT_Stroker stroker = static_cast<FT_Stroker>(m_stroker);
 
-            FT_Stroker_Set(stroker,
-                           static_cast<FT_Fixed>(outlineThickness * static_cast<float>(1 << 6)),
-                           FT_STROKER_LINECAP_ROUND,
-                           FT_STROKER_LINEJOIN_ROUND,
-                           0);
+            FT_Stroker_Set(
+                stroker,
+                static_cast<FT_Fixed>(outlineThickness * static_cast<float>(1 << 6)),
+                FT_STROKER_LINECAP_ROUND,
+                FT_STROKER_LINEJOIN_ROUND,
+                0
+            );
             FT_Glyph_Stroke(&glyphDesc, stroker, true);
         }
     }
@@ -297,19 +295,18 @@ sf::Glyph FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int character
     // bitmapGlyph.root to access the FT_Glyph data.
     FT_Glyph_To_Bitmap(&glyphDesc, FT_RENDER_MODE_NORMAL, 0, 1);
     FT_BitmapGlyph bitmapGlyph = reinterpret_cast<FT_BitmapGlyph>(glyphDesc);
-    FT_Bitmap& bitmap          = bitmapGlyph->bitmap;
+    FT_Bitmap&     bitmap      = bitmapGlyph->bitmap;
 
     // Apply bold if necessary -- fallback technique using bitmap (lower quality)
     if (!outline) {
-        if (bold) FT_Bitmap_Embolden(static_cast<FT_Library>(m_library), &bitmap, weight, weight);
+        if (bold) { FT_Bitmap_Embolden(static_cast<FT_Library>(m_library), &bitmap, weight, weight); }
 
-        if (outlineThickness != 0)
-            BL_LOG_ERROR << "Failed to outline glyph (no fallback available)";
+        if (outlineThickness != 0) { BL_LOG_ERROR << "Failed to outline glyph (no fallback available)"; }
     }
 
     // Compute the glyph's advance offset
     glyph.advance = static_cast<float>(bitmapGlyph->root.advance.x >> 16);
-    if (bold) glyph.advance += static_cast<float>(weight) / static_cast<float>(1 << 6);
+    if (bold) { glyph.advance += static_cast<float>(weight) / static_cast<float>(1 << 6); }
 
     glyph.lsbDelta = static_cast<int>(face->glyph->lsb_delta);
     glyph.rsbDelta = static_cast<int>(face->glyph->rsb_delta);
@@ -388,8 +385,7 @@ sf::Glyph FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int character
         for (unsigned int xi = 0; xi < w; ++xi) {
             for (unsigned int yi = 0; yi < h; ++yi) {
                 std::size_t index = xi + yi * width;
-                texture.setPixel({x + xi, y + yi},
-                                 sf::Color{255, 255, 255, m_pixelBuffer[index * 4 + 3]});
+                texture.setPixel({x + xi, y + yi}, sf::Color{255, 255, 255, m_pixelBuffer[index * 4 + 3]});
             }
         }
     }
@@ -403,19 +399,19 @@ sf::Glyph FontPayload::loadGlyph(std::uint32_t codePoint, unsigned int character
 
 sf::IntRect FontPayload::findGlyphRect(unsigned int width, unsigned int height) const {
     // Find the line that fits well the glyph
-    Row* row        = NULL;
+    Row*  row       = NULL;
     float bestRatio = 0;
     for (std::vector<Row>::iterator it = rows.begin(); it != rows.end() && !row; ++it) {
         float ratio = static_cast<float>(height) / static_cast<float>(it->height);
 
         // Ignore rows that are either too small or too high
-        if ((ratio < 0.7f) || (ratio > 1.f)) continue;
+        if ((ratio < 0.7f) || (ratio > 1.f)) { continue; }
 
         // Check if there's enough horizontal space left in the row
-        if (width > texture.getSize().x - it->width) continue;
+        if (width > texture.getSize().x - it->width) { continue; }
 
         // Make sure that this new row is the best found so far
-        if (ratio < bestRatio) continue;
+        if (ratio < bestRatio) { continue; }
 
         // The current row passed all the tests: we can select it
         row       = &*it;
@@ -456,7 +452,7 @@ bool FontPayload::setCurrentSize(unsigned int characterSize) const {
     // FT_Set_Pixel_Sizes is an expensive function, so we must call it
     // only when necessary to avoid killing performances
 
-    FT_Face face          = static_cast<FT_Face>(m_face);
+    FT_Face   face        = static_cast<FT_Face>(m_face);
     FT_UShort currentSize = face->size->metrics.x_ppem;
 
     if (currentSize != characterSize) {

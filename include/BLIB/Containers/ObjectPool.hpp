@@ -360,8 +360,7 @@ private:
 
         template<typename... TArgs>
         Entry(TArgs&&... args)
-            requires(!(sizeof...(TArgs) == 1 &&
-                       (std::is_same_v<std::remove_cvref_t<TArgs>, Entry> && ...)))
+            requires(!(sizeof...(TArgs) == 1 && (std::is_same_v<std::remove_cvref_t<TArgs>, Entry> && ...)))
         : _alive(true) {
             payload.emplace(std::forward<TArgs>(args)...);
         }
@@ -380,8 +379,7 @@ private:
                     payload.emplace(std::forward<T>(copy.payload.getRValue()));
                 }
                 else {
-                    BL_LOG_CRITICAL << typeid(T).name()
-                                    << " is not movable. Live entries cannot be relocated";
+                    BL_LOG_CRITICAL << typeid(T).name() << " is not movable. Live entries cannot be relocated";
                     std::exit(1);
                 }
             }
@@ -414,19 +412,19 @@ private:
         bool _alive;
         union {
             ObjectWrapper<T> payload;
-            long _next;
+            long             _next;
         };
     };
 
     const GrowthPolicy policy;
     std::vector<Entry> pool;
-    std::size_t trackedSize;
-    long next;
-    long oldest;
+    std::size_t        trackedSize;
+    long               next;
+    long               oldest;
 
-    constexpr Entry* endPointer() { return pool.data() + pool.size(); }
+    constexpr Entry*       endPointer() { return pool.data() + pool.size(); }
     constexpr const Entry* endPointer() const { return pool.data() + pool.size(); }
-    Entry* doAdd();
+    Entry*                 doAdd();
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -439,8 +437,10 @@ ObjectPool<T>::ObjectPool(GrowthPolicy pl, std::size_t cap)
 , oldest(-1) {
     if constexpr (!std::is_default_constructible_v<T>) {
         if (pl == GrowthPolicy::ExpandBuffer) {
-            throw std::runtime_error("ObjectPool: ExpandBuffer growth policy is not supported for "
-                                     "non-move-constructible types");
+            throw std::runtime_error(
+                "ObjectPool: ExpandBuffer growth policy is not supported for "
+                "non-move-constructible types"
+            );
         }
     }
 
@@ -500,8 +500,8 @@ T& ObjectPool<T>::getWithId(std::size_t i) {
 template<typename T>
 typename ObjectPool<T>::Iterator ObjectPool<T>::find(const T& obj) {
     constexpr std::size_t stride = sizeof(Entry);
-    const std::size_t base       = reinterpret_cast<std::size_t>(&pool[0].get());
-    const std::size_t addr       = reinterpret_cast<std::size_t>(&obj);
+    const std::size_t     base   = reinterpret_cast<std::size_t>(&pool[0].get());
+    const std::size_t     addr   = reinterpret_cast<std::size_t>(&obj);
     if ((addr - base) % stride == 0) {
         const std::size_t index = (addr - base) / stride;
         if (index < pool.size() && pool[index].alive()) { return {&pool[index], endPointer()}; }
@@ -525,13 +525,19 @@ typename ObjectPool<T>::Entry* ObjectPool<T>::doAdd() {
         else {
             switch (policy) {
             case GrowthPolicy::FailContinue:
-                BL_LOG_WARN << typeid(T).name() << " pool exceeded capacity (" << capacity()
-                            << "). Increase allocation";
+                BL_LOG_WARN
+                    << typeid(T).name()
+                    << " pool exceeded capacity ("
+                    << capacity()
+                    << "). Increase allocation";
                 --trackedSize;
                 return nullptr;
             case GrowthPolicy::FailTerminate:
-                BL_LOG_CRITICAL << typeid(T).name() << " pool exceeded capacity (" << capacity()
-                                << "). Increase allocation. Terminating";
+                BL_LOG_CRITICAL
+                    << typeid(T).name()
+                    << " pool exceeded capacity ("
+                    << capacity()
+                    << "). Increase allocation. Terminating";
                 std::exit(1);
                 break;
             default:
@@ -658,8 +664,7 @@ typename ObjectPool<T>::template IteratorType<ET>& ObjectPool<T>::IteratorType<E
 
 template<typename T>
 template<typename ET>
-typename ObjectPool<T>::template IteratorType<ET>& ObjectPool<T>::IteratorType<ET>::operator++(
-    int) {
+typename ObjectPool<T>::template IteratorType<ET>& ObjectPool<T>::IteratorType<ET>::operator++(int) {
     const auto ov = *this;
     do { ++pos; } while (pos != end && !pos->alive());
     return ov;

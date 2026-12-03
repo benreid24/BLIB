@@ -2,6 +2,7 @@
 #define BLIB_RENDER_LIGHTING_SCENE3DLIGHTING_HPP
 
 #include <BLIB/Logging.hpp>
+#include <BLIB/Random/Random.hpp>
 #include <BLIB/Render/Lighting/Light3D.hpp>
 #include <BLIB/Render/Lighting/LightingDescriptor3D.hpp>
 #include <BLIB/Render/Lighting/PointLight3D.hpp>
@@ -10,7 +11,6 @@
 #include <BLIB/Render/Lighting/SpotLight3DShadow.hpp>
 #include <BLIB/Render/Lighting/SunLight3D.hpp>
 #include <BLIB/Util/IdAllocator.hpp>
-#include <BLIB/Random/Random.hpp>
 
 namespace bl
 {
@@ -152,8 +152,8 @@ private:
     template<typename T>
     struct Lights {
         util::IdAllocator<std::size_t> idAllocator;
-        std::vector<T> lights;
-        std::vector<std::uint32_t> active;
+        std::vector<T>                 lights;
+        std::vector<std::uint32_t>     active;
 
         Lights(std::size_t maxCount)
         : idAllocator(maxCount) {
@@ -192,12 +192,12 @@ private:
         }
     };
 
-    LightingDescriptor3D& uniform;
-    glm::vec3 sceneCenter;
-    float sunDistance;
-    Lights<SpotLight3D> spotLights;
-    Lights<SpotLight3DShadow> spotShadows;
-    Lights<PointLight3D> pointLights;
+    LightingDescriptor3D&      uniform;
+    glm::vec3                  sceneCenter;
+    float                      sunDistance;
+    Lights<SpotLight3D>        spotLights;
+    Lights<SpotLight3DShadow>  spotShadows;
+    Lights<PointLight3D>       pointLights;
     Lights<PointLight3DShadow> pointShadows;
 
     void removeLight(const PointLightHandle& light);
@@ -241,19 +241,13 @@ inline const glm::vec3& Scene3DLighting::getSceneCenter() const { return sceneCe
 
 inline float Scene3DLighting::getSunDistance() const { return sunDistance; }
 
-inline std::uint32_t Scene3DLighting::getSpotShadowCount() const {
-    return spotShadows.active.size();
-}
+inline std::uint32_t Scene3DLighting::getSpotShadowCount() const { return spotShadows.active.size(); }
 
 inline std::uint32_t Scene3DLighting::getSpotLightCount() const { return spotLights.active.size(); }
 
-inline std::uint32_t Scene3DLighting::getPointShadowCount() const {
-    return pointShadows.active.size();
-}
+inline std::uint32_t Scene3DLighting::getPointShadowCount() const { return pointShadows.active.size(); }
 
-inline std::uint32_t Scene3DLighting::getPointLightCount() const {
-    return pointLights.active.size();
-}
+inline std::uint32_t Scene3DLighting::getPointLightCount() const { return pointLights.active.size(); }
 
 } // namespace lgt
 } // namespace rc

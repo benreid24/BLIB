@@ -132,9 +132,9 @@ public:
 
 private:
     std::vector<ObjectWrapper<T>> buffer;
-    std::size_t head;
-    std::size_t tail;
-    std::size_t sz;
+    std::size_t                   head;
+    std::size_t                   tail;
+    std::size_t                   sz;
 
     void increaseSize();
     void checkHead();

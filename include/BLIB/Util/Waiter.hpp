@@ -82,8 +82,8 @@ public:
     static bool allUnblocked();
 
 private:
-    std::atomic<bool> unblocked;
-    std::mutex waitMutex;
+    std::atomic<bool>       unblocked;
+    std::mutex              waitMutex;
     std::condition_variable waitVar;
 };
 

@@ -60,8 +60,7 @@ public:
      * @param objectLayer The object layer to set the mapping for
      * @param broadphase The broadphase layer to map the object layer to
      */
-    void setObjectLayerBroadphase(com::Physics3D::ObjectLayer objectLayer,
-                                  com::Physics3D::BroadphaseLayer broadphase);
+    void setObjectLayerBroadphase(com::Physics3D::ObjectLayer objectLayer, com::Physics3D::BroadphaseLayer broadphase);
 
     /**
      * @brief Adds or overwrites a new broadphase layer with the given name
@@ -72,7 +71,7 @@ public:
     void addBroadphaseLayer(com::Physics3D::BroadphaseLayer layer, const char* name);
 
 private:
-    std::uint32_t numLayers;
+    std::uint32_t                                                     numLayers;
     std::array<JPH::BroadPhaseLayer, com::Physics3D::MaxObjectLayers> layerMap;
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)

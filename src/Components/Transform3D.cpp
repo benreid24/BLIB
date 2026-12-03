@@ -65,8 +65,7 @@ void Transform3D::makeDirty() {
 }
 
 glm::mat4 Transform3D::getLocalTransform() const {
-    return glm::translate(position) * glm::toMat4(orientation.getRotationQuaternion()) *
-           glm::scale(scaleFactors);
+    return glm::translate(position) * glm::toMat4(orientation.getRotationQuaternion()) * glm::scale(scaleFactors);
 }
 
 glm::mat4 Transform3D::getGlobalTransform() const {
@@ -98,16 +97,12 @@ void Transform3D::setParent(Transform3D& parent) {
 }
 
 glm::vec3 Transform3D::getGlobalPosition() const {
-    if (hasParent()) {
-        return glm::vec3(getParent().getGlobalTransform() * glm::vec4(position, 1.f));
-    }
+    if (hasParent()) { return glm::vec3(getParent().getGlobalTransform() * glm::vec4(position, 1.f)); }
     return position;
 }
 
 glm::quat Transform3D::getGlobalRotation() const {
-    if (hasParent()) {
-        return getParent().getGlobalRotation() * orientation.getRotationQuaternion();
-    }
+    if (hasParent()) { return getParent().getGlobalRotation() * orientation.getRotationQuaternion(); }
     return orientation.getRotationQuaternion();
 }
 

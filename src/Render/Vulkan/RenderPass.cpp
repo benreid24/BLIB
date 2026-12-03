@@ -17,13 +17,11 @@ RenderPass::RenderPass(std::uint32_t id, Renderer& r, RenderPassParameters&& par
     emitter.connect(renderer.getSignalChannel());
 }
 
-RenderPass::~RenderPass() {
-    vkDestroyRenderPass(renderer.vulkanState().getDevice(), renderPass, nullptr);
-}
+RenderPass::~RenderPass() { vkDestroyRenderPass(renderer.vulkanState().getDevice(), renderPass, nullptr); }
 
 void RenderPass::process(const event::SettingsChanged& e) {
-    if (e.setting == event::SettingsChanged::Setting::AntiAliasing &&
-        (createParams.getMSAABehavior() & RenderPassParameters::MSAABehavior::UseSettings)) {
+    if (e.setting == event::SettingsChanged::Setting::AntiAliasing
+        && (createParams.getMSAABehavior() & RenderPassParameters::MSAABehavior::UseSettings)) {
         recreate();
     }
 }
@@ -38,21 +36,18 @@ void RenderPass::process(const event::TextureFormatChanged& e) {
 }
 
 void RenderPass::recreate() {
-    renderer.getCleanupManager().add(
-        [device = renderer.vulkanState().getDevice(), rp = renderPass]() {
-            vkDestroyRenderPass(device, rp, nullptr);
-        });
+    renderer.getCleanupManager().add([device = renderer.vulkanState().getDevice(), rp = renderPass]() {
+        vkDestroyRenderPass(device, rp, nullptr);
+    });
     doCreate();
     emitter.emit<event::RenderPassInvalidated>({*this});
 }
 
 void RenderPass::doCreate() {
-    const bool msaaEnabled =
-        (createParams.msaaBehavior & RenderPassParameters::MSAABehavior::UseSettings) &&
-        renderer.getSettings().getAntiAliasing() != Settings::AntiAliasing::None;
-    const bool resolveAttachments =
-        (createParams.msaaBehavior & RenderPassParameters::MSAABehavior::ResolveAttachments) &&
-        msaaEnabled;
+    const bool msaaEnabled        = (createParams.msaaBehavior & RenderPassParameters::MSAABehavior::UseSettings)
+                                 && renderer.getSettings().getAntiAliasing() != Settings::AntiAliasing::None;
+    const bool resolveAttachments = (createParams.msaaBehavior & RenderPassParameters::MSAABehavior::ResolveAttachments)
+                                 && msaaEnabled;
 
     ctr::StaticVector<VkSubpassDescription, RenderPassParameters::MaxSubpassCount> subpasses;
     for (const auto& sp : createParams.subpasses) {
@@ -64,12 +59,8 @@ void RenderPass::doCreate() {
         subpasses.back().pInputAttachments       = sp.inputAttachments.data();
         subpasses.back().preserveAttachmentCount = sp.preserveAttachments.size();
         subpasses.back().pPreserveAttachments    = sp.preserveAttachments.data();
-        if (sp.depthAttachment.has_value()) {
-            subpasses.back().pDepthStencilAttachment = &sp.depthAttachment.value();
-        }
-        if (msaaEnabled && resolveAttachments) {
-            subpasses.back().pResolveAttachments = sp.resolveAttachments.data();
-        }
+        if (sp.depthAttachment.has_value()) { subpasses.back().pDepthStencilAttachment = &sp.depthAttachment.value(); }
+        if (msaaEnabled && resolveAttachments) { subpasses.back().pResolveAttachments = sp.resolveAttachments.data(); }
     }
 
     // set sample count on color attachments based on MSAA behavior
@@ -85,8 +76,7 @@ void RenderPass::doCreate() {
     auto attachments     = createParams.attachments;
 
     // attachments is always full length, need to remove resolve attachments if msaa is disabled
-    if ((createParams.msaaBehavior & RenderPassParameters::MSAABehavior::ResolveAttachments) &&
-        !msaaEnabled) {
+    if ((createParams.msaaBehavior & RenderPassParameters::MSAABehavior::ResolveAttachments) && !msaaEnabled) {
         for (unsigned int i = 0; i < createParams.subpasses[0].resolveAttachments.size(); ++i) {
             attachments.erase(createParams.subpasses[0].colorAttachments.size());
             semanticFormats.erase(createParams.subpasses[0].colorAttachments.size());
@@ -96,17 +86,14 @@ void RenderPass::doCreate() {
     // update depth index if it exists
     if (createParams.subpasses[0].depthAttachment.has_value()) {
         auto& di = createParams.subpasses[0].depthAttachment.value().attachment;
-        di       = msaaEnabled ? attachments.size() - 1 :
-                                 createParams.subpasses[0].colorAttachments.size();
-        attachments[di].samples =
-            msaaEnabled ? renderer.getSettings().getMSAASampleCount() : VK_SAMPLE_COUNT_1_BIT;
+        di       = msaaEnabled ? attachments.size() - 1 : createParams.subpasses[0].colorAttachments.size();
+        attachments[di].samples = msaaEnabled ? renderer.getSettings().getMSAASampleCount() : VK_SAMPLE_COUNT_1_BIT;
     }
 
     // update formats based on semantic formats
     for (unsigned int i = 0; i < attachments.size(); ++i) {
         if (createParams.semanticFormats[i] != SemanticTextureFormat::NonSematic) {
-            attachments[i].format =
-                renderer.getTextureFormatManager().getFormat(semanticFormats[i]);
+            attachments[i].format = renderer.getTextureFormatManager().getFormat(semanticFormats[i]);
         }
     }
 
@@ -119,15 +106,12 @@ void RenderPass::doCreate() {
     renderPassInfo.dependencyCount = createParams.dependencies.size();
     renderPassInfo.pDependencies   = createParams.dependencies.data();
 
-    if (vkCreateRenderPass(
-            renderer.vulkanState().getDevice(), &renderPassInfo, nullptr, &renderPass) !=
-        VK_SUCCESS) {
+    if (vkCreateRenderPass(renderer.vulkanState().getDevice(), &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) {
         throw std::runtime_error("Failed to create render pass");
     }
 
     if (createParams.debugName) {
-        renderer.vulkanState().setVulkanObjectDebugName(
-            renderPass, VK_OBJECT_TYPE_RENDER_PASS, createParams.debugName);
+        renderer.vulkanState().setVulkanObjectDebugName(renderPass, VK_OBJECT_TYPE_RENDER_PASS, createParams.debugName);
     }
 }
 

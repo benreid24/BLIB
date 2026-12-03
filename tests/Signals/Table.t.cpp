@@ -42,7 +42,7 @@ TEST(Table, GetChannel) {
 }
 
 TEST(Table, RemoveChannel) {
-    Channel& channel = Table::createChannel("remove_channel");
+    Channel&    channel = Table::createChannel("remove_channel");
     IntListener listener;
     listener.subscribe(channel);
 

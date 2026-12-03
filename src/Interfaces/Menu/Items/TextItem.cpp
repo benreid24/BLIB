@@ -4,22 +4,30 @@ namespace bl
 {
 namespace menu
 {
-TextItem::Ptr TextItem::create(const std::string& text, as::TypedRef<asi::FontPayload> font,
-                               const sf::Color& color, unsigned int fontSize, std::uint32_t style) {
+TextItem::Ptr TextItem::create(
+    const std::string&             text,
+    as::TypedRef<asi::FontPayload> font,
+    const sf::Color&               color,
+    unsigned int                   fontSize,
+    std::uint32_t                  style
+) {
     return Ptr(new TextItem(text, font, color, fontSize, style));
 }
 
-TextItem::TextItem(const std::string& t, as::TypedRef<asi::FontPayload> font,
-                   const sf::Color& color, unsigned int fontSize, std::uint32_t style)
+TextItem::TextItem(
+    const std::string&             t,
+    as::TypedRef<asi::FontPayload> font,
+    const sf::Color&               color,
+    unsigned int                   fontSize,
+    std::uint32_t                  style
+)
 : string(t)
 , font(font)
 , color(color)
 , fontSize(fontSize)
 , style(style) {}
 
-void TextItem::doCreate(engine::World& world) {
-    text.create(world, font, string, fontSize, color, style);
-}
+void TextItem::doCreate(engine::World& world) { text.create(world, font, string, fontSize, color, style); }
 
 void TextItem::doSceneAdd(rc::Scene* s) { text.addToScene(s, rc::UpdateSpeed::Static); }
 

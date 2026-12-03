@@ -10,7 +10,7 @@ namespace res
 {
 namespace
 {
-bool defaultsInitialized = false;
+bool      defaultsInitialized = false;
 sf::Image normalImage;
 sf::Image parallaxImage;
 } // namespace
@@ -19,9 +19,14 @@ MaterialPool::MaterialPool(Renderer& renderer)
 : renderer(renderer)
 , freeIds(MaxMaterialCount) {}
 
-MaterialRef MaterialPool::create(const TextureRef& diffuse, const TextureRef& specular,
-                                 const TextureRef& normal, const TextureRef& parallax,
-                                 float heightScale, float shininess) {
+MaterialRef MaterialPool::create(
+    const TextureRef& diffuse,
+    const TextureRef& specular,
+    const TextureRef& normal,
+    const TextureRef& parallax,
+    float             heightScale,
+    float             shininess
+) {
     std::unique_lock lock(mutex);
 
     const auto newId = freeIds.allocate();
@@ -37,16 +42,13 @@ MaterialRef MaterialPool::getOrCreateFromTexture(const res::TextureRef& texture)
 
     const bool canCache = texture->getType() != vk::Texture::Type::Cubemap;
 
-    if (texture.id() < textureIdToMaterialId.size() &&
-        textureIdToMaterialId[texture.id()] != InvalidId && canCache) {
+    if (texture.id() < textureIdToMaterialId.size() && textureIdToMaterialId[texture.id()] != InvalidId && canCache) {
         return MaterialRef(this, textureIdToMaterialId[texture.id()]);
     }
 
     const auto newId = freeIds.allocate();
     if (canCache) {
-        if (textureIdToMaterialId.size() <= texture.id()) {
-            textureIdToMaterialId.resize(texture.id() + 1, InvalidId);
-        }
+        if (textureIdToMaterialId.size() <= texture.id()) { textureIdToMaterialId.resize(texture.id() + 1, InvalidId); }
         textureIdToMaterialId[texture.id()] = newId;
     }
     materials[newId] = mat::Material(texture, texture, defaultNormalMap, defaultParallaxMap);
@@ -54,8 +56,7 @@ MaterialRef MaterialPool::getOrCreateFromTexture(const res::TextureRef& texture)
     return MaterialRef(this, newId);
 }
 
-MaterialRef MaterialPool::getOrCreateFromDiffuseAndSpecular(const TextureRef& diffuse,
-                                                            const TextureRef& specular) {
+MaterialRef MaterialPool::getOrCreateFromDiffuseAndSpecular(const TextureRef& diffuse, const TextureRef& specular) {
     std::unique_lock lock(mutex);
 
     checkLazyInit();
@@ -66,13 +67,13 @@ MaterialRef MaterialPool::getOrCreateFromDiffuseAndSpecular(const TextureRef& di
 
     const auto newId                 = freeIds.allocate();
     diffuseSpecularToMaterialId[key] = newId;
-    materials[newId] = mat::Material(diffuse, specular, defaultNormalMap, defaultParallaxMap);
+    materials[newId]                 = mat::Material(diffuse, specular, defaultNormalMap, defaultParallaxMap);
     markForUpdate(newId);
     return MaterialRef(this, newId);
 }
 
-void MaterialPool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
-                        vk::PerFrame<VkDescriptorSet>& rtDescriptorSets) {
+void MaterialPool::
+    init(vk::PerFrame<VkDescriptorSet>& descriptorSets, vk::PerFrame<VkDescriptorSet>& rtDescriptorSets) {
     materials.resize(MaxMaterialCount);
     gpuPool.create(renderer, MaxMaterialCount);
     refCounts.resize(MaxMaterialCount, 0);
@@ -83,7 +84,7 @@ void MaterialPool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
     bufferInfo.range  = gpuPool.getTotalAlignedSize();
 
     std::array<VkWriteDescriptorSet, cfg::Limits::MaxConcurrentFrames * 2> setWrites{};
-    unsigned int si    = 0;
+    unsigned int                                                           si = 0;
     const auto visitor = [&bufferInfo, &si, &setWrites](VkDescriptorSet set) {
         auto& write           = setWrites[si++];
         write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -96,8 +97,7 @@ void MaterialPool::init(vk::PerFrame<VkDescriptorSet>& descriptorSets,
     };
     descriptorSets.visit(visitor);
     rtDescriptorSets.visit(visitor);
-    vkUpdateDescriptorSets(
-        renderer.vulkanState().getDevice(), setWrites.size(), setWrites.data(), 0, nullptr);
+    vkUpdateDescriptorSets(renderer.vulkanState().getDevice(), setWrites.size(), setWrites.data(), 0, nullptr);
 }
 
 void MaterialPool::checkLazyInit() {
@@ -107,23 +107,25 @@ void MaterialPool::checkLazyInit() {
         normalImage.resize({2, 2}, sf::Color(128, 128, 255));
         defaultNormalMap = renderer.texturePool().createTexture(
             normalImage,
-            {.format  = vk::CommonTextureFormats::LinearRGBA32Bit,
-             .sampler = vk::SamplerOptions::Type::FilteredRepeated});
+            {.format = vk::CommonTextureFormats::LinearRGBA32Bit, .sampler = vk::SamplerOptions::Type::FilteredRepeated}
+        );
 
         parallaxImage.resize({2, 2}, sf::Color::Black);
         defaultParallaxMap = renderer.texturePool().createTexture(
             parallaxImage,
-            {.format  = vk::CommonTextureFormats::LinearRGBA32Bit,
-             .sampler = vk::SamplerOptions::Type::FilteredRepeated});
+            {.format = vk::CommonTextureFormats::LinearRGBA32Bit, .sampler = vk::SamplerOptions::Type::FilteredRepeated}
+        );
     }
 }
 
 void MaterialPool::cleanup() { gpuPool.destroy(); }
 
-MaterialRef MaterialPool::getOrCreateFromNormalAndParallax(const TextureRef& diffuse,
-                                                           const TextureRef& normal,
-                                                           const TextureRef& parallax,
-                                                           float heightScale) {
+MaterialRef MaterialPool::getOrCreateFromNormalAndParallax(
+    const TextureRef& diffuse,
+    const TextureRef& normal,
+    const TextureRef& parallax,
+    float             heightScale
+) {
     std::unique_lock lock(mutex);
 
     checkLazyInit();
@@ -134,7 +136,7 @@ MaterialRef MaterialPool::getOrCreateFromNormalAndParallax(const TextureRef& dif
 
     const auto newId                = freeIds.allocate();
     normalParallaxToMaterialId[key] = newId;
-    materials[newId] = mat::Material(diffuse, diffuse, normal, parallax, heightScale);
+    materials[newId]                = mat::Material(diffuse, diffuse, normal, parallax, heightScale);
     markForUpdate(newId);
     return MaterialRef(this, newId);
 }
@@ -147,13 +149,12 @@ MaterialRef MaterialPool::getOrCreateFromAsset(as::TypedRef<asi::MaterialPayload
     const auto it = materialAssetToId.find(src.getUUID());
     if (it != materialAssetToId.end()) { return MaterialRef(this, it->second); }
 
-    const auto getTexture = [this](as::TypedRef<asi::TexturePayload> tex,
-                                   TextureRef fallback) -> TextureRef {
+    const auto getTexture = [this](as::TypedRef<asi::TexturePayload> tex, TextureRef fallback) -> TextureRef {
         if (!tex) { return fallback; }
         auto ref = renderer.texturePool().getOrLoadTexture(
             tex,
-            {.format  = vk::CommonTextureFormats::SRGBA32Bit,
-             .sampler = vk::SamplerOptions::Type::FilteredRepeated});
+            {.format = vk::CommonTextureFormats::SRGBA32Bit, .sampler = vk::SamplerOptions::Type::FilteredRepeated}
+        );
         if (!ref) { return fallback; }
         return ref;
     };
@@ -164,8 +165,7 @@ MaterialRef MaterialPool::getOrCreateFromAsset(as::TypedRef<asi::MaterialPayload
     auto parallax = getTexture(src->parallax.getRef(), defaultParallaxMap);
 
     const auto newId = freeIds.allocate();
-    materials[newId] =
-        mat::Material(diffuse, specular, normal, parallax, src->heightScale, src->shininess);
+    materials[newId] = mat::Material(diffuse, specular, normal, parallax, src->heightScale, src->shininess);
 
     materialAssetToId[src.getUUID()] = newId;
     markForUpdate(newId);

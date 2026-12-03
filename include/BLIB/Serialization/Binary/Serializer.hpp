@@ -138,8 +138,7 @@ struct Serializer<T, false> {
             detail::serializeVisitor(output, value, false);
         }
         catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
+            throw SerializationError(e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
         }
     }
 
@@ -148,8 +147,7 @@ struct Serializer<T, false> {
             detail::deserializeVisitor(input, result);
         }
         catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
+            throw SerializationError(e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
     }
 
@@ -158,8 +156,7 @@ struct Serializer<T, false> {
             detail::serializeVisitor(output, value, true);
         }
         catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
+            throw SerializationError(e, std::string("Failed to serialize type ") + refl::getNameSafe<T>());
         }
     }
 
@@ -168,8 +165,7 @@ struct Serializer<T, false> {
             detail::deserializePackedVisitor(input, result);
         }
         catch (const SerializationError& e) {
-            throw SerializationError(
-                e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
+            throw SerializationError(e, std::string("Failed to deserialize type ") + refl::getNameSafe<T>());
         }
     }
 
@@ -190,8 +186,7 @@ struct Serializer<T, true> {
     static void deserialize(stream::InputStream& input, T& result) {
         detail::InputStreamWrapper wrapper(input);
         if constexpr (std::is_enum<T>::value) {
-            wrapper.read<std::underlying_type_t<T>>(
-                *reinterpret_cast<std::underlying_type_t<T>*>(&result));
+            wrapper.read<std::underlying_type_t<T>>(*reinterpret_cast<std::underlying_type_t<T>*>(&result));
         }
         else if constexpr (std::is_same_v<T, bool>) {
             std::uint8_t v;
@@ -213,7 +208,7 @@ struct Serializer<bool, false> {
 
     static void deserialize(stream::InputStream& input, bool& value) {
         detail::InputStreamWrapper wrapper(input);
-        std::uint8_t v;
+        std::uint8_t               v;
         wrapper.read<std::uint8_t>(v);
         value = v == 1;
     }
@@ -247,7 +242,7 @@ struct Serializer<float> {
 
     static void deserialize(stream::InputStream& input, float& result) {
         detail::InputStreamWrapper wrapper(input);
-        std::string str;
+        std::string                str;
         wrapper.read(str);
         try {
             result = std::stof(str);
@@ -257,9 +252,7 @@ struct Serializer<float> {
         }
     }
 
-    static std::uint32_t size(const float& s) {
-        return Serializer<std::string>::size(std::to_string(s));
-    }
+    static std::uint32_t size(const float& s) { return Serializer<std::string>::size(std::to_string(s)); }
 };
 
 template<>
@@ -271,7 +264,7 @@ struct Serializer<double> {
 
     static void deserialize(stream::InputStream& input, double& result) {
         detail::InputStreamWrapper wrapper(input);
-        std::string str;
+        std::string                str;
         wrapper.read(str);
         try {
             result = std::stod(str);
@@ -281,9 +274,7 @@ struct Serializer<double> {
         }
     }
 
-    static std::uint32_t size(const double& s) {
-        return Serializer<std::string>::size(std::to_string(s));
-    }
+    static std::uint32_t size(const double& s) { return Serializer<std::string>::size(std::to_string(s)); }
 };
 
 template<typename U, std::size_t N>
@@ -298,7 +289,7 @@ struct Serializer<U[N], false> {
     static void deserialize(stream::InputStream& in, U* arr) {
         if (!arr) { throw SerializationError("Cannot deserialize into null fixed-size array"); }
         detail::InputStreamWrapper wrapper(in);
-        std::uint32_t n = 0;
+        std::uint32_t              n = 0;
         wrapper.read<std::uint32_t>(n);
         if (n != N) { throw SerializationError("Serialized fixed-size array length mismatch"); }
         for (std::size_t i = 0; i < N; ++i) { Serializer<U>::deserialize(in, arr[i]); }
@@ -323,7 +314,7 @@ struct Serializer<std::array<U, N>, false> {
 
     static void deserialize(stream::InputStream& in, T& arr) {
         detail::InputStreamWrapper wrapper(in);
-        std::uint32_t n = 0;
+        std::uint32_t              n = 0;
         wrapper.read<std::uint32_t>(n);
         if (n != N) { throw SerializationError("Serialized std::array length mismatch"); }
         for (std::size_t i = 0; i < N; ++i) { Serializer<U>::deserialize(in, arr[i]); }
@@ -367,31 +358,25 @@ struct Serializer<ctr::Vector2D<U>, false> {
         wrapper.write<std::uint32_t>(val.getWidth());
         wrapper.write<std::uint32_t>(val.getHeight());
         for (unsigned int x = 0; x < val.getWidth(); ++x) {
-            for (unsigned int y = 0; y < val.getHeight(); ++y) {
-                Serializer<U>::serialize(output, val(x, y));
-            }
+            for (unsigned int y = 0; y < val.getHeight(); ++y) { Serializer<U>::serialize(output, val(x, y)); }
         }
     }
 
     static void deserialize(stream::InputStream& input, ctr::Vector2D<U>& result) {
         detail::InputStreamWrapper wrapper(input);
-        std::uint32_t w, h;
+        std::uint32_t              w, h;
         wrapper.read<std::uint32_t>(w);
         wrapper.read<std::uint32_t>(h);
         result.setSize(w, h);
         for (unsigned int x = 0; x < w; ++x) {
-            for (unsigned int y = 0; y < h; ++y) {
-                Serializer<U>::deserialize(input, result(x, y));
-            }
+            for (unsigned int y = 0; y < h; ++y) { Serializer<U>::deserialize(input, result(x, y)); }
         }
     }
 
     static std::uint32_t size(const ctr::Vector2D<U>& val) {
         std::uint32_t s = sizeof(std::uint32_t) * 2;
         for (unsigned int x = 0; x < val.getWidth(); ++x) {
-            for (unsigned int y = 0; y < val.getHeight(); ++y) {
-                s += Serializer<U>::size(val(x, y));
-            }
+            for (unsigned int y = 0; y < val.getHeight(); ++y) { s += Serializer<U>::size(val(x, y)); }
         }
         return s;
     }
@@ -399,8 +384,7 @@ struct Serializer<ctr::Vector2D<U>, false> {
 
 template<typename TKey, typename TValue>
 struct Serializer<std::unordered_map<TKey, TValue>, false> {
-    static void serialize(stream::OutputStream& output,
-                          const std::unordered_map<TKey, TValue>& value) {
+    static void serialize(stream::OutputStream& output, const std::unordered_map<TKey, TValue>& value) {
         detail::OutputStreamWrapper wrapper(output);
         wrapper.write<std::uint32_t>(value.size());
         for (const auto& pair : value) {
@@ -550,9 +534,7 @@ struct Serializer<glm::vec<4, U, P>, false> {
         S::deserialize(input, v.w);
     }
 
-    static std::uint32_t size(const V& v) {
-        return S::size(v.x) + S::size(v.y) + S::size(v.z) + S::size(v.w);
-    }
+    static std::uint32_t size(const V& v) { return S::size(v.x) + S::size(v.y) + S::size(v.z) + S::size(v.w); }
 };
 
 template<typename U, glm::qualifier P>
@@ -574,9 +556,7 @@ struct Serializer<glm::qua<U, P>, false> {
         S::deserialize(input, v.w);
     }
 
-    static std::uint32_t size(const V& v) {
-        return S::size(v.x) + S::size(v.y) + S::size(v.z) + S::size(v.w);
-    }
+    static std::uint32_t size(const V& v) { return S::size(v.x) + S::size(v.y) + S::size(v.z) + S::size(v.w); }
 };
 
 template<glm::length_t C, glm::length_t R, typename T, enum glm::qualifier Q>
@@ -663,8 +643,7 @@ private:
 
     template<typename U>
     struct Helper : public HelperBase {
-        virtual void deserialize(stream::InputStream& input,
-                                 std::variant<Ts...>& v) const override {
+        virtual void deserialize(stream::InputStream& input, std::variant<Ts...>& v) const override {
             v.template emplace<U>();
             Serializer<U>::deserialize(input, std::get<U>(v));
         }
@@ -672,9 +651,7 @@ private:
 
 public:
     static void serialize(stream::OutputStream& output, const std::variant<Ts...>& v) {
-        const auto visitor = [&output](const auto& c) {
-            Serializer<std::decay_t<decltype(c)>>::serialize(output, c);
-        };
+        const auto visitor = [&output](const auto& c) { Serializer<std::decay_t<decltype(c)>>::serialize(output, c); };
 
         detail::OutputStreamWrapper wrapper(output);
         wrapper.write<std::uint16_t>(v.index());
@@ -683,10 +660,10 @@ public:
 
     static void deserialize(stream::InputStream& input, std::variant<Ts...>& v) {
         static const std::tuple<Helper<Ts>...> helperTuple(Helper<Ts>{}...);
-        static const HelperBase* helpers[] = {&std::get<Helper<Ts>>(helperTuple)...};
+        static const HelperBase*               helpers[] = {&std::get<Helper<Ts>>(helperTuple)...};
 
         detail::InputStreamWrapper wrapper(input);
-        std::uint16_t i = 0;
+        std::uint16_t              i = 0;
         wrapper.read<std::uint16_t>(i);
         if (i >= sizeof...(Ts)) { throw SerializationError("Variant index out of range"); }
         helpers[i]->deserialize(input, v);
@@ -716,7 +693,7 @@ struct Serializer<U*, false> {
     }
 
     static std::uint32_t size(const T v) {
-        if (!v) return 0;
+        if (!v) { return 0; }
         return Serializer<U>::size(*v);
     }
 };
@@ -727,7 +704,7 @@ struct Serializer<script::Value, false> {
         try {
             const script::PrimitiveValue& value = v.value();
             Serializer<script::PrimitiveValue::Type>::serialize(output, value.getType());
-            if (!supported(v.value().getType())) return;
+            if (!supported(v.value().getType())) { return; }
 
             detail::OutputStreamWrapper wrapper(output);
 
@@ -765,7 +742,7 @@ struct Serializer<script::Value, false> {
 
     static void deserialize(stream::InputStream& input, script::Value& v) {
         try {
-            script::PrimitiveValue& value = v.value();
+            script::PrimitiveValue&      value = v.value();
             script::PrimitiveValue::Type type;
             Serializer<script::PrimitiveValue::Type>::deserialize(input, type);
             if (!supported(type)) {
@@ -815,7 +792,7 @@ struct Serializer<script::Value, false> {
             std::uint32_t s;
             wrapper.read<std::uint32_t>(s);
             for (unsigned int i = 0; i < s; ++i) {
-                std::string key;
+                std::string   key;
                 script::Value pv;
                 Serializer<std::string>::deserialize(input, key);
                 Serializer<script::Value>::deserialize(input, pv);
@@ -829,7 +806,7 @@ struct Serializer<script::Value, false> {
 
     static std::uint32_t size(const script::Value& v) {
         std::uint32_t s = Serializer<script::PrimitiveValue::Type>::size(v.value().getType());
-        if (!supported(v.value().getType())) return s;
+        if (!supported(v.value().getType())) { return s; }
 
         switch (v.value().getType()) {
         case script::PrimitiveValue::TBool:
@@ -846,9 +823,7 @@ struct Serializer<script::Value, false> {
             break;
         case script::PrimitiveValue::TArray:
             s += sizeof(std::uint32_t);
-            for (const script::Value& av : v.value().getAsArray()) {
-                s += Serializer<script::Value>::size(av);
-            }
+            for (const script::Value& av : v.value().getAsArray()) { s += Serializer<script::Value>::size(av); }
             break;
         default:
             break;
@@ -891,15 +866,13 @@ struct Serializer<sf::Image, false> {
 
     static void deserialize(stream::InputStream& stream, sf::Image& image) {
         detail::InputStreamWrapper wrapper(stream);
-        std::uint32_t size;
+        std::uint32_t              size;
         wrapper.read<std::uint32_t>(size);
         std::vector<char> data(size);
         if (stream.read(data.data(), size) != size) {
             throw SerializationError("Failed to read image bytes from stream");
         }
-        if (!image.loadFromMemory(data.data(), size)) {
-            throw SerializationError("Failed to decode image bytes");
-        }
+        if (!image.loadFromMemory(data.data(), size)) { throw SerializationError("Failed to decode image bytes"); }
     }
 
     static std::uint32_t size(const sf::Image& image) {
@@ -919,7 +892,7 @@ struct Serializer<std::optional<T>, false> {
 
     static void deserialize(stream::InputStream& input, std::optional<T>& opt) {
         detail::InputStreamWrapper wrapper(input);
-        std::uint8_t hasValue;
+        std::uint8_t               hasValue;
         wrapper.read<std::uint8_t>(hasValue);
         if (hasValue) {
             opt.emplace();

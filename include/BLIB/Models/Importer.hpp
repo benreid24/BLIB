@@ -39,8 +39,7 @@ public:
      * @param pathHint The path to set the directory to load other assets
      * @return True if the import was successful, false on error
      */
-    bool import(const char* buffer, std::size_t len, Model& result,
-                const std::string& pathHint = {});
+    bool import(const char* buffer, std::size_t len, Model& result, const std::string& pathHint = {});
 
 private:
     Assimp::Importer importer;

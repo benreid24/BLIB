@@ -4,8 +4,7 @@ namespace bl
 {
 namespace engine
 {
-Schedulers::Schedulers(util::ThreadPool& loopPool, util::ThreadPool& fastPool,
-                       util::ThreadPool& slowPool)
+Schedulers::Schedulers(util::ThreadPool& loopPool, util::ThreadPool& fastPool, util::ThreadPool& slowPool)
 : frameScheduler(loopPool)
 , frameSchedulerRealtime(loopPool)
 , frameSchedulerBackground(loopPool)

@@ -44,9 +44,7 @@ public:
      * @param index The image index to fetch
      * @return The image of the spot shadow map at the given index
      */
-    const vk::Image& getSpotShadowImage(std::uint32_t index) const {
-        return spotShadowMaps[index].image;
-    }
+    const vk::Image& getSpotShadowImage(std::uint32_t index) const { return spotShadowMaps[index].image; }
 
     /**
      * @brief Returns the framebuffer of the spot shadow map at the given index
@@ -54,9 +52,7 @@ public:
      * @param index The framebuffer index to fetch
      * @return The framebuffer of the spot shadow map at the given index
      */
-    vk::Framebuffer& getSpotShadowFramebuffer(std::uint32_t index) {
-        return spotShadowMaps[index].framebuffer;
-    }
+    vk::Framebuffer& getSpotShadowFramebuffer(std::uint32_t index) { return spotShadowMaps[index].framebuffer; }
 
     /**
      * @brief Returns the image of the point shadow map at the given index
@@ -64,9 +60,7 @@ public:
      * @param index The image index to fetch
      * @return The image of the point shadow map at the given index
      */
-    const vk::Image& getPointShadowImage(std::uint32_t index) const {
-        return pointShadowMaps[index].image;
-    }
+    const vk::Image& getPointShadowImage(std::uint32_t index) const { return pointShadowMaps[index].image; }
 
     /**
      * @brief Returns the framebuffer of the point shadow map at the given index
@@ -74,22 +68,20 @@ public:
      * @param index The framebuffer index to fetch
      * @return The framebuffer of the point shadow map at the given index
      */
-    vk::Framebuffer& getPointShadowFramebuffer(std::uint32_t index) {
-        return pointShadowMaps[index].framebuffer;
-    }
+    vk::Framebuffer& getPointShadowFramebuffer(std::uint32_t index) { return pointShadowMaps[index].framebuffer; }
 
 private:
     struct ShadowMap {
-        vk::Image image;
+        vk::Image                        image;
         std::optional<vk::AttachmentSet> attachmentSet;
-        vk::Framebuffer framebuffer;
+        vk::Framebuffer                  framebuffer;
     };
 
-    Renderer* renderer;
-    std::array<ShadowMap, cfg::Limits::MaxSpotShadows> spotShadowMaps;
+    Renderer*                                           renderer;
+    std::array<ShadowMap, cfg::Limits::MaxSpotShadows>  spotShadowMaps;
     std::array<ShadowMap, cfg::Limits::MaxPointShadows> pointShadowMaps;
-    sig::Emitter<event::ShadowMapsInvalidated> emitter;
-    unsigned int dirtyFrames;
+    sig::Emitter<event::ShadowMapsInvalidated>          emitter;
+    unsigned int                                        dirtyFrames;
 
     virtual void init(engine::Engine& engine, RenderTarget& owner) override;
     virtual void cleanup() override;
@@ -98,7 +90,7 @@ private:
     virtual bool dynamicDescriptorUpdateRequired() const override;
     virtual bool staticDescriptorUpdateRequired() const override;
     virtual void process(const event::SettingsChanged& e) override;
-    void createImages();
+    void         createImages();
 };
 
 /**

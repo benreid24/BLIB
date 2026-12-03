@@ -9,16 +9,13 @@ namespace cam
 {
 namespace c3d
 {
-ComponentController::ComponentController(engine::Engine& engine) {
-    subscribe(engine.ecs().getSignalChannel());
-}
+ComponentController::ComponentController(engine::Engine& engine) { subscribe(engine.ecs().getSignalChannel()); }
 
 void ComponentController::update(float) {
     if (!cameras.empty()) {
         auto& cam = *cameras.back();
         camera().setPosition(cam.getTransform().getGlobalPosition());
-        camera().getOrientationForChange().setRotationQuaternion(
-            cam.getTransform().getGlobalRotation());
+        camera().getOrientationForChange().setRotationQuaternion(cam.getTransform().getGlobalRotation());
         camera().setFov(cam.getFOV());
     }
 }
@@ -27,8 +24,8 @@ void ComponentController::process(const ecs::event::ComponentRemoved<com::Camera
     removeCamera(signal.component);
 }
 
-void ComponentController::removeCamera(const com::Camera3D& cam) {
-    std::erase_if(cameras, [&cam](com::Camera3D* c) { return c == &cam; });
+bool ComponentController::removeCamera(const com::Camera3D& cam) {
+    return std::erase_if(cameras, [&cam](com::Camera3D* c) { return c == &cam; }) > 0;
 }
 
 } // namespace c3d

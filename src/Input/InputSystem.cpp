@@ -69,12 +69,10 @@ void InputSystem::process(const sf::Event& event) {
         if (mouseCaptured && mm->position == halfI) { return; }
 
         const glm::vec2 hw = glm::vec2(halfI.x, halfI.y);
-        const float l      = glm::length(hw);
+        const float     l  = glm::length(hw);
         mouseVector        = (glm::vec2(mm->position.x, mm->position.y) - hw) / l;
 
-        if (mouseCaptured) {
-            sf::Mouse::setPosition(halfI, engine.renderer().getWindow().getSfWindow());
-        }
+        if (mouseCaptured) { sf::Mouse::setPosition(halfI, engine.renderer().getWindow().getSfWindow()); }
     }
 
     for (auto& ap : actors) { ap->process(event); }

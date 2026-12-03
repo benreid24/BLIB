@@ -23,7 +23,7 @@ namespace com
  */
 struct Slideshow : public rc::rcom::DrawableBase {
     rc::buf::IndexBufferT<rc::prim::SlideshowVertex> indexBuffer;
-    glm::vec2 size;
+    glm::vec2                                        size;
 
     /**
      * @brief Creates the index buffer to render the slideshow

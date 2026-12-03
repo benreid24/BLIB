@@ -3,8 +3,8 @@
 
 #include <BLIB/Scripts/Function.hpp>
 #include <BLIB/Scripts/ReferenceValue.hpp>
-#include <vector>
 #include <cstdint>
+#include <vector>
 
 namespace bl
 {
@@ -83,8 +83,7 @@ public:
      * @tparam T The type
      * @param intOrBool The int or bool value
      */
-    template<typename T,
-             class = std::enable_if_t<std::is_integral<T>::value || std::is_enum<T>::value>>
+    template<typename T, class = std::enable_if_t<std::is_integral<T>::value || std::is_enum<T>::value>>
     PrimitiveValue& operator=(T intOrBool) {
         if constexpr (std::is_same_v<std::decay_t<T>, bool>) {
             type = TBool;
@@ -103,8 +102,7 @@ public:
      * @tparam T The type
      * @param intOrBool The int or bool value
      */
-    template<typename T,
-             class = std::enable_if_t<std::is_integral<T>::value || std::is_enum<T>::value>>
+    template<typename T, class = std::enable_if_t<std::is_integral<T>::value || std::is_enum<T>::value>>
     PrimitiveValue(T intOrBool) {
         if constexpr (std::is_same_v<std::decay_t<T>, bool>) {
             type = TBool;
@@ -285,20 +283,18 @@ public:
 
 private:
     struct Empty {};
-    using TData =
-        std::variant<Empty, bool, long, float, std::string, ArrayValue, ReferenceValue, Function>;
+    using TData = std::variant<Empty, bool, long, float, std::string, ArrayValue, ReferenceValue, Function>;
 
-    Type type;
+    Type  type;
     TData value;
 };
 
 } // namespace script
 } // namespace bl
 
-inline constexpr bl::script::PrimitiveValue::Type operator|(bl::script::PrimitiveValue::Type l,
-                                                            bl::script::PrimitiveValue::Type r) {
-    return static_cast<bl::script::PrimitiveValue::Type>(static_cast<std::uint8_t>(l) |
-                                                         static_cast<std::uint8_t>(r));
+inline constexpr bl::script::PrimitiveValue::Type
+operator|(bl::script::PrimitiveValue::Type l, bl::script::PrimitiveValue::Type r) {
+    return static_cast<bl::script::PrimitiveValue::Type>(static_cast<std::uint8_t>(l) | static_cast<std::uint8_t>(r));
 }
 
 #endif

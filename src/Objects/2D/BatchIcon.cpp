@@ -9,9 +9,7 @@ namespace o2d
 BatchIcon::BatchIcon(Type type, const glm::vec2& size)
 : IconBase(type, size) {}
 
-void BatchIcon::create(engine::Engine& engine, BatchedShapes& owner) {
-    BatchShape::create(engine, owner);
-}
+void BatchIcon::create(engine::Engine& engine, BatchedShapes& owner) { BatchShape::create(engine, owner); }
 
 } // namespace o2d
 } // namespace obj

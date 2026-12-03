@@ -36,24 +36,21 @@ struct ScriptImpl {
      * @return std::optional<Value> Result of a return if present, or null if no return
      *
      */
-    static std::optional<Value> runStatementList(const parser::Node::Ptr& statement,
-                                                 SymbolTable& table);
+    static std::optional<Value> runStatementList(const parser::Node::Ptr& statement, SymbolTable& table);
 
     /**
      * @brief Executes a statement
      *
      * @return std::optional<Value> Result of a return if present, or null if no return
      */
-    static std::optional<Value> runStatement(const parser::Node::Ptr& statement,
-                                             SymbolTable& table);
+    static std::optional<Value> runStatement(const parser::Node::Ptr& statement, SymbolTable& table);
 
     /**
      * @brief Runs a Conditional
      *
      * @return std::optional<Value> Value of any executed Return, null if no return
      */
-    static std::optional<Value> runConditional(const parser::Node::Ptr& conditional,
-                                               SymbolTable& table);
+    static std::optional<Value> runConditional(const parser::Node::Ptr& conditional, SymbolTable& table);
 
     /**
      * @brief Runs a Loop

@@ -21,7 +21,7 @@ TEST_F(RepositoryTest, FontDriver) {
         Repository repo(Mode::Editor, AssetDirectory);
 
         asi::FontDriver::CreateParams params(fontData);
-        auto asset = repo.createAsset<asi::FontPayload>("TestFont", params);
+        auto                          asset = repo.createAsset<asi::FontPayload>("TestFont", params);
         ASSERT_TRUE(asset.isValid());
         ASSERT_TRUE(repo.exportRepository(BundleDirectory));
         uuid = asset.getUUID();

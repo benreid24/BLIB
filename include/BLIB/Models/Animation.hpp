@@ -73,9 +73,9 @@ public:
     void addBoneAnimation(BoneAnimation boneAnim);
 
 private:
-    std::string name;
-    double durationInTicks;
-    double ticksPerSecond;
+    std::string                name;
+    double                     durationInTicks;
+    double                     ticksPerSecond;
     std::vector<BoneAnimation> boneAnimations;
 
     friend struct refl::ReflectedObject<Animation>;
@@ -89,10 +89,13 @@ template<>
 struct ReflectedObject<mdl::Animation> {
     inline static const auto spec = makeSpec<mdl::Animation>(
         "Animation",
-        memberList(defineMember(1, "name", &mdl::Animation::name),
-                   defineMember(2, "durationInTicks", &mdl::Animation::durationInTicks),
-                   defineMember(3, "ticksPerSecond", &mdl::Animation::ticksPerSecond),
-                   defineMember(4, "boneAnimations", &mdl::Animation::boneAnimations)));
+        memberList(
+            defineMember(1, "name", &mdl::Animation::name),
+            defineMember(2, "durationInTicks", &mdl::Animation::durationInTicks),
+            defineMember(3, "ticksPerSecond", &mdl::Animation::ticksPerSecond),
+            defineMember(4, "boneAnimations", &mdl::Animation::boneAnimations)
+        )
+    );
 };
 } // namespace refl
 

@@ -18,13 +18,13 @@ namespace prim
  * @ingroup Renderer
  */
 struct Vertex3DSkinned {
-    glm::vec3 pos;
-    glm::vec4 color;
-    glm::vec2 texCoord;
-    glm::vec3 tangent;
-    glm::vec3 normal;
+    glm::vec3     pos;
+    glm::vec4     color;
+    glm::vec2     texCoord;
+    glm::vec3     tangent;
+    glm::vec3     normal;
     std::uint32_t boneIndices[4];
-    float boneWeights[4];
+    float         boneWeights[4];
 
     /**
      * @brief Creates a white vertex at the origin

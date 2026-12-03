@@ -59,8 +59,7 @@ public:
     };
 
     /// The maximum number of distinct broadphase layers
-    static constexpr std::size_t MaxBroadphaseLayers =
-        std::numeric_limits<JPH::BroadPhaseLayer::Type>::digits;
+    static constexpr std::size_t MaxBroadphaseLayers = std::numeric_limits<JPH::BroadPhaseLayer::Type>::digits;
 
     /**
      * @brief Helper containing bitmasks for the default object layers
@@ -89,10 +88,8 @@ public:
             Bitmasks::DynamicBitmask | Bitmasks::BulletBitmask | Bitmasks::DebrisBitmask;
         static constexpr std::uint16_t DynamicMask =
             Bitmasks::TerrainBitmask | Bitmasks::DynamicBitmask | Bitmasks::DebrisBitmask;
-        static constexpr std::uint16_t BulletMask =
-            Bitmasks::TerrainBitmask | Bitmasks::DynamicBitmask;
-        static constexpr std::uint16_t DebrisMask =
-            Bitmasks::TerrainBitmask | Bitmasks::DynamicBitmask;
+        static constexpr std::uint16_t BulletMask = Bitmasks::TerrainBitmask | Bitmasks::DynamicBitmask;
+        static constexpr std::uint16_t DebrisMask = Bitmasks::TerrainBitmask | Bitmasks::DynamicBitmask;
 
         static constexpr std::uint16_t Masks[] = {
             TerrainMask,
@@ -118,18 +115,18 @@ public:
      * @brief Physics body settings
      */
     struct BodySettings {
-        JPH::Ref<JPH::PhysicsMaterial> material = JPH::Ref<JPH::PhysicsMaterial>();
-        JPH::EAllowedDOFs allowedDOFs           = JPH::EAllowedDOFs::All;
-        bool isSensor                           = false;
-        JPH::EMotionQuality motionQuality       = JPH::EMotionQuality::Discrete;
-        bool allowSleeping                      = true;
-        float friction                          = 0.2f;
-        float restitution                       = 0.0f;
-        float linearDamping                     = 0.05f;
-        float maxLinearVelocity                 = 500.0f;
-        float angularDamping                    = 0.05f;
-        float maxAngularVelocity                = 0.25f * math::Pi * 60.f;
-        float gravityFactor                     = 1.0f;
+        JPH::Ref<JPH::PhysicsMaterial> material           = JPH::Ref<JPH::PhysicsMaterial>();
+        JPH::EAllowedDOFs              allowedDOFs        = JPH::EAllowedDOFs::All;
+        bool                           isSensor           = false;
+        JPH::EMotionQuality            motionQuality      = JPH::EMotionQuality::Discrete;
+        bool                           allowSleeping      = true;
+        float                          friction           = 0.2f;
+        float                          restitution        = 0.0f;
+        float                          linearDamping      = 0.05f;
+        float                          maxLinearVelocity  = 500.0f;
+        float                          angularDamping     = 0.05f;
+        float                          maxAngularVelocity = 0.25f * math::Pi * 60.f;
+        float                          gravityFactor      = 1.0f;
     };
 
     /**
@@ -144,9 +141,16 @@ public:
      * @param bodySettings The physics body settings of the entity
      * @param batch True to batch the addition to the simulation on the next frame
      */
-    Physics3D(engine::Engine& engine, ecs::Entity entity, JPH::Ref<JPH::Shape> shape,
-              JPH::EMotionType motionType, ObjectLayer layer, JPH::EActivation activation,
-              const BodySettings& bodySettings = BodySettings(), bool batch = true);
+    Physics3D(
+        engine::Engine&      engine,
+        ecs::Entity          entity,
+        JPH::Ref<JPH::Shape> shape,
+        JPH::EMotionType     motionType,
+        ObjectLayer          layer,
+        JPH::EActivation     activation,
+        const BodySettings&  bodySettings = BodySettings(),
+        bool                 batch        = true
+    );
 
     /**
      * @brief Adds physics to the entity but does not add it to the simulation
@@ -158,9 +162,14 @@ public:
      * @param layer The object layer of the entity
      * @param bodySettings The physics body settings of the entity
      */
-    Physics3D(engine::Engine& engine, ecs::Entity entity, JPH::Ref<JPH::Shape> shape,
-              JPH::EMotionType motionType, ObjectLayer layer,
-              const BodySettings& bodySettings = BodySettings());
+    Physics3D(
+        engine::Engine&      engine,
+        ecs::Entity          entity,
+        JPH::Ref<JPH::Shape> shape,
+        JPH::EMotionType     motionType,
+        ObjectLayer          layer,
+        const BodySettings&  bodySettings = BodySettings()
+    );
 
     /**
      * @brief Removes from the physics simulation
@@ -178,8 +187,7 @@ public:
      * @param activation The activation state of the entity
      * @param batch True to batch the addition to the simulation on the next frame
      */
-    void addToSimulation(JPH::EActivation activation = JPH::EActivation::Activate,
-                         bool batch                  = true);
+    void addToSimulation(JPH::EActivation activation = JPH::EActivation::Activate, bool batch = true);
 
     /**
      * @brief Removes the entity from the simulation if it is currently added
@@ -201,8 +209,7 @@ public:
      * @param position The new position to set for the entity
      * @param activation The activation state of the entity
      */
-    void setPosition(const glm::vec3& position,
-                     JPH::EActivation activation = JPH::EActivation::Activate);
+    void setPosition(const glm::vec3& position, JPH::EActivation activation = JPH::EActivation::Activate);
 
     /**
      * @brief Pulls the position and rotation from the simulation and writes it to the ECS. Does not
@@ -213,12 +220,12 @@ public:
     void writebackTransform(float dt);
 
 private:
-    ecs::Entity entity;
-    engine::World3D* world;
+    ecs::Entity          entity;
+    engine::World3D*     world;
     JPH::Ref<JPH::Shape> shape;
-    com::Transform3D* transform;
-    JPH::Body* body;
-    bool isAdded;
+    com::Transform3D*    transform;
+    JPH::Body*           body;
+    bool                 isAdded;
 };
 
 } // namespace com

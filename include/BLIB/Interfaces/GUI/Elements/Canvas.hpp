@@ -141,15 +141,15 @@ protected:
     virtual rdr::Component* doPrepareRender(rdr::Renderer& renderer) override;
 
 private:
-    sf::Vector2u textureSize;
-    std::optional<sf::Vector2f> size;
-    rc::SceneRef scene;
-    bool fillAcq;
-    bool maintainAR;
-    sf::Vector2f scale;
-    sf::Vector2f offset;
+    sf::Vector2u                 textureSize;
+    std::optional<sf::Vector2f>  size;
+    rc::SceneRef                 scene;
+    bool                         fillAcq;
+    bool                         maintainAR;
+    sf::Vector2f                 scale;
+    sf::Vector2f                 offset;
     std::unique_ptr<cam::Camera> camera;
-    sf::Color clearColor;
+    sf::Color                    clearColor;
 
     void setScale();
 };

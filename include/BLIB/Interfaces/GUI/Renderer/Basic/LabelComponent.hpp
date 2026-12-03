@@ -1,8 +1,8 @@
 #ifndef BLIB_GUI_RENDERER_COMPONENTS_LABELCOMPONENT_HPP
 #define BLIB_GUI_RENDERER_COMPONENTS_LABELCOMPONENT_HPP
 
-#include <BLIB/Objects/2D/Text.hpp>
 #include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
+#include <BLIB/Objects/2D/Text.hpp>
 
 namespace bl
 {

@@ -50,10 +50,11 @@ public:
      * @return True if the model was able to loaded and created, false on error
      */
     bool create(
-        engine::World& world, const std::string& file,
-        std::uint32_t skinnedMeshMaterialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DSkinned,
-        std::uint32_t unskinnedMeshMaterialPipelineId =
-            rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
+        engine::World&     world,
+        const std::string& file,
+        std::uint32_t      skinnedMeshMaterialPipelineId   = rc::cfg::MaterialPipelineIds::Mesh3DSkinned,
+        std::uint32_t      unskinnedMeshMaterialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DMaterial
+    );
 
     /**
      * @brief Creates the skeletal model from the given source model
@@ -65,10 +66,11 @@ public:
      * @return True if the model was able to created, false on error
      */
     bool create(
-        engine::World& world, as::TypedRef<asi::ModelPayload> model,
-        std::uint32_t skinnedMeshMaterialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DSkinned,
-        std::uint32_t unskinnedMeshMaterialPipelineId =
-            rc::cfg::MaterialPipelineIds::Mesh3DMaterial);
+        engine::World&                  world,
+        as::TypedRef<asi::ModelPayload> model,
+        std::uint32_t                   skinnedMeshMaterialPipelineId   = rc::cfg::MaterialPipelineIds::Mesh3DSkinned,
+        std::uint32_t                   unskinnedMeshMaterialPipelineId = rc::cfg::MaterialPipelineIds::Mesh3DMaterial
+    );
 
 protected:
     /**
@@ -76,17 +78,23 @@ protected:
      *
      * @param material The physics material to use for the shape
      */
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(
-        JPH::Ref<JPH::PhysicsMaterial> material) override;
+    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
 
 private:
     using Tx = ecs::Transaction<
-        ecs::tx::EntityWrite, ecs::tx::ComponentRead<>,
-        ecs::tx::ComponentWrite<com::Transform3D, com::SkinnedMesh, com::MaterialInstance,
-                                com::Skeleton, com::SkeletonIndexLink, com::BasicMesh, com::Bone>>;
+        ecs::tx::EntityWrite,
+        ecs::tx::ComponentRead<>,
+        ecs::tx::ComponentWrite<
+            com::Transform3D,
+            com::SkinnedMesh,
+            com::MaterialInstance,
+            com::Skeleton,
+            com::SkeletonIndexLink,
+            com::BasicMesh,
+            com::Bone>>;
 
     struct Child {
-        ecs::Entity entity;
+        ecs::Entity                                      entity;
         std::variant<com::SkinnedMesh*, com::BasicMesh*> mesh;
 
         Child() = default;
@@ -98,16 +106,22 @@ private:
         , mesh(mesh) {}
     };
 
-    ecs::Registry* ecs;
-    com::Skeleton* skeleton;
-    std::vector<Child> children;
-    bool createdMeshOnSelf;
+    ecs::Registry*            ecs;
+    com::Skeleton*            skeleton;
+    std::vector<Child>        children;
+    bool                      createdMeshOnSelf;
     JPH::CapsuleShapeSettings physicsShapeSettings;
 
-    void processNode(engine::World& world, Tx& tx, std::uint32_t skinnedMaterialPipelineId,
-                     std::uint32_t nonSkinnedMaterialPipelineId, com::Skeleton& skeleton,
-                     const as::TypedRef<asi::ModelPayload>& model, const mdl::Node& node,
-                     ecs::Entity parentEntity);
+    void processNode(
+        engine::World&                         world,
+        Tx&                                    tx,
+        std::uint32_t                          skinnedMaterialPipelineId,
+        std::uint32_t                          nonSkinnedMaterialPipelineId,
+        com::Skeleton&                         skeleton,
+        const as::TypedRef<asi::ModelPayload>& model,
+        const mdl::Node&                       node,
+        ecs::Entity                            parentEntity
+    );
 
     virtual void onAdd(rc::Scene* scene, rc::UpdateSpeed updateFreq) override;
     virtual void onRemove() override;

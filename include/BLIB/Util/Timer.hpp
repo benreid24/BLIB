@@ -55,8 +55,8 @@ private:
     Timer();
 
     sf::Clock clock;
-    sf::Time timePaused, offset;
-    bool paused;
+    sf::Time  timePaused, offset;
+    bool      paused;
 };
 
 } // namespace util

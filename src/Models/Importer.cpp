@@ -17,10 +17,14 @@ namespace mdl
 {
 namespace
 {
-constexpr unsigned int PostProcessing =
-    aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_CalcTangentSpace |
-    aiProcess_LimitBoneWeights | aiProcess_RemoveRedundantMaterials |
-    aiProcess_PopulateArmatureData | aiProcess_GenUVCoords | aiProcess_OptimizeMeshes;
+constexpr unsigned int PostProcessing = aiProcess_Triangulate
+                                      | aiProcess_GenNormals
+                                      | aiProcess_CalcTangentSpace
+                                      | aiProcess_LimitBoneWeights
+                                      | aiProcess_RemoveRedundantMaterials
+                                      | aiProcess_PopulateArmatureData
+                                      | aiProcess_GenUVCoords
+                                      | aiProcess_OptimizeMeshes;
 
 class DebugLogger : public Assimp::LogStream {
 public:
@@ -63,12 +67,11 @@ bool Importer::import(const std::string& path, Model& result) {
     return true;
 }
 
-bool Importer::import(const char* buffer, std::size_t len, Model& result,
-                      const std::string& pathHint) {
+bool Importer::import(const char* buffer, std::size_t len, Model& result, const std::string& pathHint) {
     const std::string dir = util::FileUtil::getPath(pathHint);
     if (!pathHint.empty()) { importer.GetIOHandler()->PushDirectory(dir.c_str()); }
-    const aiScene* scene = importer.ReadFileFromMemory(
-        buffer, len, PostProcessing, util::FileUtil::getFilename(pathHint).c_str());
+    const aiScene* scene =
+        importer.ReadFileFromMemory(buffer, len, PostProcessing, util::FileUtil::getFilename(pathHint).c_str());
     if (!scene) {
         BL_LOG_ERROR << "Failed to load model: " << importer.GetErrorString();
         importer.GetIOHandler()->PopDirectory();

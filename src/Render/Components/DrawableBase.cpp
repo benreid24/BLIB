@@ -45,16 +45,14 @@ void DrawableBase::setPipelineSpecialization(std::uint32_t spec) {
     }
 }
 
-void DrawableBase::addToScene(ecs::Registry& ecs, ecs::Entity entity, Scene* scene,
-                              UpdateSpeed updateSpeed) {
+void DrawableBase::addToScene(ecs::Registry& ecs, ecs::Entity entity, Scene* scene, UpdateSpeed updateSpeed) {
     if (sceneRef.scene) {
         if (scene == sceneRef.scene) { return; }
         removeFromScene(ecs, entity);
         sceneRef.scene = nullptr;
     }
 
-    renderComponent =
-        ecs.emplaceComponent<com::Rendered>(entity, entity, *this, scene, updateSpeed);
+    renderComponent = ecs.emplaceComponent<com::Rendered>(entity, entity, *this, scene, updateSpeed);
 }
 
 void DrawableBase::removeFromScene(ecs::Registry& ecs, ecs::Entity entity) {

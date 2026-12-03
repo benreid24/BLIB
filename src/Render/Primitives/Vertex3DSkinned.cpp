@@ -109,8 +109,7 @@ std::array<VkVertexInputAttributeDescription, 7> Vertex3DSkinned::attributeDescr
     return attributeDescriptions;
 }
 
-std::array<VkVertexInputAttributeDescription, 1>
-Vertex3DSkinned::attributeDescriptionsPositionsOnly() {
+std::array<VkVertexInputAttributeDescription, 1> Vertex3DSkinned::attributeDescriptionsPositionsOnly() {
     std::array<VkVertexInputAttributeDescription, 1> attributeDescriptions{};
 
     // pos attributes

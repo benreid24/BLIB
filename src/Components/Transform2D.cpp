@@ -40,8 +40,8 @@ void Transform2D::move(const glm::vec2& delta) {
 }
 
 glm::vec2 Transform2D::getGlobalPosition() const {
-    glm::vec2 result     = position;
-    const Transform2D* t = this;
+    glm::vec2          result = position;
+    const Transform2D* t      = this;
     while (t->hasParent()) {
         t = &t->getParent();
         result += t->getLocalPosition();
@@ -103,12 +103,12 @@ void Transform2D::rotate(float delta) {
 
 void Transform2D::refreshDescriptor(glm::mat4& dest) { dest = getGlobalTransform(); }
 
-glm::mat4 Transform2D::createTransformMatrix(const glm::vec2& origin, const glm::vec3& position,
-                                             const glm::vec2& scale, float rotation) {
+glm::mat4 Transform2D::
+    createTransformMatrix(const glm::vec2& origin, const glm::vec3& position, const glm::vec2& scale, float rotation) {
     glm::mat4 result = glm::translate(position);
     result           = glm::scale(result, glm::vec3(scale, 1.f));
-    result = glm::rotate(result, glm::radians(rotation), rc::cfg::Constants::Rotate2DAxis);
-    result = glm::translate(result, glm::vec3(-origin, 0.f));
+    result           = glm::rotate(result, glm::radians(rotation), rc::cfg::Constants::Rotate2DAxis);
+    result           = glm::translate(result, glm::vec3(-origin, 0.f));
     return result;
 }
 
@@ -141,7 +141,7 @@ void Transform2D::ensureUpdated() {
 }
 
 glm::vec3 Transform2D::transformPoint(const glm::vec3& src) const {
-    glm::mat4 localMat(1.f);
+    glm::mat4        localMat(1.f);
     const glm::mat4* mat = &localMat;
     if (refreshRequired()) { localMat = computeGlobalTransform(); }
     else { mat = &cachedGlobalTransform; }
@@ -151,8 +151,7 @@ glm::vec3 Transform2D::transformPoint(const glm::vec3& src) const {
 }
 
 glm::mat4 Transform2D::computeGlobalTransform() const {
-    return createTransformMatrix(
-        origin, glm::vec3(getGlobalPosition(), getGlobalDepth()), scaleFactors, rotation);
+    return createTransformMatrix(origin, glm::vec3(getGlobalPosition(), getGlobalDepth()), scaleFactors, rotation);
 }
 
 void Transform2D::clampAngle() {

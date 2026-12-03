@@ -33,7 +33,7 @@ void ToggleButton::setValue(bool v) {
 
 sf::Vector2f ToggleButton::minimumRequisition() const {
     const sf::Vector2f butReq = child->getRequisition();
-    const float s             = getToggleSize();
+    const float        s      = getToggleSize();
     return {butReq.x + s * 1.2f, std::max(butReq.y, s)};
 }
 
@@ -56,11 +56,13 @@ float ToggleButton::getToggleSize() const {
 
 void ToggleButton::onAcquisition() {
     const float s = getToggleSize() * 1.2f;
-    Packer::manuallyPackElement(child,
-                                sf::FloatRect(sf::Vector2f(getAcquisition().position.x + s,
-                                                            getAcquisition().position.y),
-                                              sf::Vector2f(getAcquisition().size.x - s,
-                                                            getAcquisition().size.y)));
+    Packer::manuallyPackElement(
+        child,
+        sf::FloatRect(
+            sf::Vector2f(getAcquisition().position.x + s, getAcquisition().position.y),
+            sf::Vector2f(getAcquisition().size.x - s, getAcquisition().size.y)
+        )
+    );
 }
 
 bool ToggleButton::propagateEvent(const Event& event) {

@@ -11,8 +11,10 @@ namespace bl
 namespace sys
 {
 SkeletalAnimationSystem::SkeletalAnimationSystem()
-: System(engine::FrameStage::Animate,
-         engine::StateMask::Running | engine::StateMask::Menu | engine::StateMask::Editor) {}
+: System(
+      engine::FrameStage::Animate,
+      engine::StateMask::Running | engine::StateMask::Menu | engine::StateMask::Editor
+  ) {}
 
 void SkeletalAnimationSystem::init(engine::Engine& engine) {
     skeletons = &engine.ecs().getAllComponents<com::Skeleton>();
@@ -25,8 +27,7 @@ void SkeletalAnimationSystem::update(std::mutex&, float dt, float, float, float)
                 const auto& src = skeleton.animations[animation.animationIndex].payload().get();
                 animation.time += dt * src.getTicksPerSecond();
                 if (animation.time > src.getDurationInTicks()) {
-                    animation.time =
-                        std::fmod(animation.time, static_cast<float>(src.getDurationInTicks()));
+                    animation.time = std::fmod(animation.time, static_cast<float>(src.getDurationInTicks()));
                 }
             }
 
@@ -35,15 +36,15 @@ void SkeletalAnimationSystem::update(std::mutex&, float dt, float, float, float)
                     glm::vec3 animatedPosition(0.f);
                     glm::quat animatedRotation(1.f, 0.f, 0.f, 0.f);
                     glm::vec3 animatedScale(1.f);
-                    float totalWeight = 0.f;
+                    float     totalWeight = 0.f;
 
                     for (unsigned int i = 0; i < bone.bone->animations.size(); ++i) {
                         // TODO - indices may not always line up?
-                        const auto& animState = skeleton.activeAnimations[i];
-                        const auto& anim      = *bone.bone->animations[i];
-                        const glm::vec3 pos   = anim.interpolatePosition(animState.time);
-                        glm::quat rot         = anim.interpolateRotation(animState.time);
-                        const glm::vec3 scale = anim.interpolateScale(animState.time);
+                        const auto&     animState = skeleton.activeAnimations[i];
+                        const auto&     anim      = *bone.bone->animations[i];
+                        const glm::vec3 pos       = anim.interpolatePosition(animState.time);
+                        glm::quat       rot       = anim.interpolateRotation(animState.time);
+                        const glm::vec3 scale     = anim.interpolateScale(animState.time);
 
                         if (i == 0) {
                             animatedRotation = rot;
@@ -53,9 +54,7 @@ void SkeletalAnimationSystem::update(std::mutex&, float dt, float, float, float)
                         else {
                             if (glm::dot(animatedRotation, rot) < 0.f) { rot = -rot; }
                             animatedRotation =
-                                glm::slerp(animatedRotation,
-                                           rot,
-                                           animState.weight / (totalWeight + animState.weight));
+                                glm::slerp(animatedRotation, rot, animState.weight / (totalWeight + animState.weight));
                             animatedScale += scale * animState.weight;
                             animatedPosition += pos * animState.weight;
                         }
@@ -64,8 +63,7 @@ void SkeletalAnimationSystem::update(std::mutex&, float dt, float, float, float)
                     }
 
                     bone.transform->setPosition(animatedPosition);
-                    bone.transform->getOrientationForChange().setRotationQuaternion(
-                        animatedRotation);
+                    bone.transform->getOrientationForChange().setRotationQuaternion(animatedRotation);
                     bone.transform->setScale(animatedScale);
                 }
                 else { bone.transform->setTransform(bone.bone->nodeBindPoseLocal); }

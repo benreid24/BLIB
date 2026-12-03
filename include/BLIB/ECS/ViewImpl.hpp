@@ -2,7 +2,7 @@
 #define BLIB_ECS_VIEWIMPL_HPP
 
 #ifndef BLIB_ECS_REGISTRY_HPP
-#error "Internal file included out of order"
+    #error "Internal file included out of order"
 #endif
 
 #include <BLIB/ECS/TagsImpl.hpp>
@@ -23,10 +23,9 @@ namespace ecs
  * @ingroup ECS
  */
 template<typename... TReqComs, typename... TOptComs, typename... TExcComs>
-class View<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>
-: public priv::ViewBase {
+class View<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>> : public priv::ViewBase {
 private:
-    using ViewTags = Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>;
+    using ViewTags                            = Tags<Require<TReqComs...>, Optional<TOptComs...>, Exclude<TExcComs...>>;
     static constexpr std::size_t InvalidIndex = std::numeric_limits<std::size_t>::max();
 
 public:
@@ -47,8 +46,10 @@ public:
      */
     template<typename TCallback>
     void forEach(const TCallback& cb) {
-        static_assert(std::is_invocable<TCallback, typename ViewTags::TComponentSet&>::value,
-                      "visitor must have signature void(ComponentSet<...>&)");
+        static_assert(
+            std::is_invocable<TCallback, typename ViewTags::TComponentSet&>::value,
+            "visitor must have signature void(ComponentSet<...>&)"
+        );
 
         ensureUpdated();
 
@@ -70,13 +71,13 @@ public:
     }
 
 private:
-    Registry& registry;
-    util::ReadWriteLock viewLock;
+    Registry&                                               registry;
+    util::ReadWriteLock                                     viewLock;
     std::array<ComponentPoolBase*, ViewTags::NumComponents> pools;
-    std::vector<typename ViewTags::TComponentSet> results;
-    std::vector<std::size_t> entityToIndex;
+    std::vector<typename ViewTags::TComponentSet>           results;
+    std::vector<std::size_t>                                entityToIndex;
 
-    std::mutex queueLock;
+    std::mutex          queueLock;
     std::vector<Entity> toAdd;
     std::vector<Entity> toRemove;
 
@@ -99,9 +100,7 @@ private:
 
     virtual void nullEntityComponent(Entity entity, void* com) override {
         const std::uint64_t entIndex = entity.getIndex();
-        if (entIndex < entityToIndex.size()) {
-            results[entityToIndex[entIndex]].removeComponent(com);
-        }
+        if (entIndex < entityToIndex.size()) { results[entityToIndex[entIndex]].removeComponent(com); }
     }
 
     virtual void tryAddEntity(Entity entity) override {
@@ -140,9 +139,7 @@ private:
 
         for (Entity ent : toAdd) {
             const std::uint64_t entIndex = ent.getIndex();
-            if (entIndex + 1 > entityToIndex.size()) {
-                entityToIndex.resize(entIndex + 1, InvalidIndex);
-            }
+            if (entIndex + 1 > entityToIndex.size()) { entityToIndex.resize(entIndex + 1, InvalidIndex); }
 
             if (entityToIndex[entIndex] != InvalidIndex) { continue; }
             if (!mask.passes(registry.entityMasks[entIndex])) { continue; }

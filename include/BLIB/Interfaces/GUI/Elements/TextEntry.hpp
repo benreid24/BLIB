@@ -20,7 +20,7 @@ class TextEntry : public Element {
 public:
     typedef std::shared_ptr<TextEntry> Ptr;
 
-    static constexpr float CursorFlashPeriod           = 0.75;
+    static constexpr float        CursorFlashPeriod    = 0.75;
     static constexpr unsigned int DefaultCharacterSize = 14;
 
     /// The mode a TextEntry is in
@@ -131,17 +131,17 @@ protected:
 
 private:
     rdr::TextEntryComponentBase* component;
-    const unsigned lineCount;
-    const bool allowMoreLines;
-    Mode mode;
-    std::optional<unsigned int> maxInputLen;
-    std::string input;
+    const unsigned               lineCount;
+    const bool                   allowMoreLines;
+    Mode                         mode;
+    std::optional<unsigned int>  maxInputLen;
+    std::string                  input;
 
     unsigned int cursorPos;
-    bool cursorShowing;
+    bool         cursorShowing;
 
     std::vector<int> newlines;
-    unsigned int currentLine;
+    unsigned int     currentLine;
 
     void filter();
     void recalcNewlines();

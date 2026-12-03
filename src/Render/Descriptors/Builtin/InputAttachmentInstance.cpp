@@ -10,9 +10,12 @@ namespace rc
 {
 namespace dsi
 {
-InputAttachmentInstance::InputAttachmentInstance(Renderer& renderer, VkDescriptorSetLayout layout,
-                                                 std::uint32_t attachmentCount,
-                                                 std::uint32_t startIndex)
+InputAttachmentInstance::InputAttachmentInstance(
+    Renderer&             renderer,
+    VkDescriptorSetLayout layout,
+    std::uint32_t         attachmentCount,
+    std::uint32_t         startIndex
+)
 : DescriptorSetInstance(DescriptorSetInstance::Bindless, DescriptorSetInstance::SpeedAgnostic)
 , startIndex(startIndex)
 , attachmentCount(attachmentCount)
@@ -20,24 +23,27 @@ InputAttachmentInstance::InputAttachmentInstance(Renderer& renderer, VkDescripto
 , layout(layout) {
     descriptorSets.emptyInit(renderer.vulkanState());
     cachedViews.emptyInit(renderer.vulkanState());
-    dsAlloc = renderer.getDescriptorPool().allocate(
-        layout, descriptorSets.rawData(), descriptorSets.size());
+    dsAlloc = renderer.getDescriptorPool().allocate(layout, descriptorSets.rawData(), descriptorSets.size());
 }
 
 InputAttachmentInstance::~InputAttachmentInstance() { dsAlloc.release(descriptorSets.rawData()); }
 
-void InputAttachmentInstance::bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint bindPoint,
-                                   VkPipelineLayout layout, std::uint32_t setIndex) const {
+void InputAttachmentInstance::bind(
+    VkCommandBuffer     commandBuffer,
+    VkPipelineBindPoint bindPoint,
+    VkPipelineLayout    layout,
+    std::uint32_t       setIndex
+) const {
     const vk::AttachmentSet* attachments = source.get(renderer.vulkanState().currentFrameIndex());
-    auto& cached = cachedViews.getRaw(renderer.vulkanState().currentFrameIndex());
+    auto&                    cached      = cachedViews.getRaw(renderer.vulkanState().currentFrameIndex());
 
     if (!attachments) {
         BL_LOG_WARN << "Binding input attachment with no attachments";
         return;
     }
 
-    bool changed           = false;
-    const std::uint32_t bi = startIndex + attachments->getOutputIndex();
+    bool                changed = false;
+    const std::uint32_t bi      = startIndex + attachments->getOutputIndex();
     for (unsigned int i = 0; i < attachmentCount; ++i) {
         if (cached[i] != attachments->getImageView(i + bi)) {
             cached[i] = attachments->getImageView(i + bi);
@@ -57,26 +63,27 @@ void InputAttachmentInstance::bind(VkCommandBuffer commandBuffer, VkPipelineBind
 
         std::array<VkWriteDescriptorSet, 8> write{};
         for (unsigned int i = 0; i < attachmentCount; ++i) {
-            write[i].sType      = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-            write[i].dstSet     = descriptorSets.getRaw(renderer.vulkanState().currentFrameIndex());
-            write[i].dstBinding = i;
+            write[i].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            write[i].dstSet          = descriptorSets.getRaw(renderer.vulkanState().currentFrameIndex());
+            write[i].dstBinding      = i;
             write[i].dstArrayElement = 0;
             write[i].descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
             write[i].descriptorCount = 1;
             write[i].pImageInfo      = &imageInfo[i];
         }
 
-        vkUpdateDescriptorSets(
-            renderer.vulkanState().getDevice(), attachmentCount, write.data(), 0, nullptr);
+        vkUpdateDescriptorSets(renderer.vulkanState().getDevice(), attachmentCount, write.data(), 0, nullptr);
     }
 
-    vkCmdBindDescriptorSets(
-        commandBuffer, bindPoint, layout, setIndex, 1, &descriptorSets.current(), 0, nullptr);
+    vkCmdBindDescriptorSets(commandBuffer, bindPoint, layout, setIndex, 1, &descriptorSets.current(), 0, nullptr);
 }
 
-void InputAttachmentInstance::bindForPipeline(scene::SceneRenderContext& ctx,
-                                              VkPipelineLayout layout, std::uint32_t setIndex,
-                                              UpdateSpeed) const {
+void InputAttachmentInstance::bindForPipeline(
+    scene::SceneRenderContext& ctx,
+    VkPipelineLayout           layout,
+    std::uint32_t              setIndex,
+    UpdateSpeed
+) const {
     bind(ctx.getCommandBuffer(), ctx.getPipelineBindPoint(), layout, setIndex);
 }
 
@@ -90,9 +97,8 @@ void InputAttachmentInstance::initAttachments(const vk::AttachmentSet* set, VkSa
     commonInit();
 }
 
-void InputAttachmentInstance::initAttachments(
-    const std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames>& sets,
-    VkSampler smp) {
+void InputAttachmentInstance::
+    initAttachments(const std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames>& sets, VkSampler smp) {
     if (sets[0]->getAttachmentCount() < startIndex + attachmentCount) {
         BL_LOG_ERROR << "Input attachment set has insufficient attachments";
         return;
@@ -129,11 +135,13 @@ void InputAttachmentInstance::commonInit() {
         }
     }
 
-    vkUpdateDescriptorSets(renderer.vulkanState().getDevice(),
-                           cfg::Limits::MaxConcurrentFrames * attachmentCount,
-                           descriptorWrites.data(),
-                           0,
-                           nullptr);
+    vkUpdateDescriptorSets(
+        renderer.vulkanState().getDevice(),
+        cfg::Limits::MaxConcurrentFrames * attachmentCount,
+        descriptorWrites.data(),
+        0,
+        nullptr
+    );
 }
 
 } // namespace dsi

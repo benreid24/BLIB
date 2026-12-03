@@ -16,7 +16,7 @@ sf::Time Timer::timeElapsedRaw() const { return clock.getElapsedTime(); }
 
 sf::Time Timer::timeElapsed() const {
     sf::Time ret = clock.getElapsedTime() - offset;
-    if (paused) ret -= (clock.getElapsedTime() - timePaused);
+    if (paused) { ret -= (clock.getElapsedTime() - timePaused); }
     return ret;
 }
 

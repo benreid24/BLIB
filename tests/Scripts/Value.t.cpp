@@ -68,12 +68,12 @@ TEST(ScriptValue, GeneralProps) {
 
 TEST(ScriptValue, Builtins) {
     SymbolTable table;
-    Value aval(ArrayValue{Value(1.f), Value(2.f), Value(3.f)});
-    Value ret;
+    Value       aval(ArrayValue{Value(1.f), Value(2.f), Value(3.f)});
+    Value       ret;
 
     // length
-    ReferenceValue len = aval.getProperty("length", false);
-    const auto& lref   = len.deref().value();
+    ReferenceValue len  = aval.getProperty("length", false);
+    const auto&    lref = len.deref().value();
     ASSERT_EQ(lref.getType(), PrimitiveValue::TInteger);
     EXPECT_EQ(lref.getAsInt(), 3);
 

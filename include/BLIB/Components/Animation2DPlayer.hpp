@@ -38,8 +38,12 @@ struct Animation2DPlayer {
      * @param play True to begin playing immediately
      * @param forceLoop True to always loop, false to defer to animation loop setting
      */
-    Animation2DPlayer(as::TypedRef<asi::Animation2DSetPayload> animation, bool forSlideshow,
-                      bool play, bool forceLoop = false);
+    Animation2DPlayer(
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     forSlideshow,
+        bool                                     play,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Starts playing the animation, optionally restarting it
@@ -108,14 +112,14 @@ struct Animation2DPlayer {
     void update(float dt);
 
 private:
-    const bool forSlideshow;
+    const bool                               forSlideshow;
     as::TypedRef<asi::Animation2DSetPayload> animation;
-    bool isPlaying;
-    bool forceLoop;
-    bool loop;
-    std::size_t currentState;
-    std::size_t currentFrame;
-    float frameTime;
+    bool                                     isPlaying;
+    bool                                     forceLoop;
+    bool                                     loop;
+    std::size_t                              currentState;
+    std::size_t                              currentFrame;
+    float                                    frameTime;
 
     // assigned by Animation2DSystem
     std::uint32_t playerIndex;

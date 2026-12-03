@@ -12,8 +12,7 @@ Position::Position()
 , level(0)
 , transform(nullptr) {}
 
-Position::Position(std::uint8_t level, const glm::i32vec2& tiles, Direction direction,
-                   com::Transform2D* transform)
+Position::Position(std::uint8_t level, const glm::i32vec2& tiles, Direction direction, com::Transform2D* transform)
 : position(tiles)
 , direction(direction)
 , level(level)
@@ -69,9 +68,9 @@ glm::vec2 Position::getWorldPosition(float tileSize) const {
 }
 
 Direction Position::facePosition(const Position& from, const Position& to) {
-    if (from.position.x > to.position.x) return Direction::Left;
-    if (from.position.y > to.position.y) return Direction::Up;
-    if (from.position.x < to.position.x) return Direction::Right;
+    if (from.position.x > to.position.x) { return Direction::Left; }
+    if (from.position.y > to.position.y) { return Direction::Up; }
+    if (from.position.x < to.position.x) { return Direction::Right; }
     return Direction::Down;
 }
 

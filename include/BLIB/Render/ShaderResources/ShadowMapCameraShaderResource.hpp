@@ -20,7 +20,7 @@ namespace sri
  */
 struct ShadowMapCameraPayload {
     std::array<glm::mat4, 6> viewProj;
-    glm::vec4 posAndFarPlane; // xyz = position, w = far plane distance
+    glm::vec4                posAndFarPlane; // xyz = position, w = far plane distance
 };
 
 /**
@@ -38,7 +38,8 @@ using ShadowMapCameraShaderResource = sr::BufferShaderResource<
  * @ingroup Renderer
  */
 constexpr sr::Key<ShadowMapCameraShaderResource> ShadowMapCameraShaderResourceKey{
-    "__builtin__shadow_map_camera_shader_resource"};
+    "__builtin__shadow_map_camera_shader_resource"
+};
 
 } // namespace sri
 } // namespace rc

@@ -30,7 +30,7 @@ namespace priv
 class ViewBase : private util::NonCopyable {
 public:
     const std::type_index id;
-    const ComponentMask mask;
+    const ComponentMask   mask;
 
     virtual ~ViewBase() = default;
 
@@ -58,9 +58,11 @@ protected:
  */
 template<typename TRequire, typename TOptional = Optional<>, typename TExclude = Exclude<>>
 class View : public priv::ViewBase {
-    static_assert(std::is_same_v<TRequire, void>,
-                  "View must use tags. Example: View<Require<int, char>, "
-                  "Optional<std::string>, Exclude<unsigned>>");
+    static_assert(
+        std::is_same_v<TRequire, void>,
+        "View must use tags. Example: View<Require<int, char>, "
+        "Optional<std::string>, Exclude<unsigned>>"
+    );
 };
 
 } // namespace ecs

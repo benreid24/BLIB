@@ -97,9 +97,9 @@ public:
         void wait();
 
     private:
-        StageSet* owner;
-        std::size_t index;
-        std::uint16_t version;
+        StageSet*         owner;
+        std::size_t       index;
+        std::uint16_t     version;
         std::future<void> future;
 
         TaskHandle(StageSet* owner, std::size_t index, std::future<void>&& future);
@@ -168,7 +168,7 @@ public:
 
 private:
     struct SystemInstance {
-        StateMask::V mask;
+        StateMask::V            mask;
         std::unique_ptr<System> system;
 
         SystemInstance(StateMask::V mask, std::unique_ptr<System>&& sys)
@@ -178,7 +178,7 @@ private:
 
     struct TaskEntry {
         std::packaged_task<void()> task;
-        bool cancelled;
+        bool                       cancelled;
 
         TaskEntry(Task&& task)
         : task(std::forward<Task>(task))
@@ -187,33 +187,40 @@ private:
         TaskEntry(TaskEntry&&) = default;
 
         void execute() {
-            if (!cancelled) task();
+            if (!cancelled) { task(); }
         }
     };
 
     struct StageSet {
-        std::mutex mutex;
-        std::mutex taskMutex;
-        std::mutex taskListMutex;
+        std::mutex                  mutex;
+        std::mutex                  taskMutex;
+        std::mutex                  taskListMutex;
         std::vector<SystemInstance> systems;
-        std::vector<TaskEntry> tasks;
-        std::uint16_t version;
+        std::vector<TaskEntry>      tasks;
+        std::uint16_t               version;
 
         StageSet();
         void drainTasks();
     };
 
-    Engine& engine;
-    std::array<StageSet, FrameStage::COUNT> systems;
+    Engine&                                      engine;
+    std::array<StageSet, FrameStage::COUNT>      systems;
     std::unordered_map<std::type_index, System*> typeMap;
-    std::vector<System*> backgroundSystems;
-    bool inited;
+    std::vector<System*>                         backgroundSystems;
+    bool                                         inited;
 
     Systems(Engine& engine);
     void init();
     void notifyFrameStart();
-    void update(FrameStage::V startStage, FrameStage::V endStage, StateMask::V stateMask, float dt,
-                float realDt, float lag, float realLag);
+    void update(
+        FrameStage::V startStage,
+        FrameStage::V endStage,
+        StateMask::V  stateMask,
+        float         dt,
+        float         realDt,
+        float         lag,
+        float         realLag
+    );
     void updateInBackground();
     void earlyCleanup();
     void cleanup();
@@ -242,8 +249,7 @@ T& Systems::registerSystemIfNotExists(TArgs&&... args) {
         throw std::runtime_error("Out of range engine frame stage index");
     }
 
-    auto& sysInstance =
-        systems[sys->getFrameStage()].systems.emplace_back(sys->getStateMask(), std::move(sys));
+    auto& sysInstance  = systems[sys->getFrameStage()].systems.emplace_back(sys->getStateMask(), std::move(sys));
     typeMap[typeid(T)] = sysInstance.system.get();
     if (inited) { sysInstance.system->init(engine); }
     return static_cast<T&>(*sysInstance.system);

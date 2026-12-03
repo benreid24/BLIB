@@ -8,8 +8,12 @@ namespace com
 {
 namespace
 {
-bool circleIntersectsRect(const glm::vec2& circleCenter, float radius, const glm::vec2& rectCenter,
-                          const glm::vec2& size) {
+bool circleIntersectsRect(
+    const glm::vec2& circleCenter,
+    float            radius,
+    const glm::vec2& rectCenter,
+    const glm::vec2& size
+) {
     const glm::vec2 halfSize   = size * 0.5f;
     const glm::vec2 centerDist = glm::abs(circleCenter - rectCenter);
 
@@ -42,8 +46,7 @@ bool Hitbox2D::intersects(const Hitbox2D& other) const {
     case Circle:
         return intersectsCircle(other.transform->getGlobalPosition(), other.radius);
     case Rectangle:
-        return intersectsRect(other.transform->getGlobalPosition() - other.transform->getOrigin(),
-                              other.size);
+        return intersectsRect(other.transform->getGlobalPosition() - other.transform->getOrigin(), other.size);
     default:
         return false;
     }
@@ -69,15 +72,16 @@ bool Hitbox2D::intersectsCircle(const glm::vec2& center, float otherRadius) cons
     switch (type) {
     case Circle: {
         const glm::vec2 d = transform->getGlobalPosition() - center;
-        const float r     = radius + otherRadius;
+        const float     r = radius + otherRadius;
         return (d.x * d.x + d.y * d.y) <= (r * r);
     }
     case Rectangle: {
-        return circleIntersectsRect(center,
-                                    otherRadius,
-                                    transform->getGlobalPosition() - transform->getOrigin() +
-                                        size * 0.5f,
-                                    size);
+        return circleIntersectsRect(
+            center,
+            otherRadius,
+            transform->getGlobalPosition() - transform->getOrigin() + size * 0.5f,
+            size
+        );
     }
     case Point: {
         const glm::vec2 d = transform->getGlobalPosition() + transform->getOrigin() - center;
@@ -91,17 +95,16 @@ bool Hitbox2D::intersectsCircle(const glm::vec2& center, float otherRadius) cons
 bool Hitbox2D::intersectsRect(const glm::vec2& corner, const glm::vec2& otherSize) const {
     switch (type) {
     case Circle: {
-        return circleIntersectsRect(
-            transform->getGlobalPosition(), radius, corner + otherSize * 0.5f, otherSize);
+        return circleIntersectsRect(transform->getGlobalPosition(), radius, corner + otherSize * 0.5f, otherSize);
     }
     case Rectangle: {
         const glm::vec2 myCorner       = transform->getGlobalPosition() - transform->getOrigin();
         const glm::vec2 myOtherSide    = myCorner + size;
         const glm::vec2 theirOtherSide = corner + otherSize;
-        const float interLeft          = std::max(myCorner.x, corner.x);
-        const float interTop           = std::max(myCorner.y, corner.y);
-        const float interRight         = std::min(myOtherSide.x, theirOtherSide.x);
-        const float interBottom        = std::min(myOtherSide.y, theirOtherSide.y);
+        const float     interLeft      = std::max(myCorner.x, corner.x);
+        const float     interTop       = std::max(myCorner.y, corner.y);
+        const float     interRight     = std::min(myOtherSide.x, theirOtherSide.x);
+        const float     interBottom    = std::min(myOtherSide.y, theirOtherSide.y);
         return interLeft < interRight && interTop < interBottom;
     }
     case Point: {

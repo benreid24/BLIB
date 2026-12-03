@@ -13,8 +13,7 @@ World::~World() {
 
 ecs::Entity World::createEntity(ecs::Flags flags) { return owner.ecs().createEntity(index, flags); }
 
-ecs::Entity World::createEntity(const ecs::Transaction<ecs::tx::EntityWrite>& transaction,
-                                ecs::Flags flags) {
+ecs::Entity World::createEntity(const ecs::Transaction<ecs::tx::EntityWrite>& transaction, ecs::Flags flags) {
     return owner.ecs().createEntity(index, flags, transaction);
 }
 

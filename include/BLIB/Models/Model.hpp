@@ -81,10 +81,10 @@ public:
     std::pair<glm::vec3, glm::vec3> getBoundingBox() const;
 
 private:
-    NodeSet nodes;
-    MaterialSet materials;
-    BoneSet bones;
-    MeshSet meshes;
+    NodeSet      nodes;
+    MaterialSet  materials;
+    BoneSet      bones;
+    MeshSet      meshes;
     AnimationSet animations;
 
     friend struct refl::ReflectedObject<Model>;
@@ -97,11 +97,15 @@ namespace refl
 template<>
 struct ReflectedObject<mdl::Model> {
     inline static const auto spec = makeSpec<mdl::Model>(
-        "Model", memberList(defineMember(1, "nodes", &mdl::Model::nodes),
-                            defineMember(2, "materials", &mdl::Model::materials),
-                            defineMember(3, "bones", &mdl::Model::bones),
-                            defineMember(4, "meshes", &mdl::Model::meshes),
-                            defineMember(5, "animations", &mdl::Model::animations)));
+        "Model",
+        memberList(
+            defineMember(1, "nodes", &mdl::Model::nodes),
+            defineMember(2, "materials", &mdl::Model::materials),
+            defineMember(3, "bones", &mdl::Model::bones),
+            defineMember(4, "meshes", &mdl::Model::meshes),
+            defineMember(5, "animations", &mdl::Model::animations)
+        )
+    );
 };
 } // namespace refl
 

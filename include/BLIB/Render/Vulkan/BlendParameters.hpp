@@ -17,7 +17,12 @@ class BlendParameters {
 public:
     /// Defines the basic color blend behaviors if no specific blend state is provided. Default is
     /// AlphaBlend
-    enum struct ColorBlendBehavior { None, AlphaBlend, Overwrite, Add };
+    enum struct ColorBlendBehavior {
+        None,
+        AlphaBlend,
+        Overwrite,
+        Add
+    };
 
     /**
      * @brief Creates the parameters with the default alpha blend state
@@ -42,8 +47,7 @@ public:
      * @param blendState The blend config to add
      * @return PipelineParameters& A reference to this object
      */
-    BlendParameters& addColorAttachmentBlendState(
-        const VkPipelineColorBlendAttachmentState& blendState);
+    BlendParameters& addColorAttachmentBlendState(const VkPipelineColorBlendAttachmentState& blendState);
 
     /**
      * @brief Overrides the blend configuration for all color attachments for this pipeline.
@@ -56,9 +60,13 @@ public:
      * @param blendConstant3 The A blend constant
      * @return PipelineParameters& A reference to this object
      */
-    BlendParameters& withColorBlendStateConfig(VkLogicOp operation, float blendConstant0,
-                                               float blendConstant1, float blendConstant2,
-                                               float blendConstant3);
+    BlendParameters& withColorBlendStateConfig(
+        VkLogicOp operation,
+        float     blendConstant0,
+        float     blendConstant1,
+        float     blendConstant2,
+        float     blendConstant3
+    );
 
     /**
      * @brief Simple way to set common color blend behaviors. Ignored if color blend attachments are
@@ -68,8 +76,7 @@ public:
      * @param attachmentCount The number of color attachments to apply this blend state to
      * @return A reference to this object
      */
-    BlendParameters& withSimpleColorBlendState(ColorBlendBehavior blendState,
-                                               std::uint32_t attachmentCount = 1);
+    BlendParameters& withSimpleColorBlendState(ColorBlendBehavior blendState, std::uint32_t attachmentCount = 1);
 
     /**
      * @brief Tests equality between two BlendParameters objects
@@ -80,10 +87,10 @@ public:
     bool operator==(const BlendParameters& right) const;
 
 private:
-    ColorBlendBehavior colorBlendBehavior;
+    ColorBlendBehavior                                        colorBlendBehavior;
     ctr::StaticVector<VkPipelineColorBlendAttachmentState, 4> colorAttachmentBlendStates;
-    VkPipelineColorBlendStateCreateInfo colorBlending;
-    std::uint32_t simpleColorBlendAttachmentCount;
+    VkPipelineColorBlendStateCreateInfo                       colorBlending;
+    std::uint32_t                                             simpleColorBlendAttachmentCount;
 
     void build();
 

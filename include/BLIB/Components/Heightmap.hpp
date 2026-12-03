@@ -15,8 +15,8 @@ namespace com
  */
 struct Heightmap {
     ctr::Vector2D<float> heightmap;
-    glm::vec2 offset;
-    glm::vec2 size;
+    glm::vec2            offset;
+    glm::vec2            size;
 
     /**
      * @brief Creates an empty heightmap
@@ -39,8 +39,7 @@ struct Heightmap {
      * @param offset The offset of the top left corner of the heightmap in world coordinates
      * @param size The size of the heightmap in world coordinates
      */
-    void create(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset,
-                const glm::vec2& size);
+    void create(const ctr::Vector2D<float>& heightmap, const glm::vec2& offset, const glm::vec2& size);
 
     /**
      * @brief Creates a heightmap with the given parameters

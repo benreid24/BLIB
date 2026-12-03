@@ -55,14 +55,14 @@ public:
 
 private:
     struct AllocatedBuffer {
-        VkCommandPool pool;
+        VkCommandPool   pool;
         VkCommandBuffer buffer;
-        VkFence fence;
+        VkFence         fence;
     };
 
-    std::mutex mutex;
-    VulkanLayer* vs;
-    PerFrame<VkCommandPool> pool;
+    std::mutex                   mutex;
+    VulkanLayer*                 vs;
+    PerFrame<VkCommandPool>      pool;
     std::vector<AllocatedBuffer> allocations;
 
     void submit(SharedCommandBuffer& buffer);

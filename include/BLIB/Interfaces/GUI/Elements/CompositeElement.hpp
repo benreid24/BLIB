@@ -103,8 +103,7 @@ template<std::size_t N>
 CompositeElement<N>::CompositeElement()
 : Element() {
     getSignal(Event::Moved).willAlwaysCall(std::bind(&CompositeElement<N>::moveCb, this));
-    getSignal(Event::AcquisitionChanged)
-        .willAlwaysCall(std::bind(&CompositeElement<N>::acquisitionCb, this));
+    getSignal(Event::AcquisitionChanged).willAlwaysCall(std::bind(&CompositeElement<N>::acquisitionCb, this));
 }
 
 template<std::size_t N>
@@ -127,7 +126,7 @@ bool CompositeElement<N>::sendEventToChildren(const Event& e, bool s) {
     bool r = false;
     for (std::size_t i = 0; i < N; ++i) {
         if (children[i]->processEvent(e)) {
-            if (s) return true;
+            if (s) { return true; }
             r = true;
         }
     }
@@ -156,10 +155,10 @@ void CompositeElement<N>::acquisitionCb() {
 
 template<std::size_t N>
 bool CompositeElement<N>::releaseFocus(const Element* r) {
-    if (!Element::releaseFocus(r)) return false;
+    if (!Element::releaseFocus(r)) { return false; }
 
     for (unsigned int i = 0; i < N; ++i) {
-        if (!children[i]->releaseFocus(r)) return false;
+        if (!children[i]->releaseFocus(r)) { return false; }
     }
     return true;
 }
@@ -167,7 +166,7 @@ bool CompositeElement<N>::releaseFocus(const Element* r) {
 template<std::size_t N>
 bool CompositeElement<N>::receivesOutOfBoundsEvents() const {
     for (unsigned int i = 0; i < N; ++i) {
-        if (children[i]->receivesOutOfBoundsEvents()) return true;
+        if (children[i]->receivesOutOfBoundsEvents()) { return true; }
     }
     return false;
 }

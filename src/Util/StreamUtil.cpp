@@ -41,22 +41,16 @@ void StreamUtil::getline(stream::InputStream& s, std::string& output, char delim
     throw StreamError("Failed to read line, stream is in a bad state");
 }
 
-bool StreamUtil::isNumeric(char c) {
-    return std::isdigit(static_cast<unsigned char>(c)) || c == '-';
-}
+bool StreamUtil::isNumeric(char c) { return std::isdigit(static_cast<unsigned char>(c)) || c == '-'; }
 
 void StreamUtil::writeRepeated(std::ostream& s, char c, unsigned int count) {
     for (unsigned int i = 0; i < count; ++i) { s << c; }
-    if (!s.good()) {
-        throw StreamError("Failed to write repeated characters, stream is in a bad state");
-    }
+    if (!s.good()) { throw StreamError("Failed to write repeated characters, stream is in a bad state"); }
 }
 
 void StreamUtil::writeRepeated(stream::OutputStream& s, char c, unsigned int count) {
     for (unsigned int i = 0; i < count; ++i) { s << c; }
-    if (!s.isValid()) {
-        throw StreamError("Failed to write repeated characters, stream is in a bad state");
-    }
+    if (!s.isValid()) { throw StreamError("Failed to write repeated characters, stream is in a bad state"); }
 }
 
 } // namespace stream

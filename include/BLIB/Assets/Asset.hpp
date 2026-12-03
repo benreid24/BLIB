@@ -120,19 +120,19 @@ public:
     friend std::ostream& operator<<(std::ostream& os, const Asset& asset);
 
 private:
-    Repository* repo;
-    rand::UUID uuid;
-    std::string type;
-    Metadata metadata;
-    std::unique_ptr<Payload> payload;
-    mutable std::atomic<State> state;
+    Repository*                 repo;
+    rand::UUID                  uuid;
+    std::string                 type;
+    Metadata                    metadata;
+    std::unique_ptr<Payload>    payload;
+    mutable std::atomic<State>  state;
     std::vector<RepoDependency> dependencies;
-    std::atomic<unsigned int> refCount;
+    std::atomic<unsigned int>   refCount;
 
-    bool initAfterDeserialize(Repository& repo);
-    bool create(const CreateContext::CreateData& data);
-    bool saveEditor();
-    bool writePayload();
+    bool                initAfterDeserialize(Repository& repo);
+    bool                create(const CreateContext::CreateData& data);
+    bool                saveEditor();
+    bool                writePayload();
     detail::DriverBase* getDriver() const;
 
     // Called by Payload
@@ -160,10 +160,14 @@ namespace refl
 template<>
 struct ReflectedObject<as::Asset> {
     inline static const auto spec = makeSpec<as::Asset>(
-        "Asset", memberList(defineMember(1, "uuid", &as::Asset::uuid),
-                            defineMember(2, "type", &as::Asset::type),
-                            defineMember(3, "metadata", &as::Asset::metadata),
-                            defineMember(4, "dependencies", &as::Asset::dependencies)));
+        "Asset",
+        memberList(
+            defineMember(1, "uuid", &as::Asset::uuid),
+            defineMember(2, "type", &as::Asset::type),
+            defineMember(3, "metadata", &as::Asset::metadata),
+            defineMember(4, "dependencies", &as::Asset::dependencies)
+        )
+    );
 };
 } // namespace refl
 

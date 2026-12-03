@@ -35,17 +35,16 @@ bool DirectionalControl::process(const InputSystem& system, const sf::Event& eve
 }
 
 void DirectionalControl::saveToConfig(const std::string& prefix) const {
-    bl::engine::Configuration::set<std::string>(typeKey(prefix),
-                                                config.type == Type::Mouse ? MouseStr : StickStr);
+    bl::engine::Configuration::set<std::string>(typeKey(prefix), config.type == Type::Mouse ? MouseStr : StickStr);
     if (config.type == Type::Joystick) { config.joystick.saveToConfig(stickKey(prefix)); }
 }
 
 void DirectionalControl::loadFromConfig(const std::string& prefix) {
-    config.type =
-        bl::engine::Configuration::getOrDefault<std::string>(
-            typeKey(prefix), config.type == Type::Mouse ? MouseStr : StickStr) == MouseStr ?
-            Type::Mouse :
-            Type::Joystick;
+    config.type = bl::engine::Configuration::getOrDefault<
+                      std::string>(typeKey(prefix), config.type == Type::Mouse ? MouseStr : StickStr)
+                       == MouseStr ?
+                      Type::Mouse :
+                      Type::Joystick;
     if (config.type == Type::Joystick) { config.joystick.loadFromConfig(stickKey(prefix)); }
 }
 

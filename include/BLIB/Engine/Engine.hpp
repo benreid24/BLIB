@@ -273,39 +273,48 @@ public:
     static Engine* getInstance();
 
 private:
-    Settings engineSettings;
-    Flags engineFlags;
-    Phase phase;
-    std::stack<State::Ptr> states;
-    std::vector<std::unique_ptr<Player>> players;
-    ctr::RefPool<World> worldPool;
+    Settings                                      engineSettings;
+    Flags                                         engineFlags;
+    Phase                                         phase;
+    std::stack<State::Ptr>                        states;
+    std::vector<std::unique_ptr<Player>>          players;
+    ctr::RefPool<World>                           worldPool;
     std::array<ctr::Ref<World>, World::MaxWorlds> worlds;
-    State::Ptr newState;
-    float timeScale;
-    bool isSetup;
+    State::Ptr                                    newState;
+    float                                         timeScale;
+    bool                                          isSetup;
 
-    Systems ecsSystems;
-    script::Manager engineScriptManager;
-    as::Repository assetRepository;
-    ecs::Registry entityRegistry;
+    Systems                     ecsSystems;
+    script::Manager             engineScriptManager;
+    as::Repository              assetRepository;
+    ecs::Registry               entityRegistry;
     std::optional<rc::Renderer> rendererInstance;
-    input::InputSystem input;
-    util::ThreadPool workers;
-    util::ThreadPool fastTaskWorkers;
-    util::ThreadPool longTaskWorkers;
-    Schedulers schedulers;
+    input::InputSystem          input;
+    util::ThreadPool            workers;
+    util::ThreadPool            fastTaskWorkers;
+    util::ThreadPool            longTaskWorkers;
+    Schedulers                  schedulers;
 
     sig::Channel signalChannel;
-    sig::Emitter<event::Paused, event::PlayerAdded, event::PlayerRemoved, event::Resumed,
-                 event::Shutdown, event::Startup, event::StateChange, rc::event::WindowResized,
-                 event::WorldCreated, event::WorldDestroyed, sf::Event>
+    sig::Emitter<
+        event::Paused,
+        event::PlayerAdded,
+        event::PlayerRemoved,
+        event::Resumed,
+        event::Shutdown,
+        event::Startup,
+        event::StateChange,
+        rc::event::WindowResized,
+        event::WorldCreated,
+        event::WorldDestroyed,
+        sf::Event>
         eventEmitter;
 
     std::optional<std::thread> renderingThread;
-    std::mutex renderingMutex;
-    std::condition_variable renderingCv;
-    std::atomic_bool renderThreadShouldRun;
-    void renderThreadBody();
+    std::mutex                 renderingMutex;
+    std::condition_variable    renderingCv;
+    std::atomic_bool           renderThreadShouldRun;
+    void                       renderThreadBody();
 
     bool awaitFocus();
     void handleResize(const sf::Event::Resized& resize, bool saveAndSend);
@@ -377,11 +386,12 @@ T& Engine::addPlayer(TArgs&&... args) {
     static_assert(std::is_base_of_v<Player, T>, "T must derive from Player");
     static_assert(
         std::is_constructible_v<T, Engine&, rc::Observer*, input::Actor*, TArgs...>,
-        "T must be constructible with T(Engine&, rc::Observer*, input::Actor*, TArgs...)");
+        "T must be constructible with T(Engine&, rc::Observer*, input::Actor*, TArgs...)"
+    );
 
     auto& observer = rendererInstance->addObserver();
     auto& actor    = input.addActor();
-    T* np          = new T(*this, &observer, &actor, args...);
+    T*    np       = new T(*this, &observer, &actor, args...);
     auto& player   = players.emplace_back(np);
     eventEmitter.emit<event::PlayerAdded>({*player});
     return *np;
@@ -390,8 +400,10 @@ T& Engine::addPlayer(TArgs&&... args) {
 template<typename TWorld, typename... TArgs>
 ctr::Ref<World, TWorld> Engine::createWorld(TArgs&&... args) {
     static_assert(std::is_base_of_v<World, TWorld>, "TWorld must derive from World");
-    static_assert(std::is_constructible_v<TWorld, Engine&, TArgs...>,
-                  "TWorld constructor must take Engine& as first parameter");
+    static_assert(
+        std::is_constructible_v<TWorld, Engine&, TArgs...>,
+        "TWorld constructor must take Engine& as first parameter"
+    );
 
     auto ref = worldPool.emplaceDerived<TWorld, TArgs...>(*this, std::forward<TArgs>(args)...);
     for (unsigned int i = 0; i < worlds.size(); ++i) {

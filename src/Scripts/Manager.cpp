@@ -22,21 +22,20 @@ void Manager::watch(Script::ExecutionContext::WPtr record) {
 bool Manager::terminateAll(float timeout) {
     std::lock_guard guard(mutex);
     for (auto i = scripts.begin(); i != scripts.end(); ++i) {
-        if (i->expired())
-            i = scripts.erase(i);
+        if (i->expired()) { i = scripts.erase(i); }
         else {
             auto ptr = i->lock();
-            if (ptr)
-                ptr->table.kill();
-            else
-                i = scripts.erase(i);
+            if (ptr) { ptr->table.kill(); }
+            else { i = scripts.erase(i); }
         }
-        if (i == scripts.end()) break; // break before ++i
+        if (i == scripts.end()) {
+            break; // break before ++i
+        }
     }
     const int ms = static_cast<int>(timeout * 1000.0f);
     for (int t = 0; t < ms; t += 30) {
         clean();
-        if (scripts.empty()) break;
+        if (scripts.empty()) { break; }
         std::this_thread::sleep_for(std::chrono::milliseconds(30));
     }
 
@@ -49,13 +48,14 @@ bool Manager::terminateAll(float timeout) {
 
 void Manager::clean() {
     for (auto i = scripts.begin(); i != scripts.end(); ++i) {
-        if (i->expired())
-            i = scripts.erase(i);
+        if (i->expired()) { i = scripts.erase(i); }
         else {
             auto ptr = i->lock();
-            if (!ptr || !ptr->running) i = scripts.erase(i);
+            if (!ptr || !ptr->running) { i = scripts.erase(i); }
         }
-        if (i == scripts.end()) break; // break before ++i
+        if (i == scripts.end()) {
+            break; // break before ++i
+        }
     }
 }
 

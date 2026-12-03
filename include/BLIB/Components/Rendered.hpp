@@ -22,8 +22,7 @@ public:
      * @param scene The scene to add to
      * @param updateSpeed The expected frequency of descriptor updates for this entity
      */
-    Rendered(ecs::Entity entity, rc::rcom::DrawableBase& component, rc::Scene* scene,
-             rc::UpdateSpeed updateSpeed)
+    Rendered(ecs::Entity entity, rc::rcom::DrawableBase& component, rc::Scene* scene, rc::UpdateSpeed updateSpeed)
     : entity(entity)
     , component(&component)
     , scene(scene)
@@ -50,10 +49,10 @@ public:
     rc::UpdateSpeed getUpdateSpeed() const { return updateSpeed; }
 
 private:
-    ecs::Entity entity;
+    ecs::Entity             entity;
     rc::rcom::DrawableBase* component;
-    rc::Scene* scene;
-    rc::UpdateSpeed updateSpeed;
+    rc::Scene*              scene;
+    rc::UpdateSpeed         updateSpeed;
 
     void invalidate() { scene = nullptr; }
 

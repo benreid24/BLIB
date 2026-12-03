@@ -21,8 +21,12 @@ namespace menu
  * @ingroup Menu
  * @ingroup Input
  */
-template<unsigned int UpTrigger, unsigned int RightTrigger, unsigned int DownTrigger,
-         unsigned int LeftTrigger, unsigned int ActivateTrigger>
+template<
+    unsigned int UpTrigger,
+    unsigned int RightTrigger,
+    unsigned int DownTrigger,
+    unsigned int LeftTrigger,
+    unsigned int ActivateTrigger>
 class TriggerDriver : public input::Listener {
 public:
     /// @brief The default debounce time for held inputs
@@ -81,8 +85,7 @@ public:
     bool sendControl(unsigned int ctrl, bool fromEvent) {
         if (driving != nullptr) {
             // enforce debounce on repeat events (not from user events)
-            if (!fromEvent && debounce.getElapsedTime().asSeconds() < debounceTime)
-                return false;
+            if (!fromEvent && debounce.getElapsedTime().asSeconds() < debounceTime) { return false; }
             debounce.restart();
 
             switch (ctrl) {
@@ -109,12 +112,12 @@ public:
     }
 
 private:
-    Menu* driving;
+    Menu*     driving;
     sf::Clock debounce;
-    float debounceTime;
+    float     debounceTime;
 
-    virtual bool observe(const input::Actor&, unsigned int activatedControl, input::DispatchType,
-                         bool eventTriggered) override {
+    virtual bool
+    observe(const input::Actor&, unsigned int activatedControl, input::DispatchType, bool eventTriggered) override {
         return sendControl(activatedControl, eventTriggered);
     }
 };

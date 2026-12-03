@@ -39,8 +39,7 @@ public:
      * @param target The render target the graph belongs to
      * @param scene The scene that the graph is rendering to
      */
-    RenderGraph(engine::Engine& engine, Renderer& renderer, AssetPool& assetPool,
-                RenderTarget* target, Scene* scene);
+    RenderGraph(engine::Engine& engine, Renderer& renderer, AssetPool& assetPool, RenderTarget* target, Scene* scene);
 
     /**
      * @brief Adds a new task to the graph to become a part of the render process
@@ -71,7 +70,7 @@ public:
     template<typename T, typename... TArgs>
     T* putUniqueTask(TArgs&&... args) {
         T* t = findTask<T>();
-        if (t) return t;
+        if (t) { return t; }
         return putTask<T, TArgs...>(std::forward<TArgs>(args)...);
     }
 
@@ -176,17 +175,17 @@ public:
     void update(float dt);
 
 private:
-    engine::Engine& engine;
-    Renderer& renderer;
-    RenderTarget* observer;
-    Scene* scene;
-    GraphAssetPool assets;
+    engine::Engine&                    engine;
+    Renderer&                          renderer;
+    RenderTarget*                      observer;
+    Scene*                             scene;
+    GraphAssetPool                     assets;
     std::vector<std::unique_ptr<Task>> tasks;
-    Timeline timeline;
-    Strategy* strategy;
-    unsigned int strategyVersion;
-    bool needsRebuild;
-    bool needsReset;
+    Timeline                           timeline;
+    Strategy*                          strategy;
+    unsigned int                       strategyVersion;
+    bool                               needsRebuild;
+    bool                               needsReset;
 
     void createTask(Task* task);
 };

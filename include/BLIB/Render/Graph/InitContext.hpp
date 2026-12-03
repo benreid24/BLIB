@@ -30,11 +30,11 @@ namespace rg
  * @ingroup Renderer
  */
 struct InitContext {
-    engine::Engine& engine;
-    Renderer& renderer;
+    engine::Engine&  engine;
+    Renderer&        renderer;
     vk::VulkanLayer& vulkanState;
-    RenderTarget& target;
-    Scene* scene;
+    RenderTarget&    target;
+    Scene*           scene;
 
     /// Always 0 unless initializing an asset as part of MultiAsset
     unsigned int index;

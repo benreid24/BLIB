@@ -30,18 +30,14 @@ void SelectBox::addOption(const std::string& o) {
     values.back().first->pack(values.back().second);
     values.back()
         .first->getSignal(Event::LeftClicked)
-        .willAlwaysCall(std::bind(
-            &SelectBox::onLabelClick, this, std::placeholders::_1, std::placeholders::_2));
+        .willAlwaysCall(std::bind(&SelectBox::onLabelClick, this, std::placeholders::_1, std::placeholders::_2));
     values.back()
         .second->getSignal(Event::LeftClicked)
-        .willAlwaysCall(std::bind(
-            &SelectBox::onLabelClick, this, std::placeholders::_1, std::placeholders::_2));
+        .willAlwaysCall(std::bind(&SelectBox::onLabelClick, this, std::placeholders::_1, std::placeholders::_2));
     content->pack(values.back().first, true, false);
 }
 
-void SelectBox::editOptionText(unsigned int i, const std::string& t) {
-    values[i].second->setText(t);
-}
+void SelectBox::editOptionText(unsigned int i, const std::string& t) { values[i].second->setText(t); }
 
 void SelectBox::removeOption(const std::string& o) {
     for (unsigned int i = 0; i < values.size(); ++i) {
@@ -87,9 +83,7 @@ void SelectBox::setSelectedOption(const std::string& o) {
     }
 }
 
-void SelectBox::setSelectedOption(unsigned int i) {
-    onLabelClick({Event::LeftClicked}, values[i].first.get());
-}
+void SelectBox::setSelectedOption(unsigned int i) { onLabelClick({Event::LeftClicked}, values[i].first.get()); }
 
 void SelectBox::removeSelection() {
     selected = NoSelection;

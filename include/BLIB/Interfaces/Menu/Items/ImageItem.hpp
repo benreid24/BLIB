@@ -1,8 +1,8 @@
 #ifndef BLIB_MENU_ITEMS_IMAGEITEM_HPP
 #define BLIB_MENU_ITEMS_IMAGEITEM_HPP
 
-#include <BLIB/Objects/2D/Sprite.hpp>
 #include <BLIB/Interfaces/Menu/Item.hpp>
+#include <BLIB/Objects/2D/Sprite.hpp>
 #include <BLIB/Render/Resources/TextureRef.hpp>
 
 namespace bl
@@ -83,7 +83,7 @@ protected:
 
 private:
     rc::res::TextureRef texture;
-    obj::o2d::Sprite sprite;
+    obj::o2d::Sprite    sprite;
 
     ImageItem(const rc::res::TextureRef& texture);
 };

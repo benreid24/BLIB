@@ -118,10 +118,10 @@ private:
     using Iterator      = typename Buffer::iterator;
     using ConstIterator = typename Buffer::const_iterator;
 
-    Buffer ring;
+    Buffer   ring;
     Iterator frontIter;
     Iterator backIter;
-    bool notEmpty;
+    bool     notEmpty;
 
     Iterator incIter(Iterator it);
 };
@@ -137,7 +137,7 @@ RingQueue<T>::RingQueue(std::size_t cap)
 
 template<typename T>
 bool RingQueue<T>::push(const T& val) {
-    if (notEmpty && backIter == frontIter) return false;
+    if (notEmpty && backIter == frontIter) { return false; }
     notEmpty          = true;
     const Iterator nb = incIter(backIter);
     backIter->emplace(val);
@@ -147,7 +147,7 @@ bool RingQueue<T>::push(const T& val) {
 
 template<typename T>
 bool RingQueue<T>::push(T&& val) {
-    if (notEmpty && backIter == frontIter) return false;
+    if (notEmpty && backIter == frontIter) { return false; }
     notEmpty          = true;
     const Iterator nb = incIter(backIter);
     backIter->emplace(val);
@@ -158,7 +158,7 @@ bool RingQueue<T>::push(T&& val) {
 template<typename T>
 template<typename... TArgs>
 bool RingQueue<T>::emplace(TArgs&&... args) {
-    if (notEmpty && backIter == frontIter) return false;
+    if (notEmpty && backIter == frontIter) { return false; }
     notEmpty          = true;
     const Iterator nb = incIter(backIter);
     backIter->emplace(std::forward<TArgs>(args)...);
@@ -224,7 +224,7 @@ void RingQueue<T>::clear() {
 template<typename T>
 typename RingQueue<T>::Iterator RingQueue<T>::incIter(Iterator it) {
     ++it;
-    if (it == ring.end()) return ring.begin();
+    if (it == ring.end()) { return ring.begin(); }
     return it;
 }
 

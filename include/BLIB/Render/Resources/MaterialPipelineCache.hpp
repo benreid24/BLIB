@@ -28,8 +28,7 @@ public:
      * @param settings The settings to create the pipeline with
      * @return A reference to the newly created pipeline
      */
-    mat::MaterialPipeline& createPipeline(std::uint32_t pipelineId,
-                                          mat::MaterialPipelineSettings&& settings);
+    mat::MaterialPipeline& createPipeline(std::uint32_t pipelineId, mat::MaterialPipelineSettings&& settings);
 
     /**
      * @brief Creates or returns an existing pipeline with the given settings
@@ -56,9 +55,9 @@ public:
     bool pipelineExists(std::uint32_t pipelineId) const;
 
 private:
-    Renderer& renderer;
+    Renderer&                                                renderer;
     std::unordered_map<std::uint32_t, mat::MaterialPipeline> pipelines;
-    std::uint32_t nextId;
+    std::uint32_t                                            nextId;
 
     MaterialPipelineCache(Renderer& renderer);
     void createBuiltins();

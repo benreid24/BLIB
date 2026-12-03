@@ -41,8 +41,11 @@ public:
      * @param lowWatermark Cache size is reduced to lowWatermark when a purge is triggered
      * @param highWatermark Cache is purged when this many items are stored
      */
-    Cache(EvictionPolicy policy = LeastRecentlyAccessed, unsigned int lowWatermark = 1000,
-          unsigned int highWatermark = 2000);
+    Cache(
+        EvictionPolicy policy        = LeastRecentlyAccessed,
+        unsigned int   lowWatermark  = 1000,
+        unsigned int   highWatermark = 2000
+    );
 
     /**
      * @brief Add an item to the cache. Will fail if the key is already in use
@@ -121,12 +124,12 @@ public:
 
 private:
     const EvictionPolicy evictionPolicy;
-    const unsigned int highWatermark, lowWatermark;
+    const unsigned int   highWatermark, lowWatermark;
 
     std::unordered_map<TKey, std::shared_ptr<TPayload>> cache;
-    mutable FastQueue<TKey> readQueue;
-    FastQueue<TKey> writeQueue;
-    FastQueue<TKey> orderQueue;
+    mutable FastQueue<TKey>                             readQueue;
+    FastQueue<TKey>                                     writeQueue;
+    FastQueue<TKey>                                     orderQueue;
 
     void checkEviction();
 };
@@ -134,8 +137,7 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TKey, typename TPayload>
-Cache<TKey, TPayload>::Cache(EvictionPolicy policy, unsigned int lowWatermark,
-                             unsigned int highWatermark)
+Cache<TKey, TPayload>::Cache(EvictionPolicy policy, unsigned int lowWatermark, unsigned int highWatermark)
 : evictionPolicy(policy)
 , highWatermark(highWatermark)
 , lowWatermark(lowWatermark) {}

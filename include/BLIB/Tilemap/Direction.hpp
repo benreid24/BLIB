@@ -13,7 +13,12 @@ namespace tmap
  *
  * @ingroup Tilemap
  */
-enum struct Direction : std::uint8_t { Up = 0, Right = 1, Down = 2, Left = 3 };
+enum struct Direction : std::uint8_t {
+    Up    = 0,
+    Right = 1,
+    Down  = 2,
+    Left  = 3
+};
 
 /**
  * @brief Returns the Direction that is opposite of the given direction

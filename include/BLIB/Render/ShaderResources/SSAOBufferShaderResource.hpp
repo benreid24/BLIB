@@ -22,12 +22,12 @@ namespace sri
  * @ingroup Renderer
  */
 struct SSAOBufferPayload {
-    glm::vec4 randomRotations[4][4];
-    glm::vec4 samples[128];
+    glm::vec4     randomRotations[4][4];
+    glm::vec4     samples[128];
     std::uint32_t sampleCount;
-    float radius;
-    float bias;
-    float exponent;
+    float         radius;
+    float         bias;
+    float         exponent;
 };
 
 /**

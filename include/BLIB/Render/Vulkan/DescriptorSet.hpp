@@ -111,13 +111,17 @@ public:
      * @param layout The pipeline layout of the currently bound pipeline
      * @param index The index to bind at
      */
-    void bind(VkCommandBuffer commandBuffer, VkPipelineBindPoint bindPoint, VkPipelineLayout layout,
-              std::uint32_t index);
+    void bind(
+        VkCommandBuffer     commandBuffer,
+        VkPipelineBindPoint bindPoint,
+        VkPipelineLayout    layout,
+        std::uint32_t       index
+    );
 
 private:
-    Renderer* renderer;
+    Renderer*                            renderer;
     vk::DescriptorPool::AllocationHandle alloc;
-    VkDescriptorSet set;
+    VkDescriptorSet                      set;
 };
 
 } // namespace vk

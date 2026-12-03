@@ -110,20 +110,16 @@ struct Vertex3D {
 
 template<typename TVertex>
 void Vertex3D::computeTBN(TVertex* vertices, std::size_t n) {
-    static_assert(std::is_base_of_v<Vertex3D, TVertex>,
-                  "Vertex type must be derived from Vertex3D");
+    static_assert(std::is_base_of_v<Vertex3D, TVertex>, "Vertex type must be derived from Vertex3D");
 
     if (n % 3 != 0) { BL_LOG_ERROR << "Number of vertices is not divisible by 3"; }
 
-    for (std::size_t i = 0; i < n; i += 3) {
-        computeSingleTBN(vertices[i], vertices[i + 1], vertices[i + 2]);
-    }
+    for (std::size_t i = 0; i < n; i += 3) { computeSingleTBN(vertices[i], vertices[i + 1], vertices[i + 2]); }
 }
 
 template<typename TVertex>
 void Vertex3D::computeTBN(TVertex* vertices, std::uint32_t* indices, std::size_t n) {
-    static_assert(std::is_base_of_v<Vertex3D, TVertex>,
-                  "Vertex type must be derived from Vertex3D");
+    static_assert(std::is_base_of_v<Vertex3D, TVertex>, "Vertex type must be derived from Vertex3D");
 
     if (n % 3 != 0) { BL_LOG_ERROR << "Number of indices is not divisible by 3"; }
 

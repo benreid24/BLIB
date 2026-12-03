@@ -78,7 +78,7 @@ public:
     bool sendControl(unsigned int ctrl, input::DispatchType moveDir, bool fromEvent) {
         if (driving != nullptr) {
             // enforce debounce on repeat events (not from user events)
-            if (!fromEvent && debounce.getElapsedTime().asSeconds() < debounceTime) return false;
+            if (!fromEvent && debounce.getElapsedTime().asSeconds() < debounceTime) { return false; }
             debounce.restart();
 
             if (ctrl == MovementControl) {
@@ -108,12 +108,16 @@ public:
     }
 
 private:
-    Menu* driving;
+    Menu*     driving;
     sf::Clock debounce;
-    float debounceTime;
+    float     debounceTime;
 
-    virtual bool observe(const input::Actor&, unsigned int activatedControl,
-                         input::DispatchType eventType, bool eventTriggered) override {
+    virtual bool observe(
+        const input::Actor&,
+        unsigned int        activatedControl,
+        input::DispatchType eventType,
+        bool                eventTriggered
+    ) override {
         return sendControl(activatedControl, eventType, eventTriggered);
     }
 };

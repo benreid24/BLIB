@@ -22,7 +22,11 @@ public:
     using CancelCb = std::function<void()>;
 
     /// What mode to pick file in
-    enum Mode { CreateNew, PickExisting, CreateOrPick };
+    enum Mode {
+        CreateNew,
+        PickExisting,
+        CreateOrPick
+    };
 
     /**
      * @brief Construct a new File Picker dialog
@@ -32,8 +36,12 @@ public:
      * @param onChoose Callback for when a file is selected
      * @param onCancel Callback for when the window is closed without a selection
      */
-    FilePicker(const std::string& rootdir, const std::vector<std::string>& extensions,
-               const ChooseCb& onChoose, const CancelCb& onCancel);
+    FilePicker(
+        const std::string&              rootdir,
+        const std::vector<std::string>& extensions,
+        const ChooseCb&                 onChoose,
+        const CancelCb&                 onCancel
+    );
 
     /**
      * @brief Opens the dialog in the given mode with the given settings
@@ -52,24 +60,24 @@ public:
     void close();
 
 private:
-    Mode mode;
-    const std::string root;
+    Mode                           mode;
+    const std::string              root;
     const std::vector<std::string> extensions;
-    const ChooseCb onChoose;
-    std::vector<std::string> path;
+    const ChooseCb                 onChoose;
+    std::vector<std::string>       path;
 
     Window::Ptr window;
 
-    Box::Ptr pathBox;
+    Box::Ptr              pathBox;
     std::vector<Box::Ptr> pathButtons;
 
-    Box::Ptr filesBox;
-    ScrollArea::Ptr filesScroll;
+    Box::Ptr                                  filesBox;
+    ScrollArea::Ptr                           filesScroll;
     std::unordered_map<std::string, Box::Ptr> fileLabels;
-    TextEntry::Ptr fileEntry;
+    TextEntry::Ptr                            fileEntry;
 
     std::string clickedFile;
-    float fileClickTime;
+    float       fileClickTime;
 
     void onClearPath();
     void onPathClick(unsigned int i);
@@ -77,8 +85,8 @@ private:
     void onFileClick(const std::string& file);
     void onChooseClicked();
 
-    void highlight(const std::string& file);
-    void populateFiles();
+    void        highlight(const std::string& file);
+    void        populateFiles();
     std::string buildPath() const;
 };
 

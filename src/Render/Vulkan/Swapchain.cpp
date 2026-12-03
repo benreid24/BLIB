@@ -16,22 +16,20 @@ namespace vk
 void Swapchain::Frame::init(VulkanLayer& vulkanState) {
     VkSemaphoreCreateInfo semaphoreInfo{};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-    if (vkCreateSemaphore(
-            vulkanState.getDevice(), &semaphoreInfo, nullptr, &renderFinishedSemaphore) !=
-        VK_SUCCESS) {
+    if (vkCreateSemaphore(vulkanState.getDevice(), &semaphoreInfo, nullptr, &renderFinishedSemaphore) != VK_SUCCESS) {
         throw std::runtime_error("Failed to create semaphore");
     }
 
     VkFenceCreateInfo fenceInfo{};
     fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
-    if (vkCreateFence(vulkanState.getDevice(), &fenceInfo, nullptr, &commandBufferFence) !=
-        VK_SUCCESS) {
+    if (vkCreateFence(vulkanState.getDevice(), &fenceInfo, nullptr, &commandBufferFence) != VK_SUCCESS) {
         throw std::runtime_error("Failed to create fence");
     }
 
-    commandPool = vulkanState.createCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT |
-                                                VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT);
+    commandPool =
+        vulkanState
+            .createCommandPool(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT);
 
     // create command buffer
     VkCommandBufferAllocateInfo allocInfo{};
@@ -39,8 +37,7 @@ void Swapchain::Frame::init(VulkanLayer& vulkanState) {
     allocInfo.commandPool        = commandPool;
     allocInfo.level              = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
     allocInfo.commandBufferCount = 1;
-    if (vkAllocateCommandBuffers(vulkanState.getDevice(), &allocInfo, &commandBuffer) !=
-        VK_SUCCESS) {
+    if (vkAllocateCommandBuffers(vulkanState.getDevice(), &allocInfo, &commandBuffer) != VK_SUCCESS) {
         throw std::runtime_error("Failed to allocate command buffers");
     }
 }
@@ -57,17 +54,14 @@ void Swapchain::Swapframes::init(VulkanLayer& vulkanState) {
     VkSemaphoreCreateInfo semaphoreInfo{};
     semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
     for (VkSemaphore& sem : imageAvailableSemaphore) {
-        if (vkCreateSemaphore(vulkanState.getDevice(), &semaphoreInfo, nullptr, &sem) !=
-            VK_SUCCESS) {
+        if (vkCreateSemaphore(vulkanState.getDevice(), &semaphoreInfo, nullptr, &sem) != VK_SUCCESS) {
             throw std::runtime_error("Failed to create semaphore");
         }
     }
 }
 
 void Swapchain::Swapframes::cleanup(VulkanLayer& vulkanState) {
-    for (VkSemaphore sem : imageAvailableSemaphore) {
-        vkDestroySemaphore(vulkanState.getDevice(), sem, nullptr);
-    }
+    for (VkSemaphore sem : imageAvailableSemaphore) { vkDestroySemaphore(vulkanState.getDevice(), sem, nullptr); }
 }
 
 VkSemaphore Swapchain::Swapframes::getNext() {
@@ -95,13 +89,14 @@ void Swapchain::destroy() {
 
 void Swapchain::beginFrame(AttachmentSet*& renderFrame, VkCommandBuffer& cb) {
     // wait for prior frame
-    vkCheck(vkWaitForFences(renderer.vulkanState().getDevice(),
-                            1,
-                            &frameData.current().commandBufferFence,
-                            VK_TRUE,
-                            UINT64_MAX));
-    vkCheck(vkResetFences(
-        renderer.vulkanState().getDevice(), 1, &frameData.current().commandBufferFence));
+    vkCheck(vkWaitForFences(
+        renderer.vulkanState().getDevice(),
+        1,
+        &frameData.current().commandBufferFence,
+        VK_TRUE,
+        UINT64_MAX
+    ));
+    vkCheck(vkResetFences(renderer.vulkanState().getDevice(), 1, &frameData.current().commandBufferFence));
 
     // recreate if out of date
     if (outOfDate) { recreate(); }
@@ -109,12 +104,14 @@ void Swapchain::beginFrame(AttachmentSet*& renderFrame, VkCommandBuffer& cb) {
     // acquire next image
     VkResult acquireResult;
     do {
-        acquireResult = vkAcquireNextImageKHR(renderer.vulkanState().getDevice(),
-                                              swapchain,
-                                              UINT64_MAX,
-                                              imageSemaphores.getNext(),
-                                              VK_NULL_HANDLE,
-                                              &currentImageIndex);
+        acquireResult = vkAcquireNextImageKHR(
+            renderer.vulkanState().getDevice(),
+            swapchain,
+            UINT64_MAX,
+            imageSemaphores.getNext(),
+            VK_NULL_HANDLE,
+            &currentImageIndex
+        );
         if (acquireResult == VK_ERROR_OUT_OF_DATE_KHR) { recreate(); }
     } while (acquireResult == VK_ERROR_OUT_OF_DATE_KHR);
     if (acquireResult != VK_SUCCESS && acquireResult != VK_SUBOPTIMAL_KHR) {
@@ -123,8 +120,7 @@ void Swapchain::beginFrame(AttachmentSet*& renderFrame, VkCommandBuffer& cb) {
 
     // reset prior command buffer & fence
     vkCheck(vkResetCommandBuffer(frameData.current().commandBuffer, 0));
-    vkCheck(vkResetFences(
-        renderer.vulkanState().getDevice(), 1, &frameData.current().commandBufferFence));
+    vkCheck(vkResetFences(renderer.vulkanState().getDevice(), 1, &frameData.current().commandBufferFence));
 
     // begin command buffer
     VkCommandBufferBeginInfo beginInfo{};
@@ -144,9 +140,9 @@ void Swapchain::completeFrame() {
     vkCheck(vkEndCommandBuffer(frameData.current().commandBuffer));
 
     // submit to queue
-    VkSemaphore waitSemaphores[]      = {imageSemaphores.current()};
-    VkSemaphore signalSemaphores[]    = {frameData.current().renderFinishedSemaphore};
-    VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+    VkSemaphore          waitSemaphores[]   = {imageSemaphores.current()};
+    VkSemaphore          signalSemaphores[] = {frameData.current().renderFinishedSemaphore};
+    VkPipelineStageFlags waitStages[]       = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
 
     VkSubmitInfo submitInfo{};
     submitInfo.sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -169,8 +165,7 @@ void Swapchain::completeFrame() {
     presentInfo.pImageIndices      = &currentImageIndex;
     presentInfo.pResults           = nullptr; // Optional
 
-    const VkResult presentResult =
-        vkQueuePresentKHR(renderer.vulkanState().getPresentQueue(), &presentInfo);
+    const VkResult presentResult = vkQueuePresentKHR(renderer.vulkanState().getPresentQueue(), &presentInfo);
     switch (presentResult) {
     case VK_ERROR_OUT_OF_DATE_KHR:
     case VK_SUBOPTIMAL_KHR:
@@ -192,15 +187,13 @@ void Swapchain::cleanup() {
 
 void Swapchain::deferCleanup() {
     for (AttachmentSet& frame : renderFrames) {
-        renderer.getCleanupManager().add(
-            [device = renderer.vulkanState().getDevice(), view = frame.getImageView(0)]() {
-                vkDestroyImageView(device, view, nullptr);
-            });
-    }
-    renderer.getCleanupManager().add(
-        [device = renderer.vulkanState().getDevice(), chain = swapchain]() {
-            vkDestroySwapchainKHR(device, chain, nullptr);
+        renderer.getCleanupManager().add([device = renderer.vulkanState().getDevice(), view = frame.getImageView(0)]() {
+            vkDestroyImageView(device, view, nullptr);
         });
+    }
+    renderer.getCleanupManager().add([device = renderer.vulkanState().getDevice(), chain = swapchain]() {
+        vkDestroySwapchainKHR(device, chain, nullptr);
+    });
 }
 
 void Swapchain::create() {
@@ -233,14 +226,12 @@ void Swapchain::createSwapchain() {
 
     // get supported swap chain details
     SwapChainSupportDetails swapChainSupport;
-    swapChainSupport.populate(renderer.vulkanState().getPhysicalDevice(),
-                              renderer.vulkanState().getSurface());
+    swapChainSupport.populate(renderer.vulkanState().getPhysicalDevice(), renderer.vulkanState().getSurface());
     const VkSurfaceFormatKHR& surfaceFormat = swapChainSupport.swapSurfaceFormat();
 
     // image count in swap chain
     std::uint32_t imageCount = swapChainSupport.capabilities.minImageCount + 1;
-    if (swapChainSupport.capabilities.maxImageCount > 0 &&
-        imageCount > swapChainSupport.capabilities.maxImageCount) {
+    if (swapChainSupport.capabilities.maxImageCount > 0 && imageCount > swapChainSupport.capabilities.maxImageCount) {
         imageCount = swapChainSupport.capabilities.maxImageCount;
     }
 
@@ -253,12 +244,11 @@ void Swapchain::createSwapchain() {
     createInfo.imageColorSpace  = surfaceFormat.colorSpace;
     createInfo.imageExtent      = swapChainSupport.swapExtent(window.getSize());
     createInfo.imageArrayLayers = 1;
-    createInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+    createInfo.imageUsage       = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
 
     // queue chain config
     QueueFamilyLocator indices;
-    indices.populate(renderer.vulkanState().getPhysicalDevice(),
-                     renderer.vulkanState().getSurface());
+    indices.populate(renderer.vulkanState().getPhysicalDevice(), renderer.vulkanState().getSurface());
     std::uint32_t queueFamilies[] = {indices.graphicsFamily.value(), indices.presentFamily.value()};
 
     if (indices.graphicsFamily != indices.presentFamily) {
@@ -279,8 +269,7 @@ void Swapchain::createSwapchain() {
     createInfo.clipped        = VK_TRUE;
     createInfo.oldSwapchain   = oldSwapchain;
 
-    const VkResult result =
-        vkCreateSwapchainKHR(renderer.vulkanState().getDevice(), &createInfo, nullptr, &swapchain);
+    const VkResult result = vkCreateSwapchainKHR(renderer.vulkanState().getDevice(), &createInfo, nullptr, &swapchain);
     if (result != VK_SUCCESS) {
         BL_LOG_ERROR << "Swap chain creation failed: " << result;
         throw std::runtime_error("Failed to create swap chain");
@@ -288,8 +277,7 @@ void Swapchain::createSwapchain() {
 
     // Fetch images
     VkImage images[8];
-    vkCheck(vkGetSwapchainImagesKHR(
-        renderer.vulkanState().getDevice(), swapchain, &imageCount, images));
+    vkCheck(vkGetSwapchainImagesKHR(renderer.vulkanState().getDevice(), swapchain, &imageCount, images));
     imageFormat = surfaceFormat.format;
 
     // assign attachment sets & transition images
@@ -300,12 +288,14 @@ void Swapchain::createSwapchain() {
     for (unsigned int i = 0; i < imageCount; ++i) {
         VkImageView view = renderer.vulkanState().createImageView(images[i], imageFormat);
         renderFrames.emplace_back(1, &images[i], &view, aspects.data(), createInfo.imageExtent);
-        renderer.vulkanState().transitionImageLayout(cb,
-                                                     images[i],
-                                                     VK_IMAGE_LAYOUT_UNDEFINED,
-                                                     VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-                                                     1,
-                                                     VK_IMAGE_ASPECT_COLOR_BIT);
+        renderer.vulkanState().transitionImageLayout(
+            cb,
+            images[i],
+            VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            1,
+            VK_IMAGE_ASPECT_COLOR_BIT
+        );
     }
     cb.submit();
 }

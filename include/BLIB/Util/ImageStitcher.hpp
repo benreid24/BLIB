@@ -64,8 +64,8 @@ private:
 
     const unsigned int maxWidth;
     const unsigned int padding;
-    sf::Image image;
-    std::vector<Row> rows;
+    sf::Image          image;
+    std::vector<Row>   rows;
 };
 
 } // namespace util

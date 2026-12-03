@@ -32,14 +32,12 @@ void SymbolTable::pushFrame() { stack.emplace(); }
 
 void SymbolTable::popFrame() {
     if (!stack.empty()) { stack.pop(); }
-    else {
-        throw Error("Internal error: Tried to pop from empty stack");
-    }
+    else { throw Error("Internal error: Tried to pop from empty stack"); }
 }
 
 bool SymbolTable::exists(const std::string& name) const {
     const auto it = global.find(name);
-    if (it != global.end()) return true;
+    if (it != global.end()) { return true; }
     if (!stack.empty()) { return stack.top().find(name) != stack.top().end(); }
     return false;
 }
@@ -53,9 +51,7 @@ ReferenceValue* SymbolTable::get(const std::string& name, bool create) {
                 return &it->second;
             }
         }
-        else {
-            return &it->second;
-        }
+        else { return &it->second; }
     }
 
     auto it = global.find(name);
@@ -65,9 +61,7 @@ ReferenceValue* SymbolTable::get(const std::string& name, bool create) {
             return &it->second;
         }
     }
-    else {
-        return &it->second;
-    }
+    else { return &it->second; }
     return nullptr;
 }
 
@@ -83,16 +77,10 @@ void SymbolTable::set(const std::string& name, const Value& val, bool top) {
     auto it = global.find(name);
     if (it != global.end()) {
         if (top && !stack.empty()) { stack.top().emplace(name, val); }
-        else {
-            it->second = val;
-        }
+        else { it->second = val; }
     }
-    else if (!stack.empty()) {
-        stack.top().emplace(name, val);
-    }
-    else {
-        global.emplace(name, val);
-    }
+    else if (!stack.empty()) { stack.top().emplace(name, val); }
+    else { global.emplace(name, val); }
 }
 
 void SymbolTable::kill() {
@@ -119,7 +107,7 @@ void SymbolTable::waitFor(unsigned long int ms) {
 void SymbolTable::waitOn(util::Waiter& waiter) {
     while (!waiter.wasUnblocked()) {
         waiter.waitFor(std::chrono::milliseconds(100));
-        if (killed()) throw Exit();
+        if (killed()) { throw Exit(); }
     }
 }
 

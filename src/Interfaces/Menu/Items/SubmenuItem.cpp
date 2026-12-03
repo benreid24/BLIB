@@ -4,8 +4,7 @@ namespace bl
 {
 namespace menu
 {
-SubmenuItem::Ptr SubmenuItem::create(Menu& parent, const Item::Ptr& i, AttachPoint sp,
-                                     AttachPoint md) {
+SubmenuItem::Ptr SubmenuItem::create(Menu& parent, const Item::Ptr& i, AttachPoint sp, AttachPoint md) {
     return Ptr{new SubmenuItem(parent, i, sp, md)};
 }
 

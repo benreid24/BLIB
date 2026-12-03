@@ -27,16 +27,17 @@ void Tokenizer::addKeyword(Node::Type src, Node::Type res, const std::string& kw
 
 std::vector<Node::Ptr> Tokenizer::tokenize(Stream& input, std::string* err) const {
     std::vector<Node::Ptr> tokens;
-    std::string current;
-    int fLine = 0;
-    int fCol  = 0;
+    std::string            current;
+    int                    fLine = 0;
+    int                    fCol  = 0;
 
     bool skipperActive = true;
     while (input.valid()) {
-        if (skipperActive && skipper) skipper->skip(input);
-        if (input.peek() == EOF) break;
-        if (std::find(togglers.begin(), togglers.end(), input.peek()) != togglers.end())
+        if (skipperActive && skipper) { skipper->skip(input); }
+        if (input.peek() == EOF) { break; }
+        if (std::find(togglers.begin(), togglers.end(), input.peek()) != togglers.end()) {
             skipperActive = !skipperActive;
+        }
 
         if (current.empty()) {
             fLine = input.currentLine();
@@ -45,9 +46,7 @@ std::vector<Node::Ptr> Tokenizer::tokenize(Stream& input, std::string* err) cons
         current.push_back(input.get());
         for (const auto& escape : escapeSequences) {
             const size_t i = current.find(escape.first);
-            if (i != std::string::npos) {
-                current.replace(i, escape.first.size(), std::string(1, escape.second));
-            }
+            if (i != std::string::npos) { current.replace(i, escape.first.size(), std::string(1, escape.second)); }
         }
 
         for (const auto& matcher : matchers) {
@@ -61,7 +60,7 @@ std::vector<Node::Ptr> Tokenizer::tokenize(Stream& input, std::string* err) cons
                         break;
                     }
                 }
-                if (cont) continue;
+                if (cont) { continue; }
 
                 auto a = ambiguous.find(matcher.first);
                 if (a != ambiguous.end()) {
@@ -74,17 +73,16 @@ std::vector<Node::Ptr> Tokenizer::tokenize(Stream& input, std::string* err) cons
                             break;
                         }
                     }
-                    if (skip) continue;
+                    if (skip) { continue; }
                 }
 
-                Node::Ptr token(new Node());
-                const unsigned int matchGroup = matchGroups.at(matcher.first) < result.size() ?
-                                                    matchGroups.at(matcher.first) :
-                                                    0;
-                token->data                   = result[matchGroup].str();
-                token->sourceLine             = input.currentLine();
-                token->sourceColumn           = input.currentColumn() - token->data.size();
-                token->type                   = matcher.second.second;
+                Node::Ptr          token(new Node());
+                const unsigned int matchGroup =
+                    matchGroups.at(matcher.first) < result.size() ? matchGroups.at(matcher.first) : 0;
+                token->data         = result[matchGroup].str();
+                token->sourceLine   = input.currentLine();
+                token->sourceColumn = input.currentColumn() - token->data.size();
+                token->type         = matcher.second.second;
 
                 auto kiter = kwords.find(token->type);
                 if (kiter != kwords.end()) {
@@ -105,10 +103,9 @@ std::vector<Node::Ptr> Tokenizer::tokenize(Stream& input, std::string* err) cons
 
     if (!current.empty()) {
         std::stringstream ss;
-        ss << "Unexpected character '" << current[0] << "' on line " << fLine << " at position "
-           << fCol;
+        ss << "Unexpected character '" << current[0] << "' on line " << fLine << " at position " << fCol;
         BL_LOG_ERROR << ss.str();
-        if (err) *err = ss.str();
+        if (err) { *err = ss.str(); }
         return {};
     }
     return tokens;
@@ -118,9 +115,8 @@ void Tokenizer::recomputeAmbiguous() {
     ambiguous.clear();
     for (const auto& check : matchers) {
         for (const auto& sub : matchers) {
-            if (sub.first == check.first) continue;
-            if (check.first.find(sub.first) != std::string::npos)
-                ambiguous[sub.first].push_back(check.first);
+            if (sub.first == check.first) { continue; }
+            if (check.first.find(sub.first) != std::string::npos) { ambiguous[sub.first].push_back(check.first); }
         }
     }
 }

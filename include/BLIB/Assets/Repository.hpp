@@ -53,8 +53,7 @@ public:
      * @param createData Custom data to pass to the driver for the asset type
      * @return A ref to the newly created asset. May be invalid if creation failed
      */
-    Ref createAsset(std::string_view type, const std::string& name,
-                    const CreateContext::CreateData& createData = {});
+    Ref createAsset(std::string_view type, const std::string& name, const CreateContext::CreateData& createData = {});
 
     /**
      * @brief Searches for an existing asset by the given key, creating a new one if not found
@@ -65,8 +64,12 @@ public:
      * @param createData Custom data to pass to the driver for the asset type
      * @return A ref to the newly created asset. May be invalid if creation failed
      */
-    Ref getOrCreateAsset(std::string_view key, std::string_view type, const std::string& name,
-                         const CreateContext::CreateData& createData = {});
+    Ref getOrCreateAsset(
+        std::string_view                 key,
+        std::string_view                 type,
+        const std::string&               name,
+        const CreateContext::CreateData& createData = {}
+    );
 
     /**
      * @brief Creates and returns a new asset with the given type and creation data
@@ -77,8 +80,7 @@ public:
      * @return A TypedRef to the newly created asset. May be invalid if creation failed
      */
     template<typename T>
-    TypedRef<T> createAsset(const std::string& name,
-                            const CreateContext::CreateData& createData = {}) {
+    TypedRef<T> createAsset(const std::string& name, const CreateContext::CreateData& createData = {}) {
         std::string_view tag = getTagForType<T>();
         if (tag.empty()) { return TypedRef<T>(); }
         return TypedRef<T>(createAsset(tag, name, createData));
@@ -94,8 +96,8 @@ public:
      * @return A TypedRef to the newly created asset. May be invalid if creation failed
      */
     template<typename T>
-    TypedRef<T> getOrCreateAsset(std::string_view key, const std::string& name,
-                                 const CreateContext::CreateData& createData = {}) {
+    TypedRef<T>
+    getOrCreateAsset(std::string_view key, const std::string& name, const CreateContext::CreateData& createData = {}) {
         std::string_view tag = getTagForType<T>();
         if (tag.empty()) { return TypedRef<T>(); }
         return TypedRef<T>(getOrCreateAsset(key, tag, name, createData));
@@ -130,8 +132,7 @@ public:
      * @param desiredState The desired state of the asset
      * @return A Ref to the asset. May be invalid if the asset does not exist or failed to load
      */
-    Ref getAssetFromSourcePath(std::string_view type, const std::string& path,
-                               State desiredState = State::Loaded);
+    Ref getAssetFromSourcePath(std::string_view type, const std::string& path, State desiredState = State::Loaded);
 
     /**
      * @brief Finds or creates an asset from the given source file path
@@ -142,8 +143,7 @@ public:
      * @return A Ref to the asset. May be invalid if the asset does not exist or failed to load
      */
     template<typename T>
-    TypedRef<T> getAssetFromSourcePath(const std::string& path,
-                                       State desiredState = State::Loaded) {
+    TypedRef<T> getAssetFromSourcePath(const std::string& path, State desiredState = State::Loaded) {
         std::string_view tag = getTagForType<T>();
         if (tag.empty()) { return TypedRef<T>(); }
         return TypedRef<T>(getAssetFromSourcePath(tag, path, desiredState));
@@ -156,8 +156,7 @@ public:
      * @param path The path to search for
      * @return The UUID of the static asset with the given path
      */
-    std::optional<rand::UUID> findAssetIdFromSourcePath(std::string_view type,
-                                                        const std::string& path) const;
+    std::optional<rand::UUID> findAssetIdFromSourcePath(std::string_view type, const std::string& path) const;
 
     /**
      * @brief Returns the dependency list for the asset with the given UUID
@@ -178,14 +177,14 @@ public:
      */
     template<typename TDriver, typename... TArgs>
     void registerDriver(std::string_view type, TArgs&&... args) {
-        static_assert(std::is_base_of_v<detail::DriverBase, TDriver>,
-                      "TDriver must be a subclass of DriverBase");
+        static_assert(std::is_base_of_v<detail::DriverBase, TDriver>, "TDriver must be a subclass of DriverBase");
 
-        std::type_index typeIndex(typeid(typename TDriver::TPayload));
+        std::type_index  typeIndex(typeid(typename TDriver::TPayload));
         std::unique_lock lock(driverMutex);
         if (driversByType.find(typeIndex) != driversByType.end()) {
-            BL_LOG_ERROR << "Attempted to register multiple drivers for asset type "
-                         << typeid(typename TDriver::TPayload).name();
+            BL_LOG_ERROR
+                << "Attempted to register multiple drivers for asset type "
+                << typeid(typename TDriver::TPayload).name();
             throw std::runtime_error("Driver for asset type is already registered");
         }
         drivers.emplace_back(std::make_unique<TDriver>(std::forward<TArgs>(args)...));
@@ -242,32 +241,34 @@ public:
     void forceUnloadAll();
 
 private:
-    mutable std::recursive_mutex assetMutex;
-    const Mode mode;
-    const std::string assetDirectory;
-    std::unordered_map<rand::UUID, Asset> assets;
+    mutable std::recursive_mutex                assetMutex;
+    const Mode                                  mode;
+    const std::string                           assetDirectory;
+    std::unordered_map<rand::UUID, Asset>       assets;
     std::unordered_map<std::string, rand::UUID> keyToAsset;
-    StreamCache streamCache;
-    bdl::BundleRuntime bundleRuntime;
+    StreamCache                                 streamCache;
+    bdl::BundleRuntime                          bundleRuntime;
 
-    mutable std::recursive_mutex sourceLinkMutex;
+    mutable std::recursive_mutex                                                 sourceLinkMutex;
     std::unordered_map<std::string, std::unordered_map<std::string, SourceLink>> sourceLinks;
 
-    std::shared_mutex driverMutex;
-    std::vector<std::unique_ptr<detail::DriverBase>> drivers;
-    std::unordered_map<std::type_index, detail::DriverBase*> driversByType;
+    std::shared_mutex                                         driverMutex;
+    std::vector<std::unique_ptr<detail::DriverBase>>          drivers;
+    std::unordered_map<std::type_index, detail::DriverBase*>  driversByType;
     std::unordered_map<std::string_view, detail::DriverBase*> driversByName;
 
-    std::recursive_mutex unloadQueueMutex;
+    std::recursive_mutex    unloadQueueMutex;
     std::vector<rand::UUID> unloadQueue;
 
     template<typename T>
     std::string_view getTagForType() {
         std::shared_lock lock(driverMutex);
-        const auto it = driversByType.find(std::type_index(typeid(T)));
+        const auto       it = driversByType.find(std::type_index(typeid(T)));
         if (it == driversByType.end()) {
-            BL_LOG_ERROR << "Attempted to create asset with payload type " << typeid(T).name()
-                         << " but no driver is registered for that type";
+            BL_LOG_ERROR
+                << "Attempted to create asset with payload type "
+                << typeid(T).name()
+                << " but no driver is registered for that type";
             return "";
         }
         return it->second->getSupportedType();
@@ -284,13 +285,17 @@ private:
 
     // used by Asset
     Asset* getDependencyForInit(rand::UUID uuid);
-    bool writeManifest();
+    bool   writeManifest();
 
     // used by Context
     PersistentStream* getPersistentStream(Asset& asset, std::string_view localPath);
 
-    Ref createAssetShared(std::string_view type, const std::string& name,
-                          const CreateContext::CreateData& createData, bool syncImmediate);
+    Ref createAssetShared(
+        std::string_view                 type,
+        const std::string&               name,
+        const CreateContext::CreateData& createData,
+        bool                             syncImmediate
+    );
     bool writeManifestLocked();
 
     friend class detail::DependencyChain;

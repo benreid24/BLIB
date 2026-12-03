@@ -43,9 +43,9 @@ struct AssetBundleConfig {
         WhenRequested
     };
 
-    Affinity affinity   = Affinity::Parent;
+    Affinity  affinity  = Affinity::Parent;
     Selection selection = Selection::NonRoot;
-    OnMount onMount     = OnMount::WhenRequested;
+    OnMount   onMount   = OnMount::WhenRequested;
 };
 
 } // namespace bdl

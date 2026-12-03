@@ -38,11 +38,11 @@ struct TextureFormatManager {
     VkFormat getFormat(SemanticTextureFormat format);
 
 private:
-    VulkanLayer* owner;
+    VulkanLayer*                              owner;
     sig::Emitter<event::TextureFormatChanged> emitter;
-    VkFormat currentColorFormat;
-    VkFormat currentDepthFormat;
-    VkFormat currentDepthStencilFormat;
+    VkFormat                                  currentColorFormat;
+    VkFormat                                  currentDepthFormat;
+    VkFormat                                  currentDepthStencilFormat;
 
     void init(Renderer& renderer);
     void setFormat(SemanticTextureFormat semantic, VkFormat actual);

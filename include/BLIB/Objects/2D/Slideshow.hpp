@@ -35,8 +35,12 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    Slideshow(engine::World& world, as::TypedRef<asi::Animation2DSetPayload> animation,
-              bool play = false, bool forceLoop = false);
+    Slideshow(
+        engine::World&                           world,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the slideshow sharing animation state with the given slideshow
@@ -55,9 +59,13 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    Slideshow(engine::World& world, ecs::Entity existingEntity,
-              as::TypedRef<asi::Animation2DSetPayload> animation, bool play = false,
-              bool forceLoop = false);
+    Slideshow(
+        engine::World&                           world,
+        ecs::Entity                              existingEntity,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the slideshow sharing animation state with the given slideshow on an existing
@@ -77,9 +85,12 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    void createWithUniquePlayer(engine::World& world,
-                                as::TypedRef<asi::Animation2DSetPayload> animation,
-                                bool play = false, bool forceLoop = false);
+    void createWithUniquePlayer(
+        engine::World&                           world,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the slideshow with its own player
@@ -90,9 +101,13 @@ public:
      * @param play True to play immediately, false to start paused
      * @param forceLoop True to always loop, false defer to animation setting
      */
-    void createWithUniquePlayer(engine::World& world, ecs::Entity existingEntity,
-                                as::TypedRef<asi::Animation2DSetPayload> animation,
-                                bool play = false, bool forceLoop = false);
+    void createWithUniquePlayer(
+        engine::World&                           world,
+        ecs::Entity                              existingEntity,
+        as::TypedRef<asi::Animation2DSetPayload> animation,
+        bool                                     play      = false,
+        bool                                     forceLoop = false
+    );
 
     /**
      * @brief Creates the slideshow sharing animation state with the given slideshow
@@ -109,8 +124,7 @@ public:
      * @param existingEntity The entity to add the sprite components to
      * @param player The other slideshow to share animation state with
      */
-    void createWithSharedPlayer(engine::World& world, ecs::Entity existingEntity,
-                                const Slideshow& player);
+    void createWithSharedPlayer(engine::World& world, ecs::Entity existingEntity, const Slideshow& player);
 
     /**
      * @brief Helper method to set the scale so that the entity is a certain size

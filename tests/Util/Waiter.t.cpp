@@ -10,7 +10,7 @@ namespace unittest
 {
 TEST(Waiter, Wait) {
     Waiter waiter;
-    bool ran = false;
+    bool   ran = false;
 
     std::thread thread([&waiter, &ran]() {
         waiter.wait();
@@ -25,7 +25,7 @@ TEST(Waiter, Wait) {
 
 TEST(Waiter, WaitFor) {
     Waiter waiter;
-    bool ran = false;
+    bool   ran = false;
 
     std::thread thread([&waiter, &ran]() {
         waiter.waitFor(std::chrono::milliseconds(10));
@@ -40,7 +40,7 @@ TEST(Waiter, WaitFor) {
 
 TEST(Waiter, Immediate) {
     Waiter waiter;
-    bool ran = false;
+    bool   ran = false;
 
     waiter.unblock();
     std::thread thread([&waiter, &ran]() {
@@ -53,7 +53,7 @@ TEST(Waiter, Immediate) {
 
 TEST(Waiter, Reset) {
     Waiter waiter;
-    bool ran = false;
+    bool   ran = false;
 
     waiter.unblock();
     waiter.reset();
@@ -70,7 +70,7 @@ TEST(Waiter, Reset) {
 
 TEST(Waiter, UnblockAll) {
     Waiter waiter;
-    bool ran = false;
+    bool   ran = false;
 
     std::thread thread([&waiter, &ran]() {
         waiter.wait();

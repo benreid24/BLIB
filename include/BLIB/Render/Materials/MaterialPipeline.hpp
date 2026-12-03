@@ -26,8 +26,7 @@ public:
      * @param id The id of the material pipeline
      * @param settings The settings to create with
      */
-    MaterialPipeline(Renderer& renderer, std::uint32_t id,
-                     const MaterialPipelineSettings& settings);
+    MaterialPipeline(Renderer& renderer, std::uint32_t id, const MaterialPipelineSettings& settings);
 
     /**
      * @brief Destroys the material pipeline
@@ -50,8 +49,7 @@ public:
      * @param specialization The specialization of the pipeline to get
      * @return The raw Vulkan pipeline handle
      */
-    VkPipeline getRawPipeline(RenderPhase phase, std::uint32_t renderPassId,
-                              std::uint32_t specialization) const;
+    VkPipeline getRawPipeline(RenderPhase phase, std::uint32_t renderPassId, std::uint32_t specialization) const;
 
     /**
      * @brief Binds the appropriate pipeline for the given render phase and render pass id
@@ -62,8 +60,12 @@ public:
      * @param specialization The specialization id to use for the pipeline bind
      * @return True if the material should be rendered, false if it should be skipped
      */
-    bool bind(VkCommandBuffer commandBuffer, RenderPhase phase, std::uint32_t renderPassId,
-              std::uint32_t specialization);
+    bool bind(
+        VkCommandBuffer commandBuffer,
+        RenderPhase     phase,
+        std::uint32_t   renderPassId,
+        std::uint32_t   specialization
+    );
 
     /**
      * @brief Returns the id of this material pipeline
@@ -76,10 +78,10 @@ public:
     const MaterialPipelineSettings& getSettings() const;
 
 private:
-    Renderer& renderer;
-    std::uint32_t id;
-    MaterialPipelineSettings settings;
-    vk::Pipeline* mainPipeline;
+    Renderer&                                               renderer;
+    std::uint32_t                                           id;
+    MaterialPipelineSettings                                settings;
+    vk::Pipeline*                                           mainPipeline;
     std::array<vk::Pipeline*, cfg::Limits::MaxRenderPhases> pipelines;
 
     vk::Pipeline* resolvePipeline(MaterialPipelineSettings::PipelineInfo& info);
@@ -91,9 +93,7 @@ inline std::uint32_t MaterialPipeline::getId() const { return id; }
 
 inline const MaterialPipelineSettings& MaterialPipeline::getSettings() const { return settings; }
 
-inline vk::Pipeline* MaterialPipeline::getPipeline(RenderPhase renderPhase) const {
-    return pipelines[renderPhase];
-}
+inline vk::Pipeline* MaterialPipeline::getPipeline(RenderPhase renderPhase) const { return pipelines[renderPhase]; }
 
 } // namespace mat
 } // namespace rc

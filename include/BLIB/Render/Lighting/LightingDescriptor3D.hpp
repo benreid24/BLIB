@@ -26,13 +26,13 @@ namespace lgt
 struct alignas(16) LightingDescriptor3D {
     SunLight3D sun;
     alignas(16) glm::vec3 globalAmbient;
-    std::uint32_t nPointLights;
-    std::uint32_t nSpotLights;
-    std::uint32_t nPointShadows;
-    std::uint32_t nSpotShadows;
-    std::array<SpotLight3D, cfg::Limits::MaxSpotLights> spotlights;
-    std::array<SpotLight3DShadow, cfg::Limits::MaxSpotShadows> spotlightsWithShadows;
-    std::array<PointLight3D, cfg::Limits::MaxPointLights> pointLights;
+    std::uint32_t                                                nPointLights;
+    std::uint32_t                                                nSpotLights;
+    std::uint32_t                                                nPointShadows;
+    std::uint32_t                                                nSpotShadows;
+    std::array<SpotLight3D, cfg::Limits::MaxSpotLights>          spotlights;
+    std::array<SpotLight3DShadow, cfg::Limits::MaxSpotShadows>   spotlightsWithShadows;
+    std::array<PointLight3D, cfg::Limits::MaxPointLights>        pointLights;
     std::array<PointLight3DShadow, cfg::Limits::MaxPointShadows> pointLightsWithShadows;
 
     /**
@@ -56,8 +56,7 @@ namespace sri
  *
  * @ingroup Renderer
  */
-using LightingBuffer3D =
-    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::LightingDescriptor3D>, 1>;
+using LightingBuffer3D = sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::LightingDescriptor3D>, 1>;
 
 constexpr sr::Key<LightingBuffer3D> Scene3DLightingKey("__builtin_Scene3DLighting");
 } // namespace sri

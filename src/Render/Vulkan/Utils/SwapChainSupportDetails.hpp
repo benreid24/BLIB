@@ -10,17 +10,17 @@ namespace bl
 namespace rc
 {
 struct SwapChainSupportDetails {
-    VkSurfaceCapabilitiesKHR capabilities;
+    VkSurfaceCapabilitiesKHR        capabilities;
     std::vector<VkSurfaceFormatKHR> formats;
-    std::vector<VkPresentModeKHR> presentModes;
+    std::vector<VkPresentModeKHR>   presentModes;
 
     SwapChainSupportDetails() = default;
     SwapChainSupportDetails(VkPhysicalDevice device, VkSurfaceKHR surface);
 
-    void populate(VkPhysicalDevice device, VkSurfaceKHR surface);
+    void                      populate(VkPhysicalDevice device, VkSurfaceKHR surface);
     const VkSurfaceFormatKHR& swapSurfaceFormat() const;
-    VkPresentModeKHR presentationMode(bool disableVsync) const;
-    VkExtent2D swapExtent(const sf::Vector2u& windowSize) const;
+    VkPresentModeKHR          presentationMode(bool disableVsync) const;
+    VkExtent2D                swapExtent(const sf::Vector2u& windowSize) const;
 };
 
 } // namespace rc

@@ -19,12 +19,12 @@ namespace rc
 class WindowSettings {
 public:
     static constexpr std::uint32_t DefaultWindowStyle = sf::Style::Titlebar | sf::Style::Close;
-    static const sf::VideoMode DefaultVideoMode;
-    static const std::string DefaultWindowTitle;
-    static constexpr bool DefaultLetterBoxOnResize = true;
-    static constexpr bool DefaultSyncOverlaySize   = false;
-    static const sf::Vector2f DefaultViewSize;
-    static constexpr bool DefaultVSyncEnabled = true;
+    static const sf::VideoMode     DefaultVideoMode;
+    static const std::string       DefaultWindowTitle;
+    static constexpr bool          DefaultLetterBoxOnResize = true;
+    static constexpr bool          DefaultSyncOverlaySize   = false;
+    static const sf::Vector2f      DefaultViewSize;
+    static constexpr bool          DefaultVSyncEnabled = true;
 
     /**
      * @brief Construct a new WindowSettings with default settings
@@ -184,15 +184,15 @@ public:
     static constexpr const char* SyncOverlaySizeKey = ".window.sync_overlay_size";
 
 private:
-    std::string sfWindowTitle;
+    std::string   sfWindowTitle;
     sf::VideoMode windowMode;
     std::uint32_t sfWindowStyle;
     std::uint32_t windowState;
-    std::string iconPath;
-    bool letterBoxVal;
-    sf::Vector2f viewSize;
-    bool syncOverlay;
-    bool vsync;
+    std::string   iconPath;
+    bool          letterBoxVal;
+    sf::Vector2f  viewSize;
+    bool          syncOverlay;
+    bool          vsync;
 
     bool changesRequireWindowRecreate;
 };

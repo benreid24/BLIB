@@ -24,10 +24,10 @@ struct Encoder {
         } type;
 
         union {
-            sf::Keyboard::Key key;
-            sf::Mouse::Button mouseButton;
-            sf::Mouse::Wheel mouseWheel;
-            unsigned int joystickButton;
+            sf::Keyboard::Key  key;
+            sf::Mouse::Button  mouseButton;
+            sf::Mouse::Wheel   mouseWheel;
+            unsigned int       joystickButton;
             sf::Joystick::Axis joystickAxis;
         };
 

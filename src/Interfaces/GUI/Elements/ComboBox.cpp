@@ -45,9 +45,9 @@ const std::string& ComboBox::getSelectedOptionText() const {
 
 void ComboBox::setSelectedOption(int i, bool f) {
     selected = i;
-    if (selected >= static_cast<int>(options.size())) selected = options.size() - 1;
+    if (selected >= static_cast<int>(options.size())) { selected = options.size() - 1; }
     opened = false;
-    if (f) fireSignal(Event(Event::ValueChanged, static_cast<float>(i)));
+    if (f) { fireSignal(Event(Event::ValueChanged, static_cast<float>(i))); }
     if (getComponent()) { getComponent()->onElementUpdated(); }
 }
 
@@ -71,17 +71,18 @@ sf::Vector2f ComboBox::minimumRequisition() const {
 void ComboBox::onAcquisition() { refreshLabelRegion(); }
 
 void ComboBox::refreshLabelRegion() {
-labelSize = {getAcquisition().size.x - getAcquisition().size.y + OptionPadding,
-             getAcquisition().size.y + OptionPadding};
+    labelSize = {
+        getAcquisition().size.x - getAcquisition().size.y + OptionPadding,
+        getAcquisition().size.y + OptionPadding
+    };
 
-totalHeight = labelSize.y * static_cast<float>(options.size());
-labelRegion = {{getAcquisition().position.x,
-                getAcquisition().position.y + getAcquisition().size.y},
-               {labelSize.x,
-                totalHeight}};
+    totalHeight = labelSize.y * static_cast<float>(options.size());
+    labelRegion = {
+        {getAcquisition().position.x, getAcquisition().position.y + getAcquisition().size.y},
+        {labelSize.x, totalHeight}
+    };
 
-    labelRegion.size.y =
-        maxHeight > 0.f ? std::min(maxHeight, labelRegion.size.y) : labelRegion.size.y;
+    labelRegion.size.y = maxHeight > 0.f ? std::min(maxHeight, labelRegion.size.y) : labelRegion.size.y;
 }
 
 bool ComboBox::propagateEvent(const Event& event) {
@@ -91,9 +92,8 @@ bool ComboBox::propagateEvent(const Event& event) {
 
         // determine which option the event was on
         const auto findEventOption = [this, &event]() -> int {
-            const sf::Vector2f translated(event.mousePosition().x,
-                                          event.mousePosition().y + scroll);
-            sf::FloatRect test({labelRegion.position.x, labelRegion.position.y}, labelSize);
+            const sf::Vector2f translated(event.mousePosition().x, event.mousePosition().y + scroll);
+            sf::FloatRect      test({labelRegion.position.x, labelRegion.position.y}, labelSize);
 
             for (unsigned int i = 0; i < options.size(); ++i) {
                 if (test.contains(translated)) { return i; }
@@ -146,9 +146,7 @@ bool ComboBox::handleScroll(const Event& event) {
     return false;
 }
 
-rdr::Component* ComboBox::doPrepareRender(rdr::Renderer& renderer) {
-    return renderer.createComponent<ComboBox>(*this);
-}
+rdr::Component* ComboBox::doPrepareRender(rdr::Renderer& renderer) { return renderer.createComponent<ComboBox>(*this); }
 
 void ComboBox::optionClicked(const std::string& text) {
     if (opened) {
@@ -172,10 +170,8 @@ void ComboBox::scrolled(const Event& a) {
         const float f         = maxScroll / 140.f * 6.f;
 
         scroll -= a.scrollDelta() * f;
-        if (scroll < 0.f)
-            scroll = 0.f;
-        else if (scroll > maxScroll)
-            scroll = maxScroll;
+        if (scroll < 0.f) { scroll = 0.f; }
+        else if (scroll > maxScroll) { scroll = maxScroll; }
     }
 }
 

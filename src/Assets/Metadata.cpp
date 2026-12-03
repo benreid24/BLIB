@@ -10,9 +10,9 @@ namespace as
 Metadata::Metadata()
 : displayName("New Asset")
 , description("")
-, creationTime(std::chrono::duration_cast<std::chrono::seconds>(
-                   std::chrono::utc_clock::now().time_since_epoch())
-                   .count())
+, creationTime(
+      std::chrono::duration_cast<std::chrono::seconds>(std::chrono::utc_clock::now().time_since_epoch()).count()
+  )
 , isAutoLoaded(false)
 , owner(nullptr) {}
 
@@ -23,8 +23,7 @@ Metadata::Metadata(const Metadata& copy)
 , owner(nullptr) {}
 
 std::chrono::sys_time<std::chrono::seconds> Metadata::getCreationTime() const {
-    const auto utcTime =
-        std::chrono::utc_time<std::chrono::seconds>{std::chrono::seconds{creationTime}};
+    const auto utcTime = std::chrono::utc_time<std::chrono::seconds>{std::chrono::seconds{creationTime}};
     return std::chrono::utc_clock::to_sys(utcTime);
 }
 

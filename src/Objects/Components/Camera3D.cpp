@@ -11,11 +11,8 @@ namespace bcom
 Camera3D::Camera3D()
 : camera(nullptr) {}
 
-void Camera3D::attachCamera(const glm::vec3& offset, const glm::vec3& localFaceDir, float fov,
-                            float roll) {
-    if (!camera) {
-        camera = engine().ecs().emplaceComponent<com::Camera3D>(entity(), engine(), entity(), fov);
-    }
+void Camera3D::attachCamera(const glm::vec3& offset, const glm::vec3& localFaceDir, float fov, float roll) {
+    if (!camera) { camera = engine().ecs().emplaceComponent<com::Camera3D>(entity(), engine(), entity(), fov); }
 
     camera->getTransform().setPosition(offset);
     camera->getTransform().getOrientationForChange().setFaceDirection(localFaceDir);

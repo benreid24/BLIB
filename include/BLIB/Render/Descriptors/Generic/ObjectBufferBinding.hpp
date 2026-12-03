@@ -22,8 +22,11 @@ namespace ds
  * @tparam TStaticStorage The type of buffer to use for static entities
  * @ingroup Renderer
  */
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, bool Optional = false>
+template<
+    typename TShaderResource,
+    sr::Key<TShaderResource> ResourceKey,
+    VkDescriptorType         DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    bool                     Optional       = false>
 class ObjectBufferBinding : public Binding {
 public:
     /**
@@ -38,11 +41,10 @@ public:
      */
     virtual ~ObjectBufferBinding() = default;
 
-    DescriptorSetInstance::EntityBindMode getBindMode() const override;
+    DescriptorSetInstance::EntityBindMode     getBindMode() const override;
     DescriptorSetInstance::SpeedBucketSetting getSpeedMode() const override;
-    void init(vk::VulkanLayer& vulkanState, InitContext& ctx) override;
-    void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed,
-                  std::uint32_t frameIndex) override;
+    void                                      init(vk::VulkanLayer& vulkanState, InitContext& ctx) override;
+    void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) override;
     bool allocateObject(ecs::Entity entity, scene::Key key) override;
     void releaseObject(ecs::Entity entity, scene::Key key) override;
     void onFrameStart() override;
@@ -55,39 +57,33 @@ private:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
 DescriptorSetInstance::EntityBindMode
 ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::getBindMode() const {
     return DescriptorSetInstance::EntityBindMode::Bindless;
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
 DescriptorSetInstance::SpeedBucketSetting
 ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::getSpeedMode() const {
     return DescriptorSetInstance::SpeedBucketSetting::RebindForNewSpeed;
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
-void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::init(
-    vk::VulkanLayer&, InitContext& ctx) {
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
+void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    init(vk::VulkanLayer&, InitContext& ctx) {
     components = ctx.sceneShaderResources.getShaderResourceWithKey(ResourceKey);
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
-void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::writeSet(
-    SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) {
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
+void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) {
     VkDescriptorBufferInfo& bufferInfo = writer.getNewBufferInfo();
-    bufferInfo.buffer                  = speed == UpdateSpeed::Dynamic ?
-                                             components->getDynamicBuffer().getRawBuffer(frameIndex) :
-                                             components->getStaticBuffer().getRawBuffer(frameIndex);
-    bufferInfo.offset                  = 0;
-    bufferInfo.range                   = speed == UpdateSpeed::Dynamic ?
-                                             components->getDynamicBuffer().getTotalAlignedSize() :
-                                             components->getStaticBuffer().getTotalAlignedSize();
+    bufferInfo.buffer = speed == UpdateSpeed::Dynamic ? components->getDynamicBuffer().getRawBuffer(frameIndex) :
+                                                        components->getStaticBuffer().getRawBuffer(frameIndex);
+    bufferInfo.offset = 0;
+    bufferInfo.range  = speed == UpdateSpeed::Dynamic ? components->getDynamicBuffer().getTotalAlignedSize() :
+                                                        components->getStaticBuffer().getTotalAlignedSize();
 
     VkWriteDescriptorSet& setWrite = writer.getNewSetWrite(set);
     setWrite.dstBinding            = getBindingIndex();
@@ -95,37 +91,32 @@ void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>
     setWrite.descriptorType        = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
-bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::allocateObject(
-    ecs::Entity entity, scene::Key key) {
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
+bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    allocateObject(ecs::Entity entity, scene::Key key) {
     return components->allocateObject(entity, key) || Optional;
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
-void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::releaseObject(
-    ecs::Entity entity, scene::Key key) {
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
+void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    releaseObject(ecs::Entity entity, scene::Key key) {
     components->releaseObject(entity, key);
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
 void ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::onFrameStart() {
     // noop
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
-bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType,
-                         Optional>::staticDescriptorUpdateRequired() const {
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
+bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    staticDescriptorUpdateRequired() const {
     return components->staticDescriptorUpdateRequired();
 }
 
-template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey,
-         VkDescriptorType DescriptorType, bool Optional>
-bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType,
-                         Optional>::dynamicDescriptorUpdateRequired() const {
+template<typename TShaderResource, sr::Key<TShaderResource> ResourceKey, VkDescriptorType DescriptorType, bool Optional>
+bool ObjectBufferBinding<TShaderResource, ResourceKey, DescriptorType, Optional>::
+    dynamicDescriptorUpdateRequired() const {
     return components->dynamicDescriptorUpdateRequired();
 }
 

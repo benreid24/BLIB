@@ -36,12 +36,12 @@ public:
     virtual ~SSAOTask() = default;
 
 private:
-    Renderer* renderer;
-    buf::IndexBuffer3D fullscreenRect;
+    Renderer*            renderer;
+    buf::IndexBuffer3D   fullscreenRect;
     vk::PipelineInstance genPipeline;
     vk::PipelineInstance blurPipeline;
-    SSAOAsset* genSurface;
-    SSAOAsset* blurSurface;
+    SSAOAsset*           genSurface;
+    SSAOAsset*           blurSurface;
 
     virtual void create(const rg::InitContext& ctx) override;
     virtual void onGraphInit() override;

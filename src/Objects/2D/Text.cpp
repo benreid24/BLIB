@@ -21,15 +21,20 @@ Text::~Text() {
     if (commitTask.isQueued()) { commitTask.cancel(); }
 }
 
-void Text::create(engine::World& world, as::TypedRef<asi::FontPayload> f, const sf::String& content,
-                  unsigned int fontSize, const rc::Color& color, std::uint32_t style) {
+void Text::create(
+    engine::World&                 world,
+    as::TypedRef<asi::FontPayload> f,
+    const sf::String&              content,
+    unsigned int                   fontSize,
+    const rc::Color&               color,
+    std::uint32_t                  style
+) {
     systems = &world.engine().systems();
     font    = f;
     queueCommit();
 
     DrawableObject2D::create(world);
-    Textured::create(
-        world.engine().renderer(), &material(), font->syncTexture(world.engine().renderer()));
+    Textured::create(world.engine().renderer(), &material(), font->syncTexture(world.engine().renderer()));
     OverlayScalable::getOverlayScaler().setScaleCallback([this]() {
         if (wordWrapWidth > 0.f) { queueCommit(); }
     });
@@ -41,8 +46,8 @@ void Text::create(engine::World& world, as::TypedRef<asi::FontPayload> f, const 
     addSection(content, fontSize, color, style);
 }
 
-txt::BasicText& Text::addSection(const sf::String& content, unsigned int fontSize,
-                                 const rc::Color& color, std::uint32_t style) {
+txt::BasicText&
+Text::addSection(const sf::String& content, unsigned int fontSize, const rc::Color& color, std::uint32_t style) {
     txt::BasicText& t = sections.emplace_back(*this);
     t.setString(content);
     t.setFillColor(color);
@@ -59,8 +64,7 @@ void Text::setFont(as::TypedRef<asi::FontPayload> f) {
 
 void Text::ensureLocalSizeUpdated() {
     const auto bounds = getLocalBounds();
-    OverlayScalable::setLocalSize(
-        {bounds.position.x + bounds.size.x, bounds.position.y + bounds.size.y});
+    OverlayScalable::setLocalSize({bounds.position.x + bounds.size.x, bounds.position.y + bounds.size.y});
 }
 
 void Text::computeBoundsIfNeeded() const {
@@ -87,7 +91,7 @@ void Text::commit() {
 
     // count required vertex amount
     std::uint32_t vertexCount = 0;
-    glm::vec2 trash;
+    glm::vec2     trash;
     for (auto& section : sections) { vertexCount += section.refreshVertices(font, nullptr, trash); }
 
     // create larger buffer if required
@@ -97,7 +101,7 @@ void Text::commit() {
 
     // assign vertices
     std::uint32_t vi = 0;
-    glm::vec2 cornerPos(0.f, 0.f);
+    glm::vec2     cornerPos(0.f, 0.f);
     for (auto& section : sections) {
         vi += section.refreshVertices(font, &component().vertices.vertices()[vi], cornerPos);
     }
@@ -106,8 +110,7 @@ void Text::commit() {
     component().vertices.queueTransfer(rc::tfr::Transferable::SyncRequirement::Immediate);
 
     const auto bounds = getLocalBounds();
-    OverlayScalable::setLocalSize(
-        {bounds.size.x + bounds.position.x, bounds.size.y + bounds.position.y});
+    OverlayScalable::setLocalSize({bounds.size.x + bounds.position.x, bounds.size.y + bounds.position.y});
 
     // update draw parameters
     component().updateDrawParams(vertexCount);
@@ -151,23 +154,20 @@ void Text::computeWordWrap() {
     float pw = 1.f;
     if (wrapType == WrapType::Relative && getTransform().hasParent()) {
         const ecs::Entity parent = engine().ecs().getEntityParent(entity());
-        auto cset =
-            engine().ecs().getComponentSet<ecs::Require<com::OverlayScaler, com::Transform2D>>(
-                parent);
+        auto cset = engine().ecs().getComponentSet<ecs::Require<com::OverlayScaler, com::Transform2D>>(parent);
         if (cset.isValid()) {
-            pw = cset.get<com::OverlayScaler>()->getEntityBounds().size.x *
-                 cset.get<com::Transform2D>()->getScale().x;
+            pw = cset.get<com::OverlayScaler>()->getEntityBounds().size.x * cset.get<com::Transform2D>()->getScale().x;
         }
     }
     const float maxWidth = wordWrapWidth * pw / getTransform().getScale().x;
-    const Iter EndIter   = Iter::end(sections);
+    const Iter  EndIter  = Iter::end(sections);
 
-    glm::vec2 nextPos(0.f, 0.f);
-    float maxLineHeight = 0.f;
-    Iter prevSpace      = EndIter;
-    glm::vec2 wordStartPos(0.f, 0.f);
-    bool lineOnNextSpace   = false;
-    std::uint32_t prevChar = 0;
+    glm::vec2     nextPos(0.f, 0.f);
+    float         maxLineHeight = 0.f;
+    Iter          prevSpace     = EndIter;
+    glm::vec2     wordStartPos(0.f, 0.f);
+    bool          lineOnNextSpace = false;
+    std::uint32_t prevChar        = 0;
 
     const auto resetLine = [this, &maxLineHeight, &prevSpace, &lineOnNextSpace, EndIter](Iter it) {
         prevSpace                     = EndIter;
@@ -177,10 +177,10 @@ void Text::computeWordWrap() {
     };
 
     for (Iter it = Iter::begin(sections); it != EndIter; ++it) {
-        maxLineHeight = std::max(it.getText().computeLineSpacing(font), maxLineHeight);
+        maxLineHeight                 = std::max(it.getText().computeLineSpacing(font), maxLineHeight);
         it.getText().cachedLineHeight = maxLineHeight;
-        glm::vec2 advance = it.getText().advanceCharacterPos(font, nextPos, it.getChar(), prevChar);
-        prevChar          = it.getChar();
+        glm::vec2 advance             = it.getText().advanceCharacterPos(font, nextPos, it.getChar(), prevChar);
+        prevChar                      = it.getChar();
 
         if (it.getChar() == ' ') {
             if (lineOnNextSpace) {
@@ -243,10 +243,9 @@ Text::CharSearchResult Text::findCharacterAtWindowPosition(const glm::vec2& targ
     if (!targetBounds.contains({targetPos.x, targetPos.y})) { return {}; }
 
     return findCharacterAtLocalPosition(
-        {(targetPos.x - targetBounds.position.x) / targetBounds.size.x *
-             OverlayScalable::getLocalSize().x,
-         (targetPos.y - targetBounds.position.y) / targetBounds.size.y *
-             OverlayScalable::getLocalSize().y});
+        {(targetPos.x - targetBounds.position.x) / targetBounds.size.x * OverlayScalable::getLocalSize().x,
+         (targetPos.y - targetBounds.position.y) / targetBounds.size.y * OverlayScalable::getLocalSize().y}
+    );
 }
 
 Text::CharSearchResult Text::findCharacterAtPosition(const glm::vec2& position) const {
@@ -258,16 +257,14 @@ Text::CharSearchResult Text::findCharacterAtPosition(const glm::vec2& position) 
 Text::CharSearchResult Text::findCharacterAtLocalPosition(const glm::vec2& position) const {
     const sf::Vector2f localPos(position.x, position.y);
 
-    glm::vec2 nextPos(0.f, 0.f);
+    glm::vec2     nextPos(0.f, 0.f);
     std::uint32_t prevChar = 0;
     for (std::uint32_t si = 0; si < sections.size(); ++si) {
         for (std::uint32_t i = 0; i < sections[si].wordWrappedContent.getSize(); ++i) {
             const std::uint32_t curChar = sections[si].wordWrappedContent[i];
-            const glm::vec2 advance =
-                sections[si].advanceCharacterPos(font, nextPos, curChar, prevChar);
-            const sf::FloatRect bounds(
-                {nextPos.x, nextPos.y},
-                {advance.x - nextPos.x, sections[si].computeLineSpacing(font)});
+            const glm::vec2     advance = sections[si].advanceCharacterPos(font, nextPos, curChar, prevChar);
+            const sf::FloatRect
+                bounds({nextPos.x, nextPos.y}, {advance.x - nextPos.x, sections[si].computeLineSpacing(font)});
 
             if (bounds.contains(localPos)) { return {si, i}; }
 
@@ -294,14 +291,11 @@ Text::CharSearchResult Text::findCharacterAtLocalPosition(const glm::vec2& posit
 void Text::queueCommit() {
     boundsComputedWhileDirty = false;
     if (!commitTask.isQueued()) {
-        commitTask = systems->addFrameTask(engine::FrameStage::RendererDataSync,
-                                           std::bind(&Text::commit, this));
+        commitTask = systems->addFrameTask(engine::FrameStage::RendererDataSync, std::bind(&Text::commit, this));
     }
 }
 
-void Text::scaleToSize(const glm::vec2& size) {
-    getTransform().setScale(size / OverlayScalable::getLocalSize());
-}
+void Text::scaleToSize(const glm::vec2& size) { getTransform().setScale(size / OverlayScalable::getLocalSize()); }
 
 } // namespace o2d
 } // namespace obj

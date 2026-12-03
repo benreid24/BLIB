@@ -40,8 +40,11 @@ public:
      * @param drawComponent The drawable component for the entity
      * @param pipeline The pipeline to render with
      */
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent,
-                     rc::mat::MaterialPipeline* pipeline);
+    MaterialInstance(
+        rc::Renderer&              renderer,
+        rc::rcom::DrawableBase&    drawComponent,
+        rc::mat::MaterialPipeline* pipeline
+    );
 
     /**
      * @brief Creates the material instance from a pipeline id
@@ -50,8 +53,7 @@ public:
      * @param drawComponent The drawable component for the entity
      * @param materialPipelineId The pipeline id to render with
      */
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent,
-                     std::uint32_t materialPipelineId);
+    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent, std::uint32_t materialPipelineId);
 
     /**
      * @brief Creates the material instance from a pipeline and a material
@@ -61,8 +63,12 @@ public:
      * @param pipeline The pipeline to render with
      * @param material The material to use
      */
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent,
-                     rc::mat::MaterialPipeline* pipeline, const rc::res::MaterialRef& material);
+    MaterialInstance(
+        rc::Renderer&               renderer,
+        rc::rcom::DrawableBase&     drawComponent,
+        rc::mat::MaterialPipeline*  pipeline,
+        const rc::res::MaterialRef& material
+    );
 
     /**
      * @brief Creates the material instance from a pipeline and a material
@@ -72,8 +78,12 @@ public:
      * @param materialPipelineId The material pipeline id to render with
      * @param material The material to use
      */
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent,
-                     std::uint32_t materialPipelineId, const rc::res::MaterialRef& material);
+    MaterialInstance(
+        rc::Renderer&               renderer,
+        rc::rcom::DrawableBase&     drawComponent,
+        std::uint32_t               materialPipelineId,
+        const rc::res::MaterialRef& material
+    );
 
     /**
      * @brief Returns the material used by the entity
@@ -122,10 +132,10 @@ public:
     MaterialInstance& operator=(const MaterialInstance& copy);
 
 private:
-    rc::Renderer& renderer;
-    rc::rcom::DrawableBase& drawable;
+    rc::Renderer&              renderer;
+    rc::rcom::DrawableBase&    drawable;
     rc::mat::MaterialPipeline* pipeline;
-    rc::res::MaterialRef material;
+    rc::res::MaterialRef       material;
 
     void onPipelineChange();
     void onMaterialChange();

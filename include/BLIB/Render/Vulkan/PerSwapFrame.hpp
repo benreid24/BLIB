@@ -88,7 +88,7 @@ public:
     const T& getRaw(std::uint32_t i) const { return data[i]; }
 
 private:
-    Swapchain* chain;
+    Swapchain*     chain;
     std::vector<T> data;
 };
 

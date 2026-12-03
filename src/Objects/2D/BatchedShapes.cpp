@@ -18,13 +18,11 @@ void BatchedShapes::scaleToSize(const glm::vec2& size) {
     getTransform().setScale({size.x / bounds.size.x, size.y / bounds.size.y});
 }
 
-void BatchedShapes::ensureLocalSizeUpdated() {
-    OverlayScalable::setLocalBounds(computeLocalBounds());
-}
+void BatchedShapes::ensureLocalSizeUpdated() { OverlayScalable::setLocalBounds(computeLocalBounds()); }
 
 sf::FloatRect BatchedShapes::computeLocalBounds() const {
     sf::FloatRect bounds({0.f, 0.f}, {0.f, 0.f});
-    unsigned int i = 0;
+    unsigned int  i = 0;
     for (const auto& v : component().indexBuffer.getIndexBuffer().vertices()) {
         if (i >= component().indexBuffer.vertexCount()) { break; }
         bounds.position.x = std::min(bounds.position.x, v.pos.x);

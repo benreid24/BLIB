@@ -50,9 +50,9 @@ public:
 
 protected:
     const std::string_view tag;
-    Repository& repo;
-    Payload& owner;
-    DependencyChain* next;
+    Repository&            repo;
+    Payload&               owner;
+    DependencyChain*       next;
 
     /**
      * @brief Registers the given dependency with the repository
@@ -75,8 +75,7 @@ protected:
      * @param dependencies The list of dependencies to match against
      * @param isForSourceReload True if for a reload of the asset. Relaxes load checks
      */
-    virtual bool matchAndLoad(const std::vector<RepoDependency>& dependencies,
-                              bool isForSourceReload) = 0;
+    virtual bool matchAndLoad(const std::vector<RepoDependency>& dependencies, bool isForSourceReload) = 0;
 
     friend class ::bl::as::Payload;
 };

@@ -8,16 +8,23 @@ namespace o3d
 {
 RectangularPrism::RectangularPrism() {}
 
-RectangularPrism::RectangularPrism(engine::World& world, float length,
-                                   const glm::vec2& crossSection,
-                                   const bl::rc::res::MaterialRef& material,
-                                   std::uint32_t materialPipelineId) {
+RectangularPrism::RectangularPrism(
+    engine::World&                  world,
+    float                           length,
+    const glm::vec2&                crossSection,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     RectangularPrism::create(world, length, crossSection, material, materialPipelineId);
 }
 
-void RectangularPrism::create(engine::World& world, float length, const glm::vec2& crossSection,
-                              const bl::rc::res::MaterialRef& material,
-                              std::uint32_t materialPipelineId) {
+void RectangularPrism::create(
+    engine::World&                  world,
+    float                           length,
+    const glm::vec2&                crossSection,
+    const bl::rc::res::MaterialRef& material,
+    std::uint32_t                   materialPipelineId
+) {
     DrawableObject3D::createWithMaterial(world, materialPipelineId, material);
     component().create(world.engine().renderer(), 24, 36);
 
@@ -91,9 +98,11 @@ void RectangularPrism::create(engine::World& world, float length, const glm::vec
     component().gpuBuffer.vertices()[15].texCoord = glm::vec2(0.f, 0.f);
 
     // preprocessing
-    rc::prim::Vertex3D::computeTBN(component().gpuBuffer.vertices().data(),
-                                   component().gpuBuffer.indices().data(),
-                                   component().gpuBuffer.indices().size());
+    rc::prim::Vertex3D::computeTBN(
+        component().gpuBuffer.vertices().data(),
+        component().gpuBuffer.indices().data(),
+        component().gpuBuffer.indices().size()
+    );
 
     // store physics data
     physicsShapeSettings = JPH::BoxShapeSettings({hx, hy, hz});

@@ -9,7 +9,7 @@ namespace unittest
 {
 TEST(Hitbox2D, Point) {
     Transform2D transform({50.f, 50.f});
-    Hitbox2D testBox(&transform);
+    Hitbox2D    testBox(&transform);
 
     EXPECT_FALSE(testBox.containsPoint({50.f, 50.f}));
 
@@ -22,7 +22,7 @@ TEST(Hitbox2D, Point) {
 
 TEST(Hitbox2D, Circle) {
     Transform2D transform({50.f, 50.f});
-    Hitbox2D testBox(&transform, 10.f);
+    Hitbox2D    testBox(&transform, 10.f);
 
     EXPECT_FALSE(testBox.containsPoint({160.f, 60.f}));
     EXPECT_TRUE(testBox.containsPoint({50.f, 55.f}));
@@ -37,7 +37,7 @@ TEST(Hitbox2D, Circle) {
 
 TEST(Hitbox2D, Rectangle) {
     Transform2D transform({50.f, 50.f});
-    Hitbox2D testBox(&transform, {20.f, 20.f});
+    Hitbox2D    testBox(&transform, {20.f, 20.f});
 
     EXPECT_FALSE(testBox.containsPoint({160.f, 60.f}));
     EXPECT_TRUE(testBox.containsPoint({60.f, 60.f}));

@@ -166,20 +166,20 @@ protected:
     virtual bool handleScroll(const Event& scroll) override;
 
 private:
-    Slider::Ptr horScrollbar;
-    Slider::Ptr vertScrollbar;
-    Box::Ptr contentWrapper;
-    Box::Ptr content;
+    Slider::Ptr                 horScrollbar;
+    Slider::Ptr                 vertScrollbar;
+    Box::Ptr                    contentWrapper;
+    Box::Ptr                    content;
     std::optional<sf::Vector2f> maxSize;
-    mutable sf::Vector2f totalSize;
-    mutable sf::Vector2f availableSize;
-    sf::Vector2f offset;
-    sf::Vector2f boxMousePos;
-    bool alwaysShowH;
-    bool alwaysShowV;
-    bool neverShowH;
-    bool neverShowV;
-    bool includeBars;
+    mutable sf::Vector2f        totalSize;
+    mutable sf::Vector2f        availableSize;
+    sf::Vector2f                offset;
+    sf::Vector2f                boxMousePos;
+    bool                        alwaysShowH;
+    bool                        alwaysShowV;
+    bool                        neverShowH;
+    bool                        neverShowV;
+    bool                        includeBars;
 
     void refreshSize() const;
     void scrolled();

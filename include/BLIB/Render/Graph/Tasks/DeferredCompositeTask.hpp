@@ -34,15 +34,15 @@ public:
     virtual ~DeferredCompositeTask() = default;
 
 private:
-    Renderer* renderer;
-    RenderTarget* target;
-    Scene* scene;
-    buf::IndexBuffer3D sunRectBuffer;
-    buf::IndexBuffer3D sphereBuffer;
-    obj::o3d::Sphere sphere;
-    vk::Pipeline* pipeline;
-    sri::LightingBuffer3D* lightingBuffer;
-    dsi::Scene3DInstance* sceneDescriptor;
+    Renderer*                                   renderer;
+    RenderTarget*                               target;
+    Scene*                                      scene;
+    buf::IndexBuffer3D                          sunRectBuffer;
+    buf::IndexBuffer3D                          sphereBuffer;
+    obj::o3d::Sphere                            sphere;
+    vk::Pipeline*                               pipeline;
+    sri::LightingBuffer3D*                      lightingBuffer;
+    dsi::Scene3DInstance*                       sceneDescriptor;
     std::optional<dsi::InputAttachmentInstance> gbufferDescriptor;
 
     virtual void create(const rg::InitContext& ctx) override;

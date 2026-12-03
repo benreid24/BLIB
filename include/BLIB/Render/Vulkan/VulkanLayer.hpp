@@ -84,9 +84,15 @@ struct VulkanLayer {
      * @param vmaAlloc VMA allocation to be populated
      * @param vmaAllocInfo VMA allocation info to be populated
      */
-    void createBuffer(VkDeviceSize size, VkBufferUsageFlags usage,
-                      VmaAllocationCreateFlags allocFlags, VkMemoryPropertyFlags properties,
-                      VkBuffer* buffer, VmaAllocation* vmaAlloc, VmaAllocationInfo* vmaAllocInfo);
+    void createBuffer(
+        VkDeviceSize             size,
+        VkBufferUsageFlags       usage,
+        VmaAllocationCreateFlags allocFlags,
+        VkMemoryPropertyFlags    properties,
+        VkBuffer*                buffer,
+        VmaAllocation*           vmaAlloc,
+        VmaAllocationInfo*       vmaAllocInfo
+    );
 
     /**
      * @brief Creates a buffer with the given parameters
@@ -98,9 +104,13 @@ struct VulkanLayer {
      * @param outputAllocInfo Optional allocation info to populate
      * @return The result of the buffer creation
      */
-    VkResult createBuffer(const VkBufferCreateInfo& bufferParams,
-                          const VmaAllocationCreateInfo& allocInfo, VkBuffer& outputBuffer,
-                          VmaAllocation& outputAlloc, VmaAllocationInfo* outputAllocInfo = nullptr);
+    VkResult createBuffer(
+        const VkBufferCreateInfo&      bufferParams,
+        const VmaAllocationCreateInfo& allocInfo,
+        VkBuffer&                      outputBuffer,
+        VmaAllocation&                 outputAlloc,
+        VmaAllocationInfo*             outputAllocInfo = nullptr
+    );
 
     /**
      * @brief Helper function to find the best-suited image format given the requested format and
@@ -111,8 +121,11 @@ struct VulkanLayer {
      * @param features Required features of the format
      * @return The best format available
      */
-    VkFormat findSupportedFormat(const std::initializer_list<VkFormat>& candidates,
-                                 VkImageTiling tiling, VkFormatFeatureFlags features);
+    VkFormat findSupportedFormat(
+        const std::initializer_list<VkFormat>& candidates,
+        VkImageTiling                          tiling,
+        VkFormatFeatureFlags                   features
+    );
 
     /**
      * @brief Finds and returns the best available depth format
@@ -162,11 +175,20 @@ struct VulkanLayer {
      * @param vmaAllocInfo VMA allocation info to be populated
      * @param flags Optional flags to pass to VMA for memory alloc
      */
-    void createImage(std::uint32_t width, std::uint32_t height, std::uint32_t layerCount,
-                     VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage,
-                     VkImageCreateFlags imageFlags, VkMemoryPropertyFlags properties,
-                     VkImage* image, VmaAllocation* vmaAlloc, VmaAllocationInfo* vmaAllocInfo,
-                     VmaAllocationCreateFlags flags = 0);
+    void createImage(
+        std::uint32_t            width,
+        std::uint32_t            height,
+        std::uint32_t            layerCount,
+        VkFormat                 format,
+        VkImageTiling            tiling,
+        VkImageUsageFlags        usage,
+        VkImageCreateFlags       imageFlags,
+        VkMemoryPropertyFlags    properties,
+        VkImage*                 image,
+        VmaAllocation*           vmaAlloc,
+        VmaAllocationInfo*       vmaAllocInfo,
+        VmaAllocationCreateFlags flags = 0
+    );
 
     /**
      * @brief Converts an image from one layout to another and uses an existing command buffer
@@ -180,11 +202,16 @@ struct VulkanLayer {
      * @param baseMipLevel The base mip level to use for the transition
      * @param mipLevelCount The number of mip levels to transition
      */
-    void transitionImageLayout(VkCommandBuffer commandbuffer, VkImage image,
-                               VkImageLayout oldLayout, VkImageLayout newLayout,
-                               std::uint32_t layerCount   = 1,
-                               VkImageAspectFlags aspect  = VK_IMAGE_ASPECT_COLOR_BIT,
-                               std::uint32_t baseMipLevel = 0, std::uint32_t mipLevelCount = 1);
+    void transitionImageLayout(
+        VkCommandBuffer    commandbuffer,
+        VkImage            image,
+        VkImageLayout      oldLayout,
+        VkImageLayout      newLayout,
+        std::uint32_t      layerCount    = 1,
+        VkImageAspectFlags aspect        = VK_IMAGE_ASPECT_COLOR_BIT,
+        std::uint32_t      baseMipLevel  = 0,
+        std::uint32_t      mipLevelCount = 1
+    );
 
     /**
      * @brief Helper function to create an image view
@@ -198,11 +225,15 @@ struct VulkanLayer {
      * @param baseMipLevel The base mip level to use for the view
      * @return VkImageView The created image view
      */
-    VkImageView createImageView(VkImage image, VkFormat format,
-                                VkImageAspectFlags aspectFlags = VK_IMAGE_ASPECT_COLOR_BIT,
-                                std::uint32_t layerCount       = 1,
-                                VkImageViewType viewType       = VK_IMAGE_VIEW_TYPE_2D,
-                                std::uint32_t mipLevelCount = 1, std::uint32_t baseMipLevel = 0);
+    VkImageView createImageView(
+        VkImage            image,
+        VkFormat           format,
+        VkImageAspectFlags aspectFlags   = VK_IMAGE_ASPECT_COLOR_BIT,
+        std::uint32_t      layerCount    = 1,
+        VkImageViewType    viewType      = VK_IMAGE_VIEW_TYPE_2D,
+        std::uint32_t      mipLevelCount = 1,
+        std::uint32_t      baseMipLevel  = 0
+    );
 
     /**
      * @brief Returns the current frame index. Used by PerFrame to return correct data
@@ -273,9 +304,7 @@ struct VulkanLayer {
     /**
      * @brief Returns the available physical device features
      */
-    const VkPhysicalDeviceFeatures& getPhysicalDeviceFeatures() const {
-        return physicalDeviceFeatures;
-    }
+    const VkPhysicalDeviceFeatures& getPhysicalDeviceFeatures() const { return physicalDeviceFeatures; }
 
     /**
      * @brief Returns the logical device used for rendering
@@ -299,24 +328,24 @@ struct VulkanLayer {
 
 private:
     RenderWindow& window;
-    VkInstance instance;
+    VkInstance    instance;
 #ifdef BLIB_DEBUG
     VkDebugUtilsMessengerEXT debugMessenger;
 #endif
-    VkSurfaceKHR surface;
-    VkPhysicalDevice physicalDevice;
-    VkPhysicalDeviceFeatures physicalDeviceFeatures;
+    VkSurfaceKHR               surface;
+    VkPhysicalDevice           physicalDevice;
+    VkPhysicalDeviceFeatures   physicalDeviceFeatures;
     VkPhysicalDeviceProperties physicalDeviceProperties;
-    VkDevice device;
-    VmaAllocator vmaAllocator;
-    VkQueue graphicsQueue;
-    VkQueue presentQueue;
+    VkDevice                   device;
+    VmaAllocator               vmaAllocator;
+    VkQueue                    graphicsQueue;
+    VkQueue                    presentQueue;
 
     std::mutex cbSubmitMutex;
     std::mutex bufferAllocMutex;
     std::mutex imageAllocMutex;
 
-    std::uint32_t currentFrame;
+    std::uint32_t                      currentFrame;
     std::vector<VkExtensionProperties> availableExtensions;
 
     VulkanLayer(RenderWindow& window);
@@ -473,9 +502,7 @@ template<typename T>
 template<typename U>
 void PerFrameVector<T>::cleanup(const U& visitor) {
     for (std::uint32_t i = 0; i < cap; ++i) {
-        for (unsigned int j = 0; j < cfg::Limits::MaxConcurrentFrames; ++j) {
-            visitor(i, j, getRaw(i, j));
-        }
+        for (unsigned int j = 0; j < cfg::Limits::MaxConcurrentFrames; ++j) { visitor(i, j, getRaw(i, j)); }
     }
 }
 

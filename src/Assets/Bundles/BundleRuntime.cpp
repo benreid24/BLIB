@@ -14,15 +14,13 @@ BundleRuntime::BundleRuntime(Repository& repo, const std::string& path)
 : repo(repo)
 , path(path) {}
 
-bool BundleRuntime::initStream(stream::InputStream& stream, rand::UUID uuid,
-                               std::string_view path) {
+bool BundleRuntime::initStream(stream::InputStream& stream, rand::UUID uuid, std::string_view path) {
     MountedBundle* bundle = getBundle(uuid);
     if (!bundle) { return false; }
     return bundle->initStream(stream, uuid, path);
 }
 
-bool BundleRuntime::initStreamDirect(stream::InputStream& stream, rand::UUID uuid,
-                                     std::string_view path) {
+bool BundleRuntime::initStreamDirect(stream::InputStream& stream, rand::UUID uuid, std::string_view path) {
     MountedBundle* bundle = getBundle(uuid);
     if (!bundle) { return false; }
     return bundle->initStreamDirect(stream, uuid, path);
@@ -39,8 +37,7 @@ MountedBundle* BundleRuntime::getBundle(rand::UUID uuid) {
     if (bundleIt != mountedBundles.end()) { return &bundleIt->second; }
 
     const std::string bundlePath = RuntimePaths::getBundlePath(path, assetIt->second);
-    MountedBundle* mounted =
-        &mountedBundles.try_emplace(assetIt->second, repo, bundlePath).first->second;
+    MountedBundle*    mounted    = &mountedBundles.try_emplace(assetIt->second, repo, bundlePath).first->second;
     if (!mounted->data.autoLoadAssets.empty()) { bundlesToAutoload.push_back(mounted); }
     return mounted;
 }
@@ -53,9 +50,7 @@ void BundleRuntime::releaseStale() {
 
 void BundleRuntime::performPostMountAutoload() {
     for (MountedBundle* bundle : bundlesToAutoload) {
-        for (const rand::UUID& asset : bundle->data.autoLoadAssets) {
-            repo.getAsset(asset, State::Loaded);
-        }
+        for (const rand::UUID& asset : bundle->data.autoLoadAssets) { repo.getAsset(asset, State::Loaded); }
     }
     bundlesToAutoload.clear();
 }

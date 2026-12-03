@@ -16,7 +16,7 @@ namespace unittest
 {
 TEST_F(RepositoryTest, TextureDriver) {
     rand::UUID textureUuid;
-    sf::Image sourceImage;
+    sf::Image  sourceImage;
     sourceImage.resize({4, 4}, sf::Color::Blue);
 
     {
@@ -24,13 +24,13 @@ TEST_F(RepositoryTest, TextureDriver) {
 
         asi::ImagePayload::CreateData imageParams;
         imageParams.sourceImage = &sourceImage;
-        auto imageAsset = repo.createAsset<asi::ImagePayload>("TestTextureImage", imageParams);
+        auto imageAsset         = repo.createAsset<asi::ImagePayload>("TestTextureImage", imageParams);
         ASSERT_TRUE(imageAsset.isValid());
 
         asi::TexturePayload::CreateData textureParams(imageAsset.getUUID());
         textureParams.type       = asi::TexturePayload::NormalMap;
         textureParams.colorSpace = asi::TexturePayload::Linear;
-        auto textureAsset = repo.createAsset<asi::TexturePayload>("TestTexture", textureParams);
+        auto textureAsset        = repo.createAsset<asi::TexturePayload>("TestTexture", textureParams);
         ASSERT_TRUE(textureAsset.isValid());
         textureUuid = textureAsset.getUUID();
 

@@ -23,12 +23,14 @@ VkDeviceSize computeAlignment(VkDeviceSize dataSize, Alignment align) {
     case Alignment::UboBindOffset:
         return vk::VulkanLayer::computeAlignedSize(
             dataSize,
-            vk::VulkanLayer::getPhysicalDeviceProperties().limits.minUniformBufferOffsetAlignment);
+            vk::VulkanLayer::getPhysicalDeviceProperties().limits.minUniformBufferOffsetAlignment
+        );
 
     case Alignment::SsboBindOffset:
         return vk::VulkanLayer::computeAlignedSize(
             dataSize,
-            vk::VulkanLayer::getPhysicalDeviceProperties().limits.minStorageBufferOffsetAlignment);
+            vk::VulkanLayer::getPhysicalDeviceProperties().limits.minStorageBufferOffsetAlignment
+        );
     default:
         return dataSize;
     }
