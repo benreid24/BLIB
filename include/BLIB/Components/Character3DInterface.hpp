@@ -1,14 +1,13 @@
-#ifndef BLIB_COMPONENTS_PHYSICS3DCHARACTER_HPP
-#define BLIB_COMPONENTS_PHYSICS3DCHARACTER_HPP
+#ifndef BLIB_COMPONENTS_CHARACTER3DINTERFACE_HPP
+#define BLIB_COMPONENTS_CHARACTER3DINTERFACE_HPP
 
 #include <Jolt/Jolt.h>
 
+#include <BLIB/Components/Orientation3D.hpp>
 #include <BLIB/Components/Physics3D.hpp>
 #include <BLIB/ECS/Entity.hpp>
 #include <Jolt/Physics/Character/Character.h>
 #include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
-#include <glm/gtx/quaternion.hpp>
 
 namespace bl
 {
@@ -23,19 +22,13 @@ class Physics3D;
 
 namespace com
 {
-class Transform3D;
-
-/**
- * @brief Represents a controllable character with simulated physics. Built on top of JPH::Character
- *
- * @ingroup Components
- */
-class Physics3DCharacter {
+class Character3DInterface {
 public:
+    /// Default separation and penetration distance
     static constexpr float MaxSeparationDistance = 0.1f;
 
     /**
-     * @brief Physics character settings
+     * @brief Base settings for characters
      */
     struct Settings {
         Physics3D::ObjectLayer layer         = Physics3D::ObjectLayer::Dynamic;
@@ -49,111 +42,104 @@ public:
     };
 
     /**
-     * @brief Creates the character component
+     * @brief Creates the 3d character
      *
      * @param entity The entity to attach the component to
      * @param world The world the entity is in
-     * @param shape The shape to use for the character
-     * @param settings The settings for the character
      */
-    Physics3DCharacter(
-        ecs::Entity          entity,
-        engine::World3D&     world,
-        JPH::Ref<JPH::Shape> shape,
-        const Settings&      settings = Settings()
-    );
+    Character3DInterface(ecs::Entity entity, engine::World3D& world);
 
     /**
-     * @brief Removes from the physics simulation
+     * @brief Destroys the 3d character
      */
-    ~Physics3DCharacter();
+    virtual ~Character3DInterface() = default;
 
     /**
      * @brief Adds the character to the physics simulation
      *
      * @param activation Whether to activate the body immediately
      */
-    void addToSimulation(JPH::EActivation activation = JPH::EActivation::Activate);
+    virtual void addToSimulation(JPH::EActivation activation = JPH::EActivation::Activate) = 0;
 
     /**
      * @brief Removes the character from the physics simulation
      */
-    void removeFromSimulation();
+    virtual void removeFromSimulation() = 0;
 
     /**
      * @brief Sets the linear velocity of the character
      *
      * @param velocity The linear velocity to set
      */
-    void setLinearVelocity(const glm::vec3& velocity);
+    virtual void setLinearVelocity(const glm::vec3& velocity) = 0;
 
     /**
      * @brief Adds the velocity to the current linear velocity
      *
      * @param velocity The change in velocity to apply
      */
-    void addLinearVelocity(const glm::vec3& velocity);
+    virtual void addLinearVelocity(const glm::vec3& velocity) = 0;
 
     /**
      * @brief Returns the current linear velocity of the character
      */
-    glm::vec3 getLinearVelocity() const;
+    virtual glm::vec3 getLinearVelocity() const = 0;
 
     /**
      * @brief Applies an impulse to the character
      *
      * @param impulse The impulse to apply
      */
-    void addImpulse(const glm::vec3& impulse);
+    virtual void addImpulse(const glm::vec3& impulse) = 0;
 
     /**
      * @brief Sets the position of the character
      *
      * @param position The position in world units
      */
-    void setPosition(const glm::vec3& position);
+    virtual void setPosition(const glm::vec3& position) = 0;
 
     /**
      * @brief Sets the rotation of the character
      *
      * @param rotation The rotation to set
      */
-    void setRotation(const glm::quat& rotation);
+    virtual void setRotation(const glm::quat& rotation) = 0;
 
     /**
      * @brief Rotates the entity around the Y axis
      *
      * @param degrees The number of degrees to rotate the character by
      */
-    void rotateYaw(float degrees);
+    virtual void rotateYaw(float degrees) = 0;
 
     /**
      * @brief Sets the velocity to be factor * forwardDir * settings.maxSpeed
      *
      * @param factor The factor to apply to the velocity
      */
-    void moveForward(float factor);
+    virtual void moveForward(float factor) = 0;
 
     /**
      * @brief Sets the velocity to be factor * rightDir * settings.maxSpeed
      *
      * @param factor The factor to apply to the velocity
      */
-    void moveRight(float factor);
+    virtual void moveRight(float factor) = 0;
 
     /**
      * @brief Sets the velocity to be factor * settings.maxSpeed
      *
      * @param factor The factor to apply to the velocity
      */
-    void moveUp(float factor);
+    virtual void moveUp(float factor) = 0;
 
     /**
      * @brief Applies an impulse in the up direction
      *
      * @param factor The factor to apply to the impulse
      */
-    void impulseUp(float factor);
+    virtual void impulseUp(float factor) = 0;
 
     /**
      * @brief Sets the position and rotation of the character
@@ -161,7 +147,10 @@ public:
      * @param position The position in world units
      * @param rotation The rotation to set
      */
-    void setPositionAndRotation(const glm::vec3& position, const glm::quat& rotation = glm::quat(1.f, 0.f, 0.f, 0.f));
+    virtual void setPositionAndRotation(
+        const glm::vec3& position,
+        const glm::quat& rotation = glm::quat(1.f, 0.f, 0.f, 0.f)
+    ) = 0;
 
     /**
      * @brief Sets the shape of the character
@@ -170,19 +159,44 @@ public:
      * @param maxPenetrationDepth The maximum allowed penetration depth
      * @return True if the shape was set, false if the max penetration depth was not satisfied
      */
-    bool setShape(JPH::Ref<JPH::Shape> shape, float maxPenetrationDepth = MaxSeparationDistance);
+    virtual bool setShape(JPH::Ref<JPH::Shape> shape, float maxPenetrationDepth = MaxSeparationDistance) = 0;
+
+    /**
+     * @brief Returns the local orientation of the character. Intended for use with pitch and yaw for camera/guns
+     */
+    Orientation3D& getLocalOrientation() { return localOrientation; }
+
+    /**
+     * @brief Returns the local orientation of the character. Intended for use with pitch and yaw for camera/guns
+     */
+    const Orientation3D& getLocalOrientation() const { return localOrientation; }
+
+    /**
+     * @brief Computes and returns the global rotation of the character
+     */
+    glm::quat getGlobalRotation() const;
+
+    /**
+     * @brief Returns the transform component of the character
+     */
+    com::Transform3D& getTransform() { return *transform; }
+
+    /**
+     * @brief Returns the transform component of the character
+     */
+    const com::Transform3D& getTransform() const { return *transform; }
+
+    /**
+     * @brief Returns the entity this component is attached to
+     */
+    ecs::Entity getEntity() const { return entity; }
+
+protected:
+    Orientation3D localOrientation;
 
 private:
-    Settings               settings;
-    JPH::CharacterSettings jphSettings;
-    com::Transform3D*      transform;
-    JPH::Character         character;
-    float                  maxSeparationDistance;
-    bool                   isAdded;
-
-    void postUpdate();
-
-    friend class sys::Physics3D;
+    ecs::Entity       entity;
+    com::Transform3D* transform;
 };
 
 } // namespace com

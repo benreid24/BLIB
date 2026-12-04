@@ -1,7 +1,8 @@
 #ifndef BLIB_OBJECTS_COMPONENTS_PHYSICS3DCHARACTER_HPP
 #define BLIB_OBJECTS_COMPONENTS_PHYSICS3DCHARACTER_HPP
 
-#include <BLIB/Components/Physics3DCharacter.hpp>
+#include <BLIB/Components/Character3DRigid.hpp>
+#include <BLIB/Components/Character3DVirtual.hpp>
 #include <BLIB/ECS/EntityBacked.hpp>
 #include <BLIB/Objects/Components/Shape3D.hpp>
 
@@ -37,10 +38,10 @@ public:
      * @param addToSimulation True to immediately add to the simulation, false to manually add later
      * @param material The physics material to use for the character
      */
-    void createPhysicsCharacter(
-        const com::Physics3DCharacter::Settings& settings,
-        bool                                     addToSimulation = true,
-        JPH::Ref<JPH::PhysicsMaterial>           material        = {}
+    void createPhysicsCharacterRigid(
+        const com::Character3DRigid::Settings& settings,
+        bool                                   addToSimulation = true,
+        JPH::Ref<JPH::PhysicsMaterial>         material        = {}
     );
 
     /**
@@ -50,10 +51,10 @@ public:
      * @param shape The shape to use for the character
      * @param addToSimulation True to immediately add to the simulation, false to manually add later
      */
-    void createPhysicsCharacter(
-        const com::Physics3DCharacter::Settings& settings,
-        JPH::Ref<JPH::Shape>                     shape,
-        bool                                     addToSimulation = true
+    void createPhysicsCharacterRigid(
+        const com::Character3DRigid::Settings& settings,
+        JPH::Ref<JPH::Shape>                   shape,
+        bool                                   addToSimulation = true
     );
 
     /**
@@ -64,10 +65,20 @@ public:
     /**
      * @brief Returns a handle to the physics character of this object
      */
-    com::Physics3DCharacter* getPhysicsCharacter();
+    com::Character3DInterface* getPhysicsCharacter();
+
+    /**
+     * @brief Returns a handle to the rigid physics character
+     */
+    com::Character3DRigid* getPhysicsRigidCharacter();
+
+    /**
+     * @brief Returns a handle to the virtual physics character
+     */
+    com::Character3DVirtual* getPhysicsVirtualCharacter();
 
 private:
-    com::Physics3DCharacter* character;
+    com::Character3DInterface* character;
 };
 
 } // namespace bcom

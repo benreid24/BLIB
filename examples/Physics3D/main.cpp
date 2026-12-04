@@ -86,7 +86,7 @@ public:
 
     virtual ~CharacterController() = default;
 
-    void init(bl::engine::Engine& e, bl::com::Camera3D* cam, bl::com::Physics3DCharacter* c) {
+    void init(bl::engine::Engine& e, bl::com::Camera3D* cam, bl::com::Character3DRigid* c) {
         engine    = &e;
         camera    = cam;
         character = c;
@@ -148,12 +148,12 @@ public:
     }
 
 private:
-    bl::engine::Engine*          engine;
-    bl::com::Physics3DCharacter* character;
-    bl::com::Camera3D*           camera;
-    bool                         fast            = false;
-    glm::vec2                    appliedRotation = {};
-    bool                         moved           = false;
+    bl::engine::Engine*        engine;
+    bl::com::Character3DRigid* character;
+    bl::com::Camera3D*         camera;
+    bool                       fast            = false;
+    glm::vec2                  appliedRotation = {};
+    bool                       moved           = false;
 };
 
 } // namespace
@@ -219,9 +219,9 @@ public:
         character.create(*world, 1.8f, 1.2f, 300);
         character.getTransform().setPosition({-10.f, 50.f, 20.f});
         character.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
-        character.createPhysicsCharacter(bl::com::Physics3DCharacter::Settings{.gravityFactor = 3.f});
+        character.createPhysicsCharacterRigid(bl::com::Character3DRigid::Settings{.gravityFactor = 3.f});
         character.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
-        characterController.init(engine, character.getCamera(), character.getPhysicsCharacter());
+        characterController.init(engine, character.getCamera(), character.getPhysicsRigidCharacter());
 
         model.create(*world, "Resources/Models/bruce/shark.glb");
         model.getTransform().setPosition({0.f, 50.f, -20.f});

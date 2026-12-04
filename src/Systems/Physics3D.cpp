@@ -45,7 +45,7 @@ void Physics3D::init(engine::Engine& engine) {
 
     jobSystem.emplace(engine.engineLoopThreadpool());
     physicsComponents   = &engine.ecs().getAllComponents<com::Physics3D>();
-    characterComponents = &engine.ecs().getAllComponents<com::Physics3DCharacter>();
+    characterComponents = &engine.ecs().getAllComponents<com::Character3DRigid>();
 
     JPH::Trace = &joltLog;
     JPH::RegisterDefaultAllocator();
@@ -77,7 +77,7 @@ void Physics3D::update(std::mutex&, float dt, float, float, float) {
     }
 
     physicsComponents->forEach([dt](ecs::Entity, com::Physics3D& p) { p.writebackTransform(dt); });
-    characterComponents->forEach([](ecs::Entity, com::Physics3DCharacter& c) { c.postUpdate(); });
+    characterComponents->forEach([](ecs::Entity, com::Character3DRigid& c) { c.postUpdate(); });
 }
 
 void Physics3D::process(const engine::event::WorldCreated& worldCreate) {

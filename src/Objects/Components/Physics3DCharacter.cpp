@@ -12,18 +12,18 @@ namespace bcom
 Physics3DCharacter::Physics3DCharacter()
 : character(nullptr) {}
 
-void Physics3DCharacter::createPhysicsCharacter(
-    const com::Physics3DCharacter::Settings& settings,
-    bool                                     add,
-    JPH::Ref<JPH::PhysicsMaterial>           material
+void Physics3DCharacter::createPhysicsCharacterRigid(
+    const com::Character3DRigid::Settings& settings,
+    bool                                   add,
+    JPH::Ref<JPH::PhysicsMaterial>         material
 ) {
-    createPhysicsCharacter(settings, createPhysicsShape(material), add);
+    createPhysicsCharacterRigid(settings, createPhysicsShape(material), add);
 }
 
-void Physics3DCharacter::createPhysicsCharacter(
-    const com::Physics3DCharacter::Settings& settings,
-    JPH::Ref<JPH::Shape>                     shape,
-    bool                                     add
+void Physics3DCharacter::createPhysicsCharacterRigid(
+    const com::Character3DRigid::Settings& settings,
+    JPH::Ref<JPH::Shape>                   shape,
+    bool                                   add
 ) {
     if (character) {
         BL_LOG_WARN
@@ -43,17 +43,25 @@ void Physics3DCharacter::createPhysicsCharacter(
         return;
     }
 
-    character = engine().ecs().emplaceComponent<com::Physics3DCharacter>(entity(), entity(), *world3d, shape, settings);
+    character = engine().ecs().emplaceComponent<com::Character3DRigid>(entity(), entity(), *world3d, shape, settings);
     if (add) { character->addToSimulation(); }
 }
 
 bool Physics3DCharacter::hasPhysicsCharacter() const { return character != nullptr; }
 
-com::Physics3DCharacter* Physics3DCharacter::getPhysicsCharacter() {
+com::Character3DInterface* Physics3DCharacter::getPhysicsCharacter() {
     if (!character) {
         BL_LOG_ERROR << "Attempted to get physics character for entity " << entity() << " but it has not been created";
     }
     return character;
+}
+
+com::Character3DRigid* Physics3DCharacter::getPhysicsRigidCharacter() {
+    return static_cast<com::Character3DRigid*>(getPhysicsCharacter());
+}
+
+com::Character3DVirtual* Physics3DCharacter::getPhysicsVirtualCharacter() {
+    return static_cast<com::Character3DVirtual*>(getPhysicsCharacter());
 }
 
 } // namespace bcom

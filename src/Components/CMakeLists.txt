@@ -5,6 +5,9 @@ target_sources(BLIB PRIVATE
 	BatchedSlideshows.cpp
 	BatchedSprites.cpp
 	Camera3D.cpp
+	Character3DInterface.cpp
+	Character3DRigid.cpp
+	Character3DVirtual.cpp
 	Heightmap.cpp
 	Hitbox2D.cpp
 	MaterialInstance.cpp
@@ -13,7 +16,6 @@ target_sources(BLIB PRIVATE
 	OverlayScaler.cpp
 	Physics2D.cpp
 	Physics3D.cpp
-	Physics3DCharacter.cpp
 	Shape2D.cpp
 	Skeleton.cpp
 	Slideshow.cpp
