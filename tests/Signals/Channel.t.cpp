@@ -94,6 +94,16 @@ public:
 
     int calledWith;
 };
+
+class MultiChannelListener : public Listener<int, char> {
+public:
+    int  calledWithInt  = -1;
+    char calledWithChar = '\0';
+
+    virtual void process(const int& signal) override { calledWithInt = signal; }
+
+    virtual void process(const char& signal) override { calledWithChar = signal; }
+};
 } // namespace
 
 TEST(Channel, DispatchSingleType) {
@@ -432,6 +442,38 @@ TEST(Channel, Parenting) {
 
     parent.shutdown();
     EXPECT_TRUE(child.isShutdown());
+}
+
+TEST(Channel, MultiChannelListenerSubscribe) {
+    Channel              channel1;
+    Channel              channel2;
+    MultiChannelListener listener;
+    Emitter<int, char>   emitter1;
+    Emitter<int, char>   emitter2;
+
+    emitter1.connect(channel1);
+    emitter2.connect(channel2);
+
+    EXPECT_FALSE(listener.isSubscribed());
+    EXPECT_FALSE(listener.isAllSubscribed());
+
+    listener.subscribeOnly<int>(channel1);
+    EXPECT_TRUE(listener.isSubscribed());
+    EXPECT_FALSE(listener.isAllSubscribed());
+
+    emitter1.emit(42);
+    emitter1.emit('a');
+    EXPECT_EQ(listener.calledWithInt, 42);
+    EXPECT_EQ(listener.calledWithChar, '\0');
+
+    listener.subscribeExcluding<int>(channel2);
+    EXPECT_TRUE(listener.isSubscribed());
+    EXPECT_TRUE(listener.isAllSubscribed());
+
+    emitter2.emit(43);
+    emitter2.emit('a');
+    EXPECT_EQ(listener.calledWithInt, 42);
+    EXPECT_EQ(listener.calledWithChar, 'a');
 }
 
 } // namespace unittest

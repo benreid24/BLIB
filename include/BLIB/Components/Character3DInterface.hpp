@@ -6,7 +6,7 @@
 #include <BLIB/Components/Orientation3D.hpp>
 #include <BLIB/Components/Physics3D.hpp>
 #include <BLIB/ECS/Entity.hpp>
-#include <Jolt/Physics/Character/Character.h>
+#include <Jolt/Physics/Character/CharacterBase.h>
 #include <glm/glm.hpp>
 
 namespace bl
@@ -33,21 +33,15 @@ public:
     struct Settings {
         Physics3D::ObjectLayer layer         = Physics3D::ObjectLayer::Dynamic;
         float                  mass          = 80.f;
-        float                  friction      = 1.f;
+        float                  friction      = 0.2f;
         float                  gravityFactor = 1.f;
         float                  maxSlopeAngle = 50.f;
         JPH::EAllowedDOFs      allowedDOFs =
             JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationY | JPH::EAllowedDOFs::TranslationZ;
-        float movementSpeed = 10.f;
+        float movementSpeed    = 10.f;
+        float accelerationTime = 0.5f;
+        float decelerationTime = 0.5f;
     };
-
-    /**
-     * @brief Creates the 3d character
-     *
-     * @param entity The entity to attach the component to
-     * @param world The world the entity is in
-     */
-    Character3DInterface(ecs::Entity entity, engine::World3D& world);
 
     /**
      * @brief Destroys the 3d character
@@ -67,18 +61,28 @@ public:
     virtual void removeFromSimulation() = 0;
 
     /**
-     * @brief Sets the linear velocity of the character
+     * @brief Sets the control velocity of the character. Is consistent each frame until changed
      *
-     * @param velocity The linear velocity to set
+     * @param velocity The linear control velocity to set
      */
-    virtual void setLinearVelocity(const glm::vec3& velocity) = 0;
+    void setControlVelocity(const glm::vec3& velocity);
 
     /**
-     * @brief Adds the velocity to the current linear velocity
+     * @brief Adds the velocity to the current control velocity
      *
      * @param velocity The change in velocity to apply
      */
-    virtual void addLinearVelocity(const glm::vec3& velocity) = 0;
+    void addControlVelocity(const glm::vec3& velocity);
+
+    /**
+     * @brief Sets the linear velocity to zero
+     */
+    void zeroLinearVelocity();
+
+    /**
+     * @brief Returns the current control velocity of the character
+     */
+    const glm::vec3& getControlVelocity() const;
 
     /**
      * @brief Returns the current linear velocity of the character
@@ -118,21 +122,21 @@ public:
      *
      * @param factor The factor to apply to the velocity
      */
-    virtual void moveForward(float factor) = 0;
+    void moveForward(float factor);
 
     /**
      * @brief Sets the velocity to be factor * rightDir * settings.maxSpeed
      *
      * @param factor The factor to apply to the velocity
      */
-    virtual void moveRight(float factor) = 0;
+    void moveRight(float factor);
 
     /**
      * @brief Sets the velocity to be factor * settings.maxSpeed
      *
      * @param factor The factor to apply to the velocity
      */
-    virtual void moveUp(float factor) = 0;
+    void moveUp(float factor);
 
     /**
      * @brief Applies an impulse in the up direction
@@ -191,12 +195,66 @@ public:
      */
     ecs::Entity getEntity() const { return entity; }
 
+    /**
+     * @brief Returns whether or not the character is on the ground
+     */
+    bool isOnGround() const;
+
+    /**
+     * @brief Adjusts the given normalized direction vector to point along the ground the character is on
+     *
+     * @param dir The normalized direction vector to adjust
+     * @return The normalized direction along the ground (perpendicular to ground normal), or dir if not on the ground
+     */
+    glm::vec3 alongGround(const glm::vec3& dir) const;
+
 protected:
     Orientation3D localOrientation;
 
+    /**
+     * @brief Creates the 3d character
+     *
+     * @param entity The entity to attach the component to
+     * @param world The world the entity is in
+     * @param settings The settings to use for the character
+     * @param characterBase The Jolt character base to use for the character
+     */
+    Character3DInterface(
+        ecs::Entity         entity,
+        engine::World3D&    world,
+        Settings&           settings,
+        JPH::CharacterBase& characterBase
+    );
+
+    /**
+     * @brief Called once per tick by the physics system
+     *
+     * @param dt Elapsed simulation time in seconds
+     */
+    virtual void update(float dt) = 0;
+
+    /**
+     * @brief Returns the velocity the character should move at excluding gravity
+     */
+    glm::vec3 getNonGravityVelocity() const;
+
+    /**
+     * @brief Computes the velocity diff to apply given the current velocity, the control velocity, and gravity
+     *
+     * @param dt Elapsed simulation time in seconds
+     * @return The velocity diff to apply to the character
+     */
+    glm::vec3 computeVelocityDiff(float dt);
+
 private:
-    ecs::Entity       entity;
-    com::Transform3D* transform;
+    ecs::Entity         entity;
+    com::Transform3D*   transform;
+    Settings&           settingsBase;
+    JPH::CharacterBase& characterBase;
+    glm::vec3           controlVelocity;
+    JPH::PhysicsSystem* physics; // set by Physics3D
+
+    friend class sys::Physics3D;
 };
 
 } // namespace com

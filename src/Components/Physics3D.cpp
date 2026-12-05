@@ -115,7 +115,7 @@ void Physics3D::removeFromSimulation(bool batch) {
     else { world->queueRemovePhysicsBody(body->GetID()); }
 }
 
-void Physics3D::setLinearVelocity(const glm::vec3& velocity) {
+void Physics3D::setControlVelocity(const glm::vec3& velocity) {
     if (!isAdded) { return; }
     if (!world || !body) {
         BL_LOG_WARN << "Cannot set velocity on entity " << entity << " as body creation failed";

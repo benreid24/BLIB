@@ -201,7 +201,7 @@ public:
      *
      * @param velocity The new linear velocity to set for the entity
      */
-    void setLinearVelocity(const glm::vec3& velocity);
+    void setControlVelocity(const glm::vec3& velocity);
 
     /**
      * @brief Manually sets the position of the entity

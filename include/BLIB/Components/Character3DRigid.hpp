@@ -2,6 +2,7 @@
 #define BLIB_COMPONENTS_CHARACTER3DRIGID_HPP
 
 #include <BLIB/Components/Character3DInterface.hpp>
+#include <Jolt/Physics/Character/Character.h>
 
 namespace bl
 {
@@ -52,20 +53,6 @@ public:
     virtual void removeFromSimulation() override;
 
     /**
-     * @brief Sets the linear velocity of the character
-     *
-     * @param velocity The linear velocity to set
-     */
-    virtual void setLinearVelocity(const glm::vec3& velocity) override;
-
-    /**
-     * @brief Adds the velocity to the current linear velocity
-     *
-     * @param velocity The change in velocity to apply
-     */
-    virtual void addLinearVelocity(const glm::vec3& velocity) override;
-
-    /**
      * @brief Returns the current linear velocity of the character
      */
     virtual glm::vec3 getLinearVelocity() const override;
@@ -97,27 +84,6 @@ public:
      * @param degrees The number of degrees to rotate the character by
      */
     virtual void rotateYaw(float degrees) override;
-
-    /**
-     * @brief Sets the velocity to be factor * forwardDir * settings.maxSpeed
-     *
-     * @param factor The factor to apply to the velocity
-     */
-    virtual void moveForward(float factor) override;
-
-    /**
-     * @brief Sets the velocity to be factor * rightDir * settings.maxSpeed
-     *
-     * @param factor The factor to apply to the velocity
-     */
-    virtual void moveRight(float factor) override;
-
-    /**
-     * @brief Sets the velocity to be factor * settings.maxSpeed
-     *
-     * @param factor The factor to apply to the velocity
-     */
-    virtual void moveUp(float factor) override;
 
     /**
      * @brief Applies an impulse in the up direction
@@ -152,7 +118,8 @@ private:
     JPH::Character         character;
     bool                   isAdded;
 
-    void postUpdate();
+    void         postUpdate();
+    virtual void update(float dt) override;
 
     friend class sys::Physics3D;
 };

@@ -121,7 +121,9 @@ public:
             }
         }
         else if (activatedControl == controls::Up) {
-            if (eventType == bl::input::DispatchType::TriggerActivated && eventTriggered) { character->impulseUp(2.f); }
+            if (eventType == bl::input::DispatchType::TriggerActivated && eventTriggered) {
+                if (character->isOnGround()) { character->impulseUp(2.f); }
+            }
         }
         else if (activatedControl == controls::Direction) {
             const glm::vec2 dir = actor.readControl(activatedControl);
@@ -143,7 +145,7 @@ public:
             appliedRotation.y = 0.f;
         }
 
-        if (!moved) { character->setLinearVelocity({0.f, character->getLinearVelocity().y, 0.f}); }
+        if (!moved) { character->zeroLinearVelocity(); }
         moved = false;
     }
 
@@ -157,8 +159,6 @@ private:
 };
 
 } // namespace
-
-bl::ctr::Ref<bl::engine::World, bl::engine::World3D> world;
 
 class DemoState
 : public bl::engine::State
@@ -174,10 +174,10 @@ public:
     virtual const char* name() const override { return "DemoState"; }
 
     virtual void activate(bl::engine::Engine& engine) override {
-        auto& player = engine.getPlayer();
-        auto  world  = player.enterWorld<bl::engine::World3D>();
-        auto  scene  = world->scene();
-        inputSystem  = &engine.inputSystem();
+        auto& player       = engine.getPlayer();
+        auto  physicsWorld = player.enterWorld<bl::engine::World3D>();
+        auto  scene        = physicsWorld->scene();
+        inputSystem        = &engine.inputSystem();
 
         camera = player.getRenderObserver().setCamera<bl::cam::Camera3D>(
             glm::vec3{0.f, 35.f, -50.f},
@@ -188,42 +188,42 @@ public:
         controller.subscribeToInput(player);
 
         bl::rand::Perlin<float> perlin(1234);
-        terrain.createFromNoise2d(*world, perlin, 300.f, 300.f, 30.f, 1.f, 6, 0.5f, 0.01f);
+        terrain.createFromNoise2d(*physicsWorld, perlin, 300.f, 300.f, 30.f, 1.f, 6, 0.5f, 0.01f);
         terrain.addToScene(scene, bl::rc::UpdateSpeed::Static);
         terrain.createPhysicsBody(JPH::EMotionType::Static, bl::com::Physics3D::ObjectLayer::Terrain);
         for (auto& v : terrain.component().gpuBuffer.vertices()) { colorVertex(v); }
 
-        sphere.create(*world, 1.f, 3);
+        sphere.create(*physicsWorld, 1.f, 3);
         sphere.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         sphere.getTransform().setPosition({0.f, 50.f, 0.f});
         sphere.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
         sphere.attachCamera(glm::vec3(0.f, 0.f, -1.2f));
 
-        cone.create(*world, 3.f, 1.f, 300);
+        cone.create(*physicsWorld, 3.f, 1.f, 300);
         cone.getTransform().setPosition({-10.f, 50.f, 0.f});
         cone.getTransform().getOrientationForChange().setEulerAngles(70.f, 45.f, 15.f);
         cone.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         cone.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
 
-        cube.create(*world, 2.f);
+        cube.create(*physicsWorld, 2.f);
         cube.getTransform().setPosition({10.f, 50.f, 0.f});
         cube.getTransform().getOrientationForChange().setEulerAngles(45.f, 45.f, 45.f);
         cube.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         cube.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
 
-        cylinder.create(*world, 2.f, 1.f, 300);
+        cylinder.create(*physicsWorld, 2.f, 1.f, 300);
         cylinder.getTransform().setPosition({10.f, 50.f, 20.f});
         cylinder.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         cylinder.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
 
-        character.create(*world, 1.8f, 1.2f, 300);
+        character.create(*physicsWorld, 1.8f, 1.2f, 300);
         character.getTransform().setPosition({-10.f, 50.f, 20.f});
         character.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
-        character.createPhysicsCharacterRigid(bl::com::Character3DRigid::Settings{.gravityFactor = 3.f});
+        character.createPhysicsCharacterRigid(bl::com::Character3DRigid::Settings{});
         character.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
         characterController.init(engine, character.getCamera(), character.getPhysicsRigidCharacter());
 
-        model.create(*world, "Resources/Models/bruce/shark.glb");
+        model.create(*physicsWorld, "Resources/Models/bruce/shark.glb");
         model.getTransform().setPosition({0.f, 50.f, -20.f});
         model.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         model.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
@@ -238,7 +238,7 @@ public:
         engine.getPlayer().leaveWorld();
     }
 
-    virtual void update(bl::engine::Engine&, float dt, float) override { characterController.tick(); }
+    virtual void update(bl::engine::Engine&, float, float) override { characterController.tick(); }
 
     virtual void process(const sf::Event& event) override {
         const sf::Event::KeyPressed* keyEvent = event.getIf<sf::Event::KeyPressed>();

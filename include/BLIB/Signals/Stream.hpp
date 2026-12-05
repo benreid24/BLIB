@@ -115,7 +115,10 @@ Stream<T>::~Stream() {
 
 template<typename T>
 void Stream<T>::subscribe(Handler<T>* handler) {
-    if (handler->subscribedTo && handler->subscribedTo != this) { handler->unsubscribeDeferred(); }
+    if (handler->subscribedTo && handler->subscribedTo != this) {
+        BL_LOG_WARN << "Handler already subscribed to another stream, unsubscribing from that stream first";
+        handler->unsubscribeDeferred();
+    }
 
     std::unique_lock lock(mutex);
     if (!emitting) { doAdd(handler); }
@@ -130,7 +133,10 @@ void Stream<T>::subscribe(Handler<T>* handler) {
 
 template<typename T>
 void Stream<T>::subscribeDeferred(Handler<T>* handler) {
-    if (handler->subscribedTo && handler->subscribedTo != this) { handler->unsubscribeDeferred(); }
+    if (handler->subscribedTo && handler->subscribedTo != this) {
+        BL_LOG_WARN << "Handler already subscribed to another stream, unsubscribing from that stream first";
+        handler->unsubscribeDeferred();
+    }
 
     std::unique_lock lock(deferMutex);
     toAdd.emplace_back(handler);

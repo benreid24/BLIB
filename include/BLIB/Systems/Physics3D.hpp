@@ -5,6 +5,7 @@
 
 #include <BLIB/Components/Character3DRigid.hpp>
 #include <BLIB/Components/Physics3D.hpp>
+#include <BLIB/ECS/Events.hpp>
 #include <BLIB/Engine/Events/Worlds.hpp>
 #include <BLIB/Engine/System.hpp>
 #include <BLIB/Signals/Emitter.hpp>
@@ -31,7 +32,10 @@ namespace sys
  */
 class Physics3D
 : public engine::System
-, public sig::Listener<engine::event::WorldCreated, engine::event::WorldDestroyed> {
+, public sig::Listener<
+      engine::event::WorldCreated,
+      engine::event::WorldDestroyed,
+      ecs::event::ComponentAdded<com::Character3DRigid>> {
 public:
     /**
      * @brief Creates the system
@@ -109,6 +113,7 @@ private:
 
     virtual void process(const engine::event::WorldCreated& worldCreate) override;
     virtual void process(const engine::event::WorldDestroyed& worldDestroy) override;
+    virtual void process(const ecs::event::ComponentAdded<com::Character3DRigid>& componentAdded) override;
 };
 
 } // namespace sys

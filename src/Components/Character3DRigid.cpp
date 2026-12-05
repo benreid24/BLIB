@@ -11,6 +11,8 @@ namespace
 {
 JPH::RVec3 jvec(const glm::vec3& v) { return JPH::RVec3(v.x, v.y, v.z); }
 
+glm::vec3 gvec(const JPH::RVec3& v) { return glm::vec3(v.GetX(), v.GetY(), v.GetZ()); }
+
 JPH::Quat jquat(const glm::quat& q) { return JPH::Quat(q.x, q.y, q.z, q.w); }
 
 glm::vec3 planar(const glm::vec3& v) { return glm::normalize(glm::vec3(v.x, 0.f, v.z)); }
@@ -37,7 +39,7 @@ Character3DRigid::Character3DRigid(
     JPH::Ref<JPH::Shape> shape,
     const Settings&      s
 )
-: Character3DInterface(entity, world)
+: Character3DInterface(entity, world, settings, character)
 , settings(s)
 , jphSettings(toJph(s, shape))
 , character(
@@ -53,10 +55,6 @@ Character3DRigid::~Character3DRigid() {
     if (isAdded) { character.RemoveFromPhysicsSystem(); }
 }
 
-void Character3DRigid::setLinearVelocity(const glm::vec3& velocity) { character.SetLinearVelocity(jvec(velocity)); }
-
-void Character3DRigid::addLinearVelocity(const glm::vec3& velocity) { character.AddLinearVelocity(jvec(velocity)); }
-
 void Character3DRigid::addImpulse(const glm::vec3& impulse) { character.AddImpulse(jvec(impulse)); }
 
 void Character3DRigid::setPosition(const glm::vec3& position) { character.SetPosition(jvec(position)); }
@@ -67,24 +65,6 @@ void Character3DRigid::rotateYaw(float degrees) {
     character.SetRotation((jquat(glm::normalize(glm::angleAxis(glm::radians(degrees), rc::cfg::Constants::UpDirection)))
                            * character.GetRotation())
                               .Normalized());
-}
-
-void Character3DRigid::moveForward(float factor) {
-    const glm::vec3 dir = planar(getTransform().getGlobalForwardDir());
-    glm::vec3       spd = factor * settings.movementSpeed * dir;
-    spd.y               = character.GetLinearVelocity().GetY();
-    character.SetLinearVelocity(jvec(spd));
-}
-
-void Character3DRigid::moveRight(float factor) {
-    const glm::vec3 dir = planar(getTransform().getGlobalRightDir());
-    glm::vec3       spd = factor * settings.movementSpeed * dir;
-    spd.y               = character.GetLinearVelocity().GetY();
-    character.SetLinearVelocity(jvec(spd));
-}
-
-void Character3DRigid::moveUp(float factor) {
-    character.SetLinearVelocity(jvec(factor * settings.movementSpeed * rc::cfg::Constants::UpDirection));
 }
 
 void Character3DRigid::impulseUp(float factor) {
@@ -109,6 +89,10 @@ void Character3DRigid::removeFromSimulation() {
     if (!isAdded) { return; }
     character.RemoveFromPhysicsSystem();
     isAdded = false;
+}
+
+void Character3DRigid::update(float dt) {
+    if (isAdded) { character.AddLinearVelocity(jvec(computeVelocityDiff(dt))); }
 }
 
 void Character3DRigid::postUpdate() {

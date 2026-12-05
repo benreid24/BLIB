@@ -52,7 +52,8 @@ void Physics3D::init(engine::Engine& engine) {
     JPH::Factory::sInstance = new JPH::Factory();
     JPH::RegisterTypes();
 
-    subscribe(engine.getSignalChannel());
+    subscribeExcluding<ecs::event::ComponentAdded<com::Character3DRigid>>(engine.getSignalChannel());
+    subscribeOnly<ecs::event::ComponentAdded<com::Character3DRigid>>(engine.ecs().getSignalChannel());
 }
 
 void Physics3D::earlyCleanup() {
@@ -68,6 +69,8 @@ void Physics3D::update(std::mutex&, float dt, float, float, float) {
 
     for (engine::World3D* world : firstTickWorlds) { world->getPhysicsSystem().OptimizeBroadPhase(); }
     firstTickWorlds.clear();
+
+    characterComponents->forEach([dt](ecs::Entity e, com::Character3DRigid& c) { c.update(dt); });
 
     const unsigned int multipleOf60FPS = std::ceil(dt / NominalDt);
     const unsigned int collisionSteps  = std::max(multipleOf60FPS * jolt::Constants::CollisionStepsPer60FPS, 1u);
@@ -114,6 +117,11 @@ void Physics3D::setObjectLayerToBroadphaseMapping(
 ) {
     broadphaseLayerInterface.setObjectLayerBroadphase(layer, broadphase);
     objectVsBroadphaseFilter.update(objectLayerFilter, broadphaseLayerInterface);
+}
+
+void Physics3D::process(const ecs::event::ComponentAdded<com::Character3DRigid>& componentAdded) {
+    com::Character3DRigid& c = componentAdded.component;
+    c.physics                = &activePhysicsSystems[componentAdded.entity.getWorldIndex()]->getPhysicsSystem();
 }
 
 } // namespace sys

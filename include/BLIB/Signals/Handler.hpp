@@ -20,6 +20,8 @@ class Stream;
 template<typename T>
 class Handler : private util::NonCopyable {
 public:
+    using TSignal = T;
+
     /**
      * @brief Initializes the handler
      */
@@ -43,6 +45,7 @@ protected:
 
     void unsubscribe();
     void unsubscribeDeferred();
+    bool isSubscribed() const { return subscribedTo != nullptr; }
 
     template<typename...>
     friend class Listener;
