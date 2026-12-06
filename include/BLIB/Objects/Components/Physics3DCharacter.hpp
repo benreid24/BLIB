@@ -58,6 +58,32 @@ public:
     );
 
     /**
+     * @brief Creates a virtual 3d physics character for this object. Mutually exclusive with Physics3D
+     *
+     * @param settings The character settings to create with
+     * @param addToSimulation True to immediately add to the simulation, false to manually add later
+     * @param material The physics material to use for the character
+     */
+    void createPhysicsCharacterVirtual(
+        const com::Character3DVirtual::Settings& settings,
+        bool                                     addToSimulation = true,
+        JPH::Ref<JPH::PhysicsMaterial>           material        = {}
+    );
+
+    /**
+     * @brief Creates a virtual 3d physics character for this object. Mutually exclusive with Physics3D
+     *
+     * @param settings The character settings to create with
+     * @param shape The shape to use for the character
+     * @param addToSimulation True to immediately add to the simulation, false to manually add later
+     */
+    void createPhysicsCharacterVirtual(
+        const com::Character3DVirtual::Settings& settings,
+        JPH::Ref<JPH::Shape>                     shape,
+        bool                                     addToSimulation = true
+    );
+
+    /**
      * @brief Returns whether this object has a physics character
      */
     bool hasPhysicsCharacter() const;

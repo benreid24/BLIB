@@ -55,6 +55,7 @@ com::Character3DVirtual::Character3DVirtual(ecs::Entity entity, engine::World3D&
       static_cast<JPH::ObjectLayer>(settings.layer)
   )
 , tempAllocator(settings.updateAllocatorSize)
+, system(&world.getPhysicsSystem())
 , isAdded(false) {
     updateSettings.mStickToFloorStepDown = jvec(settings.stickToFloorStepDown);
     updateSettings.mWalkStairsCosAngleForwardContact =
@@ -63,6 +64,8 @@ com::Character3DVirtual::Character3DVirtual(ecs::Entity entity, engine::World3D&
     updateSettings.mWalkStairsStepDownExtra   = jvec(settings.walkStairsStepDownExtra);
     updateSettings.mWalkStairsStepForwardTest = settings.walkStairsStepForwardTest;
     updateSettings.mWalkStairsStepUp          = jvec(settings.walkStairsStepUp);
+
+    setShape(settings.shape, MaxSeparationDistance);
 }
 
 Character3DVirtual::~Character3DVirtual() {
@@ -122,6 +125,13 @@ void Character3DVirtual::update(float dt) {
         bodyFilter,
         shapeFilter,
         tempAllocator
+    );
+
+    const JPH::RVec3 pos = character.GetPosition();
+    const JPH::Quat  rot = character.GetRotation();
+    getTransform().setPosition(glm::vec3(pos.GetX(), pos.GetY(), pos.GetZ()));
+    getTransform().getOrientationForChange().setRotationQuaternion(
+        glm::quat(rot.GetW(), rot.GetX(), rot.GetY(), rot.GetZ())
     );
 }
 

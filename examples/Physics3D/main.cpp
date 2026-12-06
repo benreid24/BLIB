@@ -86,7 +86,7 @@ public:
 
     virtual ~CharacterController() = default;
 
-    void init(bl::engine::Engine& e, bl::com::Camera3D* cam, bl::com::Character3DRigid* c) {
+    void init(bl::engine::Engine& e, bl::com::Camera3D* cam, bl::com::Character3DInterface* c) {
         engine    = &e;
         camera    = cam;
         character = c;
@@ -150,12 +150,12 @@ public:
     }
 
 private:
-    bl::engine::Engine*        engine;
-    bl::com::Character3DRigid* character;
-    bl::com::Camera3D*         camera;
-    bool                       fast            = false;
-    glm::vec2                  appliedRotation = {};
-    bool                       moved           = false;
+    bl::engine::Engine*            engine;
+    bl::com::Character3DInterface* character;
+    bl::com::Camera3D*             camera;
+    bool                           fast            = false;
+    glm::vec2                      appliedRotation = {};
+    bool                           moved           = false;
 };
 
 } // namespace
@@ -223,6 +223,14 @@ public:
         character.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
         characterController.init(engine, character.getCamera(), character.getPhysicsRigidCharacter());
 
+        virtualCharacter.create(*physicsWorld, 1.8f, 1.2f, 300);
+        virtualCharacter.getTransform().setPosition({-10.f, 50.f, 40.f});
+        virtualCharacter.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
+        virtualCharacter.createPhysicsCharacterVirtual(bl::com::Character3DVirtual::Settings{});
+        virtualCharacter.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
+        virtualCharacterController
+            .init(engine, virtualCharacter.getCamera(), virtualCharacter.getPhysicsVirtualCharacter());
+
         model.create(*physicsWorld, "Resources/Models/bruce/shark.glb");
         model.getTransform().setPosition({0.f, 50.f, -20.f});
         model.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
@@ -270,6 +278,18 @@ public:
                     characterController.makeActive();
                 }
                 break;
+            case sf::Keyboard::Key::B:
+                if (characterActive) {
+                    characterActive = false;
+                    virtualCharacter.makeCameraInactive();
+                    virtualCharacterController.makeInactive();
+                }
+                else {
+                    characterActive = true;
+                    virtualCharacter.makeCameraActive();
+                    virtualCharacterController.makeActive();
+                }
+                break;
             }
         }
 
@@ -290,7 +310,9 @@ private:
     bl::obj::o3d::Cube                  cube;
     bl::obj::o3d::Cylinder              cylinder;
     bl::obj::o3d::Cylinder              character;
+    bl::obj::o3d::Cylinder              virtualCharacter;
     CharacterController                 characterController;
+    CharacterController                 virtualCharacterController;
     bl::obj::o3d::ModelSkeletal         model;
     bool                                camOnSphere;
     bool                                characterActive;

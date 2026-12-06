@@ -49,6 +49,43 @@ void Physics3DCharacter::createPhysicsCharacterRigid(
     if (add) { character->addToSimulation(); }
 }
 
+void Physics3DCharacter::createPhysicsCharacterVirtual(
+    const com::Character3DVirtual::Settings& settings,
+    bool                                     add,
+    JPH::Ref<JPH::PhysicsMaterial>           material
+) {
+    createPhysicsCharacterVirtual(settings, createPhysicsShape(material), add);
+}
+
+void Physics3DCharacter::createPhysicsCharacterVirtual(
+    const com::Character3DVirtual::Settings& settings,
+    JPH::Ref<JPH::Shape>                     shape,
+    bool                                     add
+) {
+    if (character) {
+        BL_LOG_WARN
+            << "Physics character already created for entity "
+            << entity()
+            << ". Ignoring request to create a new physics character";
+        return;
+    }
+
+    engine::World*   world   = engine().getWorld(entity().getWorldIndex()).get();
+    engine::World3D* world3d = dynamic_cast<engine::World3D*>(world);
+    if (!world3d) {
+        BL_LOG_ERROR
+            << "Failed to create physics character for entity "
+            << entity()
+            << " because the world is not a 3D world";
+        return;
+    }
+
+    com::Character3DVirtual::Settings createSettings = settings;
+    createSettings.shape                             = shape;
+    character = engine().ecs().emplaceComponent<com::Character3DVirtual>(entity(), entity(), *world3d, createSettings);
+    if (add) { character->addToSimulation(); }
+}
+
 bool Physics3DCharacter::hasPhysicsCharacter() const { return character != nullptr; }
 
 com::Character3DInterface* Physics3DCharacter::getPhysicsCharacter() {

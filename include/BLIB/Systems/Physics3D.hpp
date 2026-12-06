@@ -4,6 +4,7 @@
 #include <Jolt/Jolt.h>
 
 #include <BLIB/Components/Character3DRigid.hpp>
+#include <BLIB/Components/Character3DVirtual.hpp>
 #include <BLIB/Components/Physics3D.hpp>
 #include <BLIB/ECS/Events.hpp>
 #include <BLIB/Engine/Events/Worlds.hpp>
@@ -35,7 +36,8 @@ class Physics3D
 , public sig::Listener<
       engine::event::WorldCreated,
       engine::event::WorldDestroyed,
-      ecs::event::ComponentAdded<com::Character3DRigid>> {
+      ecs::event::ComponentAdded<com::Character3DRigid>,
+      ecs::event::ComponentAdded<com::Character3DVirtual>> {
 public:
     /**
      * @brief Creates the system
@@ -96,16 +98,17 @@ public:
     sig::Channel& getSignalChannel() { return signalChannel; }
 
 private:
-    std::optional<jolt::JobSystem>             jobSystem;
-    std::optional<JPH::TempAllocatorImpl>      joltFrameAllocator;
-    jolt::ObjectLayerPairFilter                objectLayerFilter;
-    jolt::BroadPhaseLayerInterface             broadphaseLayerInterface;
-    jolt::ObjectVsBroadPhaseLayerFilter        objectVsBroadphaseFilter;
-    std::vector<engine::World3D*>              activePhysicsSystems;
-    std::vector<engine::World3D*>              firstTickWorlds;
-    ecs::ComponentPool<com::Physics3D>*        physicsComponents;
-    ecs::ComponentPool<com::Character3DRigid>* characterComponents;
-    sig::Channel                               signalChannel;
+    std::optional<jolt::JobSystem>               jobSystem;
+    std::optional<JPH::TempAllocatorImpl>        joltFrameAllocator;
+    jolt::ObjectLayerPairFilter                  objectLayerFilter;
+    jolt::BroadPhaseLayerInterface               broadphaseLayerInterface;
+    jolt::ObjectVsBroadPhaseLayerFilter          objectVsBroadphaseFilter;
+    std::vector<engine::World3D*>                activePhysicsSystems;
+    std::vector<engine::World3D*>                firstTickWorlds;
+    ecs::ComponentPool<com::Physics3D>*          physicsComponents;
+    ecs::ComponentPool<com::Character3DRigid>*   characterComponents;
+    ecs::ComponentPool<com::Character3DVirtual>* virtualCharacterComponents;
+    sig::Channel                                 signalChannel;
 
     virtual void init(engine::Engine& engine) override;
     virtual void earlyCleanup() override;
@@ -114,6 +117,7 @@ private:
     virtual void process(const engine::event::WorldCreated& worldCreate) override;
     virtual void process(const engine::event::WorldDestroyed& worldDestroy) override;
     virtual void process(const ecs::event::ComponentAdded<com::Character3DRigid>& componentAdded) override;
+    virtual void process(const ecs::event::ComponentAdded<com::Character3DVirtual>& componentAdded) override;
 };
 
 } // namespace sys

@@ -44,16 +44,21 @@ void Physics3D::init(engine::Engine& engine) {
     joltFrameAllocator.emplace(FrameMemory);
 
     jobSystem.emplace(engine.engineLoopThreadpool());
-    physicsComponents   = &engine.ecs().getAllComponents<com::Physics3D>();
-    characterComponents = &engine.ecs().getAllComponents<com::Character3DRigid>();
+    physicsComponents          = &engine.ecs().getAllComponents<com::Physics3D>();
+    characterComponents        = &engine.ecs().getAllComponents<com::Character3DRigid>();
+    virtualCharacterComponents = &engine.ecs().getAllComponents<com::Character3DVirtual>();
 
     JPH::Trace = &joltLog;
     JPH::RegisterDefaultAllocator();
     JPH::Factory::sInstance = new JPH::Factory();
     JPH::RegisterTypes();
 
-    subscribeExcluding<ecs::event::ComponentAdded<com::Character3DRigid>>(engine.getSignalChannel());
-    subscribeOnly<ecs::event::ComponentAdded<com::Character3DRigid>>(engine.ecs().getSignalChannel());
+    subscribeExcluding<
+        ecs::event::ComponentAdded<com::Character3DRigid>,
+        ecs::event::ComponentAdded<com::Character3DVirtual>>(engine.getSignalChannel());
+    subscribeOnly<
+        ecs::event::ComponentAdded<com::Character3DRigid>,
+        ecs::event::ComponentAdded<com::Character3DVirtual>>(engine.ecs().getSignalChannel());
 }
 
 void Physics3D::earlyCleanup() {
@@ -81,6 +86,7 @@ void Physics3D::update(std::mutex&, float dt, float, float, float) {
 
     physicsComponents->forEach([dt](ecs::Entity, com::Physics3D& p) { p.writebackTransform(dt); });
     characterComponents->forEach([](ecs::Entity, com::Character3DRigid& c) { c.postUpdate(); });
+    virtualCharacterComponents->forEach([dt](ecs::Entity, com::Character3DVirtual& c) { c.update(dt); });
 }
 
 void Physics3D::process(const engine::event::WorldCreated& worldCreate) {
@@ -122,6 +128,11 @@ void Physics3D::setObjectLayerToBroadphaseMapping(
 void Physics3D::process(const ecs::event::ComponentAdded<com::Character3DRigid>& componentAdded) {
     com::Character3DRigid& c = componentAdded.component;
     c.physics                = &activePhysicsSystems[componentAdded.entity.getWorldIndex()]->getPhysicsSystem();
+}
+
+void Physics3D::process(const ecs::event::ComponentAdded<com::Character3DVirtual>& componentAdded) {
+    com::Character3DVirtual& c = componentAdded.component;
+    c.physics                  = &activePhysicsSystems[componentAdded.entity.getWorldIndex()]->getPhysicsSystem();
 }
 
 } // namespace sys
