@@ -167,7 +167,8 @@ public:
     DemoState()
     : State(bl::engine::StateMask::All)
     , camOnSphere(false)
-    , characterActive(false) {}
+    , characterActive(false)
+    , virtualCharacterActive(false) {}
 
     virtual ~DemoState() = default;
 
@@ -246,7 +247,10 @@ public:
         engine.getPlayer().leaveWorld();
     }
 
-    virtual void update(bl::engine::Engine&, float, float) override { characterController.tick(); }
+    virtual void update(bl::engine::Engine&, float, float) override {
+        characterController.tick();
+        virtualCharacterController.tick();
+    }
 
     virtual void process(const sf::Event& event) override {
         const sf::Event::KeyPressed* keyEvent = event.getIf<sf::Event::KeyPressed>();
@@ -279,13 +283,13 @@ public:
                 }
                 break;
             case sf::Keyboard::Key::B:
-                if (characterActive) {
-                    characterActive = false;
+                if (virtualCharacterActive) {
+                    virtualCharacterActive = false;
                     virtualCharacter.makeCameraInactive();
                     virtualCharacterController.makeInactive();
                 }
                 else {
-                    characterActive = true;
+                    virtualCharacterActive = true;
                     virtualCharacter.makeCameraActive();
                     virtualCharacterController.makeActive();
                 }
@@ -316,6 +320,7 @@ private:
     bl::obj::o3d::ModelSkeletal         model;
     bool                                camOnSphere;
     bool                                characterActive;
+    bool                                virtualCharacterActive;
 
     void capture() {
         inputSystem->getActor().removeListener(listenerBoundary);

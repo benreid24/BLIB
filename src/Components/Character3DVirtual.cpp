@@ -56,6 +56,7 @@ com::Character3DVirtual::Character3DVirtual(ecs::Entity entity, engine::World3D&
   )
 , tempAllocator(settings.updateAllocatorSize)
 , system(&world.getPhysicsSystem())
+, fallVelocity(0.f, 0.f, 0.f)
 , isAdded(false) {
     updateSettings.mStickToFloorStepDown = jvec(settings.stickToFloorStepDown);
     updateSettings.mWalkStairsCosAngleForwardContact =
@@ -68,11 +69,7 @@ com::Character3DVirtual::Character3DVirtual(ecs::Entity entity, engine::World3D&
     setShape(settings.shape, MaxSeparationDistance);
 }
 
-Character3DVirtual::~Character3DVirtual() {
-    if (isAdded) {
-        // TODO - need to remove inner body?
-    }
-}
+Character3DVirtual::~Character3DVirtual() {}
 
 void Character3DVirtual::addToSimulation(JPH::EActivation) { isAdded = true; }
 
@@ -116,9 +113,15 @@ bool Character3DVirtual::setShape(JPH::Ref<JPH::Shape> shape, float maxPenetrati
 }
 
 void Character3DVirtual::update(float dt) {
+    const auto gravity = system->GetGravity() * settings.gravityFactor;
+    const auto v       = jvec(getControlVelocity());
+    if (!isOnGround()) { fallVelocity += gravity * dt; }
+    else { fallVelocity = JPH::Vec3(0.f, 0.f, 0.f); }
+    character.SetLinearVelocity(v + fallVelocity);
+
     character.ExtendedUpdate(
         dt,
-        system->GetGravity() * settings.gravityFactor,
+        gravity,
         updateSettings,
         broadphaseFilter,
         objectFilter,

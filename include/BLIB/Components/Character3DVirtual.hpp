@@ -130,6 +130,7 @@ private:
     JPH::ShapeFilter                              shapeFilter;
     JPH::TempAllocatorImpl                        tempAllocator;
     JPH::PhysicsSystem*                           system;
+    JPH::Vec3                                     fallVelocity;
     bool                                          isAdded;
 
     virtual void update(float dt) override;

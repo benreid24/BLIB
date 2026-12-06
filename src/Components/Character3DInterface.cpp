@@ -31,7 +31,8 @@ Character3DInterface::Character3DInterface(
 : entity(entity)
 , localOrientation()
 , settingsBase(settings)
-, characterBase(characterBase) {
+, characterBase(characterBase)
+, controlVelocity(0.f) {
     Transaction tx(world.engine().ecs());
     transform = world.engine().ecs().getComponent<Transform3D>(entity, tx);
     if (!transform) {
