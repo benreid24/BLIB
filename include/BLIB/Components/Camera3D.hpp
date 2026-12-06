@@ -13,6 +13,8 @@ class Engine;
 
 namespace com
 {
+class Character3DInterface;
+
 /**
  * @brief Camera component that attaches to an entity and uses its transform
  *
@@ -47,6 +49,16 @@ public:
     const Transform3D& getTransform() const { return localTransform; }
 
     /**
+     * @brief Returns the global position of the camera
+     */
+    glm::vec3 getGlobalPosition() const;
+
+    /**
+     * @brief Returns the global rotation of the camera
+     */
+    glm::quat getGlobalRotation() const;
+
+    /**
      * @brief Returns the field of view in degrees
      */
     float getFOV() const { return fov; }
@@ -78,11 +90,11 @@ public:
     void makeInactiveForAllPlayers();
 
 private:
-    engine::Engine& engine;
-    Transform3D*    transform;
-    Transform3D     localTransform;
-    glm::vec3       localPosition;
-    float           fov;
+    engine::Engine&       engine;
+    Transform3D*          transform;
+    Transform3D           localTransform;
+    Character3DInterface* character;
+    float                 fov;
 };
 
 } // namespace com

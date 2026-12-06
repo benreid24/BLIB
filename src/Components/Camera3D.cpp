@@ -2,6 +2,9 @@
 
 #include <BLIB/Cameras/3D/Camera3D.hpp>
 #include <BLIB/Cameras/3D/Controllers/ComponentController.hpp>
+#include <BLIB/Components/Character3DInterface.hpp>
+#include <BLIB/Components/Character3DRigid.hpp>
+#include <BLIB/Components/Character3DVirtual.hpp>
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Engine/Worlds/World3D.hpp>
 
@@ -9,17 +12,34 @@ namespace bl
 {
 namespace com
 {
+namespace
+{
+using Tx = ecs::Transaction<
+    ecs::tx::EntityRead,
+    ecs::tx::ComponentRead<Character3DRigid, Character3DVirtual>,
+    ecs::tx::ComponentWrite<Transform3D>>;
+}
+
 Camera3D::Camera3D(engine::Engine& engine, ecs::Entity entity, float fov)
 : engine(engine)
-, transform(engine.ecs().getComponent<Transform3D>(entity))
+, transform(nullptr)
+, character(nullptr)
 , fov(fov) {
+    Tx tx(engine.ecs());
+
+    transform = engine.ecs().getComponent<Transform3D>(entity, tx);
     if (!transform) {
         BL_LOG_WARN
             << "Camera3D component created for entity "
             << entity.id
             << " but no Transform3D component was found. Creating one";
-        transform = engine.ecs().emplaceComponent<Transform3D>(entity);
+        transform = engine.ecs().emplaceComponentWithTx<Transform3D>(entity, tx);
     }
+
+    character = engine.ecs().getComponent<Character3DRigid>(entity, tx);
+    if (!character) { character = engine.ecs().getComponent<Character3DVirtual>(entity, tx); }
+
+    tx.unlock();
 
     localTransform.setParent(*transform);
 }
@@ -68,6 +88,13 @@ bool Camera3D::makeInactive(unsigned int playerIndex) {
 
 void Camera3D::makeInactiveForAllPlayers() {
     for (unsigned int i = 0; i < engine.playerCount(); ++i) { makeInactive(i); }
+}
+
+glm::vec3 Camera3D::getGlobalPosition() const { return localTransform.getGlobalPosition(); }
+
+glm::quat Camera3D::getGlobalRotation() const {
+    if (character) { return character->getGlobalRotation(); }
+    return localTransform.getGlobalRotation();
 }
 
 } // namespace com

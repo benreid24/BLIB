@@ -43,7 +43,9 @@ void Physics3DCharacter::createPhysicsCharacterRigid(
         return;
     }
 
-    character = engine().ecs().emplaceComponent<com::Character3DRigid>(entity(), entity(), *world3d, shape, settings);
+    com::Character3DRigid::Settings createSettings = settings;
+    createSettings.shape                           = shape;
+    character = engine().ecs().emplaceComponent<com::Character3DRigid>(entity(), entity(), *world3d, createSettings);
     if (add) { character->addToSimulation(); }
 }
 

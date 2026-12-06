@@ -25,15 +25,9 @@ public:
      *
      * @param entity The entity to attach the component to
      * @param world The world the entity is in
-     * @param shape The shape to use for the character
      * @param settings The settings for the character
      */
-    Character3DRigid(
-        ecs::Entity          entity,
-        engine::World3D&     world,
-        JPH::Ref<JPH::Shape> shape,
-        const Settings&      settings = Settings()
-    );
+    Character3DRigid(ecs::Entity entity, engine::World3D& world, const Settings& settings = Settings());
 
     /**
      * @brief Removes from the physics simulation

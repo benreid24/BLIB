@@ -137,7 +137,7 @@ public:
 
     void tick() {
         if (appliedRotation.x != 0.f) {
-            camera->getTransform().getOrientationForChange().applyPitch(appliedRotation.x);
+            character->getLocalOrientation().applyPitch(appliedRotation.x);
             appliedRotation.x = 0.f;
         }
         if (appliedRotation.y != 0.f) {

@@ -14,8 +14,8 @@ ComponentController::ComponentController(engine::Engine& engine) { subscribe(eng
 void ComponentController::update(float) {
     if (!cameras.empty()) {
         auto& cam = *cameras.back();
-        camera().setPosition(cam.getTransform().getGlobalPosition());
-        camera().getOrientationForChange().setRotationQuaternion(cam.getTransform().getGlobalRotation());
+        camera().setPosition(cam.getGlobalPosition());
+        camera().getOrientationForChange().setRotationQuaternion(cam.getGlobalRotation());
         camera().setFov(cam.getFOV());
     }
 }

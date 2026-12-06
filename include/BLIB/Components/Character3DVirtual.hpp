@@ -6,6 +6,11 @@
 
 namespace bl
 {
+namespace sys
+{
+class Physics3D;
+}
+
 namespace com
 {
 class Character3DVirtual : public Character3DInterface {
@@ -18,6 +23,7 @@ public:
         float              collisionTolerance        = 1.0e-3f;
         float              characterPadding          = 0.02f;
         float              penetrationRecoverySpeed  = 1.f;
+        std::size_t        updateAllocatorSize       = 2 * 1024 * 1024;
 
         glm::vec3 stickToFloorStepDown                 = glm::vec3(0.f, -0.5f, 0.f);
         glm::vec3 walkStairsStepUp                     = glm::vec3(0.f, 0.4f, 0.f);
@@ -39,7 +45,7 @@ public:
     /**
      * @brief Destroys the 3d character
      */
-    virtual ~Character3DVirtual() = default;
+    virtual ~Character3DVirtual();
 
     /**
      * @brief Adds the character to the physics simulation
@@ -116,8 +122,14 @@ public:
 private:
     Settings                                      settings;
     JPH::CharacterVirtualSettings                 joltSettings;
-    JPH::CharacterVirtual::ExtendedUpdateSettings joltExtendedSettings;
+    JPH::CharacterVirtual::ExtendedUpdateSettings updateSettings;
     JPH::CharacterVirtual                         character;
+    JPH::DefaultBroadPhaseLayerFilter             broadphaseFilter;
+    JPH::DefaultObjectLayerFilter                 objectFilter;
+    JPH::BodyFilter                               bodyFilter;
+    JPH::ShapeFilter                              shapeFilter;
+    JPH::TempAllocatorImpl                        tempAllocator;
+    JPH::PhysicsSystem*                           system;
     bool                                          isAdded;
 
     virtual void update(float dt) override;

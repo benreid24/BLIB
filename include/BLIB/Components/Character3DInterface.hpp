@@ -31,6 +31,7 @@ public:
      * @brief Base settings for characters
      */
     struct Settings {
+        JPH::Ref<JPH::Shape>   shape;
         Physics3D::ObjectLayer layer         = Physics3D::ObjectLayer::Dynamic;
         float                  mass          = 80.f;
         float                  friction      = 0.2f;

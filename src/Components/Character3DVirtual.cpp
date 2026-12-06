@@ -1,9 +1,129 @@
 #include <BLIB/Components/Character3DVirtual.hpp>
 
+#include <BLIB/Engine/Engine.hpp>
+#include <BLIB/Engine/Worlds/World3D.hpp>
+#include <BLIB/Systems/Physics3D.hpp>
+
 namespace bl
 {
 namespace com
 {
-// TODO
+namespace
+{
+JPH::RVec3 jvec(const glm::vec3& v) { return JPH::RVec3(v.x, v.y, v.z); }
+
+glm::vec3 gvec(const JPH::RVec3& v) { return glm::vec3(v.GetX(), v.GetY(), v.GetZ()); }
+
+JPH::Quat jquat(const glm::quat& q) { return JPH::Quat(q.x, q.y, q.z, q.w); }
+
+JPH::CharacterVirtualSettings toJph(const Character3DVirtual::Settings& s) {
+    JPH::CharacterVirtualSettings jph;
+    jph.mUp                          = jvec(rc::cfg::Constants::UpDirection);
+    jph.mMaxSlopeAngle               = JPH::DegreesToRadians(50.f);
+    jph.mEnhancedInternalEdgeRemoval = false;
+    jph.mMass                        = s.mass;
+    jph.mBackFaceMode                = s.backFaceMode;
+    jph.mCharacterPadding            = s.characterPadding;
+    jph.mCollisionTolerance          = s.collisionTolerance;
+    jph.mInnerBodyLayer              = static_cast<JPH::ObjectLayer>(s.layer);
+    jph.mInnerBodyShape              = s.shape;
+    jph.mMaxStrength                 = s.maxStrengthNewtons;
+    jph.mPenetrationRecoverySpeed    = s.penetrationRecoverySpeed;
+    jph.mPredictiveContactDistance   = s.predictiveContactDistance;
+    jph.mShapeOffset                 = jvec(s.shapeOffset);
+    return jph;
 }
+
+} // namespace
+
+com::Character3DVirtual::Character3DVirtual(ecs::Entity entity, engine::World3D& world, const Settings& settings)
+: Character3DInterface(entity, world, this->settings, character)
+, settings(settings)
+, joltSettings(toJph(settings))
+, character(
+      &joltSettings,
+      jvec(getTransform().getGlobalPosition()),
+      jquat(getTransform().getGlobalRotation()),
+      &world.getPhysicsSystem()
+  )
+, broadphaseFilter(
+      world.engine().systems().getSystemMaybe<sys::Physics3D>()->getObjectLayerVsBroadphaseFilter(),
+      static_cast<JPH::ObjectLayer>(settings.layer)
+  )
+, objectFilter(
+      world.engine().systems().getSystemMaybe<sys::Physics3D>()->getObjectLayerPairFilter(),
+      static_cast<JPH::ObjectLayer>(settings.layer)
+  )
+, tempAllocator(settings.updateAllocatorSize)
+, isAdded(false) {
+    updateSettings.mStickToFloorStepDown = jvec(settings.stickToFloorStepDown);
+    updateSettings.mWalkStairsCosAngleForwardContact =
+        JPH::Cos(JPH::DegreesToRadians(settings.walkStairsAngleForwardContactDegrees));
+    updateSettings.mWalkStairsMinStepForward  = settings.walkStairsMinStepForward;
+    updateSettings.mWalkStairsStepDownExtra   = jvec(settings.walkStairsStepDownExtra);
+    updateSettings.mWalkStairsStepForwardTest = settings.walkStairsStepForwardTest;
+    updateSettings.mWalkStairsStepUp          = jvec(settings.walkStairsStepUp);
+}
+
+Character3DVirtual::~Character3DVirtual() {
+    if (isAdded) {
+        // TODO - need to remove inner body?
+    }
+}
+
+void Character3DVirtual::addToSimulation(JPH::EActivation) { isAdded = true; }
+
+void Character3DVirtual::removeFromSimulation() { isAdded = false; }
+
+glm::vec3 Character3DVirtual::getLinearVelocity() const { return gvec(character.GetLinearVelocity()); }
+
+void Character3DVirtual::addImpulse(const glm::vec3& impulse) {
+    character.SetLinearVelocity(character.GetLinearVelocity() + jvec(impulse) / settings.mass);
+}
+
+void Character3DVirtual::setPosition(const glm::vec3& position) { character.SetPosition(jvec(position)); }
+
+void Character3DVirtual::setRotation(const glm::quat& rotation) { character.SetRotation(jquat(rotation)); }
+
+void Character3DVirtual::rotateYaw(float degrees) {
+    character.SetRotation((jquat(glm::normalize(glm::angleAxis(glm::radians(degrees), rc::cfg::Constants::UpDirection)))
+                           * character.GetRotation())
+                              .Normalized());
+}
+
+void Character3DVirtual::impulseUp(float factor) {
+    addImpulse(settings.mass * settings.movementSpeed * factor * rc::cfg::Constants::UpDirection);
+}
+
+void Character3DVirtual::setPositionAndRotation(const glm::vec3& position, const glm::quat& rotation) {
+    character.SetPosition(jvec(position));
+    character.SetRotation(jquat(rotation));
+}
+
+bool Character3DVirtual::setShape(JPH::Ref<JPH::Shape> shape, float maxPenetrationDepth) {
+    return character.SetShape(
+        shape.GetPtr(),
+        maxPenetrationDepth,
+        broadphaseFilter,
+        objectFilter,
+        bodyFilter,
+        shapeFilter,
+        tempAllocator
+    );
+}
+
+void Character3DVirtual::update(float dt) {
+    character.ExtendedUpdate(
+        dt,
+        system->GetGravity() * settings.gravityFactor,
+        updateSettings,
+        broadphaseFilter,
+        objectFilter,
+        bodyFilter,
+        shapeFilter,
+        tempAllocator
+    );
+}
+
+} // namespace com
 } // namespace bl

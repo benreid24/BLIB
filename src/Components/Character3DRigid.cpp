@@ -15,9 +15,7 @@ glm::vec3 gvec(const JPH::RVec3& v) { return glm::vec3(v.GetX(), v.GetY(), v.Get
 
 JPH::Quat jquat(const glm::quat& q) { return JPH::Quat(q.x, q.y, q.z, q.w); }
 
-glm::vec3 planar(const glm::vec3& v) { return glm::normalize(glm::vec3(v.x, 0.f, v.z)); }
-
-JPH::CharacterSettings toJph(const Character3DRigid::Settings& s, JPH::Ref<JPH::Shape> shape) {
+JPH::CharacterSettings toJph(const Character3DRigid::Settings& s) {
     JPH::CharacterSettings jph;
     jph.mUp                          = jvec(rc::cfg::Constants::UpDirection);
     jph.mMaxSlopeAngle               = JPH::DegreesToRadians(50.f);
@@ -27,21 +25,16 @@ JPH::CharacterSettings toJph(const Character3DRigid::Settings& s, JPH::Ref<JPH::
     jph.mFriction                    = s.friction;
     jph.mGravityFactor               = s.gravityFactor;
     jph.mAllowedDOFs                 = s.allowedDOFs;
-    jph.mShape                       = shape;
+    jph.mShape                       = s.shape;
     return jph;
 }
 
 } // namespace
 
-Character3DRigid::Character3DRigid(
-    ecs::Entity          entity,
-    engine::World3D&     world,
-    JPH::Ref<JPH::Shape> shape,
-    const Settings&      s
-)
+Character3DRigid::Character3DRigid(ecs::Entity entity, engine::World3D& world, const Settings& s)
 : Character3DInterface(entity, world, settings, character)
 , settings(s)
-, jphSettings(toJph(s, shape))
+, jphSettings(toJph(s))
 , character(
       &jphSettings,
       jvec(getTransform().getGlobalPosition()),
