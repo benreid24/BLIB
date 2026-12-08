@@ -7,6 +7,7 @@
 #include <BLIB/Containers/Vector2d.hpp>
 #include <BLIB/Engine/Worlds/World3D.hpp>
 #include <BLIB/Objects/3D/DrawableObject3D.hpp>
+#include <BLIB/Objects/Components/Navmesh.hpp>
 #include <BLIB/Objects/Components/Physics3D.hpp>
 #include <BLIB/Random/Perlin.hpp>
 #include <BLIB/Render/Config/MaterialPipelineIds.hpp>
@@ -27,7 +28,8 @@ namespace o3d
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 class HeightmapTerrain
 : public DrawableObject3D<com::Mesh<TVertex, MaterialPipelineId>>
-, public bcom::Physics3D {
+, public bcom::Physics3D
+, public bcom::Navmesh {
 public:
     /**
      * @brief Default callback for populating a vertex from a position
@@ -217,20 +219,6 @@ public:
     void syncFromHeightmap();
 
     /**
-     * @brief Creates a navmesh for the terrain and registers it with the world
-     *
-     * @param params The parameters to use for navmesh generation
-     * @param flags The postprocessing flags to use for navmesh generation
-     * @return True if the navmesh was created successfully, false otherwise
-     */
-    bool createNavmesh(const com::Navmesh::BuildParams& params, const com::Navmesh::PostprocessingFlags& flags = {});
-
-    /**
-     * @brief Returns the navmesh component for this terrain
-     */
-    com::Navmesh* getNavmesh() const { return navmesh; }
-
-    /**
      * @brief Recomputes TBN, queues buffers for transfer, and updates draw parameters
      */
     void commitUpdate();
@@ -240,9 +228,10 @@ private:
     com::Heightmap*  heightmap;
     com::Navmesh*    navmesh;
 
-    void                         createHeightmapComponent(engine::World& world);
-    void                         setIndices(unsigned int xCount, unsigned int yCount);
-    virtual JPH::Ref<JPH::Shape> createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
+    void                                createHeightmapComponent(engine::World& world);
+    void                                setIndices(unsigned int xCount, unsigned int yCount);
+    virtual JPH::Ref<JPH::Shape>        createPhysicsShape(JPH::Ref<JPH::PhysicsMaterial> material) override;
+    virtual com::Navmesh::GeometryInput getNavmeshGeometryInput() const override;
 };
 
 /**
@@ -429,24 +418,6 @@ void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap() {
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
-bool HeightmapTerrain<TVertex, MaterialPipelineId>::createNavmesh(
-    const com::Navmesh::BuildParams&         params,
-    const com::Navmesh::PostprocessingFlags& flags
-) {
-    if (!navmesh) { navmesh = world->engine().ecs().emplaceComponent<com::Navmesh>(this->entity()); }
-
-    com::Navmesh::GeometryInput geometry;
-    geometry.vertices     = &this->component().gpuBuffer.vertices()[0].pos;
-    geometry.vertexStride = sizeof(TVertex);
-    geometry.vertexCount  = this->component().gpuBuffer.vertices().size();
-    geometry.indices      = &this->component().gpuBuffer.indices()[0];
-    geometry.indexCount   = this->component().gpuBuffer.indices().size();
-
-    if (navmesh->build(params, geometry, flags)) { return true; }
-    return false;
-}
-
-template<typename TVertex, std::uint32_t MaterialPipelineId>
 template<typename TFunc>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::syncFromHeightmap(TFunc&& populateVertex) {
     const glm::vec2&   size        = heightmap->size;
@@ -547,6 +518,17 @@ JPH::Ref<JPH::Shape> HeightmapTerrain<TVertex, MaterialPipelineId>::createPhysic
     JPH::HeightFieldShapeSettings
         settings(usedHeightmap->dataPtr(), offset, scale, usedHeightmap->getWidth(), materialIndicesPtr, materialList);
     return settings.Create().Get();
+}
+
+template<typename TVertex, std::uint32_t MaterialPipelineId>
+com::Navmesh::GeometryInput HeightmapTerrain<TVertex, MaterialPipelineId>::getNavmeshGeometryInput() const {
+    com::Navmesh::GeometryInput geometry;
+    geometry.vertices     = &this->component().gpuBuffer.vertices()[0].pos;
+    geometry.vertexStride = sizeof(TVertex);
+    geometry.vertexCount  = this->component().gpuBuffer.vertices().size();
+    geometry.indices      = &this->component().gpuBuffer.indices()[0];
+    geometry.indexCount   = this->component().gpuBuffer.indices().size();
+    return geometry;
 }
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>

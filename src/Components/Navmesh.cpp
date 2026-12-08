@@ -13,28 +13,28 @@ namespace
 {
 class VertexAdaptor {
 public:
-    VertexAdaptor(glm::vec3* vertices, unsigned int stride, unsigned int count)
-    : vertices(vertices)
-    , ownsMemory(false) {
+    VertexAdaptor(const glm::vec3* vertices, unsigned int stride, unsigned int count)
+    : source(vertices)
+    , vertices(nullptr) {
         if (stride != sizeof(glm::vec3)) {
-            ownsMemory     = true;
             this->vertices = new glm::vec3[count];
             for (unsigned int i = 0; i < count; ++i) {
                 this->vertices[i] =
-                    *reinterpret_cast<glm::vec3*>(reinterpret_cast<std::uint8_t*>(vertices) + i * stride);
+                    *reinterpret_cast<const glm::vec3*>(reinterpret_cast<const std::uint8_t*>(source) + i * stride);
             }
+            source = this->vertices;
         }
     }
 
     ~VertexAdaptor() {
-        if (ownsMemory) { delete[] vertices; }
+        if (vertices != nullptr) { delete[] vertices; }
     }
 
-    float* get() { return &vertices[0].x; }
+    const float* get() { return &source[0].x; }
 
 private:
-    glm::vec3* vertices;
-    bool       ownsMemory;
+    const glm::vec3* source;
+    glm::vec3*       vertices;
 };
 } // namespace
 

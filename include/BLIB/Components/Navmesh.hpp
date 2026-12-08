@@ -42,11 +42,11 @@ public:
      * @brief The input terrain geometry
      */
     struct GeometryInput {
-        glm::vec3*     vertices;
-        unsigned int   vertexStride = sizeof(glm::vec3);
-        unsigned int   vertexCount;
-        std::uint32_t* indices;
-        unsigned int   indexCount;
+        const glm::vec3*     vertices;
+        unsigned int         vertexStride = sizeof(glm::vec3);
+        unsigned int         vertexCount;
+        const std::uint32_t* indices;
+        unsigned int         indexCount;
     };
 
     /**
