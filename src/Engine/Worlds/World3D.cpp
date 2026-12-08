@@ -11,7 +11,8 @@ namespace engine
 {
 
 World3D::World3D(Engine& owner)
-: BasicWorld(owner) {
+: BasicWorld(owner)
+, navmeshGroupTable(ai::nav::NavmeshAgentGroupTable::getDefaultTable()) {
     auto& physics = owner.systems().registerSystemIfNotExists<sys::Physics3D>();
     owner.systems().registerSystemIfNotExists<sys::PathfindingSystem3D>();
     owner.systems().registerSystemIfNotExists<sys::SkeletalAnimationSystem>();

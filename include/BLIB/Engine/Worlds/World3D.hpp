@@ -3,6 +3,7 @@
 
 #include <Jolt/Jolt.h>
 
+#include <BLIB/AI/NavmeshAgentGroupTable.hpp>
 #include <BLIB/Engine/Worlds/BasicWorld.hpp>
 #include <BLIB/Render/Scenes/Scene3D.hpp>
 #include <BLIB/Systems/Jolt/ContactListener.hpp>
@@ -63,13 +64,21 @@ public:
      */
     void drainPhysicsQueues();
 
+    /**
+     * @brief Returns the navmesh agent group table for this world. All modifications must be applied before creating
+     *        any navmesh components within this world. Defaults to the global table
+     */
+    ai::nav::NavmeshAgentGroupTable& getNavmeshAgentGroupTable() { return navmeshGroupTable; }
+
 private:
-    JPH::PhysicsSystem         physicsSystem;
-    sys::jolt::ContactListener contactListener;
-    std::vector<JPH::BodyID>   bodiesToAddAndActivate;
-    std::vector<JPH::BodyID>   bodiesToAddNoActivate;
-    std::vector<JPH::BodyID>   bodiesToRemove;
-    std::vector<JPH::BodyID>   bodiesToDestroy;
+    JPH::PhysicsSystem              physicsSystem;
+    sys::jolt::ContactListener      contactListener;
+    ai::nav::NavmeshAgentGroupTable navmeshGroupTable;
+
+    std::vector<JPH::BodyID> bodiesToAddAndActivate;
+    std::vector<JPH::BodyID> bodiesToAddNoActivate;
+    std::vector<JPH::BodyID> bodiesToRemove;
+    std::vector<JPH::BodyID> bodiesToDestroy;
 };
 
 } // namespace engine

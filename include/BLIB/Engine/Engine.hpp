@@ -261,6 +261,16 @@ public:
     ctr::Ref<World, TWorld> getWorld(unsigned int index);
 
     /**
+     * @brief Fetch the world at the given index
+     *
+     * @tparam TWorld The world type to cast to
+     * @param index The index of the world to fetch
+     * @return The world at the given index, or nullptr if the type did not match
+     */
+    template<typename TWorld = World>
+    ctr::Ref<World, TWorld> getWorldChecked(unsigned int index);
+
+    /**
      * @brief Returns the signal channel for engine and window events. Also accessible via pointer
      *        from the table using the engine instance as the key, and is also registered with the
      *        key SignalChannelKey from BLIB/Engine/Events.hpp
@@ -421,6 +431,15 @@ ctr::Ref<World, TWorld> Engine::createWorld(TArgs&&... args) {
 template<typename TWorld>
 ctr::Ref<World, TWorld> Engine::getWorld(unsigned int index) {
     static_assert(std::is_base_of_v<World, TWorld>, "TWorld must derive from World");
+    return ctr::Ref<World, TWorld>(worlds[index]);
+}
+
+template<typename TWorld>
+ctr::Ref<World, TWorld> Engine::getWorldChecked(unsigned int index) {
+    static_assert(std::is_base_of_v<World, TWorld>, "TWorld must derive from World");
+
+    World* w = worlds[index].get();
+    if (dynamic_cast<TWorld*>(w) == nullptr) { return {}; }
     return ctr::Ref<World, TWorld>(worlds[index]);
 }
 

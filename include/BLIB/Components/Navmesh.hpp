@@ -1,6 +1,8 @@
 #ifndef BLIB_COMPONENTS_NAVMESH_HPP
 #define BLIB_COMPONENTS_NAVMESH_HPP
 
+#include <BLIB/AI/NavmeshAgentConfig.hpp>
+#include <BLIB/AI/NavmeshAgentGroupTable.hpp>
 #include <DetourNavMesh.h>
 #include <DetourNavMeshQuery.h>
 #include <Recast.h>
@@ -21,15 +23,11 @@ public:
      * @brief Parameters used to build the navmesh
      */
     struct BuildParams {
-        float     cellSize   = 0.3f;
-        float     cellHeight = 0.2f;
-        glm::vec3 topLeftBound;
-        glm::vec3 bottomRightBound;
+        float     cellSize             = 0.3f;
+        float     cellHeight           = 0.2f;
+        glm::vec3 topLeftBound         = glm::vec3(0.f);
+        glm::vec3 bottomRightBound     = glm::vec3(0.f);
         float     borderSize           = 0.f;
-        float     maxSlopeAngleDegrees = 45.f;
-        float     agentHeight;
-        float     agentRadius;
-        float     agentMaxClimb;
         float     maxEdgeLength        = 12.f;
         float     maxEdgeError         = 1.3f;
         float     minIslandArea        = 1.f;
@@ -77,16 +75,23 @@ public:
      * @return True if the navmesh was able to be built, false otherwise
      */
     bool build(
-        const BuildParams&         params,
-        const GeometryInput&       geometry,
-        const PostprocessingFlags& flags = PostprocessingFlags()
+        const ai::nav::NavmeshAgentGroupTable& agentGroupTable,
+        const BuildParams&                     params,
+        const GeometryInput&                   geometry,
+        const PostprocessingFlags&             flags = PostprocessingFlags()
     );
 
 private:
-    dtNavMesh*        navmesh;
-    rcPolyMesh*       polyMesh;
-    rcPolyMeshDetail* polyMeshDetail;
-    dtNavMeshQuery*   navQuery;
+    struct Instance {
+        dtNavMesh*        navmesh        = nullptr;
+        rcPolyMesh*       polyMesh       = nullptr;
+        rcPolyMeshDetail* polyMeshDetail = nullptr;
+        dtNavMeshQuery*   navQuery       = nullptr;
+
+        ~Instance();
+    };
+
+    std::vector<Instance> navmeshes;
 
     void cleanup();
 };
