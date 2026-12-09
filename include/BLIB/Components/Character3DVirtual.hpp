@@ -2,6 +2,7 @@
 #define BLIB_COMPONENTS_CHARACTER3DVIRTUAL_HPP
 
 #include <BLIB/Components/Character3DInterface.hpp>
+#include <BLIB/ECS/Traits/AliasesBase.hpp>
 #include <Jolt/Physics/Character/CharacterVirtual.h>
 
 namespace bl
@@ -13,7 +14,9 @@ class Physics3D;
 
 namespace com
 {
-class Character3DVirtual : public Character3DInterface {
+class Character3DVirtual
+: public Character3DInterface
+, public ecs::trait::AliasesBase<Character3DInterface> {
 public:
     struct Settings : public Character3DInterface::Settings {
         float              maxStrengthNewtons        = 100.f;

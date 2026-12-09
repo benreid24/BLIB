@@ -53,12 +53,8 @@ void Physics3D::init(engine::Engine& engine) {
     JPH::Factory::sInstance = new JPH::Factory();
     JPH::RegisterTypes();
 
-    subscribeExcluding<
-        ecs::event::ComponentAdded<com::Character3DRigid>,
-        ecs::event::ComponentAdded<com::Character3DVirtual>>(engine.getSignalChannel());
-    subscribeOnly<
-        ecs::event::ComponentAdded<com::Character3DRigid>,
-        ecs::event::ComponentAdded<com::Character3DVirtual>>(engine.ecs().getSignalChannel());
+    subscribeExcluding<ecs::event::ComponentAdded<com::Character3DInterface>>(engine.getSignalChannel());
+    subscribeOnly<ecs::event::ComponentAdded<com::Character3DInterface>>(engine.ecs().getSignalChannel());
 }
 
 void Physics3D::earlyCleanup() {
@@ -125,14 +121,9 @@ void Physics3D::setObjectLayerToBroadphaseMapping(
     objectVsBroadphaseFilter.update(objectLayerFilter, broadphaseLayerInterface);
 }
 
-void Physics3D::process(const ecs::event::ComponentAdded<com::Character3DRigid>& componentAdded) {
-    com::Character3DRigid& c = componentAdded.component;
-    c.physics                = &activePhysicsSystems[componentAdded.entity.getWorldIndex()]->getPhysicsSystem();
-}
-
-void Physics3D::process(const ecs::event::ComponentAdded<com::Character3DVirtual>& componentAdded) {
-    com::Character3DVirtual& c = componentAdded.component;
-    c.physics                  = &activePhysicsSystems[componentAdded.entity.getWorldIndex()]->getPhysicsSystem();
+void Physics3D::process(const ecs::event::ComponentAdded<com::Character3DInterface>& componentAdded) {
+    com::Character3DInterface& c = componentAdded.component;
+    c.physics                    = &activePhysicsSystems[componentAdded.entity.getWorldIndex()]->getPhysicsSystem();
 }
 
 } // namespace sys

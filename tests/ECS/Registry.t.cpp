@@ -642,6 +642,70 @@ TEST(ECS, ComponentRemovedEvents) {
     EXPECT_EQ(counter.count, 1);
 }
 
+namespace
+{
+struct BaseComponent {
+    int value;
+};
+
+struct DerivedComponentA
+: public BaseComponent
+, public trait::AliasesBase<BaseComponent> {
+    DerivedComponentA(int v)
+    : BaseComponent{v} {}
+};
+
+struct DerivedComponentB
+: public BaseComponent
+, public trait::AliasesBase<BaseComponent> {
+    DerivedComponentB(int v)
+    : BaseComponent{v} {}
+};
+
+struct BaseListener
+: public sig::Listener<event::ComponentAdded<BaseComponent>, event::ComponentRemoved<BaseComponent>> {
+    unsigned int addCount;
+    unsigned int removeCount;
+
+    BaseListener()
+    : addCount(0)
+    , removeCount(0) {}
+
+    virtual void process(const event::ComponentAdded<BaseComponent>&) { ++addCount; }
+    virtual void process(const event::ComponentRemoved<BaseComponent>&) { ++removeCount; }
+};
+} // namespace
+
+TEST(ECS, ComponentAliasing) {
+    Registry     testRegistry;
+    BaseListener listener;
+    listener.subscribe(testRegistry.getSignalChannel());
+
+    Entity                      entity = testRegistry.createEntity(0);
+    AliasedPool<BaseComponent>& pool   = testRegistry.getAliasedComponents<BaseComponent>();
+
+    testRegistry.addComponent<DerivedComponentA>(entity, 5);
+    EXPECT_EQ(listener.addCount, 1);
+    ASSERT_NE(pool.get(entity), nullptr);
+    EXPECT_EQ(pool.get(entity)->value, 5);
+
+    testRegistry.addComponent<DerivedComponentB>(entity, 10);
+    EXPECT_EQ(listener.addCount, 2);
+    ASSERT_NE(pool.get(entity), nullptr);
+    EXPECT_TRUE(pool.get(entity)->value == 10 || pool.get(entity)->value == 5);
+
+    int sum = 0;
+    pool.forEach([&sum](Entity, BaseComponent& c) { sum += c.value; });
+    EXPECT_EQ(sum, 15);
+
+    testRegistry.removeComponent<DerivedComponentA>(entity);
+    EXPECT_EQ(listener.removeCount, 1);
+
+    testRegistry.destroyEntity(entity);
+    testRegistry.flushDeletions();
+    EXPECT_EQ(listener.removeCount, 2);
+}
+
 } // namespace unittest
 } // namespace ecs
 } // namespace bl

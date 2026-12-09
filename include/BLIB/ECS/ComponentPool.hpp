@@ -3,6 +3,7 @@
 
 #include <BLIB/ECS/Entity.hpp>
 #include <BLIB/ECS/Events.hpp>
+#include <BLIB/ECS/Traits/AliasesBase.hpp>
 #include <BLIB/ECS/Traits/ChildAware.hpp>
 #include <BLIB/ECS/Traits/ParentAware.hpp>
 #include <BLIB/ECS/Transaction.hpp>
@@ -10,8 +11,6 @@
 #include <BLIB/Signals/Emitter.hpp>
 #include <BLIB/Util/NonCopyable.hpp>
 #include <BLIB/Util/ReadWriteLock.hpp>
-#include <cstdlib>
-#include <functional>
 #include <limits>
 #include <plf_colony.h>
 #include <type_traits>
@@ -121,6 +120,9 @@ private:
     static constexpr std::size_t DefaultCapacity = 64;
     static constexpr std::size_t InvalidIndex    = std::numeric_limits<std::size_t>::max();
 
+    static constexpr bool IsAliasingBase = trait::detail::HasAliasedBase<T>::V;
+    using TAliasedBase                   = typename trait::detail::HasAliasedBase<T>::TBase;
+
     struct Entry {
         Entity owner;
         T      component;
@@ -133,12 +135,13 @@ private:
 
     using TStorage = plf::colony<Entry>;
 
-    Registry&                                                          owner;
-    TStorage                                                           storage;
-    std::vector<T*>                                                    entityToComponent;
-    std::vector<typename TStorage::iterator>                           entityToIter;
-    std::vector<Entity>                                                queuedRemovals;
-    sig::Emitter<event::ComponentAdded<T>, event::ComponentRemoved<T>> emitter;
+    Registry&                                                                                owner;
+    TStorage                                                                                 storage;
+    std::vector<T*>                                                                          entityToComponent;
+    std::vector<typename TStorage::iterator>                                                 entityToIter;
+    std::vector<Entity>                                                                      queuedRemovals;
+    sig::Emitter<event::ComponentAdded<T>, event::ComponentRemoved<T>>                       emitter;
+    sig::Emitter<event::ComponentAdded<TAliasedBase>, event::ComponentRemoved<TAliasedBase>> aliasedEmitter;
 
     ComponentPool(Registry& owner, std::uint16_t index);
     virtual ~ComponentPool();
@@ -265,6 +268,9 @@ void ComponentPool<T>::postAdd(Entity ent, typename TStorage::iterator it) {
     entityToIter[entIndex]      = it;
 
     emitter.template emit<event::ComponentAdded<T>>({ent, it->component});
+    if constexpr (IsAliasingBase) {
+        aliasedEmitter.template emit<event::ComponentAdded<TAliasedBase>>({ent, it->component});
+    }
 }
 
 template<typename T>
@@ -325,6 +331,7 @@ void ComponentPool<T>::fireRemoveEventOnly(Entity ent) {
 
     // send event
     emitter.template emit<event::ComponentRemoved<T>>({ent, *com});
+    if constexpr (IsAliasingBase) { aliasedEmitter.template emit<event::ComponentRemoved<TAliasedBase>>({ent, *com}); }
 }
 
 template<typename T>
@@ -342,7 +349,12 @@ void* ComponentPool<T>::doRemoveLocked(Entity ent, bool fireEvent) {
     if (com == nullptr) { return nullptr; }
 
     // send event
-    if (fireEvent) { emitter.template emit<event::ComponentRemoved<T>>({ent, *com}); }
+    if (fireEvent) {
+        emitter.template emit<event::ComponentRemoved<T>>({ent, *com});
+        if constexpr (IsAliasingBase) {
+            aliasedEmitter.template emit<event::ComponentRemoved<TAliasedBase>>({ent, *com});
+        }
+    }
 
     // perform removal
     storage.erase(entityToIter[entIndex]);
@@ -363,6 +375,9 @@ void* ComponentPool<T>::queueRemove(Entity entity) {
         queuedRemovals.emplace_back(entity);
         lock.unlock();
         emitter.template emit<event::ComponentRemoved<T>>({entity, *com});
+        if constexpr (IsAliasingBase) {
+            aliasedEmitter.template emit<event::ComponentRemoved<TAliasedBase>>({entity, *com});
+        }
     }
 
     return com;
@@ -382,7 +397,12 @@ void ComponentPool<T>::clear() {
     util::ReadWriteLock::WriteScopeGuard lock(poolLock);
 
     // send events
-    for (Entry& entry : storage) { emitter.template emit<event::ComponentRemoved<T>>({entry.owner, entry.component}); }
+    for (Entry& entry : storage) {
+        emitter.template emit<event::ComponentRemoved<T>>({entry.owner, entry.component});
+        if constexpr (IsAliasingBase) {
+            aliasedEmitter.template emit<event::ComponentRemoved<TAliasedBase>>({entry.owner, entry.component});
+        }
+    }
 
     // clear storage
     storage.clear();

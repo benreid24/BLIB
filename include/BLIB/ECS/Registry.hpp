@@ -1,6 +1,7 @@
 #ifndef BLIB_ECS_REGISTRY_HPP
 #define BLIB_ECS_REGISTRY_HPP
 
+#include <BLIB/ECS/AliasedPool.hpp>
 #include <BLIB/ECS/ComponentPool.hpp>
 #include <BLIB/ECS/DependencyGraph.hpp>
 #include <BLIB/ECS/Entity.hpp>
@@ -479,6 +480,15 @@ public:
     ComponentPool<T>& getAllComponents();
 
     /**
+     * @brief Returns the alias pool for the given base component type
+     *
+     * @tparam T The base component type to get the aliasing pool for
+     * @return The aliasing pool for the base component type
+     */
+    template<typename T>
+    AliasedPool<T>& getAliasedComponents();
+
+    /**
      * @brief Gets a set of components for the given entity
      *
      * @tparam TRequire Required tagged components. ie Require<int, char>
@@ -540,8 +550,10 @@ private:
     std::vector<bool>                      markedForRemoval;
 
     // components
-    std::vector<ComponentPoolBase*>                                         componentPools;
-    std::unordered_map<std::type_index, std::unique_ptr<ComponentPoolBase>> poolMap;
+    std::recursive_mutex                                                          poolLock;
+    std::vector<ComponentPoolBase*>                                               componentPools;
+    std::unordered_map<std::type_index, std::unique_ptr<ComponentPoolBase>>       poolMap;
+    std::unordered_map<std::type_index, std::unique_ptr<detail::AliasedPoolBase>> aliasedPoolMap;
 
     // views
     std::mutex                                   viewMutex;
@@ -568,6 +580,9 @@ private:
 
     template<typename T>
     ComponentPool<T>& getPool();
+
+    template<typename T>
+    AliasedPool<T>& getAliasedPoolLocked();
 
     bool entityExistsLocked(Entity ent) const;
     void markEntityForRemoval(Entity ent);
@@ -776,13 +791,19 @@ ComponentPool<T>& Registry::getAllComponents() {
     return getPool<T>();
 }
 
+template<typename T>
+AliasedPool<T>& Registry::getAliasedComponents() {
+    std::unique_lock lock(poolLock);
+    return getAliasedPoolLocked<T>();
+}
+
 template<typename TRequire, typename TOptional>
 ComponentSet<TRequire, TOptional> Registry::getComponentSet(Entity ent) {
     return ComponentSet<TRequire, TOptional>(*this, ent);
 }
 
 template<typename TRequire, typename TOptional>
-inline ComponentSet<TRequire, TOptional> Registry::getComponentSet(
+ComponentSet<TRequire, TOptional> Registry::getComponentSet(
     Entity                                                                             entity,
     const Transaction<tx::EntityUnlocked, typename Tags<TRequire, TOptional>::ReadTx>& transaction
 ) {
@@ -807,6 +828,8 @@ View<TRequire, TOptional, TExclude>* Registry::getOrCreateView() {
 
 template<typename T>
 ComponentPool<T>& Registry::getPool() {
+    std::unique_lock lock(poolLock);
+
     const std::type_index tid = typeid(T);
     auto                  it  = poolMap.find(tid);
     if (it == poolMap.end()) {
@@ -821,11 +844,33 @@ ComponentPool<T>& Registry::getPool() {
 #endif
         auto* np = new ComponentPool<T>(*this, poolMap.size());
         np->emitter.connect(signalChannel);
+
+        if constexpr (ComponentPool<T>::IsAliasingBase) {
+            using AliasedType = typename ComponentPool<T>::TAliasedBase;
+            np->aliasedEmitter.connect(signalChannel);
+            AliasedPool<AliasedType>& ap = getAliasedPoolLocked<AliasedType>();
+            ap.aliasType<T>(*np);
+        }
+
         it = poolMap.try_emplace(tid, np).first;
         componentPools.emplace_back(it->second.get());
     }
 
     return static_cast<ComponentPool<T>&>(*it->second);
+}
+
+template<typename T>
+AliasedPool<T>& Registry::getAliasedPoolLocked() {
+    const std::type_index tid = typeid(T);
+    auto                  it  = aliasedPoolMap.find(tid);
+    if (it == aliasedPoolMap.end()) {
+        auto* na = new AliasedPool<T>();
+        it       = aliasedPoolMap.try_emplace(tid, na).first;
+        if constexpr (!std::is_abstract_v<T>) {
+            na->aliasType<T>(getPool<T>()); // always alias self type if concrete
+        }
+    }
+    return static_cast<AliasedPool<T>&>(*it->second);
 }
 
 template<typename TRequire, typename TOptional, typename TExclude>

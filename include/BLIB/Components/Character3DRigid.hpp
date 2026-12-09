@@ -2,6 +2,7 @@
 #define BLIB_COMPONENTS_CHARACTER3DRIGID_HPP
 
 #include <BLIB/Components/Character3DInterface.hpp>
+#include <BLIB/ECS/Traits/AliasesBase.hpp>
 #include <Jolt/Physics/Character/Character.h>
 
 namespace bl
@@ -16,7 +17,9 @@ class Transform3D;
  *
  * @ingroup Components
  */
-class Character3DRigid : public Character3DInterface {
+class Character3DRigid
+: public Character3DInterface
+, public ecs::trait::AliasesBase<Character3DInterface> {
 public:
     using Settings = Character3DInterface::Settings;
 

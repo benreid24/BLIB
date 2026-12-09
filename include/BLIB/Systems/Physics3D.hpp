@@ -30,14 +30,15 @@ namespace sys
 {
 /**
  * @brief Engine system for 3d physics
+ *
+ * @ingroup Systems
  */
 class Physics3D
 : public engine::System
 , public sig::Listener<
       engine::event::WorldCreated,
       engine::event::WorldDestroyed,
-      ecs::event::ComponentAdded<com::Character3DRigid>,
-      ecs::event::ComponentAdded<com::Character3DVirtual>> {
+      ecs::event::ComponentAdded<com::Character3DInterface>> {
 public:
     /**
      * @brief Creates the system
@@ -116,8 +117,7 @@ private:
 
     virtual void process(const engine::event::WorldCreated& worldCreate) override;
     virtual void process(const engine::event::WorldDestroyed& worldDestroy) override;
-    virtual void process(const ecs::event::ComponentAdded<com::Character3DRigid>& componentAdded) override;
-    virtual void process(const ecs::event::ComponentAdded<com::Character3DVirtual>& componentAdded) override;
+    virtual void process(const ecs::event::ComponentAdded<com::Character3DInterface>& componentAdded) override;
 };
 
 } // namespace sys
