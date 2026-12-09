@@ -3,6 +3,7 @@
 
 #include <BLIB/Components/Character3DRigid.hpp>
 #include <BLIB/Components/Character3DVirtual.hpp>
+#include <BLIB/Components/Locomotion3DController.hpp>
 #include <BLIB/ECS/EntityBacked.hpp>
 #include <BLIB/Objects/Components/Shape3D.hpp>
 
@@ -84,9 +85,23 @@ public:
     );
 
     /**
+     * @brief Creates a locomotion controller on the entity. Must be called after creating the character
+     *
+     * @param settings The locomotion settings to use
+     */
+    void createLocomotionController(
+        const com::Locomotion3DController::Settings& settings = com::Locomotion3DController::Settings()
+    );
+
+    /**
      * @brief Returns whether this object has a physics character
      */
     bool hasPhysicsCharacter() const;
+
+    /**
+     * @brief Returns whether this object has a locomotion controller
+     */
+    bool hasLocomotionController() const;
 
     /**
      * @brief Returns a handle to the physics character of this object
@@ -103,8 +118,14 @@ public:
      */
     com::Character3DVirtual* getPhysicsVirtualCharacter();
 
+    /**
+     * @brief Returns a handle to the locomotion controller of this object
+     */
+    com::Locomotion3DController* getLocomotionController();
+
 private:
-    com::Character3DInterface* character;
+    com::Character3DInterface*   character;
+    com::Locomotion3DController* locomotion;
 };
 
 } // namespace bcom

@@ -80,13 +80,13 @@ void colorVertex(bl::rc::prim::Vertex3D& v) {
 
 class CharacterController : public bl::input::Listener {
 public:
-    static constexpr float RotationSpeed = 45.f;
+    static constexpr float RotationSensitivity = 45.f;
 
     CharacterController() = default;
 
     virtual ~CharacterController() = default;
 
-    void init(bl::engine::Engine& e, bl::com::Camera3D* cam, bl::com::Character3DInterface* c) {
+    void init(bl::engine::Engine& e, bl::com::Camera3D* cam, bl::com::Locomotion3DController* c) {
         engine    = &e;
         camera    = cam;
         character = c;
@@ -121,14 +121,12 @@ public:
             }
         }
         else if (activatedControl == controls::Up) {
-            if (eventType == bl::input::DispatchType::TriggerActivated && eventTriggered) {
-                if (character->isOnGround()) { character->impulseUp(2.f); }
-            }
+            if (eventType == bl::input::DispatchType::TriggerActivated && eventTriggered) { character->jump(); }
         }
         else if (activatedControl == controls::Direction) {
             const glm::vec2 dir = actor.readControl(activatedControl);
-            appliedRotation.y   = -dir.x * RotationSpeed;
-            appliedRotation.x   = dir.y * RotationSpeed;
+            character->rotateYaw(-dir.x * RotationSensitivity);
+            character->rotatePitch(dir.y * RotationSensitivity);
         }
         else if (activatedControl == controls::Speed) { fast = eventType == bl::input::DispatchType::TriggerActivated; }
 
@@ -136,26 +134,16 @@ public:
     }
 
     void tick() {
-        if (appliedRotation.x != 0.f) {
-            character->getLocalOrientation().applyPitch(appliedRotation.x);
-            appliedRotation.x = 0.f;
-        }
-        if (appliedRotation.y != 0.f) {
-            character->rotateYaw(appliedRotation.y);
-            appliedRotation.y = 0.f;
-        }
-
-        if (!moved) { character->zeroLinearVelocity(); }
+        if (!moved) { character->stop(); }
         moved = false;
     }
 
 private:
-    bl::engine::Engine*            engine;
-    bl::com::Character3DInterface* character;
-    bl::com::Camera3D*             camera;
-    bool                           fast            = false;
-    glm::vec2                      appliedRotation = {};
-    bool                           moved           = false;
+    bl::engine::Engine*              engine;
+    bl::com::Locomotion3DController* character;
+    bl::com::Camera3D*               camera;
+    bool                             fast  = false;
+    bool                             moved = false;
 };
 
 } // namespace
@@ -221,16 +209,18 @@ public:
         character.getTransform().setPosition({-10.f, 50.f, 20.f});
         character.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         character.createPhysicsCharacterRigid(bl::com::Character3DRigid::Settings{});
+        character.createLocomotionController(bl::com::Locomotion3DController::Settings{.jumpHeight = 12.f});
         character.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
-        characterController.init(engine, character.getCamera(), character.getPhysicsRigidCharacter());
+        characterController.init(engine, character.getCamera(), character.getLocomotionController());
 
         virtualCharacter.create(*physicsWorld, 1.8f, 1.2f, 300);
         virtualCharacter.getTransform().setPosition({-10.f, 50.f, 40.f});
         virtualCharacter.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         virtualCharacter.createPhysicsCharacterVirtual(bl::com::Character3DVirtual::Settings{});
+        virtualCharacter.createLocomotionController(bl::com::Locomotion3DController::Settings{.jumpHeight = 12.f});
         virtualCharacter.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
         virtualCharacterController
-            .init(engine, virtualCharacter.getCamera(), virtualCharacter.getPhysicsVirtualCharacter());
+            .init(engine, virtualCharacter.getCamera(), virtualCharacter.getLocomotionController());
 
         model.create(*physicsWorld, "Resources/Models/bruce/shark.glb");
         model.getTransform().setPosition({0.f, 50.f, -20.f});

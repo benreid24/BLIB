@@ -47,6 +47,7 @@ void Physics3D::init(engine::Engine& engine) {
     physicsComponents          = &engine.ecs().getAllComponents<com::Physics3D>();
     characterComponents        = &engine.ecs().getAllComponents<com::Character3DRigid>();
     virtualCharacterComponents = &engine.ecs().getAllComponents<com::Character3DVirtual>();
+    locomotionComponents       = &engine.ecs().getAllComponents<com::Locomotion3DController>();
 
     JPH::Trace = &joltLog;
     JPH::RegisterDefaultAllocator();
@@ -71,7 +72,8 @@ void Physics3D::update(std::mutex&, float dt, float, float, float) {
     for (engine::World3D* world : firstTickWorlds) { world->getPhysicsSystem().OptimizeBroadPhase(); }
     firstTickWorlds.clear();
 
-    characterComponents->forEach([dt](ecs::Entity e, com::Character3DRigid& c) { c.update(dt); });
+    locomotionComponents->forEach([dt](ecs::Entity, com::Locomotion3DController& l) { l.update(dt); });
+    characterComponents->forEach([dt](ecs::Entity, com::Character3DRigid& c) { c.update(dt); });
 
     const unsigned int multipleOf60FPS = std::ceil(dt / NominalDt);
     const unsigned int collisionSteps  = std::max(multipleOf60FPS * jolt::Constants::CollisionStepsPer60FPS, 1u);

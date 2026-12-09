@@ -10,6 +10,7 @@ target_sources(BLIB PRIVATE
 	Character3DVirtual.cpp
 	Heightmap.cpp
 	Hitbox2D.cpp
+	Locomotion3DController.cpp
 	MaterialInstance.cpp
 	Navmesh.cpp
 	Orientation3D.cpp

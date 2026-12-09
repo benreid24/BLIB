@@ -10,7 +10,8 @@ namespace obj
 namespace bcom
 {
 Physics3DCharacter::Physics3DCharacter()
-: character(nullptr) {}
+: character(nullptr)
+, locomotion(nullptr) {}
 
 void Physics3DCharacter::createPhysicsCharacterRigid(
     const com::Character3DRigid::Settings& settings,
@@ -86,7 +87,20 @@ void Physics3DCharacter::createPhysicsCharacterVirtual(
     if (add) { character->addToSimulation(); }
 }
 
+void Physics3DCharacter::createLocomotionController(const com::Locomotion3DController::Settings& settings) {
+    if (!character) {
+        BL_LOG_ERROR
+            << "Attempted to create locomotion controller for entity "
+            << entity()
+            << " but it has no physics character";
+        return;
+    }
+    locomotion = engine().ecs().emplaceComponent<com::Locomotion3DController>(entity(), *character, settings);
+}
+
 bool Physics3DCharacter::hasPhysicsCharacter() const { return character != nullptr; }
+
+bool Physics3DCharacter::hasLocomotionController() const { return locomotion != nullptr; }
 
 com::Character3DInterface* Physics3DCharacter::getPhysicsCharacter() {
     if (!character) {
@@ -102,6 +116,8 @@ com::Character3DRigid* Physics3DCharacter::getPhysicsRigidCharacter() {
 com::Character3DVirtual* Physics3DCharacter::getPhysicsVirtualCharacter() {
     return static_cast<com::Character3DVirtual*>(getPhysicsCharacter());
 }
+
+com::Locomotion3DController* Physics3DCharacter::getLocomotionController() { return locomotion; }
 
 } // namespace bcom
 } // namespace obj

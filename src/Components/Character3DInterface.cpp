@@ -61,12 +61,19 @@ glm::vec3 Character3DInterface::computeVelocityDiff(float dt) {
 
     if (isOnGround()) {
         desired = getNonGravityVelocity();
+        const glm::vec3 gNorm = glm::normalize(g);
+        current -= gNorm * glm::dot(current, gNorm);
 
-        // if going up need to cancel one tick worth of gravity
-        if (glm::dot(desired, g) < 0.f) {
+        if (glm::length2(desired) > 0.f) {
+            const glm::vec3 desiredDir   = glm::normalize(removeGravity(desired, physics));
             const glm::vec3 groundNormal = gvec(characterBase.GetGroundNormal());
             const glm::vec3 slopeGravity = g - groundNormal * glm::dot(g, groundNormal);
-            extra = glm::length(slopeGravity) * glm::normalize(desired) * settingsBase.gravityFactor * dt;
+
+            // Cancel only the component of slope gravity that opposes intended movement.
+            const float uphillCompensation = -glm::dot(slopeGravity, desiredDir);
+            if (uphillCompensation > 0.f) {
+                extra = desiredDir * uphillCompensation * settingsBase.gravityFactor * dt;
+            }
         }
     }
     else {
@@ -75,10 +82,7 @@ glm::vec3 Character3DInterface::computeVelocityDiff(float dt) {
         current -= g * glm::dot(current, g);
     }
 
-    const bool  accelerating = glm::length2(desired) > glm::length2(current);
-    const float at           = accelerating ? settingsBase.accelerationTime : settingsBase.decelerationTime;
-    const float a            = glm::clamp(dt / at, 0.f, 1.f);
-    return glm::mix(current, desired, a) - current + extra;
+    return desired - current + extra;
 }
 
 glm::quat Character3DInterface::getGlobalRotation() const {
@@ -89,24 +93,41 @@ void Character3DInterface::setControlVelocity(const glm::vec3& velocity) { contr
 
 void Character3DInterface::addControlVelocity(const glm::vec3& velocity) { controlVelocity += velocity; }
 
-void Character3DInterface::zeroLinearVelocity() { controlVelocity = glm::vec3(0.f); }
+void Character3DInterface::zeroControlVelocity() { controlVelocity = glm::vec3(0.f); }
 
 const glm::vec3& Character3DInterface::getControlVelocity() const { return controlVelocity; }
 
-void Character3DInterface::moveForward(float factor) {
-    glm::vec3 dir   = removeGravity(getTransform().getGlobalForwardDir(), physics);
-    dir             = alongGround(dir);
-    controlVelocity = factor * settingsBase.movementSpeed * dir;
+void Character3DInterface::rotateYaw(float degrees) {
+    const glm::quat rot = glm::normalize(glm::angleAxis(glm::radians(degrees), rc::cfg::Constants::UpDirection));
+    setRotation(glm::normalize(rot * getTransform().getGlobalRotation()));
 }
 
-void Character3DInterface::moveRight(float factor) {
-    glm::vec3 dir   = removeGravity(getTransform().getGlobalRightDir(), physics);
-    dir             = alongGround(dir);
-    controlVelocity = factor * settingsBase.movementSpeed * dir;
+void Character3DInterface::moveForward(float speed) { moveDirection(getTransform().getGlobalForwardDir(), speed); }
+
+void Character3DInterface::moveRight(float speed) { moveDirection(getTransform().getGlobalRightDir(), speed); }
+
+void Character3DInterface::moveUp(float speed) {
+    controlVelocity = speed * gvec(physics->GetGravity().Normalized()) * settingsBase.gravityFactor;
 }
 
-void Character3DInterface::moveUp(float factor) {
-    controlVelocity = factor * settingsBase.movementSpeed * gvec(physics->GetGravity().Normalized());
+void Character3DInterface::moveDirection(const glm::vec3& dir, float speed) {
+    const glm::vec3 d = removeGravity(dir, physics);
+    controlVelocity   = speed * d;
+}
+
+void Character3DInterface::moveLocalDirection(const glm::vec3& dir, float speed) {
+    const glm::quat rot = getTransform().getGlobalRotation();
+    moveDirection(rot * dir, speed);
+}
+
+void Character3DInterface::impulseUp(float impulse) {
+    const glm::vec3 g = gvec(physics->GetGravity().Normalized());
+    addImpulse(impulse * -g);
+}
+
+void Character3DInterface::impulseVelocityUp(float velocity) {
+    const glm::vec3 g = gvec(physics->GetGravity().Normalized());
+    addImpulse(velocity * -g * settingsBase.mass);
 }
 
 glm::vec3 Character3DInterface::alongGround(const glm::vec3& dir) const {
@@ -120,6 +141,8 @@ bool Character3DInterface::isOnGround() const {
     return characterBase.GetGroundState() == JPH::CharacterBase::EGroundState::OnGround
         || characterBase.GetGroundState() == JPH::CharacterBase::EGroundState::OnSteepGround;
 }
+
+glm::vec3 Character3DInterface::getGravity() const { return gvec(physics->GetGravity()) * settingsBase.gravityFactor; }
 
 } // namespace com
 } // namespace bl

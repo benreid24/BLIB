@@ -54,16 +54,6 @@ void Character3DRigid::setPosition(const glm::vec3& position) { character.SetPos
 
 void Character3DRigid::setRotation(const glm::quat& rotation) { character.SetRotation(jquat(rotation)); }
 
-void Character3DRigid::rotateYaw(float degrees) {
-    character.SetRotation((jquat(glm::normalize(glm::angleAxis(glm::radians(degrees), rc::cfg::Constants::UpDirection)))
-                           * character.GetRotation())
-                              .Normalized());
-}
-
-void Character3DRigid::impulseUp(float factor) {
-    character.AddImpulse(jvec(factor * settings.mass * settings.movementSpeed * rc::cfg::Constants::UpDirection));
-}
-
 void Character3DRigid::setPositionAndRotation(const glm::vec3& position, const glm::quat& rotation) {
     character.SetPositionAndRotation(jvec(position), jquat(rotation));
 }

@@ -76,20 +76,6 @@ public:
     virtual void setRotation(const glm::quat& rotation) override;
 
     /**
-     * @brief Rotates the entity around the Y axis
-     *
-     * @param degrees The number of degrees to rotate the character by
-     */
-    virtual void rotateYaw(float degrees) override;
-
-    /**
-     * @brief Applies an impulse in the up direction
-     *
-     * @param factor The factor to apply to the impulse
-     */
-    virtual void impulseUp(float factor) override;
-
-    /**
      * @brief Sets the position and rotation of the character
      *
      * @param position The position in world units

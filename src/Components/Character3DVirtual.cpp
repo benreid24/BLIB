@@ -85,16 +85,6 @@ void Character3DVirtual::setPosition(const glm::vec3& position) { character.SetP
 
 void Character3DVirtual::setRotation(const glm::quat& rotation) { character.SetRotation(jquat(rotation)); }
 
-void Character3DVirtual::rotateYaw(float degrees) {
-    character.SetRotation((jquat(glm::normalize(glm::angleAxis(glm::radians(degrees), rc::cfg::Constants::UpDirection)))
-                           * character.GetRotation())
-                              .Normalized());
-}
-
-void Character3DVirtual::impulseUp(float factor) {
-    addImpulse(settings.mass * settings.movementSpeed * factor * rc::cfg::Constants::UpDirection);
-}
-
 void Character3DVirtual::setPositionAndRotation(const glm::vec3& position, const glm::quat& rotation) {
     character.SetPosition(jvec(position));
     character.SetRotation(jquat(rotation));
@@ -115,8 +105,18 @@ bool Character3DVirtual::setShape(JPH::Ref<JPH::Shape> shape, float maxPenetrati
 void Character3DVirtual::update(float dt) {
     const auto gravity = system->GetGravity() * settings.gravityFactor;
     const auto v       = jvec(getControlVelocity());
-    if (!isOnGround()) { fallVelocity += gravity * dt; }
-    else { fallVelocity = JPH::Vec3(0.f, 0.f, 0.f); }
+    const JPH::Vec3 gravityDir      = gravity.Normalized();
+    const JPH::Vec3 currentVelocity = character.GetLinearVelocity();
+    const float     gravitySpeed    = currentVelocity.Dot(gravityDir);
+
+    if (!isOnGround()) {
+        fallVelocity = gravityDir * gravitySpeed + gravity * dt;
+    }
+    else {
+        // Preserve upward jump launch velocity while grounded state transitions to airborne,
+        // but do not keep downward gravity velocity while on the ground.
+        fallVelocity = gravitySpeed < 0.f ? gravityDir * gravitySpeed : JPH::Vec3(0.f, 0.f, 0.f);
+    }
     character.SetLinearVelocity(v + fallVelocity);
 
     character.ExtendedUpdate(

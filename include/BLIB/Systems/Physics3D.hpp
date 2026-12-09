@@ -5,6 +5,7 @@
 
 #include <BLIB/Components/Character3DRigid.hpp>
 #include <BLIB/Components/Character3DVirtual.hpp>
+#include <BLIB/Components/Locomotion3DController.hpp>
 #include <BLIB/Components/Physics3D.hpp>
 #include <BLIB/ECS/Events.hpp>
 #include <BLIB/Engine/Events/Worlds.hpp>
@@ -99,17 +100,18 @@ public:
     sig::Channel& getSignalChannel() { return signalChannel; }
 
 private:
-    std::optional<jolt::JobSystem>               jobSystem;
-    std::optional<JPH::TempAllocatorImpl>        joltFrameAllocator;
-    jolt::ObjectLayerPairFilter                  objectLayerFilter;
-    jolt::BroadPhaseLayerInterface               broadphaseLayerInterface;
-    jolt::ObjectVsBroadPhaseLayerFilter          objectVsBroadphaseFilter;
-    std::vector<engine::World3D*>                activePhysicsSystems;
-    std::vector<engine::World3D*>                firstTickWorlds;
-    ecs::ComponentPool<com::Physics3D>*          physicsComponents;
-    ecs::ComponentPool<com::Character3DRigid>*   characterComponents;
-    ecs::ComponentPool<com::Character3DVirtual>* virtualCharacterComponents;
-    sig::Channel                                 signalChannel;
+    std::optional<jolt::JobSystem>                   jobSystem;
+    std::optional<JPH::TempAllocatorImpl>            joltFrameAllocator;
+    jolt::ObjectLayerPairFilter                      objectLayerFilter;
+    jolt::BroadPhaseLayerInterface                   broadphaseLayerInterface;
+    jolt::ObjectVsBroadPhaseLayerFilter              objectVsBroadphaseFilter;
+    std::vector<engine::World3D*>                    activePhysicsSystems;
+    std::vector<engine::World3D*>                    firstTickWorlds;
+    ecs::ComponentPool<com::Physics3D>*              physicsComponents;
+    ecs::ComponentPool<com::Character3DRigid>*       characterComponents;
+    ecs::ComponentPool<com::Character3DVirtual>*     virtualCharacterComponents;
+    ecs::ComponentPool<com::Locomotion3DController>* locomotionComponents;
+    sig::Channel                                     signalChannel;
 
     virtual void init(engine::Engine& engine) override;
     virtual void earlyCleanup() override;

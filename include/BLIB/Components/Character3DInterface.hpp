@@ -39,9 +39,6 @@ public:
         float                  maxSlopeAngle = 50.f;
         JPH::EAllowedDOFs      allowedDOFs =
             JPH::EAllowedDOFs::TranslationX | JPH::EAllowedDOFs::TranslationY | JPH::EAllowedDOFs::TranslationZ;
-        float movementSpeed    = 10.f;
-        float accelerationTime = 0.5f;
-        float decelerationTime = 0.5f;
     };
 
     /**
@@ -78,7 +75,7 @@ public:
     /**
      * @brief Sets the linear velocity to zero
      */
-    void zeroLinearVelocity();
+    void zeroControlVelocity();
 
     /**
      * @brief Returns the current control velocity of the character
@@ -116,35 +113,58 @@ public:
      *
      * @param degrees The number of degrees to rotate the character by
      */
-    virtual void rotateYaw(float degrees) = 0;
+    void rotateYaw(float degrees);
 
     /**
-     * @brief Sets the velocity to be factor * forwardDir * settings.maxSpeed
+     * @brief Sets the velocity to be speed * forwardDir
      *
-     * @param factor The factor to apply to the velocity
+     * @param factor The linear speed in world units
      */
-    void moveForward(float factor);
+    void moveForward(float speed);
 
     /**
-     * @brief Sets the velocity to be factor * rightDir * settings.maxSpeed
+     * @brief Sets the velocity to be speed * rightDir
      *
-     * @param factor The factor to apply to the velocity
+     * @param speed The linear speed in world units
      */
-    void moveRight(float factor);
+    void moveRight(float speed);
 
     /**
-     * @brief Sets the velocity to be factor * settings.maxSpeed
+     * @brief Sets the velocity to be speed * upDir
      *
-     * @param factor The factor to apply to the velocity
+     * @param speed The linear speed in world units
      */
-    void moveUp(float factor);
+    void moveUp(float speed);
+
+    /**
+     * @brief Sets the velocity to be speed * dir
+     *
+     * @param dir The direction to move in
+     * @param speed The linear speed in world units
+     */
+    void moveDirection(const glm::vec3& dir, float speed);
+
+    /**
+     * @brief Sets the velocity to be speed * dir in local space
+     *
+     * @param dir The direction to move in
+     * @param speed The linear speed in world units
+     */
+    void moveLocalDirection(const glm::vec3& dir, float speed);
 
     /**
      * @brief Applies an impulse in the up direction
      *
-     * @param factor The factor to apply to the impulse
+     * @param impulse The impulse in kg * m/s
      */
-    virtual void impulseUp(float factor) = 0;
+    void impulseUp(float impulse);
+
+    /**
+     * @brief Adds an impulse in the up direction such that the change in velocity is as given
+     *
+     * @param velocity The desired change in velocity in the up direction
+     */
+    void impulseVelocityUp(float velocity);
 
     /**
      * @brief Sets the position and rotation of the character
@@ -208,6 +228,11 @@ public:
      * @return The normalized direction along the ground (perpendicular to ground normal), or dir if not on the ground
      */
     glm::vec3 alongGround(const glm::vec3& dir) const;
+
+    /**
+     * @brief Returns the gravity vector for the character
+     */
+    glm::vec3 getGravity() const;
 
 protected:
     Orientation3D localOrientation;
