@@ -151,6 +151,11 @@ public:
      */
     void update(float dt);
 
+    /**
+     * @brief Returns the position of the character in world units
+     */
+    glm::vec3 getPosition() const;
+
 private:
     Settings              settings;
     Character3DInterface& character;

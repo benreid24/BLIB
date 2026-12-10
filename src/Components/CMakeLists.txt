@@ -13,6 +13,7 @@ target_sources(BLIB PRIVATE
 	Locomotion3DController.cpp
 	MaterialInstance.cpp
 	Navmesh.cpp
+	NavmeshAgent.cpp
 	Orientation3D.cpp
 	OverlayScaler.cpp
 	Physics2D.cpp

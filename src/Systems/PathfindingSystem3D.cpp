@@ -8,14 +8,38 @@ namespace sys
 {
 PathfindingSystem3D::PathfindingSystem3D()
 : System(engine::FrameStage::Update0, engine::StateMask::Running)
-, physicsPathers(nullptr) {}
+, agents(nullptr) {}
 
 void PathfindingSystem3D::init(engine::Engine& engine) {
-    physicsPathers = &engine.ecs().getAllComponents<com::NavmeshPhysicsPather>();
+    agents = &engine.ecs().getAllComponents<com::NavmeshAgent>();
+    emitter.connect(engine.getSignalChannel());
 }
 
-void PathfindingSystem3D::update(std::mutex& stageMutex, float dt, float, float, float) {
-    // TODO - pathing
+com::Navmesh* PathfindingSystem3D::getNavmeshForWorld(std::uint32_t worldIndex) const {
+    if (worldIndex >= navmeshes.size()) { return nullptr; }
+    return navmeshes[worldIndex].navmesh;
+}
+
+ecs::Entity PathfindingSystem3D::getNavmeshEntityForWorld(std::uint32_t worldIndex) const {
+    if (worldIndex >= navmeshes.size()) { return ecs::InvalidEntity; }
+    return navmeshes[worldIndex].entity;
+}
+
+void PathfindingSystem3D::update(std::mutex&, float dt, float, float, float) {
+    agents->forEach([this, dt](ecs::Entity e, com::NavmeshAgent& agent) {
+        if (!agent.navmesh) { return; }
+        const com::NavmeshAgent::UpdateResult result = agent.update(dt);
+        switch (result) {
+        case com::NavmeshAgent::UpdateResult::ArrivedAtDestination:
+            emitter.emit(com::NavmeshAgent::Arrived{e, &agent});
+            break;
+        case com::NavmeshAgent::UpdateResult::PathInvalidated:
+            emitter.emit(com::NavmeshAgent::Failed{e, &agent});
+            break;
+        default:
+            break;
+        }
+    });
 }
 
 void PathfindingSystem3D::process(const ecs::event::ComponentAdded<com::Navmesh>& signal) {
@@ -30,6 +54,7 @@ void PathfindingSystem3D::process(const ecs::event::ComponentAdded<com::Navmesh>
         return;
     }
 
+    navmeshes[world].entity  = signal.entity;
     navmeshes[world].navmesh = &signal.component;
 }
 
@@ -37,7 +62,10 @@ void PathfindingSystem3D::process(const ecs::event::ComponentRemoved<com::Navmes
     const unsigned int world = signal.entity.getWorldIndex();
     if (world >= navmeshes.size()) { return; }
 
-    if (navmeshes[world].navmesh == &signal.component) { navmeshes[world].navmesh = nullptr; }
+    if (navmeshes[world].navmesh == &signal.component) {
+        navmeshes[world].navmesh = nullptr;
+        navmeshes[world].entity  = ecs::InvalidEntity;
+    }
 }
 
 } // namespace sys

@@ -3,6 +3,7 @@
 
 #include <BLIB/AI/NavmeshAgentConfig.hpp>
 #include <BLIB/AI/NavmeshAgentGroupTable.hpp>
+#include <BLIB/Containers/StaticVector.hpp>
 #include <DetourNavMesh.h>
 #include <DetourNavMeshQuery.h>
 #include <Recast.h>
@@ -57,6 +58,23 @@ public:
     };
 
     /**
+     * @brief Basic representation of a single poly in the navmesh
+     */
+    struct Poly {
+        ctr::StaticVector<glm::vec3, 6> points;
+
+        /**
+         * @brief Computes and returns the center of the poly
+         */
+        glm::vec3 computeCenter() const;
+
+        /**
+         * @brief Returns a random point on the surface of the poly
+         */
+        glm::vec3 computeRandomPoint() const;
+    };
+
+    /**
      * @brief Does nothing
      */
     Navmesh();
@@ -80,6 +98,23 @@ public:
         const GeometryInput&                   geometry,
         const PostprocessingFlags&             flags = PostprocessingFlags()
     );
+
+    /**
+     * @brief Returns the navmesh query for the given group
+     *
+     * @param groupId The group id to get the query for
+     * @return A reference to the navmesh query for the given group
+     */
+    dtNavMeshQuery& getNavmeshQuery(ai::nav::NavmeshAgentGroupId groupId);
+
+    /**
+     * @brief Returns the poly pointed to by the given ref
+     *
+     * @param groupId The group id to get the poly for
+     * @param ref The Recast poly ref
+     * @return The poly data for the given poly
+     */
+    Poly getPoly(ai::nav::NavmeshAgentGroupId groupId, dtPolyRef ref) const;
 
 private:
     struct Instance {

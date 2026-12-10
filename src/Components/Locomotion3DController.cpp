@@ -119,5 +119,7 @@ void Locomotion3DController::update(float dt) {
     else { character.zeroControlVelocity(); }
 }
 
+glm::vec3 Locomotion3DController::getPosition() const { return character.getTransform().getGlobalPosition(); }
+
 } // namespace com
 } // namespace bl

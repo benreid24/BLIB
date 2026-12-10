@@ -1,6 +1,7 @@
 #include <BLIB/Components/Navmesh.hpp>
 
 #include <BLIB/Logging.hpp>
+#include <BLIB/Random/Random.hpp>
 #include <BLIB/Util/RAIICleanup.hpp>
 #include <DetourNavMeshBuilder.h>
 #include <cmath>
@@ -293,6 +294,49 @@ bool Navmesh::build(
     }
 
     return true;
+}
+
+dtNavMeshQuery& Navmesh::getNavmeshQuery(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return *navmeshes[groupId].navQuery;
+}
+
+Navmesh::Poly Navmesh::getPoly(ai::nav::NavmeshAgentGroupId group, dtPolyRef ref) const {
+    auto& nav = navmeshes[group];
+
+    const dtMeshTile* tile;
+    const dtPoly*     poly;
+    nav.navmesh->getTileAndPolyByRef(ref, &tile, &poly);
+
+    Poly result;
+    for (unsigned int i = 0; i < poly->vertCount; ++i) {
+        const unsigned int vid = poly->verts[i];
+        const float*       v   = &tile->verts[vid * 3];
+        result.points.emplace_back(v[0], v[1], v[2]);
+    }
+    return result;
+}
+
+glm::vec3 Navmesh::Poly::computeCenter() const {
+    glm::vec3 center(0.f);
+    for (const auto& p : points) { center += p; }
+    return center / static_cast<float>(points.size());
+}
+
+glm::vec3 Navmesh::Poly::computeRandomPoint() const {
+    ctr::StaticVector<glm::vec3, 6> shuffledPoints = points;
+    rand::Random::shuffle(shuffledPoints.begin(), shuffledPoints.end());
+
+    glm::vec3 result          = glm::vec3(0.f);
+    float     remainingWeight = 1.f;
+    for (std::size_t i = 0; i < shuffledPoints.size() - 1; ++i) {
+        float weight = rand::Random::get(0.f, remainingWeight);
+        result += shuffledPoints[i] * weight;
+        remainingWeight -= weight;
+    }
+    if (remainingWeight > 0.f) { result += shuffledPoints.back() * remainingWeight; }
+
+    return result;
 }
 
 } // namespace com

@@ -123,8 +123,8 @@ public:
      * @param end The end iterator of the container to shuffle
      */
     template<typename RandomIter>
-    static void shuffle(RandomIter begin, RandomIter end) {
-        std::shuffle(begin, end, Shuffler());
+    void shuffle(RandomIter begin, RandomIter end) {
+        std::shuffle(begin, end, Shuffler(rng));
     }
 
     /**
