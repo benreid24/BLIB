@@ -117,6 +117,11 @@ public:
     const Orientation3D& getOrientation() const { return orientation; }
 
     /**
+     * @brief Computes and returns the global orientation of the transform
+     */
+    Orientation3D getGlobalOrientation() const;
+
+    /**
      * @brief Sets the transform matrix directly
      *
      * @param transform The transform matrix to assign

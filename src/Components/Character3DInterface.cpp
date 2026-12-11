@@ -60,7 +60,7 @@ glm::vec3 Character3DInterface::computeVelocityDiff(float dt) {
     glm::vec3 extra   = glm::vec3(0.f);
 
     if (isOnGround()) {
-        desired = getNonGravityVelocity();
+        desired               = getNonGravityVelocity();
         const glm::vec3 gNorm = glm::normalize(g);
         current -= gNorm * glm::dot(current, gNorm);
 
@@ -71,9 +71,7 @@ glm::vec3 Character3DInterface::computeVelocityDiff(float dt) {
 
             // Cancel only the component of slope gravity that opposes intended movement.
             const float uphillCompensation = -glm::dot(slopeGravity, desiredDir);
-            if (uphillCompensation > 0.f) {
-                extra = desiredDir * uphillCompensation * settingsBase.gravityFactor * dt;
-            }
+            if (uphillCompensation > 0.f) { extra = desiredDir * uphillCompensation * settingsBase.gravityFactor * dt; }
         }
     }
     else {
@@ -143,6 +141,10 @@ bool Character3DInterface::isOnGround() const {
 }
 
 glm::vec3 Character3DInterface::getGravity() const { return gvec(physics->GetGravity()) * settingsBase.gravityFactor; }
+
+Orientation3D Character3DInterface::getGlobalOrientation() const {
+    return Orientation3D::combine(transform->getGlobalOrientation(), localOrientation);
+}
 
 } // namespace com
 } // namespace bl

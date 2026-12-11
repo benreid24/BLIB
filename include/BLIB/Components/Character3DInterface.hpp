@@ -197,6 +197,11 @@ public:
     const Orientation3D& getLocalOrientation() const { return localOrientation; }
 
     /**
+     * @brief Computes and returns the global orientation (transform global orientation * local orientation)
+     */
+    Orientation3D getGlobalOrientation() const;
+
+    /**
      * @brief Computes and returns the global rotation of the character
      */
     glm::quat getGlobalRotation() const;
@@ -233,6 +238,11 @@ public:
      * @brief Returns the gravity vector for the character
      */
     glm::vec3 getGravity() const;
+
+    /**
+     * @brief Returns the settings for the character
+     */
+    const Settings& getSettings() const { return settingsBase; }
 
 protected:
     Orientation3D localOrientation;

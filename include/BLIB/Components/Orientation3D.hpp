@@ -174,6 +174,15 @@ public:
      */
     glm::vec3 getUpDir() const;
 
+    /**
+     * @brief Combines a parent and child orientation into a single orientation
+     *
+     * @param parent The parent orientation
+     * @param child The child orientation
+     * @return The combined orientation
+     */
+    static Orientation3D combine(const Orientation3D& parent, const Orientation3D& child);
+
 private:
     float     yaw;
     float     roll;

@@ -111,5 +111,10 @@ Orientation3D& Transform3D::getOrientationForChange() {
     return orientation;
 }
 
+Orientation3D Transform3D::getGlobalOrientation() const {
+    if (hasParent()) { return Orientation3D(getParent().getGlobalRotation() * orientation.getRotationQuaternion()); }
+    return orientation;
+}
+
 } // namespace com
 } // namespace bl

@@ -1,14 +1,13 @@
 #ifndef BLIB_COMPONENTS_LOCOMOTION3DCONTROLLER_HPP
 #define BLIB_COMPONENTS_LOCOMOTION3DCONTROLLER_HPP
 
+#include <BLIB/Components/Character3DInterface.hpp>
 #include <glm/glm.hpp>
 
 namespace bl
 {
 namespace com
 {
-class Character3DInterface;
-
 /**
  * @brief Interface translation layer for controlling 3d characters
  *
@@ -20,11 +19,12 @@ public:
      * @brief Locomotion settings for the character being controlled
      */
     struct Settings {
-        float movementSpeed = 10.f;
-        float rotationSpeed = 90.f;
-        float acceleration  = 20.f;
-        float deceleration  = 20.f;
-        float jumpHeight    = 2.f;
+        float movementSpeed               = 10.f;
+        float rotationSpeed               = 90.f;
+        float acceleration                = 20.f;
+        float deceleration                = 20.f;
+        float jumpHeight                  = 2.f;
+        bool  requireContinuedInputToMove = true;
     };
 
     /**
@@ -117,6 +117,11 @@ public:
     void setYaw(float degrees);
 
     /**
+     * @brief Returns the yaw of the character in degrees. Excludes local orientation yaw
+     */
+    float getYaw() const;
+
+    /**
      * @brief Rotates the character around the pitch axis
      *
      * @param factor The multiple of rotation speed to rotate the character at
@@ -129,6 +134,11 @@ public:
      * @param degrees The pitch in degrees
      */
     void setPitch(float degrees);
+
+    /**
+     * @brief Returns the pitch of the character in degrees
+     */
+    float getPitch() const;
 
     /**
      * @brief Rotates the character around the roll axis
@@ -145,6 +155,11 @@ public:
     void setRoll(float degrees);
 
     /**
+     * @brief Returns the roll of the character in degrees
+     */
+    float getRoll() const;
+
+    /**
      * @brief Updates the locomotion controller. Called by the Physics3D system
      *
      * @param dt Elapsed simulation time in seconds
@@ -155,6 +170,21 @@ public:
      * @brief Returns the position of the character in world units
      */
     glm::vec3 getPosition() const;
+
+    /**
+     * @brief Returns the forward direction of the character in world space. Excludes local orientation
+     */
+    glm::vec3 getForwardDir() const;
+
+    /**
+     * @brief Returns the locomotion settings for the character
+     */
+    const Character3DInterface::Settings& getCharacterSettings() const { return character.getSettings(); }
+
+    /**
+     * @brief Returns the locomotion settings for the controller
+     */
+    const Settings& getLocomotionSettings() const { return settings; }
 
 private:
     Settings              settings;

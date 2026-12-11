@@ -2,6 +2,7 @@
 
 #include <BLIB/Components/Locomotion3DController.hpp>
 #include <BLIB/Components/Navmesh.hpp>
+#include <BLIB/Components/Orientation3D.hpp>
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Engine/Worlds/World3D.hpp>
 #include <BLIB/Systems/PathfindingSystem3D.hpp>
@@ -11,12 +12,32 @@ namespace bl
 {
 namespace com
 {
+namespace
+{
+struct CompareResult {
+    glm::vec3 dx;
+    glm::vec3 dir;
+    float     d;
+};
+
+CompareResult comparePositions(const glm::vec3& from, const glm::vec3& to, const glm::vec3& fallbackDir) {
+    const glm::vec3 dx  = to - from;
+    glm::vec3       dir = fallbackDir;
+    float           d   = glm::length2(dx);
+    if (d > 0.f) {
+        dir = glm::normalize(dx);
+        d   = glm::sqrt(d);
+    }
+    return CompareResult{dx, dir, d};
+}
+} // namespace
+
 NavmeshAgent::NavmeshAgent(engine::World3D& world, ecs::Entity entity, const Settings& settings)
 : agentConfig(&world.getNavmeshAgentGroupTable().getGroupConfig(settings.navGroupId))
 , settings(settings)
 , entity(entity)
 , controller(nullptr)
-, currentPoly(0)
+, currentNode(0)
 , pathRecalculateTimer(0.f)
 , registry(nullptr) {
     sys::PathfindingSystem3D* pathfinding =
@@ -55,7 +76,7 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
     }
 
     path.clear();
-    currentPoly          = 0;
+    currentNode          = 0;
     pathRecalculateTimer = 0.f;
 
     dtQueryFilter   filter; // TODO - do we want to support custom areas & costs?
@@ -143,8 +164,45 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
 }
 
 NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
-    // TODO
-    return UpdateResult::Idle;
+    if (path.empty()) { return UpdateResult::Idle; }
+
+    pathRecalculateTimer += dt;
+    if (pathRecalculateTimer >= settings.pathRecalculateInterval) {
+        pathRecalculateTimer = 0.f;
+        if (!findPath(path.back().pos, path.back().dir)) { return UpdateResult::PathInvalidated; }
+    }
+
+    const PathNode& target       = path[currentNode];
+    const glm::vec3 currentPos   = controller->getPosition();
+    const glm::vec3 currentDir   = controller->getForwardDir();
+    float           currentYaw   = controller->getYaw();
+    float           currentPitch = controller->getPitch();
+
+    const auto [toTarget, toTargetDir, toTargetDist] = comparePositions(currentPos, target.pos, target.dir);
+    const float     nDirFactor = glm::clamp(1.f - toTargetDist / settings.arrivalDistanceThreshold, 0.f, 1.f);
+    const glm::vec3 desiredDir = glm::normalize(glm::mix(toTargetDir, target.dir, nDirFactor));
+
+    float moveFactor = 1.f;
+    if (currentNode == path.size() - 1) {
+        // TODO - take into account move speed?
+        moveFactor = glm::clamp(toTargetDist / settings.arrivalDistanceThreshold, 0.f, 1.f);
+    }
+    controller->move(glm::vec2(toTargetDir.x, toTargetDir.z), moveFactor);
+
+    const Orientation3D desiredOrienation(desiredDir, 0.f);
+    const float         desiredYaw   = desiredOrienation.getYaw();
+    const float         desiredPitch = desiredOrienation.getPitch();
+    const float         tickRotation = controller->getLocomotionSettings().rotationSpeed * dt;
+
+    const float yawDiff   = glm::mod(desiredYaw - currentYaw + 180.f, 360.f) - 180.f;
+    const float yawSign   = glm::sign(yawDiff);
+    const float yawFactor = yawSign * glm::clamp(std::abs(yawDiff) / tickRotation, 0.f, 1.f);
+    controller->rotateYaw(yawFactor);
+
+    const float pitchDiff   = desiredPitch - currentPitch;
+    const float pitchSign   = glm::sign(pitchDiff);
+    const float pitchFactor = pitchSign * glm::clamp(std::abs(pitchDiff) / tickRotation, 0.f, 1.f);
+    controller->rotatePitch(pitchFactor);
 }
 
 } // namespace com

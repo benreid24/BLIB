@@ -128,7 +128,7 @@ private:
     ecs::Registry*                     registry;
     Locomotion3DController*            controller;
     std::vector<PathNode>              path;
-    unsigned int                       currentPoly;
+    unsigned int                       currentNode;
     float                              pathRecalculateTimer;
 
     friend class sys::PathfindingSystem3D;

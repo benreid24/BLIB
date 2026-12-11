@@ -77,13 +77,19 @@ void Locomotion3DController::setYaw(float degrees) {
     character.setRotation(rot);
 }
 
+float Locomotion3DController::getYaw() const { return character.getTransform().getOrientation().getYaw(); }
+
 void Locomotion3DController::rotatePitch(float factor) { rotationFactors.x += factor; }
 
 void Locomotion3DController::setPitch(float degrees) { character.getLocalOrientation().setPitch(degrees); }
 
+float Locomotion3DController::getPitch() const { return character.getGlobalOrientation().getPitch(); }
+
 void Locomotion3DController::rotateRoll(float factor) { rotationFactors.z += factor; }
 
 void Locomotion3DController::setRoll(float degrees) { character.getLocalOrientation().setRoll(degrees); }
+
+float Locomotion3DController::getRoll() const { return character.getGlobalOrientation().getRoll(); }
 
 void Locomotion3DController::update(float dt) {
     if (rotationFactors != glm::vec3(0.f)) {
@@ -117,9 +123,13 @@ void Locomotion3DController::update(float dt) {
         character.moveLocalDirection(glm::normalize(newActualControlVelocity), glm::length(newActualControlVelocity));
     }
     else { character.zeroControlVelocity(); }
+
+    if (settings.requireContinuedInputToMove) { desiredControlVelocity = glm::vec3(0.f); }
 }
 
 glm::vec3 Locomotion3DController::getPosition() const { return character.getTransform().getGlobalPosition(); }
+
+glm::vec3 Locomotion3DController::getForwardDir() const { return character.getTransform().getGlobalForwardDir(); }
 
 } // namespace com
 } // namespace bl

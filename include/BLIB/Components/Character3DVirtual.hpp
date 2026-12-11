@@ -108,6 +108,11 @@ public:
      */
     virtual bool setShape(JPH::Ref<JPH::Shape> shape, float maxPenetrationDepth = MaxSeparationDistance) override;
 
+    /**
+     * @brief Returns the settings for the character
+     */
+    const Settings& getVirtualSettings() const { return settings; }
+
 private:
     Settings                                      settings;
     JPH::CharacterVirtualSettings                 joltSettings;

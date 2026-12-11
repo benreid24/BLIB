@@ -22,6 +22,8 @@ Orientation3D::Orientation3D(const glm::vec3& lookAt, const glm::vec3& from, flo
     setRoll(r);
 }
 
+Orientation3D::Orientation3D(const glm::quat& rotation) { setRotationQuaternion(rotation); }
+
 void Orientation3D::lookAt(const glm::vec3& pos, const glm::vec3& from) {
     setFaceDirection(glm::normalize(pos - from));
 }
@@ -125,6 +127,12 @@ void Orientation3D::updateRotation() {
     const glm::quat rollRotation  = glm::angleAxis(glm::radians(roll), rc::cfg::Constants::ForwardDirection);
 
     cachedRotation = yawRotation * pitchRotation * rollRotation;
+}
+
+Orientation3D Orientation3D::combine(const Orientation3D& parent, const Orientation3D& child) {
+    Orientation3D combined;
+    combined.setRotationQuaternion(parent.getRotationQuaternion() * child.getRotationQuaternion());
+    return combined;
 }
 
 } // namespace com
