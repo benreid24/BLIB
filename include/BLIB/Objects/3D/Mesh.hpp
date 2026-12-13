@@ -2,9 +2,8 @@
 #define BLIB_OBJECTS_3D_MESH_HPP
 
 #include <BLIB/Components/Mesh.hpp>
+#include <BLIB/Objects/3D/ControllableObject3D.hpp>
 #include <BLIB/Objects/3D/DrawableObject3D.hpp>
-#include <BLIB/Objects/Components/Physics3D.hpp>
-#include <BLIB/Objects/Components/Physics3DCharacter.hpp>
 #include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
 
 namespace bl
@@ -20,9 +19,8 @@ namespace o3d
  */
 template<typename TVertex, std::uint32_t DefaultMaterialPipelineId>
 class Mesh
-: public DrawableObject3D<com::Mesh<TVertex, DefaultMaterialPipelineId>>
-, public bcom::Physics3D
-, public bcom::Physics3DCharacter {
+: public virtual DrawableObject3D<com::Mesh<TVertex, DefaultMaterialPipelineId>>
+, public virtual ControllableObject3D {
 public:
     /**
      * @brief Creates an uninitialized mesh

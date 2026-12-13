@@ -849,7 +849,7 @@ ComponentPool<T>& Registry::getPool() {
             using AliasedType = typename ComponentPool<T>::TAliasedBase;
             np->aliasedEmitter.connect(signalChannel);
             AliasedPool<AliasedType>& ap = getAliasedPoolLocked<AliasedType>();
-            ap.aliasType<T>(*np);
+            ap.template aliasType<T>(*np);
         }
 
         it = poolMap.try_emplace(tid, np).first;
@@ -867,7 +867,7 @@ AliasedPool<T>& Registry::getAliasedPoolLocked() {
         auto* na = new AliasedPool<T>();
         it       = aliasedPoolMap.try_emplace(tid, na).first;
         if constexpr (!std::is_abstract_v<T>) {
-            na->aliasType<T>(getPool<T>()); // always alias self type if concrete
+            na->template aliasType<T>(getPool<T>()); // always alias self type if concrete
         }
     }
     return static_cast<AliasedPool<T>&>(*it->second);

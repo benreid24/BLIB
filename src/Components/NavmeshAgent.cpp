@@ -36,12 +36,21 @@ NavmeshAgent::NavmeshAgent(engine::World3D& world, ecs::Entity entity, const Set
 : agentConfig(&world.getNavmeshAgentGroupTable().getGroupConfig(settings.navGroupId))
 , settings(settings)
 , entity(entity)
+, navmesh(nullptr)
+, navmeshEntity(ecs::InvalidEntity)
 , controller(nullptr)
 , currentNode(0)
 , pathRecalculateTimer(0.f)
 , registry(nullptr) {
-    sys::PathfindingSystem3D* pathfinding =
-        &world.engine().systems().registerSystemIfNotExists<sys::PathfindingSystem3D>();
+    sys::PathfindingSystem3D* pathfinding = world.engine().systems().getSystemMaybe<sys::PathfindingSystem3D>();
+    if (!pathfinding) {
+        BL_LOG_ERROR
+            << "Failed to create navmesh agent for entity "
+            << entity
+            << " because the pathfinding system is not present";
+        return;
+    }
+
     navmesh = pathfinding->getNavmeshForWorld(entity.getWorldIndex());
     if (!navmesh) {
         BL_LOG_ERROR << "Failed to create navmesh agent for entity " << entity << " because the world has no navmesh";
@@ -164,7 +173,7 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
 }
 
 NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
-    if (path.empty()) { return UpdateResult::Idle; }
+    if (!isPathing()) { return UpdateResult::Idle; }
 
     pathRecalculateTimer += dt;
     if (pathRecalculateTimer >= settings.pathRecalculateInterval) {
@@ -204,6 +213,8 @@ NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
     const float pitchFactor = pitchSign * glm::clamp(std::abs(pitchDiff) / tickRotation, 0.f, 1.f);
     controller->rotatePitch(pitchFactor);
 }
+
+bool NavmeshAgent::isPathing() const { return !path.empty(); }
 
 } // namespace com
 } // namespace bl

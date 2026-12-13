@@ -20,10 +20,10 @@ namespace o3d
  */
 template<typename TCom>
 class DrawableObject3D
-: public DrawableObject<TCom>
-, public bcom::Transform3D
-, public bcom::Outline3D
-, public bcom::Camera3D {
+: public virtual DrawableObject<TCom>
+, public virtual bcom::Transform3D
+, public virtual bcom::Outline3D
+, public virtual bcom::Camera3D {
 public:
     /**
      * @brief Destroys the object

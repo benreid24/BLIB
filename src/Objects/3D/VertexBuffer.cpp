@@ -1,5 +1,7 @@
 #include <BLIB/Objects/3D/VertexBuffer.hpp>
 
+#include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
+
 namespace bl
 {
 namespace obj

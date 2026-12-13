@@ -16,6 +16,7 @@ World3D::World3D(Engine& owner)
     auto& physics = owner.systems().registerSystemIfNotExists<sys::Physics3D>();
     owner.systems().registerSystemIfNotExists<sys::PathfindingSystem3D>();
     owner.systems().registerSystemIfNotExists<sys::SkeletalAnimationSystem>();
+    owner.systems().registerSystemIfNotExists<sys::PathfindingSystem3D>();
 
     physicsSystem.Init(
         sys::jolt::Constants::MaxBodies,

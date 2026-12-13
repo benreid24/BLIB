@@ -27,9 +27,9 @@ namespace o3d
  */
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 class HeightmapTerrain
-: public DrawableObject3D<com::Mesh<TVertex, MaterialPipelineId>>
-, public bcom::Physics3D
-, public bcom::Navmesh {
+: public virtual DrawableObject3D<com::Mesh<TVertex, MaterialPipelineId>>
+, public virtual bcom::Physics3D
+, public virtual bcom::Navmesh {
 public:
     /**
      * @brief Default callback for populating a vertex from a position

@@ -2,10 +2,8 @@
 #define BLIB_OBJECTS_3D_VERTEXBUFFER_HPP
 
 #include <BLIB/Components/VertexBuffer3D.hpp>
+#include <BLIB/Objects/3D/ControllableObject3D.hpp>
 #include <BLIB/Objects/3D/DrawableObject3D.hpp>
-#include <BLIB/Objects/Components/Physics3D.hpp>
-#include <BLIB/Objects/Components/Physics3DCharacter.hpp>
-#include <Jolt/Physics/Collision/Shape/ConvexHullShape.h>
 
 namespace bl
 {
@@ -19,9 +17,8 @@ namespace o3d
  * @ingroup Objects
  */
 class VertexBuffer
-: public DrawableObject3D<com::VertexBuffer3D>
-, public bcom::Physics3D
-, public bcom::Physics3DCharacter {
+: public virtual DrawableObject3D<com::VertexBuffer3D>
+, public virtual ControllableObject3D {
 public:
     /**
      * @brief Creates an uninitialized vertex buffer
