@@ -8,6 +8,7 @@
 #include <BLIB/Render/Scenes/Scene3D.hpp>
 #include <BLIB/Systems/Jolt/ContactListener.hpp>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include <optional>
 
 namespace bl
 {
@@ -20,6 +21,11 @@ namespace engine
  */
 class World3D : public BasicWorld<rc::scene::Scene3D> {
 public:
+    struct SpatialQueryResult {
+        ecs::Entity entity;
+        glm::vec3   hitPosition;
+    };
+
     /**
      * @brief Creates the world
      *
@@ -69,6 +75,25 @@ public:
      *        any navmesh components within this world. Defaults to the global table
      */
     ai::nav::NavmeshAgentGroupTable& getNavmeshAgentGroupTable() { return navmeshGroupTable; }
+
+    /**
+     * @brief Casts a ray from the given origin, direction, for the given length and optional filter. Can only detect
+     *        entities simulated by the physics system
+     *
+     * @param origin The position in world units the ray originates from
+     * @param direction The direction of the ray, must be normalized
+     * @param maxDistance The maximum distance to cast the ray
+     * @param caster Optional entity to ignore when casting the ray, defaults to no entity
+     * @param objectLayerBitmask The bitmask of object layers to detect, defaults to all layers
+     * @return The result of the raycast if it hit an entity, std::nullopt otherwise
+     */
+    std::optional<SpatialQueryResult> rayCast(
+        const glm::vec3& origin,
+        const glm::vec3& direction,
+        float            maxDistance,
+        ecs::Entity      caster             = ecs::InvalidEntity,
+        std::uint16_t    objectLayerBitmask = 0xFFFF
+    );
 
 private:
     JPH::PhysicsSystem              physicsSystem;

@@ -1,5 +1,7 @@
 #include <BLIB/Engine/Player.hpp>
 
+#include <BLIB/Engine/Engine.hpp>
+
 namespace bl
 {
 namespace engine
@@ -38,6 +40,10 @@ void Player::leaveAllWorlds() {
 }
 
 void Player::onWorldChange(World*, World*) {}
+
+glm::vec3 Player::getRayDirectionFromScreenPoint(const glm::vec2& screenPoint) const {
+    return observer->getRayDirectionFromScreen(screenPoint);
+}
 
 } // namespace engine
 } // namespace bl

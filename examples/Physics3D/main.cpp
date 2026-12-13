@@ -154,9 +154,11 @@ class DemoState
 public:
     DemoState()
     : State(bl::engine::StateMask::All)
+    , world(nullptr)
     , camOnSphere(false)
     , characterActive(false)
-    , virtualCharacterActive(false) {}
+    , virtualCharacterActive(false)
+    , crosshair(bl::obj::o2d::Icon::Type::Plus, {32.f, 32.f}) {}
 
     virtual ~DemoState() = default;
 
@@ -165,7 +167,8 @@ public:
     virtual void activate(bl::engine::Engine& engine) override {
         auto& player       = engine.getPlayer();
         auto  physicsWorld = player.enterWorld<bl::engine::World3D>();
-        auto  scene        = physicsWorld->scene();
+        world              = physicsWorld.get();
+        auto scene         = physicsWorld->scene();
         inputSystem        = &engine.inputSystem();
 
         camera = player.getRenderObserver().setCamera<bl::cam::Camera3D>(
@@ -175,6 +178,12 @@ public:
         auto& controller = *camera->pushController<bl::cam::c3d::FreeController>(10.f, 15.f);
         controller.setControlScheme(controls::CameraControls);
         controller.subscribeToInput(player);
+
+        auto* overlay = player.getRenderObserver().getOrCreateSceneOverlay();
+        crosshair.create(*world);
+        crosshair.addToScene(overlay, bl::rc::UpdateSpeed::Static);
+        crosshair.setFillColor({0.5f, 0.5f, 0.5f, 0.5f});
+        crosshair.getTransform().setPosition(1920.f * 0.5, 1080.f * 0.5f);
 
         bl::rand::Perlin<float> perlin(1234);
         terrain.createFromNoise2d(*physicsWorld, perlin, 300.f, 300.f, 30.f, 1.f, 6, 0.5f, 0.01f);
@@ -227,6 +236,11 @@ public:
         model.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         model.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
         model.getSkeleton().playAnimation(0);
+
+        clickIndicator.create(*physicsWorld, 0.2f, 3);
+        clickIndicator.setColor({1.f, 0.f, 0.f, 1.f});
+        clickIndicator.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
+        clickIndicator.setHidden(true);
 
         engine.inputSystem().captureMouse();
         subscribe(engine.getSignalChannel());
@@ -292,9 +306,26 @@ public:
 
         const sf::Event::MouseButtonPressed* mouseEvent = event.getIf<sf::Event::MouseButtonPressed>();
         if (mouseEvent && mouseEvent->button == sf::Mouse::Button::Left) { capture(); }
+
+        const sf::Event::MouseButtonPressed* mouseClickEvent = event.getIf<sf::Event::MouseButtonPressed>();
+        if (mouseClickEvent) {
+            if (!characterActive && !virtualCharacterActive) {
+                // normally we need to be viewport local, but here we always have fullscreen so it's fine
+                // Can use the helpers on Player or Observer to use screen coords safely
+                const glm::vec3 dir =
+                    camera->getRayDirection(glm::vec2(mouseClickEvent->position.x, mouseClickEvent->position.y));
+                const auto cast = world->rayCast(camera->getPosition(), dir, 1000.f);
+                if (cast) {
+                    clickIndicator.setHidden(false);
+                    clickIndicator.getTransform().setPosition(cast->hitPosition);
+                }
+                else { clickIndicator.setHidden(true); }
+            }
+        }
     }
 
 private:
+    bl::engine::World3D*                world;
     bl::input::InputSystem*             inputSystem;
     bl::cam::Camera3D*                  camera;
     bl::input::ListenerBoundary         listenerBoundary;
@@ -305,6 +336,8 @@ private:
     bl::obj::o3d::Cylinder              cylinder;
     bl::obj::o3d::Cylinder              character;
     bl::obj::o3d::Cylinder              virtualCharacter;
+    bl::obj::o3d::Sphere                clickIndicator;
+    bl::obj::o2d::Icon                  crosshair;
     CharacterController                 characterController;
     CharacterController                 virtualCharacterController;
     bl::obj::o3d::ModelSkeletal         model;

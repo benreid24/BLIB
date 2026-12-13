@@ -4,11 +4,42 @@
 #include <BLIB/Systems/PathfindingSystem3D.hpp>
 #include <BLIB/Systems/Physics3D.hpp>
 #include <BLIB/Systems/SkeletalAnimationSystem.hpp>
+#include <Jolt/Physics/Collision/CastResult.h>
+#include <Jolt/Physics/Collision/RayCast.h>
 
 namespace bl
 {
 namespace engine
 {
+namespace
+{
+class ObjectLayerFilter : public JPH::ObjectLayerFilter {
+public:
+    ObjectLayerFilter(std::uint16_t mask)
+    : mask(mask) {}
+
+    virtual bool ShouldCollide(JPH::ObjectLayer layer) const override { return (mask & (1 << layer)) != 0; }
+
+private:
+    std::uint16_t mask;
+};
+
+class BodyFilter : public JPH::BodyFilter {
+public:
+    BodyFilter(ecs::Entity ignore, JPH::BodyInterface& bodyInterface)
+    : ignore(ignore)
+    , bodyInterface(bodyInterface) {}
+
+    virtual bool ShouldCollide(const JPH::BodyID& bodyId) const override {
+        return bodyInterface.GetUserData(bodyId) != ignore.id;
+    }
+
+private:
+    ecs::Entity         ignore;
+    JPH::BodyInterface& bodyInterface;
+};
+
+} // namespace
 
 World3D::World3D(Engine& owner)
 : BasicWorld(owner)
@@ -80,6 +111,35 @@ void World3D::drainPhysicsQueues() {
         );
         bodiesToAddNoActivate.clear();
     }
+}
+
+std::optional<World3D::SpatialQueryResult> World3D::rayCast(
+    const glm::vec3& origin,
+    const glm::vec3& direction,
+    float            maxDistance,
+    ecs::Entity      caster,
+    std::uint16_t    objectLayerBitmask
+) {
+    JPH::RayCast ray;
+    ray.mOrigin    = JPH::Vec3(origin.x, origin.y, origin.z);
+    ray.mDirection = JPH::Vec3(direction.x, direction.y, direction.z) * maxDistance;
+
+    JPH::RRayCast              raycast(ray);
+    JPH::BroadPhaseLayerFilter broadphaseFilter;
+    ObjectLayerFilter          objectLayerFilter(objectLayerBitmask);
+    BodyFilter                 bodyFilter(caster, physicsSystem.GetBodyInterfaceNoLock());
+    JPH::RayCastResult         result;
+
+    if (
+        !physicsSystem.GetNarrowPhaseQuery().CastRay(raycast, result, broadphaseFilter, objectLayerFilter, bodyFilter)
+    ) {
+        return std::nullopt;
+    }
+
+    return SpatialQueryResult{
+        .entity      = ecs::Entity(physicsSystem.GetBodyInterfaceNoLock().GetUserData(result.mBodyID)),
+        .hitPosition = origin + direction * result.mFraction * maxDistance,
+    };
 }
 
 } // namespace engine

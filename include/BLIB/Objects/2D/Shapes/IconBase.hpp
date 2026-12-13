@@ -25,7 +25,10 @@ public:
         Arrow,
 
         /// A basic folder icon
-        Folder
+        Folder,
+
+        /// A plus icon. Origin is in the center
+        Plus
     };
 
     /**
@@ -90,6 +93,8 @@ unsigned int IconBase<B>::getVertexCount() const {
         return 7;
     case Type::Folder:
         return 6;
+    case Type::Plus:
+        return 12;
     default:
         BL_LOG_ERROR << "Unknown icon type: " << iconType;
         return 0;
@@ -104,6 +109,10 @@ void IconBase<B>::populateVertex(unsigned int index, rc::prim::Vertex& vertex) {
     constexpr float FolderIndentX    = 0.4f;
     constexpr float FolderIndentY    = 0.07f;
     constexpr float FolderSlopeWidth = 0.16f;
+
+    constexpr float PlusBarWidth = 0.2f;
+
+    const glm::vec2 halfSize = size * 0.5f;
 
     switch (iconType) {
     case Type::Arrow:
@@ -167,6 +176,60 @@ void IconBase<B>::populateVertex(unsigned int index, rc::prim::Vertex& vertex) {
             break;
         }
         break;
+
+    case Type::Plus:
+        switch (index) {
+        case 0:
+            vertex.pos.x = halfSize.x - PlusBarWidth * 0.5f;
+            vertex.pos.y = 0.f;
+            break;
+        case 1:
+            vertex.pos.x = halfSize.x + PlusBarWidth * 0.5f;
+            vertex.pos.y = 0.f;
+            break;
+        case 2:
+            vertex.pos.x = halfSize.x + PlusBarWidth * 0.5f;
+            vertex.pos.y = halfSize.y - PlusBarWidth * 0.5f;
+            break;
+        case 3:
+            vertex.pos.x = size.x;
+            vertex.pos.y = halfSize.y - PlusBarWidth * 0.5f;
+            break;
+        case 4:
+            vertex.pos.x = size.x;
+            vertex.pos.y = halfSize.y + PlusBarWidth * 0.5f;
+            break;
+        case 5:
+            vertex.pos.x = halfSize.x + PlusBarWidth * 0.5f;
+            vertex.pos.y = halfSize.y + PlusBarWidth * 0.5f;
+            break;
+        case 6:
+            vertex.pos.x = halfSize.x + PlusBarWidth * 0.5f;
+            vertex.pos.y = size.y;
+            break;
+        case 7:
+            vertex.pos.x = halfSize.x - PlusBarWidth * 0.5f;
+            vertex.pos.y = size.y;
+            break;
+        case 8:
+            vertex.pos.x = halfSize.x - PlusBarWidth * 0.5f;
+            vertex.pos.y = halfSize.y + PlusBarWidth * 0.5f;
+            break;
+        case 9:
+            vertex.pos.x = 0.f;
+            vertex.pos.y = halfSize.y + PlusBarWidth * 0.5f;
+            break;
+        case 10:
+            vertex.pos.x = 0.f;
+            vertex.pos.y = halfSize.y - PlusBarWidth * 0.5f;
+            break;
+        case 11:
+            vertex.pos.x = halfSize.x - PlusBarWidth * 0.5f;
+            vertex.pos.y = halfSize.y - PlusBarWidth * 0.5f;
+            break;
+        default:
+            break;
+        }
     }
 }
 

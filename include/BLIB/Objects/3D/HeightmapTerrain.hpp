@@ -3,12 +3,10 @@
 
 #include <BLIB/Components/Heightmap.hpp>
 #include <BLIB/Components/Mesh.hpp>
-#include <BLIB/Components/Navmesh.hpp>
 #include <BLIB/Containers/Vector2d.hpp>
 #include <BLIB/Engine/Worlds/World3D.hpp>
 #include <BLIB/Objects/3D/DrawableObject3D.hpp>
-#include <BLIB/Objects/Components/Navmesh.hpp>
-#include <BLIB/Objects/Components/Physics3D.hpp>
+#include <BLIB/Objects/3D/PhysicalTerrain.hpp>
 #include <BLIB/Random/Perlin.hpp>
 #include <BLIB/Render/Config/MaterialPipelineIds.hpp>
 #include <BLIB/Render/Resources/MaterialPool.hpp>
@@ -28,8 +26,7 @@ namespace o3d
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 class HeightmapTerrain
 : public virtual DrawableObject3D<com::Mesh<TVertex, MaterialPipelineId>>
-, public virtual bcom::Physics3D
-, public virtual bcom::Navmesh {
+, public virtual PhysicalTerrain {
 public:
     /**
      * @brief Default callback for populating a vertex from a position
@@ -226,7 +223,6 @@ public:
 private:
     engine::World3D* world;
     com::Heightmap*  heightmap;
-    com::Navmesh*    navmesh;
 
     void                                createHeightmapComponent(engine::World& world);
     void                                setIndices(unsigned int xCount, unsigned int yCount);
@@ -246,8 +242,7 @@ using HeightmapTerrainBasic = HeightmapTerrain<rc::prim::Vertex3D, rc::cfg::Mate
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 HeightmapTerrain<TVertex, MaterialPipelineId>::HeightmapTerrain()
 : world(nullptr)
-, heightmap(nullptr)
-, navmesh(nullptr) {}
+, heightmap(nullptr) {}
 
 template<typename TVertex, std::uint32_t MaterialPipelineId>
 void HeightmapTerrain<TVertex, MaterialPipelineId>::createEmptyGrid(

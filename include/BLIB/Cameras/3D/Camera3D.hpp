@@ -204,6 +204,21 @@ public:
      */
     virtual glm::vec3 getObserverPosition() const override;
 
+    /**
+     * @brief Returns the direction to cast in for a given viewport local position. Uses last known viewport size
+     *
+     * @param vpPos The viewport local position to cast from in pixels
+     */
+    glm::vec3 getRayDirection(const glm::vec2& vpPos) const;
+
+    /**
+     * @brief Returns the direction to cast in for a given viewport local position
+     *
+     * @param vpPos The viewport local position to cast from in pixels
+     * @param viewportSize The size of the viewport in pixels
+     */
+    glm::vec3 getRayDirection(const glm::vec2& vpPos, const glm::vec2& viewportSize) const;
+
 private:
     glm::vec3          position;
     com::Orientation3D orientation;

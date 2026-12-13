@@ -269,6 +269,26 @@ glm::vec2 RenderTarget::getMousePosInOverlaySpace() const {
     return transformToOverlaySpace({mpos.x, mpos.y});
 }
 
+glm::vec3 RenderTarget::getRayDirection(const glm::vec2& vpPos) const {
+    if (!hasScene() || !scenes.back().camera) {
+        BL_LOG_WARN << "Tried to get ray direction with no current scene or camera";
+        return cfg::Constants::ForwardDirection;
+    }
+
+    cam::Camera3D* cam = dynamic_cast<cam::Camera3D*>(scenes.back().camera.get());
+    if (!cam) {
+        BL_LOG_WARN << "Tried to get ray direction with a non-3D camera";
+        return cfg::Constants::ForwardDirection;
+    }
+
+    return cam->getRayDirection(vpPos, {viewport.width, viewport.height});
+}
+
+glm::vec3 RenderTarget::getRayDirectionFromScreen(const glm::vec2& screenPos) const {
+    const glm::vec2 vpLocal = {screenPos.x - viewport.x, screenPos.y - viewport.y};
+    return getRayDirection(vpLocal);
+}
+
 void RenderTarget::setCamera(std::unique_ptr<cam::Camera>&& cam) {
     if (hasScene()) {
         scenes.back().camera = std::move(cam);

@@ -5,6 +5,7 @@
 #include <BLIB/Engine/World.hpp>
 #include <BLIB/Input/Actor.hpp>
 #include <BLIB/Render/Observer.hpp>
+#include <glm/glm.hpp>
 #include <stack>
 #include <vector>
 
@@ -104,6 +105,15 @@ public:
      * @brief Leaves all worlds the player is in, emptying the world stack
      */
     void leaveAllWorlds();
+
+    /**
+     * @brief Helper function to convert a screen click position to a ray direction. Requires a 3d camera to be active,
+     *        otherwise returns bl::rc::cfg::Constants::ForwardDirection
+     *
+     * @param screenPoint The window local position of the point to convert
+     * @return The normalized direction vector in world units
+     */
+    glm::vec3 getRayDirectionFromScreenPoint(const glm::vec2& screenPoint) const;
 
 protected:
     /**

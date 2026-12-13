@@ -99,5 +99,17 @@ void Camera3D::removeController(const CameraController3D* c) {
 
 void Camera3D::removeAllControllers() { controllers.clear(); }
 
+glm::vec3 Camera3D::getRayDirection(const glm::vec2& vpPos) const { return getRayDirection(vpPos, cachedViewportSize); }
+
+glm::vec3 Camera3D::getRayDirection(const glm::vec2& vpPos, const glm::vec2& vpSize) const {
+    const glm::vec2 clipSpacePos((vpPos.x / vpSize.x) * 2.f - 1.f, 1.f - (vpPos.y / vpSize.y) * 2.f);
+    const float     h   = std::tan(glm::radians(fov) * 0.5f);
+    const float     w   = h * (vpSize.x / vpSize.y);
+    const glm::vec3 dir = orientation.getForwardDir()
+                        + clipSpacePos.x * w * orientation.getRightDir()
+                        + clipSpacePos.y * h * orientation.getUpDir();
+    return glm::normalize(dir);
+}
+
 } // namespace cam
 } // namespace bl

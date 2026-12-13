@@ -147,6 +147,22 @@ public:
     glm::vec2 getMousePosInOverlaySpace() const;
 
     /**
+     * @brief Returns the normalized direction for the 3d ray originating from the given viewport local point
+     *
+     * @param screenPoint The viewport local point to cast from
+     * @return The normalized direction vector
+     */
+    glm::vec3 getRayDirection(const glm::vec2& viewportPoint) const;
+
+    /**
+     * @brief Returns the normalized direction for the 3d ray originating from the given screen point
+     *
+     * @param screenPoint The screen point to cast from
+     * @return The normalized direction vector
+     */
+    glm::vec3 getRayDirectionFromScreen(const glm::vec2& screenPoint) const;
+
+    /**
      * @brief Returns the size of the observers render region in pixels
      */
     glm::u32vec2 getRegionSize() const;
