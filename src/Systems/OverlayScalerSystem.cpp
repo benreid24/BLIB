@@ -120,12 +120,12 @@ void OverlayScalerSystem::refreshEntity(Result& cset) {
     switch (scaler.scaleType) {
     case com::OverlayScaler::WidthPercent:
         xScale = scaler.widthPercent * parentSize.x / scaler.cachedObjectBounds.size.x;
-        yScale = xScale;
+        yScale = xScale * viewport.width / viewport.height;
         break;
 
     case com::OverlayScaler::HeightPercent:
         yScale = scaler.heightPercent * parentSize.y / scaler.cachedObjectBounds.size.y;
-        xScale = yScale;
+        xScale = yScale * viewport.height / viewport.width;
         break;
 
     case com::OverlayScaler::SizePercent:

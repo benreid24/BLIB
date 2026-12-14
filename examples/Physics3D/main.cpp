@@ -182,8 +182,9 @@ public:
         auto* overlay = player.getRenderObserver().getOrCreateSceneOverlay();
         crosshair.create(*world);
         crosshair.addToScene(overlay, bl::rc::UpdateSpeed::Static);
-        crosshair.setFillColor({0.5f, 0.5f, 0.5f, 0.5f});
-        crosshair.getTransform().setPosition(1920.f * 0.5, 1080.f * 0.5f);
+        crosshair.setFillColor({0.2f, 0.2f, 0.2f, 0.85f});
+        crosshair.getTransform().setPosition(0.5f, 0.5f);
+        crosshair.getOverlayScaler().scaleToWidthPercent(0.02f);
 
         bl::rand::Perlin<float> perlin(1234);
         terrain.createFromNoise2d(*physicsWorld, perlin, 300.f, 300.f, 30.f, 1.f, 6, 0.5f, 0.01f);
