@@ -15,15 +15,14 @@ namespace
 class VertexAdaptor {
 public:
     VertexAdaptor(const glm::vec3* vertices, unsigned int stride, unsigned int count)
-    : source(vertices)
-    , vertices(nullptr) {
-        if (stride != sizeof(glm::vec3)) {
-            this->vertices = new glm::vec3[count];
-            for (unsigned int i = 0; i < count; ++i) {
-                this->vertices[i] =
-                    *reinterpret_cast<const glm::vec3*>(reinterpret_cast<const std::uint8_t*>(source) + i * stride);
-            }
-            source = this->vertices;
+    : vertices(nullptr) {
+        this->vertices = new float[count * 3];
+        for (unsigned int i = 0; i < count; ++i) {
+            const glm::vec3 src =
+                *reinterpret_cast<const glm::vec3*>(reinterpret_cast<const std::uint8_t*>(vertices) + i * stride);
+            this->vertices[i * 3 + 0] = src.x;
+            this->vertices[i * 3 + 1] = src.y;
+            this->vertices[i * 3 + 2] = src.z;
         }
     }
 
@@ -31,12 +30,50 @@ public:
         if (vertices != nullptr) { delete[] vertices; }
     }
 
-    const float* get() { return &source[0].x; }
+    const float* get() { return vertices; }
 
 private:
-    const glm::vec3* source;
-    glm::vec3*       vertices;
+    float* vertices;
 };
+
+class IndexAdaptor {
+public:
+    IndexAdaptor(const std::uint32_t* indices, unsigned int count) {
+        this->indices = new int[count];
+        for (unsigned int i = 0; i < count; ++i) { this->indices[i] = static_cast<int>(indices[i]); }
+    }
+
+    ~IndexAdaptor() { delete[] indices; }
+
+    const int* get() { return indices; }
+
+private:
+    int* indices;
+};
+
+class Context : public rcContext {
+public:
+    virtual ~Context() = default;
+
+protected:
+    virtual void doLog(const rcLogCategory category, const char* msg, const int len) override {
+        if (!m_logEnabled) { return; }
+
+        std::string_view msgView(msg, len);
+        switch (category) {
+        case RC_LOG_ERROR:
+            BL_LOG_ERROR << msgView;
+            break;
+        case RC_LOG_WARNING:
+            BL_LOG_WARN << msgView;
+            break;
+        default:
+            BL_LOG_INFO << msgView;
+            break;
+        }
+    }
+};
+
 } // namespace
 
 Navmesh::Navmesh() {}
@@ -46,22 +83,14 @@ Navmesh::~Navmesh() { cleanup(); }
 void Navmesh::cleanup() { navmeshes.clear(); }
 
 Navmesh::Instance::~Instance() {
-    if (navQuery) {
-        dtFreeNavMeshQuery(navQuery);
-        navQuery = nullptr;
-    }
-    if (navmesh) {
-        dtFreeNavMesh(navmesh);
-        navmesh = nullptr;
-    }
-    if (polyMesh) {
-        rcFreePolyMesh(polyMesh);
-        polyMesh = nullptr;
-    }
-    if (polyMeshDetail) {
-        rcFreePolyMeshDetail(polyMeshDetail);
-        polyMeshDetail = nullptr;
-    }
+    if (navQuery) { dtFreeNavMeshQuery(navQuery); }
+    if (navmesh) { dtFreeNavMesh(navmesh); }
+    if (polyMeshDetail) { rcFreePolyMeshDetail(polyMeshDetail); }
+    if (polyMesh) { rcFreePolyMesh(polyMesh); }
+    if (contourSet) { rcFreeContourSet(contourSet); }
+    if (compactHeightfield) { rcFreeCompactHeightfield(compactHeightfield); }
+    if (walkableTriangles) { delete[] walkableTriangles; }
+    if (heightfield) { rcFreeHeightField(heightfield); }
 }
 
 bool Navmesh::build(
@@ -84,15 +113,15 @@ bool Navmesh::build(
         }
     }
 
-    rcContext          context; // TODO - make custom context?
-    const int*         indices      = reinterpret_cast<const int*>(geometry.indices);
+    Context            context;
     const unsigned int numTriangles = geometry.indexCount / 3;
     VertexAdaptor      vertices(geometry.vertices, geometry.vertexStride, geometry.vertexCount);
+    IndexAdaptor       indices(geometry.indices, geometry.indexCount);
 
     navmeshes.reserve(agentGroupTable.getGroupCount());
     for (unsigned int i = 0; i < agentGroupTable.getGroupCount(); ++i) {
-        util::RAIICleanup cleaner(4);
-        const auto&       agentConfig = agentGroupTable.getGroupConfig(i);
+        Instance&   instance    = navmeshes.emplace_back();
+        const auto& agentConfig = agentGroupTable.getGroupConfig(i);
 
         const bool       hasBoundOverride  = agentConfig.topLeftBoundOverride != agentConfig.bottomRightBoundOverride;
         const glm::vec3& topLeftBoundGroup = hasBoundOverride ? agentConfig.topLeftBoundOverride : upperLeftBound;
@@ -117,12 +146,11 @@ bool Navmesh::build(
         config.detailSampleMaxError   = params.detailSampleMaxError;
         rcCalcGridSize(config.bmin, config.bmax, config.cs, &config.width, &config.height);
 
-        rcHeightfield* heightfield = rcAllocHeightfield();
-        cleaner.add([heightfield]() { rcFreeHeightField(heightfield); });
+        instance.heightfield = rcAllocHeightfield();
 
         if (!rcCreateHeightfield(
                 &context,
-                *heightfield,
+                *instance.heightfield,
                 config.width,
                 config.height,
                 config.bmin,
@@ -134,25 +162,26 @@ bool Navmesh::build(
             return false;
         }
 
-        unsigned char* walkableTriangles = new unsigned char[numTriangles];
-        std::memset(walkableTriangles, 0, numTriangles);
+        instance.walkableTriangles = new unsigned char[numTriangles];
+        std::memset(instance.walkableTriangles, 0, numTriangles);
         rcMarkWalkableTriangles(
             &context,
             config.walkableSlopeAngle,
             vertices.get(),
             geometry.vertexCount,
-            indices,
+            indices.get(),
             numTriangles,
-            walkableTriangles
+            instance.walkableTriangles
         );
-        cleaner.add([walkableTriangles]() { delete[] walkableTriangles; });
 
         if (!rcRasterizeTriangles(
                 &context,
                 vertices.get(),
-                walkableTriangles,
+                geometry.vertexCount,
+                indices.get(),
+                instance.walkableTriangles,
                 numTriangles,
-                *heightfield,
+                *instance.heightfield,
                 config.walkableClimb
             )) {
             BL_LOG_ERROR << "Failed to rasterize triangles for navmesh build";
@@ -160,29 +189,28 @@ bool Navmesh::build(
         }
 
         if (ppFlags.filterLowHangingObstacles) {
-            rcFilterLowHangingWalkableObstacles(&context, config.walkableClimb, *heightfield);
+            rcFilterLowHangingWalkableObstacles(&context, config.walkableClimb, *instance.heightfield);
         }
         if (ppFlags.filterLedgeSpans) {
-            rcFilterLedgeSpans(&context, config.walkableHeight, config.walkableClimb, *heightfield);
+            rcFilterLedgeSpans(&context, config.walkableHeight, config.walkableClimb, *instance.heightfield);
         }
         if (ppFlags.filterWalkableLowHeightSpans) {
-            rcFilterWalkableLowHeightSpans(&context, config.walkableHeight, *heightfield);
+            rcFilterWalkableLowHeightSpans(&context, config.walkableHeight, *instance.heightfield);
         }
 
-        rcCompactHeightfield* compactHeightfield = rcAllocCompactHeightfield();
-        cleaner.add([compactHeightfield]() { rcFreeCompactHeightfield(compactHeightfield); });
+        instance.compactHeightfield = rcAllocCompactHeightfield();
         if (!rcBuildCompactHeightfield(
                 &context,
                 config.walkableHeight,
                 config.walkableClimb,
-                *heightfield,
-                *compactHeightfield
+                *instance.heightfield,
+                *instance.compactHeightfield
             )) {
             BL_LOG_ERROR << "Failed to build compact heightfield for navmesh build";
             return false;
         }
 
-        if (!rcErodeWalkableArea(&context, config.walkableRadius, *compactHeightfield)) {
+        if (!rcErodeWalkableArea(&context, config.walkableRadius, *instance.compactHeightfield)) {
             BL_LOG_ERROR << "Failed to erode walkable area";
             return false;
         }
@@ -190,13 +218,13 @@ bool Navmesh::build(
         // TODO - convex polygon area marking? rcMarkConvexPolyArea
 
         // TODO - parameterize partition method? other options are rcBuildRegionsMonotone or rcBuildLayerRegions
-        if (!rcBuildDistanceField(&context, *compactHeightfield)) {
+        if (!rcBuildDistanceField(&context, *instance.compactHeightfield)) {
             BL_LOG_ERROR << "Failed to build distance field";
             return false;
         }
         if (!rcBuildRegions(
                 &context,
-                *compactHeightfield,
+                *instance.compactHeightfield,
                 config.borderSize,
                 config.minRegionArea,
                 config.mergeRegionArea
@@ -205,58 +233,58 @@ bool Navmesh::build(
             return false;
         }
 
-        rcContourSet* contourSet = rcAllocContourSet();
-        cleaner.add([contourSet]() { rcFreeContourSet(contourSet); });
+        instance.contourSet = rcAllocContourSet();
         if (!rcBuildContours(
                 &context,
-                *compactHeightfield,
+                *instance.compactHeightfield,
                 config.maxSimplificationError,
                 config.maxEdgeLen,
-                *contourSet
+                *instance.contourSet
             )) {
             BL_LOG_ERROR << "Failed to build contours";
             return false;
         }
 
-        rcPolyMesh* polyMesh = rcAllocPolyMesh();
-        cleaner.add([polyMesh]() { rcFreePolyMesh(polyMesh); });
-        if (!rcBuildPolyMesh(&context, *contourSet, config.maxVertsPerPoly, *polyMesh)) {
+        instance.polyMesh = rcAllocPolyMesh();
+        if (!rcBuildPolyMesh(&context, *instance.contourSet, config.maxVertsPerPoly, *instance.polyMesh)) {
             BL_LOG_ERROR << "Failed to build poly mesh";
             return false;
         }
 
-        rcPolyMeshDetail* polyMeshDetail = rcAllocPolyMeshDetail();
-        cleaner.add([polyMeshDetail]() { rcFreePolyMeshDetail(polyMeshDetail); });
+        // TODO - support custom flags?
+        std::memset(instance.polyMesh->flags, 1, sizeof(unsigned short) * instance.polyMesh->npolys);
+
+        instance.polyMeshDetail = rcAllocPolyMeshDetail();
         if (!rcBuildPolyMeshDetail(
                 &context,
-                *polyMesh,
-                *compactHeightfield,
+                *instance.polyMesh,
+                *instance.compactHeightfield,
                 config.detailSampleDist,
                 config.detailSampleMaxError,
-                *polyMeshDetail
+                *instance.polyMeshDetail
             )) {
             BL_LOG_ERROR << "Failed to build poly mesh detail";
             return false;
         }
 
         dtNavMeshCreateParams navParams{};
-        navParams.verts            = polyMesh->verts;
-        navParams.vertCount        = polyMesh->nverts;
-        navParams.polys            = polyMesh->polys;
-        navParams.polyAreas        = polyMesh->areas;
-        navParams.polyFlags        = polyMesh->flags;
-        navParams.polyCount        = polyMesh->npolys;
-        navParams.nvp              = polyMesh->nvp;
-        navParams.detailMeshes     = polyMeshDetail->meshes;
-        navParams.detailVerts      = polyMeshDetail->verts;
-        navParams.detailVertsCount = polyMeshDetail->nverts;
-        navParams.detailTris       = polyMeshDetail->tris;
-        navParams.detailTriCount   = polyMeshDetail->ntris;
+        navParams.verts            = instance.polyMesh->verts;
+        navParams.vertCount        = instance.polyMesh->nverts;
+        navParams.polys            = instance.polyMesh->polys;
+        navParams.polyAreas        = instance.polyMesh->areas;
+        navParams.polyFlags        = instance.polyMesh->flags;
+        navParams.polyCount        = instance.polyMesh->npolys;
+        navParams.nvp              = instance.polyMesh->nvp;
+        navParams.detailMeshes     = instance.polyMeshDetail->meshes;
+        navParams.detailVerts      = instance.polyMeshDetail->verts;
+        navParams.detailVertsCount = instance.polyMeshDetail->nverts;
+        navParams.detailTris       = instance.polyMeshDetail->tris;
+        navParams.detailTriCount   = instance.polyMeshDetail->ntris;
         navParams.walkableHeight   = agentConfig.height;
         navParams.walkableRadius   = agentConfig.radius;
         navParams.walkableClimb    = agentConfig.maxClimb;
-        rcVcopy(navParams.bmin, polyMesh->bmin);
-        rcVcopy(navParams.bmax, polyMesh->bmax);
+        rcVcopy(navParams.bmin, instance.polyMesh->bmin);
+        rcVcopy(navParams.bmax, instance.polyMesh->bmax);
         navParams.cs          = config.cs;
         navParams.ch          = config.ch;
         navParams.buildBvTree = true;
@@ -268,29 +296,21 @@ bool Navmesh::build(
             return false;
         }
 
-        dtNavMesh* navmesh = dtAllocNavMesh();
-        cleaner.add([navmesh]() { dtFreeNavMesh(navmesh); });
+        instance.navmesh = dtAllocNavMesh();
 
-        dtStatus status = navmesh->init(navData, navDataSize, DT_TILE_FREE_DATA);
+        dtStatus status = instance.navmesh->init(navData, navDataSize, DT_TILE_FREE_DATA);
         if (dtStatusFailed(status)) {
             dtFree(navData);
             BL_LOG_ERROR << "Failed to init navmesh";
             return false;
         }
 
-        dtNavMeshQuery* navQuery = dtAllocNavMeshQuery();
-        cleaner.add([navQuery]() { dtFreeNavMeshQuery(navQuery); });
-        status = navQuery->init(navmesh, 2048); // TODO - parameterize max nodes?
+        instance.navQuery = dtAllocNavMeshQuery();
+        status            = instance.navQuery->init(instance.navmesh, 2048); // TODO - parameterize max nodes?
         if (dtStatusFailed(status)) {
             BL_LOG_ERROR << "Failed to init navmesh query";
             return false;
         }
-
-        cleaner.disarm();
-        delete[] walkableTriangles;
-        rcFreeCompactHeightfield(compactHeightfield);
-        rcFreeHeightField(heightfield);
-        rcFreeContourSet(contourSet);
     }
 
     return true;

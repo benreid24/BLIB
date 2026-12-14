@@ -111,14 +111,22 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
         return false;
     }
 
-    const glm::vec3 startPos = controller->getPosition();
-    status = query.findNearestPoly(&startPos.x, halfExtents, &filter, &startPoly, &startNearestPoint.x);
+    const glm::vec3 startPos             = controller->getPosition();
+    bool            firstNodeHasStartPos = false;
+    status                               = query.findNearestPoly(
+        &startPos.x,
+        halfExtents,
+        &filter,
+        &startPoly,
+        &startNearestPoint.x,
+        &firstNodeHasStartPos
+    );
     if (status != DT_SUCCESS || (startPoly == 0 && startNearestPoint == glm::vec3(0.f))) {
         BL_LOG_ERROR << "Agent " << entity << " failed to path from position outside of navmesh: " << startPos;
         return false;
     }
 
-    std::vector<dtPolyRef> pathPolys(0, 2048);
+    std::vector<dtPolyRef> pathPolys(2048, 0);
     int                    pathLength = 0;
     status                            = query.findPath(
         startPoly,
@@ -145,8 +153,11 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
             << " was too long and was truncated";
     }
 
-    path.reserve(pathLength + (lastNodeHasDestination ? 0 : 1));
-    for (int i = 0; i < pathLength; ++i) {
+    unsigned int navNodeCount = pathLength;
+    if (!lastNodeHasDestination) { ++navNodeCount; }
+    if (firstNodeHasStartPos) { --navNodeCount; }
+    path.reserve(navNodeCount);
+    for (int i = firstNodeHasStartPos ? 1 : 0; i < pathLength; ++i) {
         const Navmesh::Poly poly = navmesh->getPoly(settings.navGroupId, pathPolys[i]);
         auto&               node = path.emplace_back();
         node.poly                = pathPolys[i];
@@ -154,12 +165,19 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
         else if (i == pathLength - 1) { node.pos = endNearestPoint; }
         else { node.pos = poly.computeRandomPoint(); }
     }
-    if (!lastNodeHasDestination) {
+    if (!lastNodeHasDestination || path.empty()) {
         auto& node = path.emplace_back();
         node.pos   = destination;
         node.poly  = endPoly;
-        node.dir   = glm::length2(faceDir) > 0.f ? glm::normalize(faceDir) :
-                                                   glm::normalize(destination - endNearestPoint);
+        if (glm::length2(faceDir) > 0.f) { node.dir = glm::normalize(faceDir); }
+        else {
+            glm::vec3 fallbackDir = destination - endNearestPoint;
+            if (glm::length2(fallbackDir) <= 0.f || lastNodeHasDestination) {
+                fallbackDir = destination - startPos;
+                if (glm::length2(fallbackDir) <= 0.f) { node.dir = rc::cfg::Constants::ForwardDirection; }
+            }
+            node.dir = glm::normalize(fallbackDir);
+        }
     }
 
     if (path.size() > 1) {
@@ -178,18 +196,30 @@ NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
     pathRecalculateTimer += dt;
     if (pathRecalculateTimer >= settings.pathRecalculateInterval) {
         pathRecalculateTimer = 0.f;
-        if (!findPath(path.back().pos, path.back().dir)) { return UpdateResult::PathInvalidated; }
+        const glm::vec3 dst  = path.back().pos; // need copies bc pass by reference
+        const glm::vec3 dir  = path.back().dir;
+        if (!findPath(dst, dir)) { return UpdateResult::PathInvalidated; }
     }
 
-    const PathNode& target       = path[currentNode];
+    const PathNode* target       = &path[currentNode];
     const glm::vec3 currentPos   = controller->getPosition();
     const glm::vec3 currentDir   = controller->getForwardDir();
     float           currentYaw   = controller->getYaw();
     float           currentPitch = controller->getPitch();
 
-    const auto [toTarget, toTargetDir, toTargetDist] = comparePositions(currentPos, target.pos, target.dir);
+    while (glm::length2(currentPos - target->pos)
+           <= settings.arrivalDistanceThreshold * settings.arrivalDistanceThreshold) {
+        if (currentNode == path.size() - 1) {
+            controller->stop();
+            return UpdateResult::ArrivedAtDestination;
+        }
+        ++currentNode;
+        target = &path[currentNode];
+    }
+
+    const auto [toTarget, toTargetDir, toTargetDist] = comparePositions(currentPos, target->pos, target->dir);
     const float     nDirFactor = glm::clamp(1.f - toTargetDist / settings.arrivalDistanceThreshold, 0.f, 1.f);
-    const glm::vec3 desiredDir = glm::normalize(glm::mix(toTargetDir, target.dir, nDirFactor));
+    const glm::vec3 desiredDir = glm::normalize(glm::mix(toTargetDir, target->dir, nDirFactor));
 
     float moveFactor = 1.f;
     if (currentNode == path.size() - 1) {
@@ -212,6 +242,8 @@ NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
     const float pitchSign   = glm::sign(pitchDiff);
     const float pitchFactor = pitchSign * glm::clamp(std::abs(pitchDiff) / tickRotation, 0.f, 1.f);
     controller->rotatePitch(pitchFactor);
+
+    return UpdateResult::StillPathing;
 }
 
 bool NavmeshAgent::isPathing() const { return !path.empty(); }

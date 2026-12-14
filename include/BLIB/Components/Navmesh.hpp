@@ -118,10 +118,14 @@ public:
 
 private:
     struct Instance {
-        dtNavMesh*        navmesh        = nullptr;
-        rcPolyMesh*       polyMesh       = nullptr;
-        rcPolyMeshDetail* polyMeshDetail = nullptr;
-        dtNavMeshQuery*   navQuery       = nullptr;
+        dtNavMesh*            navmesh            = nullptr;
+        rcHeightfield*        heightfield        = nullptr;
+        unsigned char*        walkableTriangles  = nullptr;
+        rcCompactHeightfield* compactHeightfield = nullptr;
+        rcContourSet*         contourSet         = nullptr;
+        rcPolyMesh*           polyMesh           = nullptr;
+        rcPolyMeshDetail*     polyMeshDetail     = nullptr;
+        dtNavMeshQuery*       navQuery           = nullptr;
 
         ~Instance();
     };

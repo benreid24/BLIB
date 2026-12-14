@@ -12,7 +12,8 @@ PathfindingSystem3D::PathfindingSystem3D()
 
 void PathfindingSystem3D::init(engine::Engine& engine) {
     agents = &engine.ecs().getAllComponents<com::NavmeshAgent>();
-    emitter.connect(engine.getSignalChannel());
+    emitter.connect(engine.getSignalChannel()); // TODO - better channel?
+    subscribe(engine.ecs().getSignalChannel());
 }
 
 com::Navmesh* PathfindingSystem3D::getNavmeshForWorld(std::uint32_t worldIndex) const {

@@ -190,6 +190,10 @@ public:
         terrain.createFromNoise2d(*physicsWorld, perlin, 300.f, 300.f, 30.f, 1.f, 6, 0.5f, 0.01f);
         terrain.addToScene(scene, bl::rc::UpdateSpeed::Static);
         terrain.createPhysicsBody(JPH::EMotionType::Static, bl::com::Physics3D::ObjectLayer::Terrain);
+        terrain.createNavmesh(
+            bl::com::Navmesh::BuildParams{.borderSize = 2.f},
+            bl::com::Navmesh::PostprocessingFlags{}
+        );
         for (auto& v : terrain.component().gpuBuffer.vertices()) { colorVertex(v); }
 
         sphere.create(*physicsWorld, 1.f, 3);
@@ -217,6 +221,7 @@ public:
 
         character.create(*physicsWorld, 1.8f, 1.2f, 300);
         character.getTransform().setPosition({-10.f, 50.f, 20.f});
+        character.setColor({0.f, 0.f, 1.f, 1.f});
         character.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         character.createPhysicsCharacterRigid(bl::com::Character3DRigid::Settings{});
         character.createLocomotionController(bl::com::Locomotion3DController::Settings{.jumpHeight = 12.f});
@@ -225,12 +230,21 @@ public:
 
         virtualCharacter.create(*physicsWorld, 1.8f, 1.2f, 300);
         virtualCharacter.getTransform().setPosition({-10.f, 50.f, 40.f});
+        virtualCharacter.setColor({1.f, 0.1f, 1.f, 1.f});
         virtualCharacter.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
         virtualCharacter.createPhysicsCharacterVirtual(bl::com::Character3DVirtual::Settings{});
         virtualCharacter.createLocomotionController(bl::com::Locomotion3DController::Settings{.jumpHeight = 12.f});
         virtualCharacter.attachCamera(glm::vec3(0.f, 1.6f, -1.2f));
         virtualCharacterController
             .init(engine, virtualCharacter.getCamera(), virtualCharacter.getLocomotionController());
+
+        aiCharacter.create(*physicsWorld, 1.8f, 1.2f, 300);
+        aiCharacter.getTransform().setPosition({-10.f, 50.f, 60.f});
+        aiCharacter.setColor({1.f, 0.1f, 0.1f, 1.f});
+        aiCharacter.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
+        aiCharacter.createPhysicsCharacterVirtual(bl::com::Character3DVirtual::Settings{});
+        aiCharacter.createLocomotionController(bl::com::Locomotion3DController::Settings{.jumpHeight = 12.f});
+        aiCharacter.createNavmeshAgent(bl::com::NavmeshAgent::Settings{});
 
         model.create(*physicsWorld, "Resources/Models/bruce/shark.glb");
         model.getTransform().setPosition({0.f, 50.f, -20.f});
@@ -319,6 +333,11 @@ public:
                 if (cast) {
                     clickIndicator.setHidden(false);
                     clickIndicator.getTransform().setPosition(cast->hitPosition);
+
+                    if (aiCharacter.getNavmeshAgent()->findPath(cast->hitPosition)) {
+                        BL_LOG_INFO << "Found path to " << cast->hitPosition;
+                    }
+                    else { BL_LOG_WARN << "Could not find path to " << cast->hitPosition; }
                 }
                 else { clickIndicator.setHidden(true); }
             }
@@ -337,6 +356,7 @@ private:
     bl::obj::o3d::Cylinder              cylinder;
     bl::obj::o3d::Cylinder              character;
     bl::obj::o3d::Cylinder              virtualCharacter;
+    bl::obj::o3d::Cylinder              aiCharacter;
     bl::obj::o3d::Sphere                clickIndicator;
     bl::obj::o2d::Icon                  crosshair;
     CharacterController                 characterController;
