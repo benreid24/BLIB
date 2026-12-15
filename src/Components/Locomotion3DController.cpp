@@ -13,6 +13,7 @@ float mix(float current, float target, float acceleration, float deceleration, f
     const float a = std::signbit(target) != std::signbit(current) ?
                         acceleration + deceleration :
                         (std::abs(target) > std::abs(current) ? acceleration : deceleration);
+    if (a <= 0.f) { return target; }
     const float s = current < target ? 1.f : -1.f;
     return glm::clamp(current + a * s * dt, std::min(current, target), std::max(current, target));
 }

@@ -5,6 +5,7 @@
 #include <BLIB/ECS/Entity.hpp>
 #include <DetourNavMeshQuery.h>
 #include <glm/glm.hpp>
+#include <mutex>
 #include <vector>
 
 namespace bl
@@ -64,7 +65,8 @@ public:
         /// Interval in seconds that the path is recalculated on to route around dynamic obstacles
         float pathRecalculateInterval = 1.f;
 
-        /// The distance in world units at which the agent is considered at a node or destination
+        /// The distance in world units at which the agent is considered at a node or destination. Going lower than
+        /// 0.05f is not recommended due to jitter
         float arrivalDistanceThreshold = 0.05f;
     };
 
@@ -102,6 +104,11 @@ public:
     bool findPath(const glm::vec3& destination, const glm::vec3& faceDir = glm::vec3(0.f));
 
     /**
+     * @brief Stops character movement and pathing
+     */
+    void stop();
+
+    /**
      * @brief Performs pathfinding if the entity is currently pathing. Called by PathfindingSystem3D
      *
      * @param dt Elapsed engine time in seconds
@@ -120,6 +127,7 @@ private:
         dtPolyRef poly;
     };
 
+    mutable std::mutex                 mutex;
     const ai::nav::NavmeshAgentConfig* agentConfig;
     Settings                           settings;
     ecs::Entity                        entity;
@@ -130,6 +138,10 @@ private:
     std::vector<PathNode>              path;
     unsigned int                       currentNode;
     float                              pathRecalculateTimer;
+
+    void stopLocked();
+    bool isPathingLocked() const;
+    bool findPathLocked(const glm::vec3& destination, const glm::vec3& faceDir);
 
     friend class sys::PathfindingSystem3D;
 };

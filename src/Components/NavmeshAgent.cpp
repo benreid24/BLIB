@@ -15,21 +15,25 @@ namespace com
 namespace
 {
 struct CompareResult {
-    glm::vec3 dx;
     glm::vec3 dir;
     float     d;
 };
 
 CompareResult comparePositions(const glm::vec3& from, const glm::vec3& to, const glm::vec3& fallbackDir) {
-    const glm::vec3 dx  = to - from;
+    const glm::vec3 dx = to - from;
+    const glm::vec2 dx2(dx.x, dx.z);
     glm::vec3       dir = fallbackDir;
-    float           d   = glm::length2(dx);
-    if (d > 0.f) {
-        dir = glm::normalize(dx);
-        d   = glm::sqrt(d);
-    }
-    return CompareResult{dx, dir, d};
+    const float     d   = glm::length(dx2);
+    if (glm::length2(dx) > 0.f) { dir = glm::normalize(dx); }
+    return CompareResult{dir, d};
 }
+
+bool arrived(const glm::vec3& from, const glm::vec3& to, float threshold) {
+    const glm::vec2 from2(from.x, from.z);
+    const glm::vec2 to2(to.x, to.z);
+    return glm::length2(to2 - from2) <= threshold * threshold;
+}
+
 } // namespace
 
 NavmeshAgent::NavmeshAgent(engine::World3D& world, ecs::Entity entity, const Settings& settings)
@@ -75,6 +79,11 @@ NavmeshAgent::~NavmeshAgent() {
 }
 
 bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceDir) {
+    std::unique_lock lock(mutex);
+    return findPathLocked(destination, faceDir);
+}
+
+bool NavmeshAgent::findPathLocked(const glm::vec3& destination, const glm::vec3& faceDir) {
     if (!navmesh) {
         BL_LOG_ERROR << "Failed to create find path for entity " << entity << " because the world has no navmesh";
         return false;
@@ -191,14 +200,16 @@ bool NavmeshAgent::findPath(const glm::vec3& destination, const glm::vec3& faceD
 }
 
 NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
-    if (!isPathing()) { return UpdateResult::Idle; }
+    std::unique_lock lock(mutex);
+
+    if (!isPathingLocked()) { return UpdateResult::Idle; }
 
     pathRecalculateTimer += dt;
     if (pathRecalculateTimer >= settings.pathRecalculateInterval) {
         pathRecalculateTimer = 0.f;
         const glm::vec3 dst  = path.back().pos; // need copies bc pass by reference
         const glm::vec3 dir  = path.back().dir;
-        if (!findPath(dst, dir)) { return UpdateResult::PathInvalidated; }
+        if (!findPathLocked(dst, dir)) { return UpdateResult::PathInvalidated; }
     }
 
     const PathNode* target       = &path[currentNode];
@@ -207,26 +218,36 @@ NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
     float           currentYaw   = controller->getYaw();
     float           currentPitch = controller->getPitch();
 
-    while (glm::length2(currentPos - target->pos)
-           <= settings.arrivalDistanceThreshold * settings.arrivalDistanceThreshold) {
+    while (arrived(currentPos, target->pos, settings.arrivalDistanceThreshold)) {
         if (currentNode == path.size() - 1) {
-            controller->stop();
+            stopLocked();
             return UpdateResult::ArrivedAtDestination;
         }
         ++currentNode;
         target = &path[currentNode];
     }
 
-    const auto [toTarget, toTargetDir, toTargetDist] = comparePositions(currentPos, target->pos, target->dir);
-    const float     nDirFactor = glm::clamp(1.f - toTargetDist / settings.arrivalDistanceThreshold, 0.f, 1.f);
+    const auto [toTargetDir, toTargetDist] = comparePositions(currentPos, target->pos, target->dir);
+    const float     nDirFactor = glm::clamp(1.f - toTargetDist / settings.nodeApproachDistanceBeforeTurning, 0.f, 1.f);
     const glm::vec3 desiredDir = glm::normalize(glm::mix(toTargetDir, target->dir, nDirFactor));
 
     float moveFactor = 1.f;
     if (currentNode == path.size() - 1) {
-        // TODO - take into account move speed?
-        moveFactor = glm::clamp(toTargetDist / settings.arrivalDistanceThreshold, 0.f, 1.f);
+        const float v            = controller->getLocomotionSettings().movementSpeed;
+        float       stopDistance = settings.arrivalDistanceThreshold;
+        if (controller->getLocomotionSettings().deceleration > 0.f) {
+            stopDistance = glm::max(stopDistance, (v * v) / (2.f * controller->getLocomotionSettings().deceleration));
+        }
+
+        const float stopAtDist = glm::max(toTargetDist - stopDistance, 0.f);
+        const float tickMove   = v * dt;
+        moveFactor             = glm::clamp(stopAtDist / tickMove, 0.f, 1.f);
     }
-    controller->move(glm::vec2(toTargetDir.x, toTargetDir.z), moveFactor);
+
+    const glm::vec3 localDir =
+        controller->getCharacter().getTransform().getGlobalOrientation().fromGlobalToLocal(toTargetDir);
+    const glm::vec2 planarDir = glm::normalize(glm::vec2(localDir.x, localDir.z));
+    controller->move(planarDir, moveFactor);
 
     const Orientation3D desiredOrienation(desiredDir, 0.f);
     const float         desiredYaw   = desiredOrienation.getYaw();
@@ -246,7 +267,24 @@ NavmeshAgent::UpdateResult NavmeshAgent::update(float dt) {
     return UpdateResult::StillPathing;
 }
 
-bool NavmeshAgent::isPathing() const { return !path.empty(); }
+void NavmeshAgent::stop() {
+    std::unique_lock lock(mutex);
+    stopLocked();
+}
+
+void NavmeshAgent::stopLocked() {
+    path.clear();
+    currentNode          = 0;
+    pathRecalculateTimer = 0.f;
+    if (controller) { controller->stop(); }
+}
+
+bool NavmeshAgent::isPathingLocked() const { return !path.empty(); }
+
+bool NavmeshAgent::isPathing() const {
+    std::unique_lock lock(mutex);
+    return isPathingLocked();
+}
 
 } // namespace com
 } // namespace bl

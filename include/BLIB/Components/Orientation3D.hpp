@@ -175,6 +175,22 @@ public:
     glm::vec3 getUpDir() const;
 
     /**
+     * @brief Transforms the given direction vector from global space to local space
+     *
+     * @param global The normalized direction vector in global space
+     * @return The normalized direction vector in local space
+     */
+    glm::vec3 fromGlobalToLocal(const glm::vec3& global) const;
+
+    /**
+     * @brief Transforms the given direction vector from local space to global space
+     *
+     * @param global The normalized direction vector in local space
+     * @return The normalized direction vector in global space
+     */
+    glm::vec3 fromLocalToGlobal(const glm::vec3& local) const;
+
+    /**
      * @brief Combines a parent and child orientation into a single orientation
      *
      * @param parent The parent orientation

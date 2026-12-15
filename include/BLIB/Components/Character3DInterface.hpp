@@ -227,6 +227,12 @@ public:
     bool isOnGround() const;
 
     /**
+     * @brief Returns the position of the contact point with the ground. If not on the ground then returns the
+     *        character's position
+     */
+    glm::vec3 getGroundPosition() const;
+
+    /**
      * @brief Adjusts the given normalized direction vector to point along the ground the character is on
      *
      * @param dir The normalized direction vector to adjust

@@ -129,6 +129,14 @@ void Orientation3D::updateRotation() {
     cachedRotation = yawRotation * pitchRotation * rollRotation;
 }
 
+glm::vec3 Orientation3D::fromGlobalToLocal(const glm::vec3& global) const {
+    return glm::normalize(glm::inverse(cachedRotation) * global);
+}
+
+glm::vec3 Orientation3D::fromLocalToGlobal(const glm::vec3& local) const {
+    return glm::normalize(cachedRotation * local);
+}
+
 Orientation3D Orientation3D::combine(const Orientation3D& parent, const Orientation3D& child) {
     Orientation3D combined;
     combined.setRotationQuaternion(parent.getRotationQuaternion() * child.getRotationQuaternion());

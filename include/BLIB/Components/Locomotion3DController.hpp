@@ -19,10 +19,15 @@ public:
      * @brief Locomotion settings for the character being controlled
      */
     struct Settings {
-        float movementSpeed               = 10.f;
-        float rotationSpeed               = 90.f;
-        float acceleration                = 20.f;
-        float deceleration                = 20.f;
+        float movementSpeed = 10.f;
+        float rotationSpeed = 90.f;
+
+        /// Set to 0.f for instant acceleration
+        float acceleration = 20.f;
+
+        /// Set to 0.f for instant deceleration
+        float deceleration = 20.f;
+
         float jumpHeight                  = 2.f;
         bool  requireContinuedInputToMove = true;
     };
@@ -185,6 +190,11 @@ public:
      * @brief Returns the locomotion settings for the controller
      */
     const Settings& getLocomotionSettings() const { return settings; }
+
+    /**
+     * @brief Returns the character being controlled
+     */
+    const Character3DInterface& getCharacter() const { return character; }
 
 private:
     Settings              settings;

@@ -140,6 +140,11 @@ bool Character3DInterface::isOnGround() const {
         || characterBase.GetGroundState() == JPH::CharacterBase::EGroundState::OnSteepGround;
 }
 
+glm::vec3 Character3DInterface::getGroundPosition() const {
+    if (isOnGround()) { return gvec(characterBase.GetGroundPosition()); }
+    return getTransform().getGlobalPosition();
+}
+
 glm::vec3 Character3DInterface::getGravity() const { return gvec(physics->GetGravity()) * settingsBase.gravityFactor; }
 
 Orientation3D Character3DInterface::getGlobalOrientation() const {
