@@ -40,7 +40,8 @@ Engine::Engine(const Settings& settings)
 , entityRegistry()
 , renderThreadShouldRun(true)
 , input(*this)
-, schedulers(workers, fastTaskWorkers, longTaskWorkers) {
+, schedulers(workers, fastTaskWorkers, longTaskWorkers)
+, debugSystem(*this) {
     if (!instance) { instance = this; }
     else { BL_LOG_WARN << "Multiple engine instances created. Some features may break or misbehave"; }
 
@@ -78,6 +79,7 @@ Engine::~Engine() {
     signalChannel.shutdown();
     if (rendererInstance.has_value()) { vkCheck(vkDeviceWaitIdle(rendererInstance.value().vulkanState().getDevice())); }
 
+    debugSystem.cleanup();
     while (!states.empty()) {
         if (states.top().use_count() != 1) { BL_LOG_ERROR << "Dangling pointer to state: " << states.top()->name(); }
         states.pop();
@@ -170,12 +172,13 @@ bool Engine::setup() {
     }
     ecsSystems.init();
 
+    if (settings().debugSystemEnabled()) { debugSystem.init(); }
+
     return true;
 }
 
 void Engine::finalSetup() {
-    // needs to be after input system configuration so it lives here
-    inputSystem().loadFromConfig();
+    inputSystem().loadFromConfig(); // needs to be after input system configuration so it lives here
     input.saveToConfig();
 
     BL_LOG_INFO << "Writing back engine configuration to file: " << Configuration::fixedConfig().configFilePath;
@@ -243,9 +246,8 @@ bool Engine::loop() {
         if (rendererInstance.has_value()) {
             std::optional<sf::Event> event = rendererInstance->getWindow().pollEvent();
             while (event.has_value()) {
-                eventEmitter.emit<sf::Event>(event.value());
-
-                bool shouldExit = false;
+                bool shouldExit  = false;
+                bool intercepted = false;
                 event->visit(
                     util::Visitor{
                         [this, &shouldExit](const sf::Event::Closed&) {
@@ -265,19 +267,30 @@ bool Engine::loop() {
                             updateOuterTimer.restart();
                             loopTimer.restart();
                         },
+                        [this, &intercepted](const sf::Event::KeyPressed& key) {
+                            if (settings().debugSystemEnabled() && key.code == settings().debugSystemToggleKey()) {
+                                debugSystem.toggleActive();
+                                intercepted = true;
+                            }
+                        },
                         [](const auto&) {
                             // catch all
                         }
                     }
                 );
                 if (shouldExit) { return true; }
+
+                if (!intercepted) {
+                    if (!debugSystem.isActive() || !debugSystem.processEvent(event.value())) {
+                        eventEmitter.emit<sf::Event>(event.value());
+                    }
+                }
+
                 event = rendererInstance->getWindow().pollEvent();
             }
         }
 
-        ecsSystems.notifyFrameStart();
-
-        // Update and render
+        // Perform update ticks until caught up
         std::int64_t elapsedTime = updateOuterTimer.getElapsedTime().asMicroseconds();
         lag += scaleTime(elapsedTime, timeScale);
         if (elapsedTime > 0) { updateOuterTimer.restart(); }
@@ -285,71 +298,78 @@ bool Engine::loop() {
         std::uint64_t      totalDt     = 0;
         updateMeasureTimer.restart();
 
-        // update until caught up
-        while (lag >= updateTimestep) {
-            // track tick time
-            totalDt += updateTimestep;
-            lag -= updateTimestep;
+        if (!settings().debugPausesSimulation() || !debugSystem.isActive()) {
+            ecsSystems.notifyFrameStart();
 
-            const std::int64_t updateStart    = updateMeasureTimer.getElapsedTime().asMicroseconds();
-            const float        dt             = toSeconds(updateTimestep);
-            const float        realDt         = toRealSeconds(updateTimestep, timeScale);
-            const float        lagSeconds     = toSeconds(lag);
-            const float        realLagSeconds = toRealSeconds(lag, timeScale);
+            // update until caught up
+            while (lag >= updateTimestep) {
+                // track tick time
+                totalDt += updateTimestep;
+                lag -= updateTimestep;
 
-            // dispatch scheduled tasks
-            schedulers.update(dt, realDt);
+                const std::int64_t updateStart    = updateMeasureTimer.getElapsedTime().asMicroseconds();
+                const float        dt             = toSeconds(updateTimestep);
+                const float        realDt         = toRealSeconds(updateTimestep, timeScale);
+                const float        lagSeconds     = toSeconds(lag);
+                const float        realLagSeconds = toRealSeconds(lag, timeScale);
 
-            // core update game logic
-            input.update();
-            states.top()->update(*this, dt, realDt);
-            ecsSystems.update(
-                FrameStage::FrameStart,
-                FrameStage::MARKER_OncePerFrame,
-                states.top()->systemsMask(),
-                dt,
-                realDt,
-                lagSeconds,
-                realLagSeconds
-            );
-            signalChannel.syncDeferred();
+                // dispatch scheduled tasks
+                schedulers.update(dt, realDt);
 
-            // check if we should end early
-            if (engineFlags.stateChangeReady()) {
-                lag = 0;
-                break;
-            }
+                // core update game logic
+                input.update();
+                states.top()->update(*this, dt, realDt);
+                ecsSystems.update(
+                    FrameStage::FrameStart,
+                    FrameStage::MARKER_OncePerFrame,
+                    states.top()->systemsMask(),
+                    dt,
+                    realDt,
+                    lagSeconds,
+                    realLagSeconds
+                );
+                signalChannel.syncDeferred();
 
-            // handle timing
-            const std::int64_t updateEnd = updateMeasureTimer.getElapsedTime().asMicroseconds();
-            averageUpdateTime            = (8 * averageUpdateTime + 2 * (updateEnd - updateStart)) / 10;
-            if (updateEnd > startingLag * 11 / 10) {
-                fallBehindWarning(updateEnd - startingLag);
-                if (engineSettings.allowVariableTimestep()) {
-                    const float newTs = updateTimestep * 21 / 20;
-                    BL_LOG_INFO << "Adjusting update timestep from " << updateTimestep << "s to " << newTs << "s";
-                    updateTimestep    = newTs;
-                    averageUpdateTime = updateTimestep;
-                }
-                else {
-                    skipUpdatesInfo(std::ceil(static_cast<float>(lag) / static_cast<float>(updateTimestep)));
+                // check if we should end early
+                if (engineFlags.stateChangeReady()) {
                     lag = 0;
+                    break;
+                }
+
+                // handle timing
+                const std::int64_t updateEnd = updateMeasureTimer.getElapsedTime().asMicroseconds();
+                averageUpdateTime            = (8 * averageUpdateTime + 2 * (updateEnd - updateStart)) / 10;
+                if (updateEnd > startingLag * 11 / 10) {
+                    fallBehindWarning(updateEnd - startingLag);
+                    if (engineSettings.allowVariableTimestep()) {
+                        const float newTs = updateTimestep * 21 / 20;
+                        BL_LOG_INFO << "Adjusting update timestep from " << updateTimestep << "s to " << newTs << "s";
+                        updateTimestep    = newTs;
+                        averageUpdateTime = updateTimestep;
+                    }
+                    else {
+                        skipUpdatesInfo(std::ceil(static_cast<float>(lag) / static_cast<float>(updateTimestep)));
+                        lag = 0;
+                    }
                 }
             }
-        }
 
-        // update timing
-        if (averageUpdateTime < updateTimestep * 9 / 10
-            && updateTimestep > engineSettings.updateTimestepMicroseconds()) {
-            const std::uint64_t newTs = std::max(engineSettings.updateTimestepMicroseconds(), updateTimestep * 19 / 20);
-            BL_LOG_INFO
-                << "Performance improved, adjusting timestep from "
-                << toSeconds(updateTimestep)
-                << "s to "
-                << toSeconds(newTs)
-                << "s";
-            updateTimestep = newTs;
+            // update timing
+            if (averageUpdateTime < updateTimestep * 9 / 10
+                && updateTimestep > engineSettings.updateTimestepMicroseconds()) {
+                const std::uint64_t newTs =
+                    std::max(engineSettings.updateTimestepMicroseconds(), updateTimestep * 19 / 20);
+                BL_LOG_INFO
+                    << "Performance improved, adjusting timestep from "
+                    << toSeconds(updateTimestep)
+                    << "s to "
+                    << toSeconds(newTs)
+                    << "s";
+                updateTimestep = newTs;
+            }
         }
+        else { lag = 0; }
+        debugSystem.update(toSeconds(elapsedTime));
 
         // wait for render thread to finish current frame & block it
         std::unique_lock renderLock(renderingMutex);

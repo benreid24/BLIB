@@ -82,6 +82,8 @@ struct Control {
         DirectionalControl directionalControl;
         MovementControl    movementControl;
     };
+
+    void configure(Type type, const Config& config, bool ignoreInvalid);
 };
 
 } // namespace input

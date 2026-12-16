@@ -20,7 +20,11 @@ Settings::Settings()
 , maxFps(DefaultMaximumFramerate)
 , allowVariableInterval(DefaultAllowVariableTimestep)
 , loggingFps(DefaultLogFps)
-, assetsDir(DefaultAssetsPath) {}
+, rendererSettings()
+, assetsDir(DefaultAssetsPath)
+, debugEnabled(DefaultDebugSystemEnabled)
+, debugToggleKey(static_cast<int>(DefaultDebugSystemToggleKey))
+, debugPauses(DefaultDebugPausesSimulation) {}
 
 Settings& Settings::withConfigFile(std::string_view path) {
     configFile = path;

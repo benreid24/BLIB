@@ -542,6 +542,7 @@ private:
     std::vector<std::uint16_t>                entityVersions;
     std::vector<Flags>                        entityFlags;
     std::vector<std::uint8_t>                 entityWorlds;
+    std::vector<bool>                         pendingDestruction;
 
     // entity relationships
     ParentGraph                            parentGraph;
@@ -598,6 +599,9 @@ private:
     void finishComponentAdd(Entity ent, unsigned int cindex);
 
     void removeEntityParentLocked(Entity child, bool fromDestroy);
+
+    bool isEntityPendingDestruction(Entity ent) const;
+    void markEntityPendingDestruction(Entity ent, bool pending);
 
     template<typename TRequire, typename TOptional, typename TExclude>
     friend class View;

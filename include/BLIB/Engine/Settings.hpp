@@ -26,7 +26,7 @@ public:
     static constexpr bool              DefaultAllowVariableTimestep = true;
     static constexpr bool              DefaultCreateWindow          = true;
     static constexpr bool              DefaultDebugSystemEnabled    = true;
-    static constexpr sf::Keyboard::Key DefaultDebugSystemToggleKey  = sf::Keyboard::Key::F12;
+    static constexpr sf::Keyboard::Key DefaultDebugSystemToggleKey  = sf::Keyboard::Key::Grave;
     static constexpr bool              DefaultDebugPausesSimulation = true;
 #ifdef BLIB_DEBUG
     static constexpr bool DefaultLogFps = true;

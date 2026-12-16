@@ -3,6 +3,7 @@
 
 #include <BLIB/Assets/Repository.hpp>
 #include <BLIB/Containers/RefPool.hpp>
+#include <BLIB/Debug/Debug.hpp>
 #include <BLIB/ECS/Registry.hpp>
 #include <BLIB/Engine/Events.hpp>
 #include <BLIB/Engine/Events/Worlds.hpp>
@@ -133,6 +134,11 @@ public:
      * @brief Returns the current phase of the engine lifecycle
      */
     Phase getPhase() const;
+
+    /**
+     * @brief Returns the engine debug system
+     */
+    debug::Debug& debug();
 
     /**
      * @brief Runs the main game loop starting in the given initial state. This is the main
@@ -304,6 +310,7 @@ private:
     util::ThreadPool            fastTaskWorkers;
     util::ThreadPool            longTaskWorkers;
     Schedulers                  schedulers;
+    debug::Debug                debugSystem;
 
     sig::Channel signalChannel;
     sig::Emitter<
@@ -365,6 +372,8 @@ inline util::ThreadPool& Engine::fastTaskThreadpool() { return fastTaskWorkers; 
 inline util::ThreadPool& Engine::slowTaskThreadpool() { return longTaskWorkers; }
 
 inline Schedulers& Engine::taskSchedulers() { return schedulers; }
+
+inline debug::Debug& Engine::debug() { return debugSystem; }
 
 inline StateMask::V Engine::getCurrentStateMask() const {
     return !states.empty() ? states.top()->systemsMask() : StateMask::None;

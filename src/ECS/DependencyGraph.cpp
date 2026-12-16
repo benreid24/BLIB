@@ -29,5 +29,25 @@ ctr::IndexMappedList<std::uint32_t, Entity>::Range DependencyGraph::getResources
     return childrenToParents.getValues(child.getIndex());
 }
 
+bool DependencyGraph::dependencyExists(Entity parent, Entity child) const {
+    return parentsToChildren.hasValue(parent.getIndex(), child);
+}
+
+void DependencyGraph::removeEntity(Entity entity) {
+    const std::uint32_t index = entity.getIndex();
+
+    auto                raw = parentsToChildren.getValues(index);
+    std::vector<Entity> values(raw.begin(), raw.end());
+    for (Entity child : values) { childrenToParents.removeValue(child.getIndex(), entity); }
+
+    raw = childrenToParents.getValues(index);
+    values.clear();
+    values.insert(values.end(), raw.begin(), raw.end());
+    for (Entity parent : values) { parentsToChildren.removeValue(parent.getIndex(), entity); }
+
+    parentsToChildren.remove(index);
+    childrenToParents.remove(index);
+}
+
 } // namespace ecs
 } // namespace bl

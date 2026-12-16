@@ -31,6 +31,15 @@ public:
     void addDependency(Entity parent, Entity child);
 
     /**
+     * @brief Returns whether or not the given dependency exists
+     *
+     * @param parent The entity being depended on
+     * @param child The entity depending on
+     * @return True if the dependency exists, false otherwise
+     */
+    bool dependencyExists(Entity parent, Entity child) const;
+
+    /**
      * @brief Returns whether or not the given entity has others depending on it
      *
      * @param parent The entity to check
@@ -45,6 +54,13 @@ public:
      * @param child The entity depending on
      */
     void removeDependency(Entity parent, Entity child);
+
+    /**
+     * @brief Removes all dependency data for the given entity
+     *
+     * @param parent The entity to remove from the graph
+     */
+    void removeEntity(Entity entity);
 
     /**
      * @brief Clears out all relationship data

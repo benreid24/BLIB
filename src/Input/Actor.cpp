@@ -31,8 +31,8 @@ void Actor::resetControls(const InputConfiguration& schema) {
     kbmControls.resize(schema.controls.size(), Control(Control::Type::SingleTrigger, false));
     joystickControls.resize(schema.controls.size(), Control(Control::Type::SingleTrigger, true));
     for (const InputControlConfig& c : schema.controls) {
-        kbmControls[c.control].configure(c.type, c.kbmConfig);
-        joystickControls[c.control].configure(c.type, c.joystickConfig);
+        kbmControls[c.control].configure(c.type, c.kbmConfig, true);
+        joystickControls[c.control].configure(c.type, c.joystickConfig, true);
     }
 }
 

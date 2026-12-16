@@ -1,8 +1,6 @@
 #ifndef BLIB_DEBUG_CONTEXT_HPP
 #define BLIB_DEBUG_CONTEXT_HPP
 
-#include <BLIB/Interfaces/GUI.hpp>
-
 namespace bl
 {
 namespace engine
@@ -12,23 +10,30 @@ class Engine;
 
 namespace debug
 {
+/**
+ * @brief Context passed to plugins for initialization
+ *
+ * @ingroup Debug
+ */
 class PluginSetupContext {
 public:
-    PluginSetupContext(engine::Engine& engine);
-
-    engine::Engine& getEngine() { return engine; }
-
-    void requestMenu();
-
-    bool wasMenuRequested() const { return menuRequested; }
-
-    // TODO - methods to register commands
+    /**
+     * @brief Creates the context
+     *
+     * @param engine The game engine instance
+     */
+    PluginSetupContext(engine::Engine& engine)
+    : engine(engine) {}
 
 private:
     engine::Engine& engine;
-    bool            menuRequested;
 };
 
+/**
+ * @brief Context passed to plugins for them to generate their debug menu
+ *
+ * @ingroup Debug
+ */
 class PluginMenuContext {
 public:
     //

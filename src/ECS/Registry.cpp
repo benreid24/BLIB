@@ -57,7 +57,9 @@ bool Registry::entityExists(Entity entity, const Transaction<tx::EntityRead>&) c
 
 bool Registry::entityExistsLocked(Entity ent) const {
     const std::uint64_t index = ent.getIndex();
-    return entityAllocator.isAllocated(index) && entityVersions[index] == ent.getVersion();
+    return entityAllocator.isAllocated(index)
+        && entityVersions[index] == ent.getVersion()
+        && !isEntityPendingDestruction(ent);
 }
 
 bool Registry::destroyEntity(Entity start) { return destroyEntity(start, Transaction<tx::EntityRead>(*this)); }
@@ -97,6 +99,7 @@ bool Registry::queueEntityDestroy(Entity start) {
         if (!entityExistsLocked(visiting)) { continue; }
 
         toRemove.emplace_back(visiting);
+        markEntityPendingDestruction(visiting, true);
 
         // increment version here
         ++entityVersions[visiting.getIndex()];
@@ -135,14 +138,22 @@ bool Registry::queueEntityDestroy(Entity start) {
 
     // unparent orphans
     std::unique_lock parentLock(entityLock);
-    for (Entity child : deletionState.toUnparent) { removeEntityParentLocked(child, false); }
+    for (Entity child : deletionState.toUnparent) {
+        removeEntityParentLocked(child, isEntityPendingDestruction(child));
+    }
     deletionState.toUnparent.clear();
 
     return true;
 }
 
 void Registry::doEntityDestroyLocked(Entity ent) {
+    // Remove our parent
     removeEntityParentLocked(ent, true);
+
+    // Unparent our children
+    const auto          children = parentGraph.getChildren(ent);
+    std::vector<Entity> childrenCopy(children.begin(), children.end());
+    for (Entity child : childrenCopy) { removeEntityParentLocked(child, isEntityPendingDestruction(child)); }
 
     const std::uint32_t             index = ent.getIndex();
     const ComponentMask::SimpleMask mask  = entityMasks[index];
@@ -168,6 +179,10 @@ void Registry::doEntityDestroyLocked(Entity ent) {
 
     // remove dependency info
     if (index < markedForRemoval.size()) { markedForRemoval[index] = false; }
+    dependencyGraph.removeEntity(ent);
+
+    // Slot is clear
+    markEntityPendingDestruction(ent, false);
 }
 
 void Registry::flushDeletions() {
@@ -190,7 +205,8 @@ unsigned int Registry::destroyEntitiesInWorld(unsigned int worldIndex, const Tra
     unsigned int destroyed = 0;
     for (std::uint32_t i = 0; i < entityWorlds.size(); ++i) {
         if (entityAllocator.isAllocated(i) && entityWorlds[i] == worldIndex) {
-            queueEntityDestroy(Entity(i, entityVersions[i], entityFlags[i], worldIndex));
+            const Entity entity(i, entityVersions[i], entityFlags[i], worldIndex);
+            if (!isEntityPendingDestruction(entity)) { queueEntityDestroy(entity); }
             ++destroyed;
         }
     }
@@ -205,7 +221,8 @@ unsigned int Registry::destroyAllEntitiesWithFlags(Flags flags, const Transactio
         if (entityAllocator.isAllocated(i)) {
             const Flags f = entityFlags[i];
             if ((f & flags) != 0) {
-                queueEntityDestroy(Entity(i, entityVersions[i], f));
+                const Entity entity(i, entityVersions[i], f);
+                if (!isEntityPendingDestruction(entity)) { queueEntityDestroy(entity); }
                 ++destroyed;
             }
         }
@@ -323,18 +340,13 @@ void Registry::removeDependency(Entity resource, Entity user) {
 }
 
 void Registry::removeDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction) {
-    if (!entityExistsLocked(resource) || !entityExistsLocked(user)) {
-        BL_LOG_ERROR
-            << "Tried to remove bad dependency (entities do not exist). Resource: "
-            << resource
-            << ". User: "
-            << user;
-        return;
-    }
+    if (!dependencyGraph.dependencyExists(resource, user)) { return; }
 
     dependencyGraph.removeDependency(resource, user);
 
-    emitter.emit<event::EntityDependencyRemoved>({resource, user});
+    if (entityExistsLocked(resource) && entityExistsLocked(user)) {
+        emitter.emit<event::EntityDependencyRemoved>({resource, user});
+    }
 
     // remove if marked
     const std::uint32_t i = resource.getIndex();
@@ -378,6 +390,17 @@ void Registry::setEntityParentDestructionBehavior(Entity entity, ParentDestructi
     const std::uint32_t i = entity.getIndex();
     if (i < parentDestructionBehaviors.size()) { parentDestructionBehaviors[i] = behavior; }
     else { BL_LOG_ERROR << "Cannot set behavior on invalid entity: " << entity; }
+}
+
+bool Registry::isEntityPendingDestruction(Entity entity) const {
+    const std::uint32_t i = entity.getIndex();
+    return i < pendingDestruction.size() && pendingDestruction[i];
+}
+
+void Registry::markEntityPendingDestruction(Entity entity, bool pending) {
+    const std::uint32_t i = entity.getIndex();
+    if (i >= pendingDestruction.size()) { pendingDestruction.resize(i + 1, false); }
+    pendingDestruction[i] = pending;
 }
 
 } // namespace ecs

@@ -23,7 +23,9 @@ Control::Control(Type t, bool jm)
     }
 }
 
-void Control::configure(Type t, const Config& config) {
+void Control::configure(Type t, const Config& config) { configure(t, config, false); }
+
+void Control::configure(Type t, const Config& config, bool ignoreInvalid) {
     type = t;
     switch (type) {
     case Type::Movement:
@@ -36,10 +38,10 @@ void Control::configure(Type t, const Config& config) {
         break;
     case Type::SingleTrigger:
         new (&triggerControl) Trigger(isJoystickControl);
-        triggerControl.triggerOnConfig(config.trigger);
+        if (config.trigger.type != Trigger::Type::Invalid) { triggerControl.triggerOnConfig(config.trigger); }
         break;
     default:
-        BL_LOG_ERROR << "Invalid control type when configuring";
+        if (!ignoreInvalid) { BL_LOG_ERROR << "Invalid control type when configuring"; }
         break;
     }
 }
