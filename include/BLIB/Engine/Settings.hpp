@@ -2,8 +2,7 @@
 #define BLIB_ENGINE_SETTINGS_HPP
 
 #include <BLIB/Render/CreationSettings.hpp>
-#include <SFML/Graphics/Image.hpp>
-#include <SFML/Window.hpp>
+#include <SFML/Window/Keyboard.hpp>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -19,27 +18,33 @@ namespace engine
  */
 class Settings {
 public:
-    static constexpr std::string_view DefaultAppName               = "BLIB Project";
-    static constexpr std::string_view DefaultConfigFilePath        = "blib.cfg";
-    static constexpr std::string_view DefaultAssetsPath            = "Assets";
-    static constexpr float            DefaultUpdateInterval        = 1.f / 120.f;
-    static constexpr float            DefaultMaximumFramerate      = 0.f;
-    static constexpr bool             DefaultAllowVariableTimestep = true;
-    static constexpr bool             DefaultCreateWindow          = true;
+    static constexpr std::string_view  DefaultAppName               = "BLIB Project";
+    static constexpr std::string_view  DefaultConfigFilePath        = "blib.cfg";
+    static constexpr std::string_view  DefaultAssetsPath            = "Assets";
+    static constexpr float             DefaultUpdateInterval        = 1.f / 120.f;
+    static constexpr float             DefaultMaximumFramerate      = 0.f;
+    static constexpr bool              DefaultAllowVariableTimestep = true;
+    static constexpr bool              DefaultCreateWindow          = true;
+    static constexpr bool              DefaultDebugSystemEnabled    = true;
+    static constexpr sf::Keyboard::Key DefaultDebugSystemToggleKey  = sf::Keyboard::Key::F12;
+    static constexpr bool              DefaultDebugPausesSimulation = true;
 #ifdef BLIB_DEBUG
     static constexpr bool DefaultLogFps = true;
 #else
     static constexpr bool DefaultLogFps = false;
 #endif
 
-    static constexpr const char* AppNameKey          = "blib.engine.app_name";
-    static constexpr const char* ConfigFileKey       = "blib.engine.config_file";
-    static constexpr const char* AssetsPathKey       = "blib.engine.assets_path";
-    static constexpr const char* UpdatePeriodKey     = "blib.engine.update_period";
-    static constexpr const char* MaxFpsKey           = "blib.engine.max_fps";
-    static constexpr const char* VariableTimestepKey = "blib.engine.variable_timestep";
-    static constexpr const char* LogFpsKey           = "blib.engine.log_fps";
-    static constexpr const char* MaxEntityKey        = "blib.engine.ecs_entity_count";
+    static constexpr const char* AppNameKey               = "blib.engine.app_name";
+    static constexpr const char* ConfigFileKey            = "blib.engine.config_file";
+    static constexpr const char* AssetsPathKey            = "blib.engine.assets_path";
+    static constexpr const char* UpdatePeriodKey          = "blib.engine.update_period";
+    static constexpr const char* MaxFpsKey                = "blib.engine.max_fps";
+    static constexpr const char* VariableTimestepKey      = "blib.engine.variable_timestep";
+    static constexpr const char* LogFpsKey                = "blib.engine.log_fps";
+    static constexpr const char* MaxEntityKey             = "blib.engine.ecs_entity_count";
+    static constexpr const char* DebugSystemEnabledKey    = "blib.engine.debug_system_enabled";
+    static constexpr const char* DebugSystemToggleKey     = "blib.engine.debug_system_toggle_key";
+    static constexpr const char* DebugPausesSimulationKey = "blib.engine.debug_pauses_simulation";
 
     /**
      * @brief Creates a new settings object with all default settings
@@ -114,6 +119,30 @@ public:
     Settings& withAssetsPath(std::string_view path);
 
     /**
+     * @brief Sets whether or not the debug system should be enabled
+     *
+     * @param enabled True to enable the debug system, false to disable it
+     * @return A reference to this object
+     */
+    Settings& withDebugSystemEnabled(bool enabled);
+
+    /**
+     * @brief Sets the key to toggle the debug system
+     *
+     * @param key The key to toggle the debug system
+     * @return A reference to this object
+     */
+    Settings& withDebugSystemToggleKey(sf::Keyboard::Key key);
+
+    /**
+     * @brief Sets whether or not the debug system should pause the simulation when open
+     *
+     * @param pauses True to pause the simulation when the debug system is open, false to not
+     * @return A reference to this object
+     */
+    Settings& withDebugPausesSimulation(bool pauses);
+
+    /**
      * @brief Loads the settings from the global engine config. See Settings.cpp for keys
      *
      * @return Settings& A reference to this object
@@ -175,15 +204,33 @@ public:
      */
     std::string_view assetsPath() const;
 
+    /**
+     * @brief Returns whether or not the debug system should be enabled
+     */
+    bool debugSystemEnabled() const;
+
+    /**
+     * @brief Returns the key to toggle the debug system
+     */
+    sf::Keyboard::Key debugSystemToggleKey() const;
+
+    /**
+     * @brief Returns whether or not the debug system should pause the simulation when open
+     */
+    bool debugPausesSimulation() const;
+
 private:
-    std::string_view                    appName;
-    std::string_view                    configFile;
+    std::string                         appName;
+    std::string                         configFile;
     float                               updateTime;
     float                               maxFps;
     bool                                allowVariableInterval;
     bool                                loggingFps;
     std::optional<rc::CreationSettings> rendererSettings;
-    std::string_view                    assetsDir;
+    std::string                         assetsDir;
+    bool                                debugEnabled;
+    int                                 debugToggleKey;
+    bool                                debugPauses;
 };
 
 } // namespace engine

@@ -62,11 +62,32 @@ Settings& Settings::withAssetsPath(std::string_view path) {
     return *this;
 }
 
+Settings& Settings::withDebugSystemEnabled(bool enabled) {
+    debugEnabled = enabled;
+    return *this;
+}
+
+Settings& Settings::withDebugSystemToggleKey(sf::Keyboard::Key key) {
+    debugToggleKey = static_cast<int>(key);
+    return *this;
+}
+
+Settings& Settings::withDebugPausesSimulation(bool pauses) {
+    debugPauses = pauses;
+    return *this;
+}
+
 Settings& Settings::fromConfig() {
+    appName               = Configuration::getOrDefault<std::string>(AppNameKey, appName);
+    configFile            = Configuration::getOrDefault<std::string>(ConfigFileKey, configFile);
     updateTime            = Configuration::getOrDefault<float>(UpdatePeriodKey, updateTime);
     maxFps                = Configuration::getOrDefault<float>(MaxFpsKey, maxFps);
     allowVariableInterval = Configuration::getOrDefault<bool>(VariableTimestepKey, allowVariableInterval);
     loggingFps            = Configuration::getOrDefault<bool>(LogFpsKey, loggingFps);
+    assetsDir             = Configuration::getOrDefault<std::string>(AssetsPathKey, assetsDir);
+    debugEnabled          = Configuration::getOrDefault<bool>(DebugSystemEnabledKey, debugEnabled);
+    debugToggleKey        = Configuration::getOrDefault<int>(DebugSystemToggleKey, debugToggleKey);
+    debugPauses           = Configuration::getOrDefault<bool>(DebugPausesSimulationKey, debugPauses);
 
     if (Configuration::getOrDefault<bool>(RendererCreateKey, false) || rendererSettings.has_value()) {
         if (!rendererSettings.has_value()) { rendererSettings.emplace(); }
@@ -77,10 +98,16 @@ Settings& Settings::fromConfig() {
 }
 
 void Settings::syncToConfig() const {
+    Configuration::set<std::string>(AppNameKey, appName);
+    Configuration::set<std::string>(ConfigFileKey, configFile);
     Configuration::set<float>(UpdatePeriodKey, updateTime);
     Configuration::set<float>(MaxFpsKey, maxFps);
     Configuration::set<bool>(VariableTimestepKey, allowVariableInterval);
     Configuration::set<bool>(LogFpsKey, loggingFps);
+    Configuration::set<std::string>(AssetsPathKey, assetsDir);
+    Configuration::set<bool>(DebugSystemEnabledKey, debugEnabled);
+    Configuration::set<int>(DebugSystemToggleKey, debugToggleKey);
+    Configuration::set<bool>(DebugPausesSimulationKey, debugPauses);
     if (rendererSettings.has_value()) { rendererSettings.value().syncToConfig(RendererPrefix); }
 }
 
@@ -105,6 +132,12 @@ std::string_view Settings::assetsPath() const { return assetsDir; }
 std::string_view Settings::applicationName() const { return appName; }
 
 std::string_view Settings::configFilePath() const { return configFile; }
+
+bool Settings::debugSystemEnabled() const { return debugEnabled; }
+
+sf::Keyboard::Key Settings::debugSystemToggleKey() const { return static_cast<sf::Keyboard::Key>(debugToggleKey); }
+
+bool Settings::debugPausesSimulation() const { return debugPauses; }
 
 } // namespace engine
 } // namespace bl

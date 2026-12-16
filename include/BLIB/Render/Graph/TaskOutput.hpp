@@ -33,10 +33,10 @@ struct TaskOutput {
 
     /// Represents whether tasks can share the same output asset
     enum ShareMode {
-        /// This input may not be shared with other tasks
+        /// This output may not be shared with other tasks
         Exclusive,
 
-        /// This input may be shared with other tasks
+        /// This output may be shared with other tasks
         Shared
     };
 
