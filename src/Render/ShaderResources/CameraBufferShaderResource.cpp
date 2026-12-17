@@ -10,11 +10,6 @@ namespace rc
 {
 namespace sri
 {
-namespace
-{
-cam::OverlayCamera overlayCamera;
-}
-
 CameraBufferShaderResource::CameraBufferShaderResource(RenderTarget& owner)
 : owner(owner)
 , isOverlay(false) {}
@@ -29,7 +24,7 @@ void CameraBufferShaderResource::init(engine::Engine& engine, RenderTarget& owne
 }
 
 void CameraBufferShaderResource::copyFromSource() {
-    cam::Camera* camera = isOverlay ? &overlayCamera : owner.getCurrentCamera();
+    cam::Camera* camera = isOverlay ? &owner.getOverlayCamera() : owner.getCurrentCamera();
     if (camera) {
         auto& dst          = *getBuffer().getWriteAddress();
         dst.view           = camera->getViewMatrix();

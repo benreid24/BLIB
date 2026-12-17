@@ -8,24 +8,24 @@ namespace gui
 {
 GUI::Ptr GUI::create(
     engine::World&          world,
-    engine::Player&         player,
+    rc::Observer&           observer,
     const gui::Packer::Ptr& packer,
     const sf::FloatRect&    region,
     rdr::FactoryTable*      factory
 ) {
-    return Ptr(new GUI(world, player, packer, region, factory));
+    return Ptr(new GUI(world, observer, packer, region, factory));
 }
 
 GUI::GUI(
     engine::World&          world,
-    engine::Player&         player,
+    rc::Observer&           observer,
     const gui::Packer::Ptr& packer,
     const sf::FloatRect&    region,
     rdr::FactoryTable*      factory
 )
 : Box(packer)
 , engine(world.engine())
-, observer(player.getRenderObserver())
+, observer(observer)
 , renderer(world, *this, factory ? *factory : rdr::FactoryTable::getDefaultTable()) {
     setConstrainView(false);
     setOutlineThickness(0.f);
@@ -35,7 +35,7 @@ GUI::GUI(
             region :
             sf::FloatRect(
                 {0.f, 0.f},
-                {cam::OverlayCamera::getOverlayCoordinateSpace().x, cam::OverlayCamera::getOverlayCoordinateSpace().y}
+                {observer.getOverlayCamera().getViewerSize().x, observer.getOverlayCamera().getViewerSize().y}
             )
     );
 }
@@ -81,6 +81,8 @@ void GUI::removeFromScene() {
     renderer.removeFromScene();
     unsubscribe();
 }
+
+glm::vec2 GUI::getOverlayCoordinateSpace() const { return observer.getOverlayCamera().getViewerSize(); }
 
 } // namespace gui
 } // namespace bl

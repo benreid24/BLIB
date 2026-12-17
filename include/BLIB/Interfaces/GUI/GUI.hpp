@@ -37,7 +37,7 @@ public:
      * @brief Create a new GUI that is in the given region
      *
      * @param world The world to create entities in
-     * @param player The player the GUI will belong to
+     * @param pobserver The renderer observer that renders the GUI
      * @param packer The Packer to use
      * @param region The position and size of the renderable area. Defaults to the full overlay
      *               space unless a value is manually set
@@ -45,7 +45,7 @@ public:
      */
     static Ptr create(
         engine::World&          world,
-        engine::Player&         player,
+        rc::Observer&           observer,
         const gui::Packer::Ptr& packer,
         const sf::FloatRect&    region  = {},
         rdr::FactoryTable*      factory = nullptr
@@ -101,6 +101,11 @@ public:
      */
     bool processEvent(const sf::Event& event);
 
+    /**
+     * @brief Returns the size of the overlay space the GUI is being rendered in
+     */
+    glm::vec2 getOverlayCoordinateSpace() const;
+
 private:
     engine::Engine&                    engine;
     rc::Observer&                      observer;
@@ -109,7 +114,7 @@ private:
     glm::vec2                          mousePos;
 
     GUI(engine::World&          world,
-        engine::Player&         player,
+        rc::Observer&           observer,
         const gui::Packer::Ptr& packer,
         const sf::FloatRect&    region,
         rdr::FactoryTable*      factory);

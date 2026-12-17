@@ -81,7 +81,7 @@ void RenderTarget::cleanup() {
 
 void RenderTarget::update(float dt) {
     if (!scenes.empty()) {
-        if (scenes.back().camera) { scenes.back().camera->update(dt); }
+        if (scenes.back().effectiveCamera) { scenes.back().effectiveCamera->update(dt); }
         scenes.back().graph.update(dt);
         overlayCamera.update(dt);
     }
@@ -176,6 +176,7 @@ void RenderTarget::clearScenes() {
 
 void RenderTarget::onSceneAdd() {
     scenes.back().observerIndex = scenes.back().scene->registerObserver(this);
+    if (dynamic_cast<Overlay*>(scenes.back().scene.get())) { scenes.back().effectiveCamera = &overlayCamera; }
     onSceneChange();
 }
 
@@ -191,12 +192,13 @@ void RenderTarget::updateDescriptorsAndQueueTransfers() {
     if (hasScene()) {
         auto& currentScene = scenes.back();
 
-        if (!currentScene.camera) {
+        if (!currentScene.effectiveCamera) {
             if (!dynamic_cast<Overlay*>(currentScene.scene.get())) {
                 BL_LOG_WARN << "Scene being rendered before having a camera set. Creating default camera";
             }
-            currentScene.camera = currentScene.scene->createDefaultCamera();
-            currentScene.scene->setDefaultNearAndFarPlanes(*currentScene.camera);
+            currentScene.sceneCamera = currentScene.scene->createDefaultCamera();
+            currentScene.scene->setDefaultNearAndFarPlanes(*currentScene.sceneCamera);
+            currentScene.effectiveCamera = currentScene.sceneCamera.get();
         }
 
         if (currentScene.graph.needsRepopulation()) {
@@ -242,8 +244,9 @@ glm::vec2 RenderTarget::transformToWorldSpace(const glm::vec2& sp) const {
         (sp.y - viewport.y) / viewport.height * 2.f - 1.f
     );
     glm::mat4 tform(1.f);
-    if (hasScene() && scenes.back().camera) {
-        tform = scenes.back().camera->getProjectionMatrix(viewport) * scenes.back().camera->getViewMatrix();
+    if (hasScene() && scenes.back().effectiveCamera) {
+        tform = scenes.back().effectiveCamera->getProjectionMatrix(viewport)
+              * scenes.back().effectiveCamera->getViewMatrix();
     }
     tform                  = glm::inverse(tform);
     const glm::vec4 result = tform * glm::vec4(ndc, 0.f, 1.f);
@@ -273,12 +276,12 @@ glm::vec2 RenderTarget::getMousePosInOverlaySpace() const {
 }
 
 glm::vec3 RenderTarget::getRayDirection(const glm::vec2& vpPos) const {
-    if (!hasScene() || !scenes.back().camera) {
+    if (!hasScene() || !scenes.back().effectiveCamera) {
         BL_LOG_WARN << "Tried to get ray direction with no current scene or camera";
         return cfg::Constants::ForwardDirection;
     }
 
-    cam::Camera3D* cam = dynamic_cast<cam::Camera3D*>(scenes.back().camera.get());
+    cam::Camera3D* cam = dynamic_cast<cam::Camera3D*>(scenes.back().effectiveCamera);
     if (!cam) {
         BL_LOG_WARN << "Tried to get ray direction with a non-3D camera";
         return cfg::Constants::ForwardDirection;
@@ -294,8 +297,9 @@ glm::vec3 RenderTarget::getRayDirectionFromScreen(const glm::vec2& screenPos) co
 
 void RenderTarget::setCamera(std::unique_ptr<cam::Camera>&& cam) {
     if (hasScene()) {
-        scenes.back().camera = std::move(cam);
-        scenes.back().scene->setDefaultNearAndFarPlanes(*scenes.back().camera);
+        scenes.back().sceneCamera     = std::move(cam);
+        scenes.back().effectiveCamera = scenes.back().sceneCamera.get();
+        scenes.back().scene->setDefaultNearAndFarPlanes(*scenes.back().sceneCamera);
     }
     else { BL_LOG_ERROR << "Tried to set camera for render target with no current scene"; }
 }
@@ -304,7 +308,9 @@ void RenderTarget::renderScene(VkCommandBuffer commandBuffer) {
     if (hasScene()) {
         auto& currentScene = scenes.back();
 #ifdef BLIB_DEBUG
-        if (!currentScene.camera) { BL_LOG_ERROR << "Scene pushed to RenderTarget without calling setCamera()"; }
+        if (!currentScene.effectiveCamera) {
+            BL_LOG_ERROR << "Scene pushed to RenderTarget without calling setCamera()";
+        }
 #endif
 
         currentScene.graph.execute(commandBuffer, currentScene.observerIndex, isRenderTexture);

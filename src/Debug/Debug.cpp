@@ -17,7 +17,7 @@ void Debug::init() {
     observer              = &engine.renderer().addVirtualObserver(region);
     world                 = engine.createWorld<engine::BasicWorld<rc::Overlay>>();
     observer->pushScene(world->scene());
-    camera = observer->setCamera<cam::OverlayCamera>();
+    camera = &observer->getOverlayCamera();
     camera->setCoordinateSpaceOverride(glm::vec2(region.extent.width, region.extent.height));
 
     menu.init();
@@ -46,6 +46,7 @@ void Debug::cleanup() {
 void Debug::update(float dt) {
     if (!active) { return; }
     for (auto& [_, plugin] : plugins) { plugin->update(dt); }
+    menu.update(dt);
 }
 
 void Debug::initPlugin(Plugin& plugin) {

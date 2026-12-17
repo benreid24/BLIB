@@ -34,7 +34,7 @@ public:
 
         gui = gui::GUI::create(
             *world,
-            engine.getPlayer(),
+            engine.getPlayer().getRenderObserver(),
             gui::LinePacker::create(gui::LinePacker::Vertical, 4, gui::LinePacker::Compact),
             sf::FloatRect{{200.f, 100.f}, {400.f, 400.f}}
         );

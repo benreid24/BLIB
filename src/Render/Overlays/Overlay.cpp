@@ -1,6 +1,5 @@
 #include <BLIB/Render/Overlays/Overlay.hpp>
 
-#include <BLIB/Cameras/OverlayCamera.hpp>
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Config/RenderPhases.hpp>
@@ -23,6 +22,7 @@ Overlay::Overlay(engine::Engine& e)
 , scaler(engine.systems().getSystem<sys::OverlayScalerSystem>())
 , cachedParentViewport{}
 , cachedTargetSize{}
+, overlayCamera(nullptr)
 , needRefreshAll(false) {
     ecsPool = &engine.ecs().getAllComponents<ovy::OverlayObject>();
     roots.reserve(cfg::Constants::DefaultSceneObjectCapacity / 4);
@@ -194,7 +194,9 @@ void Overlay::process(const ecs::event::ComponentRemoved<ovy::OverlayObject>& ev
     }
 }
 
-std::unique_ptr<cam::Camera> Overlay::createDefaultCamera() { return std::make_unique<cam::OverlayCamera>(); }
+std::unique_ptr<cam::Camera> Overlay::createDefaultCamera() {
+    throw std::runtime_error("OverlayCamera should only be provided by RenderTarget");
+}
 
 void Overlay::sortRoots() {
     std::sort(roots.begin(), roots.end(), [this](ovy::OverlayObject* left, ovy::OverlayObject* right) {
@@ -211,6 +213,9 @@ rg::Strategy* Overlay::getRenderStrategy() { return strategy; }
 
 void Overlay::doRegisterObserver(RenderTarget* target, std::uint32_t observerIndex) {
     util::ReadWriteLock::ReadScopeGuard guard(allListLock);
+
+    if (overlayCamera) { BL_LOG_ERROR << "Overlay scenes should only be rendered by a single render target"; }
+    else { overlayCamera = &target->getOverlayCamera(); }
 
     for (ovy::OverlayObject* obj : all) {
         obj->descriptors.addObserver(observerIndex, *target);

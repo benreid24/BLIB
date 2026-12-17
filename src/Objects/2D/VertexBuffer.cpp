@@ -30,7 +30,7 @@ void VertexBuffer::ensureLocalSizeUpdated() {
 sf::FloatRect VertexBuffer::getLocalBounds() const {
     if (getSize() == 0) { return sf::FloatRect({0.f, 0.f}, {1.f, 1.f}); }
 
-    constexpr float MinF = std::numeric_limits<float>::min();
+    constexpr float MinF = std::numeric_limits<float>::lowest();
     constexpr float MaxF = std::numeric_limits<float>::max();
     sf::FloatRect   bounds({MaxF, MaxF}, {MinF, MinF});
 

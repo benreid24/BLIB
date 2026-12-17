@@ -28,8 +28,9 @@ void BasicTooltipProvider::update(float) {
 void BasicTooltipProvider::displayTooltip(Element* element, const glm::vec2& mousePos) {
     currentElement = element;
 
-    text.getSection().setCharacterSize(cam::OverlayCamera::getOverlayCoordinateSpace().y * 0.035f);
-    text.wordWrap(cam::OverlayCamera::getOverlayCoordinateSpace().x * 0.3f);
+    const glm::vec2 overlaySpace = element->getGUI()->getOverlayCoordinateSpace();
+    text.getSection().setCharacterSize(overlaySpace.y * 0.035f);
+    text.wordWrap(overlaySpace.x * 0.3f);
     text.getSection().setString(element->getTooltip());
     const sf::FloatRect tb = text.getLocalBounds();
     const glm::vec2     size(tb.position.x + tb.size.x + Padding * 2.f, tb.position.y + tb.size.y + Padding * 2.f);
@@ -38,12 +39,8 @@ void BasicTooltipProvider::displayTooltip(Element* element, const glm::vec2& mou
     glm::vec2 pos(mousePos.x, mousePos.y - size.y);
     if (pos.x < 0.f) { pos.x = 0.f; }
     if (pos.y < 0.f) { pos.y = 0.f; }
-    if (pos.x + size.x > cam::OverlayCamera::getOverlayCoordinateSpace().x) {
-        pos.x = cam::OverlayCamera::getOverlayCoordinateSpace().x - size.x;
-    }
-    if (pos.y + size.y > cam::OverlayCamera::getOverlayCoordinateSpace().y) {
-        pos.y = cam::OverlayCamera::getOverlayCoordinateSpace().y - size.y;
-    }
+    if (pos.x + size.x > overlaySpace.x) { pos.x = overlaySpace.x - size.x; }
+    if (pos.y + size.y > overlaySpace.y) { pos.y = overlaySpace.y - size.y; }
 
     box.getTransform().setPosition(pos);
     box.setHidden(false);

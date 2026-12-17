@@ -265,6 +265,11 @@ public:
      */
     const VkViewport& getViewport() const { return viewport; }
 
+    /**
+     * @brief Returns the overlay camera for this render target
+     */
+    cam::OverlayCamera& getOverlayCamera() { return overlayCamera; }
+
 protected:
     struct SceneInstance {
         SceneRef                                      scene;
@@ -275,7 +280,8 @@ protected:
         ds::DescriptorSetInstanceCache                descriptorCache;
         std::uint32_t                                 observerIndex;
         std::uint32_t                                 overlayIndex;
-        std::unique_ptr<cam::Camera>                  camera;
+        std::unique_ptr<cam::Camera>                  sceneCamera;
+        cam::Camera*                                  effectiveCamera;
 
         SceneInstance(engine::Engine& e, Renderer& r, RenderTarget* owner, rg::AssetPool& pool, SceneRef s);
         void cleanup();
@@ -323,9 +329,14 @@ inline Scene* RenderTarget::getCurrentScene() { return !scenes.empty() ? scenes.
 template<typename TCamera, typename... TArgs>
 TCamera* RenderTarget::setCamera(TArgs&&... args) {
     if (hasScene()) {
+        if (dynamic_cast<Overlay*>(scenes.back().scene.get())) {
+            BL_LOG_WARN << "Setting a custom camera for an Overlay scene will most likely have unexpected results";
+        }
+
         TCamera* cam = new TCamera(std::forward<TArgs>(args)...);
         scenes.back().scene->setDefaultNearAndFarPlanes(*cam);
-        scenes.back().camera.reset(cam);
+        scenes.back().sceneCamera.reset(cam);
+        scenes.back().effectiveCamera = cam;
         return cam;
     }
 
@@ -346,7 +357,7 @@ TCamera* RenderTarget::getCurrentCamera() {
 }
 
 inline cam::Camera* RenderTarget::getCurrentCamera() {
-    if (hasScene()) { return scenes.back().camera.get(); }
+    if (hasScene()) { return scenes.back().effectiveCamera; }
 
     BL_LOG_WARN << "Tried to retrieve current camera without a scene";
     return nullptr;

@@ -10,9 +10,10 @@ namespace debug
 namespace
 {
 sf::FloatRect getRegion(engine::Engine& engine) {
-    const float w = static_cast<float>(engine.renderer().getWindow().getSfWindow().getSize().x) * 0.3f;
-    const float h = static_cast<float>(engine.renderer().getWindow().getSfWindow().getSize().y) * 0.75f;
-    return sf::FloatRect{sf::Vector2f{0.f, 0.f}, sf::Vector2f{w, h}};
+    const float sx = static_cast<float>(engine.renderer().getWindow().getSfWindow().getSize().x);
+    const float w  = sx * 0.3f;
+    const float h  = static_cast<float>(engine.renderer().getWindow().getSfWindow().getSize().y) * 0.75f;
+    return sf::FloatRect{sf::Vector2f{sx - w, 0.f}, sf::Vector2f{w, h}};
 }
 } // namespace
 
@@ -22,7 +23,7 @@ Menu::Menu(engine::Engine& engine)
 void Menu::init() {
     gui = gui::GUI::create(
         engine.debug().getWorld(),
-        engine.getPlayer(),
+        engine.debug().getObserver(),
         gui::LinePacker::create(gui::LinePacker::Vertical),
         getRegion(engine)
     );
@@ -31,6 +32,7 @@ void Menu::init() {
     gui->setColor(sf::Color(0, 0, 0, 200), sf::Color::Black);
     gui->setOutlineThickness(2.f);
     gui->addToOverlay(&engine.debug().getOverlay(), false);
+    gui->setVisible(false);
 }
 
 void Menu::cleanup() {

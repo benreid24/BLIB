@@ -14,6 +14,10 @@
 
 namespace bl
 {
+namespace cam
+{
+class OverlayCamera;
+}
 namespace engine
 {
 class Engine;
@@ -75,6 +79,11 @@ public:
      * @brief Returns the render strategy to use for this scene type
      */
     virtual rg::Strategy* getRenderStrategy() override;
+
+    /**
+     * @brief Returns the overlay camera used to render this scene
+     */
+    const cam::OverlayCamera* getOverlayCamera() const { return overlayCamera; }
 
 protected:
     /**
@@ -143,6 +152,7 @@ private:
     std::vector<ovy::OverlayObject*> renderStack;
     VkViewport                       cachedParentViewport;
     glm::u32vec2                     cachedTargetSize;
+    cam::OverlayCamera*              overlayCamera;
 
     util::ReadWriteLock              allListLock;
     std::vector<ovy::OverlayObject*> all;

@@ -105,7 +105,7 @@ void OverlayScalerSystem::refreshEntity(Result& cset) {
     if (!obj.overlayViewport) { return; }
 
     const VkViewport& viewport   = *obj.overlayViewport;
-    glm::vec2         parentSize = cam::OverlayCamera::getOverlayCoordinateSpace();
+    glm::vec2         parentSize = obj.overlay->getOverlayCamera()->getViewerSize();
     glm::vec2         parentOrigin(0.f, 0.f);
     if (scaler.hasParent()) {
         parentSize.x = scaler.getParent().cachedObjectBounds.size.x * transform.getParent().getScale().x;
@@ -174,8 +174,8 @@ void OverlayScalerSystem::refreshEntity(Result& cset) {
     updateScissor(cset, xScale, yScale);
 
     // update global size
-    const glm::vec2  pos         = transform.getGlobalPosition();
-    const glm::vec2& overlaySize = cam::OverlayCamera::getOverlayCoordinateSpace();
+    const glm::vec2 pos         = transform.getGlobalPosition();
+    const glm::vec2 overlaySize = obj.overlay->getOverlayCamera()->getViewerSize();
     scaler.cachedTargetRegion    = sf::FloatRect{
         {viewport.x + viewport.width * pos.x / overlaySize.x, viewport.y + viewport.height * pos.y / overlaySize.y},
         {viewport.width * (scaler.cachedObjectBounds.size.x * xScale) / overlaySize.x,
@@ -200,16 +200,13 @@ void OverlayScalerSystem::updateScissor(Result& cset, float xScale, float yScale
                 (origin.x - scaler.cachedObjectBounds.position.x) * xScale,
                 (origin.y - scaler.cachedObjectBounds.position.y) * yScale
             );
-            const glm::vec2 corner = (pos - offset) / cam::OverlayCamera::getOverlayCoordinateSpace();
+            const glm::vec2 overlaySize = obj.overlay->getOverlayCamera()->getViewerSize();
+            const glm::vec2 corner      = (pos - offset) / overlaySize;
 
             scissor.offset.x      = viewport.x + viewport.width * corner.x;
             scissor.offset.y      = viewport.y + viewport.height * corner.y;
-            scissor.extent.width  = viewport.width
-                                  * (scaler.cachedObjectBounds.size.x * xScale)
-                                  / cam::OverlayCamera::getOverlayCoordinateSpace().x;
-            scissor.extent.height = viewport.height
-                                  * (scaler.cachedObjectBounds.size.y * yScale)
-                                  / cam::OverlayCamera::getOverlayCoordinateSpace().y;
+            scissor.extent.width  = viewport.width * (scaler.cachedObjectBounds.size.x * xScale) / overlaySize.x;
+            scissor.extent.height = viewport.height * (scaler.cachedObjectBounds.size.y * yScale) / overlaySize.y;
 
             VkRect2D limits = makeScissor(viewport);
             if (scaler.scissorMode == com::OverlayScaler::ScissorSelfConstrained && obj.hasParent()) {

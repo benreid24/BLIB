@@ -86,8 +86,8 @@ void Shape::update(rc::prim::Vertex* vertices, std::uint32_t* indices) {
 
     // determine bounds and set center vertex
     using FL   = std::numeric_limits<float>;
-    float minX = FL::max(), maxX = FL::min();
-    float minY = FL::max(), maxY = FL::min();
+    float minX = FL::max(), maxX = FL::lowest();
+    float minY = FL::max(), maxY = FL::lowest();
     for (unsigned int i = 1; i < outlineStartIndex; ++i) {
         minX = std::min(minX, vertices[i].pos.x);
         maxX = std::max(maxX, vertices[i].pos.x);
@@ -155,8 +155,8 @@ void Shape::update(rc::prim::Vertex* vertices, std::uint32_t* indices) {
         }
 
         // re-determine local bounds with outline accounted for
-        float minX = FL::max(), maxX = FL::min();
-        float minY = FL::max(), maxY = FL::min();
+        float minX = FL::max(), maxX = FL::lowest();
+        float minY = FL::max(), maxY = FL::lowest();
         for (unsigned int i = 0; i < vertexCount; ++i) {
             const auto& v = vertices[i];
             minX          = std::min(minX, v.pos.x);
