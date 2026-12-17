@@ -14,7 +14,7 @@ std::string actorPrefix(unsigned int i) { return "blib.input.player." + std::to_
 
 InputSystem::InputSystem(engine::Engine& engine)
 : engine(engine)
-, mouseCaptured(false) {
+, mouseState(MouseState::Default) {
     addActor();
 }
 
@@ -43,16 +43,24 @@ unsigned int InputSystem::actorCount() const { return actors.size(); }
 const glm::vec2& InputSystem::mouseUnitVector() const { return mouseVector; }
 
 void InputSystem::captureMouse(bool hide) {
-    if (mouseCaptured) { return; }
-    mouseCaptured = true;
+    const MouseState desired = hide ? MouseState::CapturedHidden : MouseState::CapturedVisible;
+    if (mouseState == desired) { return; }
+    mouseState = desired;
     engine.renderer().getWindow().getSfWindow().setMouseCursorGrabbed(true);
     if (hide) { engine.renderer().getWindow().getSfWindow().setMouseCursorVisible(false); }
 }
 
 void InputSystem::releaseMouse() {
-    mouseCaptured = false;
+    mouseState = MouseState::Default;
     engine.renderer().getWindow().getSfWindow().setMouseCursorGrabbed(false);
     engine.renderer().getWindow().getSfWindow().setMouseCursorVisible(true);
+}
+
+MouseState InputSystem::getMouseState() const { return mouseState; }
+
+void InputSystem::setMouseState(MouseState state) {
+    if (state == MouseState::Default) { releaseMouse(); }
+    else { captureMouse(state == MouseState::CapturedHidden); }
 }
 
 void InputSystem::update() {
@@ -66,13 +74,15 @@ void InputSystem::process(const sf::Event& event) {
         const sf::Vector2i halfI = si / 2;
 
         // prevent infinite loop
-        if (mouseCaptured && mm->position == halfI) { return; }
+        if (mouseState != MouseState::Default && mm->position == halfI) { return; }
 
         const glm::vec2 hw = glm::vec2(halfI.x, halfI.y);
         const float     l  = glm::length(hw);
         mouseVector        = (glm::vec2(mm->position.x, mm->position.y) - hw) / l;
 
-        if (mouseCaptured) { sf::Mouse::setPosition(halfI, engine.renderer().getWindow().getSfWindow()); }
+        if (mouseState != MouseState::Default) {
+            sf::Mouse::setPosition(halfI, engine.renderer().getWindow().getSfWindow());
+        }
     }
 
     for (auto& ap : actors) { ap->process(event); }

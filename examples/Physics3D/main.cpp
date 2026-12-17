@@ -153,7 +153,7 @@ class DemoState
 , bl::sig::Listener<sf::Event> {
 public:
     DemoState()
-    : State(bl::engine::StateMask::All)
+    : State(bl::engine::StateMask::Running)
     , world(nullptr)
     , camOnSphere(false)
     , characterActive(false)

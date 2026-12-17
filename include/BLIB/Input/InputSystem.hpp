@@ -3,6 +3,7 @@
 
 #include <BLIB/Input/Actor.hpp>
 #include <BLIB/Input/InputConfiguration.hpp>
+#include <BLIB/Input/MouseState.hpp>
 #include <BLIB/Signals/Listener.hpp>
 #include <memory>
 
@@ -76,6 +77,18 @@ public:
     void releaseMouse();
 
     /**
+     * @brief Returns the current mouse state
+     */
+    MouseState getMouseState() const;
+
+    /**
+     * @brief Sets the mouse state. See captureMouse
+     *
+     * @param state The state of the mouse to set
+     */
+    void setMouseState(MouseState state);
+
+    /**
      * @brief Called once per frame by the game engine
      */
     void update();
@@ -95,7 +108,7 @@ private:
     InputConfiguration                  controlTemplate;
     std::vector<std::unique_ptr<Actor>> actors;
     glm::vec2                           mouseVector;
-    bool                                mouseCaptured;
+    MouseState                          mouseState;
 
     virtual void process(const sf::Event& event) override;
 

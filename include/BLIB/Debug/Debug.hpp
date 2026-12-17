@@ -6,6 +6,7 @@
 #include <BLIB/Debug/Plugin.hpp>
 #include <BLIB/Debug/QuickDisplay.hpp>
 #include <BLIB/Engine/Worlds/BasicWorld.hpp>
+#include <BLIB/Input/MouseState.hpp>
 #include <BLIB/Render/Overlays/Overlay.hpp>
 #include <SFML/Window/Event.hpp>
 #include <memory>
@@ -126,6 +127,7 @@ private:
     bool                                                         isInitialized;
     std::vector<Plugin*>                                         deferredInit;
     bool                                                         active;
+    input::MouseState                                            mouseStateBeforeActive;
 
     Debug(engine::Engine& engine);
     void init();

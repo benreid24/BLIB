@@ -24,6 +24,9 @@ class FreeController
 : public CameraController3D
 , public input::Listener {
 public:
+    /**
+     * @brief Struct that allows mapping input system controls to semantic camera controls
+     */
     struct ControlScheme {
         unsigned int movement;
         unsigned int up;

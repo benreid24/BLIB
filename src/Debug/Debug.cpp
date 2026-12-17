@@ -10,7 +10,8 @@ Debug::Debug(engine::Engine& engine)
 : engine(engine)
 , menu(engine)
 , isInitialized(false)
-, active(false) {}
+, active(false)
+, mouseStateBeforeActive(input::MouseState::Default) {}
 
 void Debug::init() {
     const VkRect2D region = engine.renderer().getFullRenderRegion();
@@ -58,6 +59,8 @@ void Debug::makeActive() {
     if (!active) {
         active = true;
         menu.setVisible(true);
+        mouseStateBeforeActive = engine.inputSystem().getMouseState();
+        if (mouseStateBeforeActive != input::MouseState::Default) { engine.inputSystem().releaseMouse(); }
     }
 }
 
@@ -65,6 +68,7 @@ void Debug::makeInactive() {
     if (active) {
         active = false;
         menu.setVisible(false);
+        engine.inputSystem().setMouseState(mouseStateBeforeActive);
     }
 }
 

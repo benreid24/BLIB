@@ -35,6 +35,7 @@ Engine::Engine(const Settings& settings)
 : engineSettings(settings)
 , timeScale(1.f)
 , isSetup(false)
+, extraState(StateMask::None)
 , ecsSystems(*this)
 , assetRepository(as::Mode::Editor, std::string(settings.assetsPath()))
 , entityRegistry()
@@ -271,6 +272,10 @@ bool Engine::loop() {
                             if (settings().debugSystemEnabled() && key.code == settings().debugSystemToggleKey()) {
                                 debugSystem.toggleActive();
                                 intercepted = true;
+                                if (settings().debugPausesSimulation()) {
+                                    if (debugSystem.isActive()) { extraState |= StateMask::Paused; }
+                                    else { extraState &= ~StateMask::Paused; }
+                                }
                             }
                         },
                         [](const auto&) {

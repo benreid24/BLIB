@@ -300,6 +300,7 @@ private:
     State::Ptr                                    newState;
     float                                         timeScale;
     bool                                          isSetup;
+    StateMask::V                                  extraState;
 
     Systems                     ecsSystems;
     script::Manager             engineScriptManager;
@@ -377,7 +378,8 @@ inline Schedulers& Engine::taskSchedulers() { return schedulers; }
 inline debug::Debug& Engine::debug() { return debugSystem; }
 
 inline StateMask::V Engine::getCurrentStateMask() const {
-    return !states.empty() ? states.top()->systemsMask() : StateMask::None;
+    const auto stateState = !states.empty() ? states.top()->systemsMask() : StateMask::None;
+    return stateState | extraState;
 }
 
 template<typename T>

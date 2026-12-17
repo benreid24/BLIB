@@ -1,6 +1,7 @@
 #include <BLIB/Cameras/3D/Controllers/FreeController.hpp>
 
 #include <BLIB/Cameras/3D/Camera3D.hpp>
+#include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Engine/Player.hpp>
 #include <BLIB/Input/Actor.hpp>
 #include <BLIB/Math/Constants.hpp>
@@ -57,6 +58,13 @@ void FreeController::moveRight(float factor) { appliedMovement.x = factor; }
 void FreeController::moveUp(float factor) { appliedMovement.y = factor; }
 
 void FreeController::update(float dt) {
+    if (engine::Engine::getInstance()
+        && (engine::Engine::getInstance()->getCurrentStateMask() & engine::StateMask::Paused) != 0) {
+        appliedMovement = glm::vec3(0.f);
+        appliedRotation = glm::vec3(0.f);
+        return;
+    }
+
     float yaw   = camera().getOrientation().getYaw();
     float pitch = camera().getOrientation().getPitch();
     float roll  = camera().getOrientation().getRoll();
