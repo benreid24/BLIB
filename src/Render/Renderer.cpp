@@ -274,6 +274,7 @@ void Renderer::syncSceneObjects() {
     for (auto& rt : renderTextures) { rt->syncSceneObjects(); }
     commonObserver.syncSceneObjects();
     for (auto& o : observers) { o->syncSceneObjects(); }
+    for (auto& o : virtualObservers) { o->syncSceneObjects(); }
 }
 
 void Renderer::copyDataFromSources() {
@@ -283,6 +284,7 @@ void Renderer::copyDataFromSources() {
     else {
         for (auto& o : observers) { o->copyDataFromSources(); }
     }
+    for (auto& o : virtualObservers) { o->copyDataFromSources(); }
 }
 
 void Renderer::renderFrame() {
@@ -306,6 +308,7 @@ void Renderer::renderFrame() {
     else {
         for (auto& o : observers) { o->updateDescriptorsAndQueueTransfers(); }
     }
+    for (auto& o : virtualObservers) { o->updateDescriptorsAndQueueTransfers(); }
     transferEngine.executeTransfers();
 
     // reset graph asset states
@@ -314,6 +317,7 @@ void Renderer::renderFrame() {
     else {
         for (auto& o : observers) { o->resetAssets(); }
     }
+    for (auto& o : virtualObservers) { o->resetAssets(); }
 
     // render offscreen textures
     for (auto& rt : renderTextures) { rt->render(); }
