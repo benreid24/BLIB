@@ -1,5 +1,6 @@
 #include <BLIB/Engine/Worlds/World3D.hpp>
 
+#include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Systems/Jolt/Constants.hpp>
 #include <BLIB/Systems/PathfindingSystem3D.hpp>
 #include <BLIB/Systems/Physics3D.hpp>

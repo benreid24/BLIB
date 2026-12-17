@@ -1,6 +1,7 @@
 #ifndef BLIB_ENGINE_WORLD_HPP
 #define BLIB_ENGINE_WORLD_HPP
 
+#include <BLIB/Containers/RefPool.hpp>
 #include <BLIB/ECS/Entity.hpp>
 #include <BLIB/ECS/Flags.hpp>
 #include <BLIB/ECS/Transaction.hpp>
@@ -22,6 +23,9 @@ class Engine;
 class World : private util::NonCopyable {
 public:
     static constexpr unsigned int MaxWorlds = 8;
+
+    template<typename TWorld = World>
+    using Ref = ctr::Ref<World, TWorld>;
 
     /**
      * @brief Destroys the world

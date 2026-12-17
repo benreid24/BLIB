@@ -10,6 +10,10 @@ class Engine;
 
 namespace debug
 {
+class Debug;
+class Menu;
+class QuickDisplay;
+
 /**
  * @brief Context passed to plugins for initialization
  *
@@ -24,6 +28,26 @@ public:
      */
     PluginSetupContext(engine::Engine& engine)
     : engine(engine) {}
+
+    /**
+     * @brief Returns the engine instance
+     */
+    engine::Engine& getEngine() { return engine; }
+
+    /**
+     * @brief Returns the debug system instance
+     */
+    Debug& getDebug();
+
+    /**
+     * @brief Returns the debug menu instance
+     */
+    Menu& getMenu();
+
+    /**
+     * @brief Returns the debug display instance
+     */
+    QuickDisplay& getQuickDisplay();
 
 private:
     engine::Engine& engine;

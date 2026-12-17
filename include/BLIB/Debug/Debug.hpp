@@ -5,6 +5,8 @@
 #include <BLIB/Debug/Menu.hpp>
 #include <BLIB/Debug/Plugin.hpp>
 #include <BLIB/Debug/QuickDisplay.hpp>
+#include <BLIB/Engine/Worlds/BasicWorld.hpp>
+#include <BLIB/Render/Overlays/Overlay.hpp>
 #include <SFML/Window/Event.hpp>
 #include <memory>
 #include <type_traits>
@@ -24,6 +26,8 @@ namespace debug
  */
 class Debug {
 public:
+    using World = engine::BasicWorld<rc::Overlay>;
+
     /**
      * @brief Gets or creates the debug plugin of the given type
      *
@@ -90,8 +94,31 @@ public:
      */
     bool isActive() { return active; }
 
+    /**
+     * @brief Returns the observer that debug entities should be rendered in
+     */
+    rc::Observer& getObserver() { return *observer; }
+
+    /**
+     * @brief Returns the world that debug entities should be created in
+     */
+    engine::World& getWorld() { return *world; }
+
+    /**
+     * @brief Returns the world that debug entities should be created in
+     */
+    engine::World::Ref<World> getWorldRef() { return world; }
+
+    /**
+     * @brief Returns the overlay that debug entities are rendered in
+     */
+    rc::Overlay& getOverlay() { return world->typedScene(); }
+
 private:
     engine::Engine&                                              engine;
+    rc::Observer*                                                observer;
+    cam::OverlayCamera*                                          camera;
+    engine::World::Ref<World>                                    world;
     std::unordered_map<std::type_index, std::unique_ptr<Plugin>> plugins;
     QuickDisplay                                                 display;
     Menu                                                         menu;

@@ -2,6 +2,7 @@
 #define BLIB_CAMERAS_OVERLAYCAMERA_HPP
 
 #include <BLIB/Cameras/Camera.hpp>
+#include <optional>
 
 namespace bl
 {
@@ -62,8 +63,16 @@ public:
      */
     virtual glm::vec3 getObserverPosition() const override;
 
+    /**
+     * @brief Sets the coordinate space for this specific overlay camera
+     *
+     * @param override The coordinate space to use, regardless of global value
+     */
+    void setCoordinateSpaceOverride(const glm::vec2& override);
+
 private:
-    unsigned int settingVersion;
+    unsigned int             settingVersion;
+    std::optional<glm::vec2> coordSpaceOverride;
 
     virtual void refreshViewMatrix(glm::mat4& view) override;
     virtual void refreshProjMatrix(glm::mat4& proj, const VkViewport& viewport) override;

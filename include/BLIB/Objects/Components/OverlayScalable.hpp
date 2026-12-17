@@ -5,7 +5,7 @@
 #include <BLIB/ECS.hpp>
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Objects/Components/Transform2D.hpp>
-#include <BLIB/Render/Components/SceneObjectRef.hpp>
+#include <BLIB/Systems/OverlayScalerSystem.hpp>
 
 namespace bl
 {

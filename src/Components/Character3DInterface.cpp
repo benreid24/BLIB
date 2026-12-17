@@ -1,6 +1,7 @@
 #include <BLIB/Components/Character3DInterface.hpp>
 
 #include <BLIB/Components/Transform3D.hpp>
+#include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Engine/Worlds/World3D.hpp>
 
 namespace bl

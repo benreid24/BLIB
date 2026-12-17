@@ -1,7 +1,6 @@
 #include <BLIB/Render/Renderer.hpp>
 
 #include <BLIB/Engine/Engine.hpp>
-#include <BLIB/Render/Config/RenderPassIds.hpp>
 #include <BLIB/Render/Graph/AssetTags.hpp>
 #include <BLIB/Render/Graph/Assets/AutoExposureWorkBuffer.hpp>
 #include <BLIB/Render/Graph/Assets/DepthBuffer.hpp>
@@ -9,7 +8,6 @@
 #include <BLIB/Render/Graph/Assets/TaggedEmptyAsset.hpp>
 #include <BLIB/Render/Graph/Providers/BloomProviders.hpp>
 #include <BLIB/Render/Graph/Providers/GBufferProvider.hpp>
-#include <BLIB/Render/Graph/Providers/GenericTargetProvider.hpp>
 #include <BLIB/Render/Graph/Providers/SSAOProvider.hpp>
 #include <BLIB/Render/Graph/Providers/SimpleAssetProvider.hpp>
 #include <BLIB/Render/Graph/Providers/StandardTargetProvider.hpp>
@@ -17,7 +15,6 @@
 #include <BLIB/Render/Scenes/Scene2D.hpp>
 #include <BLIB/Render/Scenes/Scene3D.hpp>
 #include <BLIB/Systems.hpp>
-#include <cmath>
 
 namespace bl
 {
@@ -445,6 +442,13 @@ CreationSettings Renderer::getCreationSettings() const {
 }
 
 void Renderer::waitIdleGPU() { vkDeviceWaitIdle(state.getDevice()); }
+
+VkRect2D Renderer::getFullRenderRegion() const {
+    return VkRect2D{
+        .offset = VkOffset2D{0, 0},
+        .extent = VkExtent2D{window.getSfWindow().getSize().x, window.getSfWindow().getSize().y}
+    };
+}
 
 } // namespace rc
 } // namespace bl

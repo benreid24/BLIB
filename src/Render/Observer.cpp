@@ -1,6 +1,5 @@
 #include <BLIB/Render/Observer.hpp>
 
-#include <BLIB/Render/Graph/Assets/DepthBuffer.hpp>
 #include <BLIB/Render/Graph/Assets/FinalSwapframeAsset.hpp>
 #include <BLIB/Render/Renderer.hpp>
 

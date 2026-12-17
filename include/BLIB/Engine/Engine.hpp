@@ -15,6 +15,7 @@
 #include <BLIB/Engine/State.hpp>
 #include <BLIB/Engine/Systems.hpp>
 #include <BLIB/Engine/World.hpp>
+#include <BLIB/Engine/Worlds/BasicWorld.hpp>
 #include <BLIB/Input.hpp>
 #include <BLIB/Particles/ParticleSystem.hpp>
 #include <BLIB/Render/Events/WindowResize.hpp>
@@ -467,6 +468,10 @@ ctr::Ref<World, TWorld> Player::changeWorlds(TArgs&&... args) {
     changeWorlds(world);
     return world;
 }
+
+template<typename TScene>
+BasicWorld<TScene>::BasicWorld(Engine& owner)
+: World(owner, owner.renderer().scenePool().allocateScene<TScene>()) {}
 
 } // namespace engine
 } // namespace bl

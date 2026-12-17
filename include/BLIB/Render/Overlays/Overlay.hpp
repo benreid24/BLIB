@@ -8,11 +8,8 @@
 #include <BLIB/Render/Scenes/SceneObjectECSAdaptor.hpp>
 #include <BLIB/Signals/Emitter.hpp>
 #include <BLIB/Signals/Listener.hpp>
-#include <BLIB/Systems/OverlayScalerSystem.hpp>
-#include <BLIB/Util/IdAllocator.hpp>
 #include <BLIB/Util/ReadWriteLock.hpp>
 #include <limits>
-#include <unordered_map>
 #include <vector>
 
 namespace bl

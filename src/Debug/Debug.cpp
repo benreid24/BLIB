@@ -1,19 +1,30 @@
 #include <BLIB/Debug/Debug.hpp>
 
+#include <BLIB/Engine/Engine.hpp>
+
 namespace bl
 {
 namespace debug
 {
 Debug::Debug(engine::Engine& engine)
 : engine(engine)
+, menu(engine)
 , isInitialized(false)
 , active(false) {}
 
 void Debug::init() {
+    const VkRect2D region = engine.renderer().getFullRenderRegion();
+    observer              = &engine.renderer().addVirtualObserver(region);
+    world                 = engine.createWorld<engine::BasicWorld<rc::Overlay>>();
+    observer->pushScene(world->scene());
+    camera = observer->setCamera<cam::OverlayCamera>();
+    camera->setCoordinateSpaceOverride(glm::vec2(region.extent.width, region.extent.height));
+
+    menu.init();
+    // TODO - other members
     isInitialized = true;
 
     builtin.init(*this);
-    // TODO - other members
 
     if (!deferredInit.empty()) {
         for (Plugin* plugin : deferredInit) { initPlugin(*plugin); }
@@ -24,7 +35,12 @@ void Debug::init() {
 void Debug::cleanup() {
     if (!isInitialized) { return; }
 
+    plugins.clear();
+
+    menu.cleanup();
     // TODO - cleanup members
+
+    world.release();
 }
 
 void Debug::update(float dt) {
@@ -40,14 +56,14 @@ void Debug::initPlugin(Plugin& plugin) {
 void Debug::makeActive() {
     if (!active) {
         active = true;
-        // TODO - show UI
+        menu.setVisible(true);
     }
 }
 
 void Debug::makeInactive() {
     if (active) {
         active = false;
-        // TODO - hide UI
+        menu.setVisible(false);
     }
 }
 
@@ -58,7 +74,14 @@ void Debug::toggleActive() {
 
 bool Debug::processEvent(const sf::Event& event) {
     if (!active) { return false; }
-    // TODO - process event for debug UI
+
+    if (event.is<sf::Event::Resized>()) {
+        const VkRect2D region = engine.renderer().getFullRenderRegion();
+        observer->assignRegion(region);
+        camera->setCoordinateSpaceOverride(glm::vec2(region.extent.width, region.extent.height));
+    }
+
+    if (menu.processEvent(event)) { return true; }
     return false;
 }
 

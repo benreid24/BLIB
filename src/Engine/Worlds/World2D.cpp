@@ -1,6 +1,8 @@
 #include <BLIB/Engine/Worlds/World2D.hpp>
 
+#include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Systems/Physics2D.hpp>
+#include <BLIB/Util/ThreadPool.hpp>
 
 namespace bl
 {

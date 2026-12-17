@@ -8,7 +8,6 @@
 #include <BLIB/Render/Graph/Strategies/Scene2DRenderStrategy.hpp>
 #include <BLIB/Render/Graph/Strategies/Scene3DDeferredRenderStrategy.hpp>
 #include <BLIB/Render/Graph/Strategies/Scene3DForwardRenderStrategy.hpp>
-#include <BLIB/Render/Graph/Strategy.hpp>
 #include <BLIB/Render/Observer.hpp>
 #include <BLIB/Render/Resources/ComputePipelineCache.hpp>
 #include <BLIB/Render/Resources/GlobalDescriptors.hpp>
@@ -33,7 +32,6 @@
 #include <BLIB/Render/Window.hpp>
 #include <BLIB/Signals/Channel.hpp>
 #include <BLIB/Util/NonCopyable.hpp>
-#include <future>
 
 namespace bl
 {
@@ -246,6 +244,11 @@ public:
      * @brief Returns the render settings
      */
     const Settings& getSettings() const;
+
+    /**
+     * @brief Returns the full render region of the window, including any letterboxing
+     */
+    VkRect2D getFullRenderRegion() const;
 
     /**
      * @brief Returns the render window

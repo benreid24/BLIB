@@ -44,7 +44,8 @@ void OverlayCamera::refreshViewMatrix(glm::mat4& view) { view = glm::mat4(1.f); 
 
 void OverlayCamera::refreshProjMatrix(glm::mat4& proj, const VkViewport&) {
     ensureConfigLoaded();
-    proj = glm::ortho(0.f, overlaySpace.x, 0.f, overlaySpace.y, -MinDepth, -MaxDepth);
+    const glm::vec2 space = coordSpaceOverride.value_or(overlaySpace);
+    proj                  = glm::ortho(0.f, space.x, 0.f, space.y, -MinDepth, -MaxDepth);
 }
 
 void OverlayCamera::setOverlayCoordinateSpace(float width, float height) {
@@ -59,6 +60,11 @@ const glm::vec2& OverlayCamera::getOverlayCoordinateSpace() { return overlaySpac
 glm::vec2 OverlayCamera::getViewerSize() const { return overlaySpace; }
 
 glm::vec3 OverlayCamera::getObserverPosition() const { return {overlaySpace * 0.5f, 0.f}; }
+
+void OverlayCamera::setCoordinateSpaceOverride(const glm::vec2& override) {
+    coordSpaceOverride = override;
+    markProjDirty();
+}
 
 } // namespace cam
 } // namespace bl

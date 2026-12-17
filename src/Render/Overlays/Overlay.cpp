@@ -6,6 +6,7 @@
 #include <BLIB/Render/Config/RenderPhases.hpp>
 #include <BLIB/Render/Events/SceneObjectRemoved.hpp>
 #include <BLIB/Render/Renderer.hpp>
+#include <BLIB/Systems/OverlayScalerSystem.hpp>
 
 namespace bl
 {
