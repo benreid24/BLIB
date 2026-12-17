@@ -29,7 +29,7 @@ FinalSwapframeAsset::FinalSwapframeAsset(
   )
 , engine(nullptr) {
     addDependency(rg::AssetTags::DepthBuffer);
-    setShouldClearOnRestart(true);
+    setClearBehavior(ClearOnFirstRender);
 }
 
 void FinalSwapframeAsset::doCreate(const rg::InitContext& ctx) {
@@ -69,7 +69,6 @@ void FinalSwapframeAsset::doStartOutput(const rg::ExecutionContext& ctx) {
     updateAttachments(engine->renderer().getSwapchain().currentIndex());
     framebuffers.current().recreateIfChanged(attachmentSets.current());
     beginRender(ctx.commandBuffer, true);
-    setShouldClearOnRestart(false);
 }
 
 void FinalSwapframeAsset::doEndOutput(const rg::ExecutionContext& ctx) { finishRender(ctx.commandBuffer); }
@@ -87,8 +86,6 @@ void FinalSwapframeAsset::onResize(glm::u32vec2) {
         updateAllAttachments();
     }
 }
-
-void FinalSwapframeAsset::onReset() { setShouldClearOnRestart(true); }
 
 void FinalSwapframeAsset::updateAttachments(std::uint32_t i) {
     const bool         useMsaa    = engine->renderer().getSettings().getAntiAliasing() != Settings::AntiAliasing::None;

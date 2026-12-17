@@ -22,12 +22,27 @@ FramebufferAsset::FramebufferAsset(
 , renderPass(nullptr)
 , clearColors(clearColors)
 , clearColorCount(clearColorCount)
-, clearOnRestart(false)
+, clearBehavior(ClearOnFirstRender)
+, clearedThisFrame(false)
 , startCount(0) {}
 
-void FramebufferAsset::setShouldClearOnRestart(bool c) { clearOnRestart = c; }
+void FramebufferAsset::setClearBehavior(ClearBehavior c) { clearBehavior = c; }
 
 void FramebufferAsset::beginRender(VkCommandBuffer commandBuffer, bool setViewport) {
+    bool shouldClear = false;
+    switch (clearBehavior) {
+    case ClearOnFirstRender:
+        shouldClear      = !clearedThisFrame;
+        clearedThisFrame = true;
+        break;
+    case ClearOnRestart:
+        shouldClear = true;
+        break;
+    case NeverClear:
+        shouldClear = false;
+        break;
+    }
+
     currentFramebuffer().beginRender(
         commandBuffer,
         scissor,
@@ -35,7 +50,7 @@ void FramebufferAsset::beginRender(VkCommandBuffer commandBuffer, bool setViewpo
         clearColorCount,
         setViewport,
         renderPass ? renderPass->rawPass() : nullptr,
-        clearOnRestart
+        shouldClear
     );
     ++startCount;
 }
@@ -52,6 +67,8 @@ std::array<const vk::AttachmentSet*, cfg::Limits::MaxConcurrentFrames> Framebuff
     }
     return sets;
 }
+
+void FramebufferAsset::onReset() { clearedThisFrame = false; }
 
 } // namespace rgi
 } // namespace rc

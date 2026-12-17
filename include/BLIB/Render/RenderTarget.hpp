@@ -145,6 +145,13 @@ public:
     TCamera* getCurrentCamera();
 
     /**
+     * @brief Sets the clear behavior for the render target
+     *
+     * @param behavior The new clear behavior to use
+     */
+    void setClearBehavior(rgi::FramebufferAsset::ClearBehavior behavior);
+
+    /**
      * @brief Sets the color to clear the render target's render region to prior to rendering
      *
      * @param color The color to clear with

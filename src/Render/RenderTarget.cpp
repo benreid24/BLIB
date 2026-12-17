@@ -230,7 +230,10 @@ void RenderTarget::syncSceneObjects() {
 
 void RenderTarget::setClearColor(const Color& color) {
     clearColors[0].color = {{color.r(), color.g(), color.b(), color.a()}};
-    renderingTo->setShouldClearOnRestart(true);
+}
+
+void RenderTarget::setClearBehavior(rgi::FramebufferAsset::ClearBehavior behavior) {
+    renderingTo->setClearBehavior(behavior);
 }
 
 glm::vec2 RenderTarget::transformToWorldSpace(const glm::vec2& sp) const {

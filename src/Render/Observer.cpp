@@ -13,6 +13,7 @@ Observer::Observer(engine::Engine& e, Renderer& r, rg::AssetFactory& f, bool c, 
 , isVirtual(v) {
     renderingTo =
         graphAssets.putAsset<rgi::FinalSwapframeAsset>(viewport, scissor, clearColors, std::size(clearColors));
+    if (isVirtual) { setClearBehavior(rgi::FramebufferAsset::NeverClear); }
 }
 
 void Observer::assignRegion(

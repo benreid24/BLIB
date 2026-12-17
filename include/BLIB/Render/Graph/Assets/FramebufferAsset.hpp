@@ -22,6 +22,20 @@ namespace rgi
 class FramebufferAsset : public rg::Asset {
 public:
     /**
+     * @brief Enum describing framebuffer clearing behavior
+     */
+    enum ClearBehavior {
+        /// The framebuffer is never automatically cleared
+        NeverClear,
+
+        /// The framebuffer is cleared on the first call to beginRender in the frame
+        ClearOnFirstRender,
+
+        /// The framebuffer is cleared on every call to beginRender in the frame
+        ClearOnRestart
+    };
+
+    /**
      * @brief Destroys the asset
      */
     virtual ~FramebufferAsset() = default;
@@ -67,12 +81,11 @@ public:
     void finishRender(VkCommandBuffer commandBuffer);
 
     /**
-     * @brief Sets whether the framebuffer should clear its attachments if beginRender is called
-     *        more than once
+     * @brief Sets the clearing behavior of the framebuffer. Default is ClearOnFirstRender
      *
      * @param shouldClear True to clear on restart, false to keep previous contents
      */
-    void setShouldClearOnRestart(bool shouldClear);
+    void setClearBehavior(ClearBehavior shouldClear);
 
     /**
      * @brief Returns the id of the render pass that renders this framebuffer
@@ -95,7 +108,8 @@ protected:
     const VkRect2D&       scissor;
     const VkClearValue*   clearColors;
     const std::uint32_t   clearColorCount;
-    bool                  clearOnRestart;
+    ClearBehavior         clearBehavior;
+    bool                  clearedThisFrame;
     const vk::RenderPass* renderPass;
 
     /**
@@ -119,6 +133,11 @@ protected:
         const VkClearValue* clearColors,
         const std::uint32_t clearColorCount
     );
+
+    /**
+     * @brief Resets the frame clear status
+     */
+    virtual void onReset() override;
 
 private:
     unsigned int startCount;
