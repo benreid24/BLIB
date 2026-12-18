@@ -203,6 +203,11 @@ public:
     const glm::mat4& getGlobalTransform();
 
     /**
+     * @brief Returns whether this transform or an ancestor requires a descriptor refresh
+     */
+    bool isDirty() const;
+
+    /**
      * @brief Returns the global transform matrix for this transform
      */
     glm::mat4 computeGlobalTransform() const;

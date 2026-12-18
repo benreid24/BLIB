@@ -125,6 +125,11 @@ const glm::mat4& Transform2D::getGlobalTransform() {
     return cachedGlobalTransform;
 }
 
+bool Transform2D::isDirty() const {
+    if (ParentAwareVersioned::refreshRequired()) { return true; }
+    return DescriptorComponentBase::isDirty();
+}
+
 void Transform2D::makeDirty() {
     if (markDirty()) { incrementVersion(); }
 }

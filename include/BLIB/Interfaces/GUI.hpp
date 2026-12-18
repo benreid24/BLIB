@@ -24,6 +24,7 @@
 #include <BLIB/Interfaces/GUI/Elements/Button.hpp>
 #include <BLIB/Interfaces/GUI/Elements/Canvas.hpp>
 #include <BLIB/Interfaces/GUI/Elements/CheckButton.hpp>
+#include <BLIB/Interfaces/GUI/Elements/Collapsable.hpp>
 #include <BLIB/Interfaces/GUI/Elements/ComboBox.hpp>
 #include <BLIB/Interfaces/GUI/Elements/Icon.hpp>
 #include <BLIB/Interfaces/GUI/Elements/Image.hpp>

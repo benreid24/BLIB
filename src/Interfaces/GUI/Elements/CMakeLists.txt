@@ -4,6 +4,7 @@ target_sources(BLIB PRIVATE
     Button.cpp
     Canvas.cpp
     CheckButton.cpp
+    Collapsable.cpp
     ComboBox.cpp
     Container.cpp
     Element.cpp

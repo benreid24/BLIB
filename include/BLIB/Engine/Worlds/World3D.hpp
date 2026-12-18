@@ -77,6 +77,11 @@ public:
     ai::nav::NavmeshAgentGroupTable& getNavmeshAgentGroupTable() { return navmeshGroupTable; }
 
     /**
+     * @brief Returns the navmesh agent group table for this world
+     */
+    const ai::nav::NavmeshAgentGroupTable& getNavmeshAgentGroupTable() const { return navmeshGroupTable; }
+
+    /**
      * @brief Casts a ray from the given origin, direction, for the given length and optional filter. Can only detect
      *        entities simulated by the physics system
      *

@@ -49,13 +49,6 @@ protected:
     virtual void setup(PluginSetupContext& context) = 0;
 
     /**
-     * @brief Derived classes should create their menus here
-     *
-     * @param context The menu creation context
-     */
-    virtual void setupMenu(PluginMenuContext& context) = 0;
-
-    /**
      * @brief Derived classes should put any per-tick update logic in here
      *
      * @param dt Elapsed engine time in seconds

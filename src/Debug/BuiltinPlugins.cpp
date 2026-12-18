@@ -1,6 +1,7 @@
 #include <BLIB/Debug/BuiltinPlugins.hpp>
 
 #include <BLIB/Debug/Debug.hpp>
+#include <BLIB/Debug/Plugins/NavmeshPlugin.hpp>
 
 namespace bl
 {

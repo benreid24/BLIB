@@ -11,6 +11,7 @@
 #include <BLIB/Debug/Debug.hpp>
 #include <BLIB/Debug/Menu.hpp>
 #include <BLIB/Debug/Plugin.hpp>
+#include <BLIB/Debug/Plugins/NavmeshPlugin.hpp>
 #include <BLIB/Debug/QuickDisplay.hpp>
 
 #endif

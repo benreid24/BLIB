@@ -1,12 +1,17 @@
 #ifndef BLIB_DEBUG_BUILTINPLUGINS_HPP
 #define BLIB_DEBUG_BUILTINPLUGINS_HPP
 
-#include <BLIB/Debug/Plugins/NavmeshPlugin.hpp>
-
 namespace bl
 {
 namespace debug
 {
+class Debug;
+
+namespace plugins
+{
+class NavmeshPlugin;
+}
+
 /**
  * @brief Collection of builtin debug plugins
  *

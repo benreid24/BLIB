@@ -8,7 +8,6 @@
 #include <BLIB/Interfaces/GUI/Renderer/Component.hpp>
 #include <BLIB/Interfaces/GUI/Signal.hpp>
 #include <BLIB/Util/NonCopyable.hpp>
-#include <SFML/Graphics.hpp>
 #include <memory>
 #include <optional>
 #include <string>

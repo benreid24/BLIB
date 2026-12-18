@@ -321,6 +321,11 @@ dtNavMeshQuery& Navmesh::getNavmeshQuery(ai::nav::NavmeshAgentGroupId groupId) {
     return *navmeshes[groupId].navQuery;
 }
 
+dtNavMesh* Navmesh::getNavmesh(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return navmeshes[groupId].navmesh;
+}
+
 Navmesh::Poly Navmesh::getPoly(ai::nav::NavmeshAgentGroupId group, dtPolyRef ref) const {
     auto& nav = navmeshes[group];
 

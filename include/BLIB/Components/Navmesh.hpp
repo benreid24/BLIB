@@ -108,6 +108,14 @@ public:
     dtNavMeshQuery& getNavmeshQuery(ai::nav::NavmeshAgentGroupId groupId);
 
     /**
+     * @brief Returns the navmesh for the given group
+     *
+     * @param groupId The group id to get the navmesh for
+     * @return A pointer to the navmesh for the given group
+     */
+    dtNavMesh* getNavmesh(ai::nav::NavmeshAgentGroupId groupId);
+
+    /**
      * @brief Returns the poly pointed to by the given ref
      *
      * @param groupId The group id to get the poly for

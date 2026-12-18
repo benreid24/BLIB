@@ -1,7 +1,13 @@
 #ifndef BLIB_DEBUG_NAVMESHPLUGIN_HPP
 #define BLIB_DEBUG_NAVMESHPLUGIN_HPP
 
+#include <BLIB/AI/NavmeshAgentConfig.hpp>
 #include <BLIB/Debug/Plugin.hpp>
+#include <BLIB/Engine/Events/Worlds.hpp>
+#include <BLIB/Interfaces/GUI/Elements/Box.hpp>
+#include <BLIB/Objects/3D/VertexBuffer.hpp>
+#include <BLIB/Signals/Listener.hpp>
+#include <list>
 
 namespace bl
 {
@@ -15,7 +21,9 @@ namespace plugins
  *
  * @ingroup Debug
  */
-class NavmeshPlugin : public Plugin {
+class NavmeshPlugin
+: public Plugin
+, public sig::Listener<engine::event::WorldDestroyed> {
 public:
     /**
      * @brief Creates the plugin
@@ -28,9 +36,21 @@ public:
     virtual ~NavmeshPlugin() = default;
 
 private:
+    struct DebugNavmesh {
+        unsigned int                 world;
+        ai::nav::NavmeshAgentGroupId agentGroup;
+        obj::o3d::VertexBuffer       vertexBuffer;
+    };
+
+    gui::Box::Ptr           controlBox;
+    std::list<DebugNavmesh> debugMeshes;
+
     virtual void setup(PluginSetupContext& context) override;
-    virtual void setupMenu(PluginMenuContext& context) override;
     virtual void update(float dt) override;
+    void         refreshControls();
+
+    void         showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId agentGroup, bool show);
+    virtual void process(const engine::event::WorldDestroyed& signal) override;
 };
 
 } // namespace plugins

@@ -3,8 +3,6 @@
 
 #include <BLIB/Interfaces/GUI/Elements/Container.hpp>
 #include <BLIB/Interfaces/GUI/Packers/Packer.hpp>
-#include <list>
-#include <unordered_set>
 
 namespace bl
 {
