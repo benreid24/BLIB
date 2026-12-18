@@ -6,11 +6,7 @@ namespace rc
 {
 namespace vk
 {
-PipelineSpecialization::PipelineSpecialization()
-: depthStencilSpecialized(false)
-, depthStencil{}
-, attachmentBlendingSpecialized(false)
-, attachmentBlending() {}
+PipelineSpecialization::PipelineSpecialization() {}
 
 PipelineSpecialization& PipelineSpecialization::createShaderSpecializations(
     VkShaderStageFlags stage,
@@ -56,8 +52,7 @@ PipelineSpecialization& PipelineSpecialization::clearShaderSpecializations() {
 }
 
 PipelineSpecialization& PipelineSpecialization::withDepthStencil(const VkPipelineDepthStencilStateCreateInfo& ds) {
-    depthStencilSpecialized = true;
-    depthStencil            = ds;
+    depthStencil = ds;
     return *this;
 }
 
@@ -67,42 +62,167 @@ PipelineSpecialization& PipelineSpecialization::withSimpleDepthStencil(
     bool stencilTest,
     bool stencilWrite
 ) {
-    depthStencilSpecialized = true;
+    auto& ds = depthStencil.emplace();
 
-    depthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-    depthStencil.depthTestEnable       = depthTest ? VK_TRUE : VK_FALSE;
-    depthStencil.depthWriteEnable      = depthWrite ? VK_TRUE : VK_FALSE;
-    depthStencil.depthCompareOp        = VK_COMPARE_OP_LESS_OR_EQUAL;
-    depthStencil.depthBoundsTestEnable = VK_FALSE;
-    depthStencil.minDepthBounds        = 0.0f;
-    depthStencil.maxDepthBounds        = 1.0f;
-    depthStencil.stencilTestEnable     = stencilTest || stencilWrite ? VK_TRUE : VK_FALSE;
-    depthStencil.front                 = {};
-    depthStencil.front.compareOp       = stencilTest ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
-    depthStencil.front.compareMask     = 0xFF;
-    depthStencil.front.writeMask       = 0xFF;
-    depthStencil.front.depthFailOp     = VK_STENCIL_OP_KEEP;
-    depthStencil.front.passOp          = stencilWrite ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
-    depthStencil.front.failOp          = VK_STENCIL_OP_KEEP;
-    depthStencil.front.reference       = 1;
-    depthStencil.back                  = depthStencil.front;
+    ds.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    ds.depthTestEnable       = depthTest ? VK_TRUE : VK_FALSE;
+    ds.depthWriteEnable      = depthWrite ? VK_TRUE : VK_FALSE;
+    ds.depthCompareOp        = VK_COMPARE_OP_LESS_OR_EQUAL;
+    ds.depthBoundsTestEnable = VK_FALSE;
+    ds.minDepthBounds        = 0.0f;
+    ds.maxDepthBounds        = 1.0f;
+    ds.stencilTestEnable     = stencilTest || stencilWrite ? VK_TRUE : VK_FALSE;
+    ds.front                 = {};
+    ds.front.compareOp       = stencilTest ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
+    ds.front.compareMask     = 0xFF;
+    ds.front.writeMask       = 0xFF;
+    ds.front.depthFailOp     = VK_STENCIL_OP_KEEP;
+    ds.front.passOp          = stencilWrite ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
+    ds.front.failOp          = VK_STENCIL_OP_KEEP;
+    ds.front.reference       = 1;
+    ds.back                  = ds.front;
 
     return *this;
 }
 
 PipelineSpecialization& PipelineSpecialization::clearDepthStencil() {
-    depthStencilSpecialized = false;
+    depthStencil.reset();
     return *this;
 }
 
 PipelineSpecialization& PipelineSpecialization::withBlendConfig(const BlendParameters& blendConfig) {
-    attachmentBlendingSpecialized = true;
-    attachmentBlending            = blendConfig;
+    attachmentBlending = blendConfig;
     return *this;
 }
 
 PipelineSpecialization& PipelineSpecialization::clearBlendConfig() {
-    attachmentBlendingSpecialized = false;
+    attachmentBlending.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withPolygonMode(VkPolygonMode mode) {
+    polygonMode = mode;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearPolygonMode() {
+    polygonMode.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withLineWidth(float width) {
+    lineWidth = width;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearLineWidth() {
+    lineWidth.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withCullMode(VkCullModeFlags mode) {
+    cullMode = mode;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearCullMode() {
+    cullMode.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withFrontFace(VkFrontFace face) {
+    frontFace = face;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearFrontFace() {
+    frontFace.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withPrimitiveTopology(VkPrimitiveTopology topology) {
+    primitiveTopology = topology;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearPrimitiveTopology() {
+    primitiveTopology.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::combine(const PipelineSpecialization& other) {
+    for (const ShaderParameters& shaderOverride : other.shaderOverrides) {
+        for (ShaderParameters& existingOverride : shaderOverrides) {
+            if (existingOverride.stage == shaderOverride.stage) {
+                BL_LOG_WARN
+                    << "Shader override for stage already exists. Existing shader: "
+                    << existingOverride.path
+                    << " Replacing with: "
+                    << shaderOverride.path;
+                existingOverride = shaderOverride;
+                goto noAddNewShaderOverride;
+            }
+        }
+        shaderOverrides.push_back(shaderOverride);
+    noAddNewShaderOverride:;
+    }
+
+    for (const ShaderSpecialization& shaderSpec : other.shaderSpecializations) {
+        // get or create the specialization for this stage
+        auto it = std::find_if(
+            shaderSpecializations.begin(),
+            shaderSpecializations.end(),
+            [&shaderSpec](const ShaderSpecialization& s) { return s.stage == shaderSpec.stage; }
+        );
+        if (it == shaderSpecializations.end()) {
+            // take wholesale, we are done
+            shaderSpecializations.emplace_back(shaderSpec);
+            continue;
+        }
+
+        // combine the entries and storage
+        for (const VkSpecializationMapEntry& entry : shaderSpec.entries) {
+            bool addNew = true;
+            for (VkSpecializationMapEntry& existingEntry : it->entries) {
+                if (existingEntry.constantID == entry.constantID) {
+                    BL_LOG_WARN
+                        << "Shader specialization entry for constant ID "
+                        << entry.constantID
+                        << " already exists. Replacing with new entry.";
+
+                    it->storage.erase(
+                        it->storage.begin() + existingEntry.offset,
+                        it->storage.begin() + existingEntry.offset + existingEntry.size
+                    );
+                    existingEntry        = entry;
+                    existingEntry.offset = static_cast<std::uint32_t>(it->storage.size());
+                    it->storage.resize(it->storage.size() + entry.size, 0);
+                    std::memcpy(
+                        it->storage.data() + existingEntry.offset,
+                        shaderSpec.storage.data() + entry.offset,
+                        entry.size
+                    );
+                    addNew = false;
+                }
+            }
+
+            if (!addNew) { continue; }
+
+            auto& newEntry  = it->entries.emplace_back(entry);
+            newEntry.offset = static_cast<std::uint32_t>(it->storage.size());
+            it->storage.resize(it->storage.size() + entry.size, 0);
+            std::memcpy(it->storage.data() + newEntry.offset, shaderSpec.storage.data() + entry.offset, entry.size);
+        }
+    }
+
+    if (other.depthStencil) { depthStencil = other.depthStencil; }
+    if (other.attachmentBlending) { attachmentBlending = other.attachmentBlending; }
+    if (other.polygonMode) { polygonMode = other.polygonMode; }
+    if (other.lineWidth) { lineWidth = other.lineWidth; }
+    if (other.cullMode) { cullMode = other.cullMode; }
+    if (other.frontFace) { frontFace = other.frontFace; }
+    if (other.primitiveTopology) { primitiveTopology = other.primitiveTopology; }
+
     return *this;
 }
 

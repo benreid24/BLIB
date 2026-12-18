@@ -6,6 +6,7 @@
 #include <BLIB/Render/Vulkan/ShaderParameters.hpp>
 #include <BLIB/Vulkan.hpp>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace bl
@@ -19,7 +20,9 @@ class PipelineParameters;
 
 /**
  * @brief Parameters for pipeline specializations. Pipeline specializations are basic permutations
- *        of primary pipelines with small differences in settings and or shader constants
+ *        of primary pipelines with small differences in settings and or shader constants. Specializations may be
+ *        combined at the entity level in order to modify many pipeline settings without having to create new pipelines
+ *        or material pipelines
  *
  * @ingroup Renderer
  */
@@ -137,6 +140,89 @@ public:
      */
     PipelineSpecialization& clearBlendConfig();
 
+    /**
+     * @brief Overrides the polygon mode in the rasterizer of the pipeline
+     *
+     * @param mode The polygon mode to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withPolygonMode(VkPolygonMode mode);
+
+    /**
+     * @brief Removes any override for polygon mode
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearPolygonMode();
+
+    /**
+     * @brief Overrides the line width in the rasterizer of the pipeline
+     *
+     * @param width The line width to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withLineWidth(float width);
+
+    /**
+     * @brief Removes any override for line width
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearLineWidth();
+
+    /**
+     * @brief Overrides the cull mode in the rasterizer of the pipeline
+     *
+     * @param mode The cull mode to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withCullMode(VkCullModeFlags mode);
+
+    /**
+     * @brief Removes any override for cull mode
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearCullMode();
+
+    /**
+     * @brief Overrides the front face in the rasterizer of the pipeline
+     *
+     * @param face The front face to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withFrontFace(VkFrontFace face);
+
+    /**
+     * @brief Removes any override for front face
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearFrontFace();
+
+    /**
+     * @brief Overrides the primitive topology in the input assembly of the pipeline
+     *
+     * @param topology The primitive topology to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withPrimitiveTopology(VkPrimitiveTopology topology);
+
+    /**
+     * @brief Removes any override for primitive topology
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearPrimitiveTopology();
+
+    /**
+     * @brief Takes the specializations from other and merges them into this specialization
+     *
+     * @param other The specialization to merge into this one
+     * @return A reference to this object
+     */
+    PipelineSpecialization& combine(const PipelineSpecialization& other);
+
 private:
     struct ShaderSpecialization {
         VkShaderStageFlags                    stage;
@@ -144,12 +230,15 @@ private:
         std::vector<VkSpecializationMapEntry> entries;
     };
 
-    std::vector<ShaderParameters>         shaderOverrides;
-    std::vector<ShaderSpecialization>     shaderSpecializations;
-    bool                                  depthStencilSpecialized;
-    VkPipelineDepthStencilStateCreateInfo depthStencil;
-    bool                                  attachmentBlendingSpecialized;
-    BlendParameters                       attachmentBlending;
+    std::vector<ShaderParameters>                        shaderOverrides;
+    std::vector<ShaderSpecialization>                    shaderSpecializations;
+    std::optional<VkPipelineDepthStencilStateCreateInfo> depthStencil;
+    std::optional<BlendParameters>                       attachmentBlending;
+    std::optional<VkPolygonMode>                         polygonMode;
+    std::optional<float>                                 lineWidth;
+    std::optional<VkCullModeFlags>                       cullMode;
+    std::optional<VkFrontFace>                           frontFace;
+    std::optional<VkPrimitiveTopology>                   primitiveTopology;
 
     friend class Pipeline;
     friend class PipelineParameters;

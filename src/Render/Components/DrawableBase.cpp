@@ -16,7 +16,6 @@ DrawableBase::DrawableBase()
 : containsTransparency(false)
 , renderComponent(nullptr)
 , material(nullptr)
-, pipelineSpecialization(0)
 , hidden(false) {}
 
 DrawableBase::~DrawableBase() {
@@ -38,12 +37,9 @@ void DrawableBase::setContainsTransparency(bool t) {
     }
 }
 
-void DrawableBase::setPipelineSpecialization(std::uint32_t spec) {
-    if (pipelineSpecialization != spec) {
-        pipelineSpecialization = spec;
-        rebucket();
-    }
-}
+void DrawableBase::setPipelineSpecialization(std::uint32_t spec) { material->setPipelineSpecializations(spec); }
+
+std::uint32_t DrawableBase::getPipelineSpecialization() const { return material->getPipelineSpecializations(); }
 
 void DrawableBase::addToScene(ecs::Registry& ecs, ecs::Entity entity, Scene* scene, UpdateSpeed updateSpeed) {
     if (sceneRef.scene) {

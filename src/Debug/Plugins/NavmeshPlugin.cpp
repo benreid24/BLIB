@@ -6,6 +6,7 @@
 #include <BLIB/Systems/PathfindingSystem3D.hpp>
 #include <DebugDraw.h>
 #include <DetourDebugDraw.h>
+#include <format>
 
 namespace bl
 {
@@ -32,10 +33,16 @@ public:
 
     virtual ~RecastDebugDraw() = default;
 
-    const std::vector<rc::prim::Vertex3D>& getOutput() const { return output; }
+    const std::vector<rc::prim::Vertex3D>& getOutputPoints() const { return outputPoints; }
+
+    const std::vector<rc::prim::Vertex3D>& getOutputLines() const { return outputLines; }
+
+    const std::vector<rc::prim::Vertex3D>& getOutputTris() const { return outputTris; }
 
 private:
-    std::vector<rc::prim::Vertex3D> output;
+    std::vector<rc::prim::Vertex3D> outputPoints;
+    std::vector<rc::prim::Vertex3D> outputLines;
+    std::vector<rc::prim::Vertex3D> outputTris;
     duDebugDrawPrimitives           currentPrim;
     rc::prim::Vertex3D              assembly[4];
     unsigned int                    current;
@@ -61,73 +68,26 @@ private:
         current = 0;
     }
 
-    // Recast point and line sizes are in pixels, but we generate world space geometry
-    static constexpr float PixelToWorld = 0.02f;
-
-    // Points and lines have no inherent facing so both windings are emitted to avoid backface culling
-    void emitDoubleSided(const rc::prim::Vertex3D& a, const rc::prim::Vertex3D& b, const rc::prim::Vertex3D& c) {
-        output.push_back(a);
-        output.push_back(b);
-        output.push_back(c);
-        output.push_back(a);
-        output.push_back(c);
-        output.push_back(b);
-    }
-
-    void emitPoint() {
-        constexpr float Sqrt3Over2 = 0.8660254f;
-        const float     radius     = size * PixelToWorld;
-        const glm::vec3 center     = assembly[0].pos;
-
-        rc::prim::Vertex3D a = assembly[0];
-        rc::prim::Vertex3D b = assembly[0];
-        rc::prim::Vertex3D c = assembly[0];
-        a.pos                = center + glm::vec3(0.f, 0.f, -radius);
-        b.pos                = center + glm::vec3(radius * Sqrt3Over2, 0.f, radius * 0.5f);
-        c.pos                = center + glm::vec3(-radius * Sqrt3Over2, 0.f, radius * 0.5f);
-        emitDoubleSided(a, b, c);
-    }
-
-    void emitLine() {
-        const glm::vec3 dir    = assembly[1].pos - assembly[0].pos;
-        const float     length = glm::length(dir);
-        if (length <= 0.00001f) { return; }
-
-        // offset sideways from the line, falling back to the x axis for vertical lines
-        const glm::vec3 unitDir = dir / length;
-        glm::vec3       side    = glm::cross(unitDir, glm::vec3(0.f, 1.f, 0.f));
-        if (glm::length(side) < 0.001f) { side = glm::cross(unitDir, glm::vec3(1.f, 0.f, 0.f)); }
-        side = glm::normalize(side) * (size * PixelToWorld * 0.5f);
-
-        rc::prim::Vertex3D v[4] = {assembly[0], assembly[0], assembly[1], assembly[1]};
-        v[0].pos -= side;
-        v[1].pos += side;
-        v[2].pos += side;
-        v[3].pos -= side;
-
-        emitDoubleSided(v[0], v[1], v[2]);
-        emitDoubleSided(v[0], v[2], v[3]);
-    }
-
     void emit() {
         switch (currentPrim) {
         case DU_DRAW_POINTS:
-            emitPoint();
+            outputPoints.push_back(assembly[0]);
             break;
         case DU_DRAW_LINES:
-            emitLine();
+            outputLines.push_back(assembly[0]);
+            outputLines.push_back(assembly[1]);
             break;
         case DU_DRAW_TRIS:
-            for (unsigned int i = 0; i < 3; ++i) { output.push_back(assembly[i]); }
+            for (unsigned int i = 0; i < 3; ++i) { outputTris.push_back(assembly[i]); }
             break;
         case DU_DRAW_QUADS:
-            output.push_back(assembly[0]);
-            output.push_back(assembly[1]);
-            output.push_back(assembly[2]);
+            outputTris.push_back(assembly[0]);
+            outputTris.push_back(assembly[1]);
+            outputTris.push_back(assembly[2]);
 
-            output.push_back(assembly[0]);
-            output.push_back(assembly[2]);
-            output.push_back(assembly[3]);
+            outputTris.push_back(assembly[0]);
+            outputTris.push_back(assembly[2]);
+            outputTris.push_back(assembly[3]);
             break;
         }
 
@@ -225,30 +185,82 @@ void NavmeshPlugin::refreshControls() {
         const engine::World3D* world = dynamic_cast<const engine::World3D*>(worldRef.get());
         if (!world) { continue; }
 
-        const std::string prefix = "World " + std::to_string(i);
+        const std::string prefix = std::format("World {}", i);
         for (unsigned int j = 0; j < world->getNavmeshAgentGroupTable().getGroupCount(); ++j) {
             const auto&       group = world->getNavmeshAgentGroupTable().getGroupConfig(j);
-            const std::string label =
-                prefix + " Agent (" + std::to_string(group.height) + "h, " + std::to_string(group.radius) + "r)";
+            const std::string label = std::format("{} Agent ({:.1f}h, {:.1f}r)", prefix, group.height, group.radius);
 
-            gui::Box::Ptr   row = gui::Box::create(gui::LinePacker::create());
-            gui::Label::Ptr lbl = gui::Label::create(label);
+            gui::Box::Ptr   groupBox = gui::Box::create(gui::LinePacker::create(gui::LinePacker::Vertical));
+            gui::Box::Ptr   row      = gui::Box::create(gui::LinePacker::create());
+            gui::Label::Ptr lbl      = gui::Label::create(label);
             lbl->setColor(sf::Color::White, sf::Color::Transparent);
             row->pack(lbl, true, true);
+            groupBox->pack(row, true, false);
 
-            gui::Label::Ptr buttonLabel = gui::Label::create("Show navmesh");
+            row = gui::Box::create(gui::LinePacker::create());
+
+            gui::Label::Ptr buttonLabel = gui::Label::create("Navmesh");
             buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
             gui::CheckButton::Ptr toggleButton = gui::CheckButton::create(buttonLabel);
-            toggleButton->setColor(sf::Color::White, sf::Color::Transparent);
-            toggleButton->setSecondaryColor(sf::Color::White, sf::Color::Black);
+            toggleButton->setColor(sf::Color::White, sf::Color::Black);
             toggleButton->getSignal(gui::Event::LeftClicked)
                 .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
                     const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
                     const bool              show = cb->getValue();
-                    showNavmesh(i, j, show);
+                    showNavmesh(i, j, DebugNavmesh::Type::Navmesh, show);
                 });
             row->pack(toggleButton, false, true);
-            controlBox->pack(row, true, false);
+
+            buttonLabel = gui::Label::create("Closed list");
+            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
+            toggleButton = gui::CheckButton::create(buttonLabel);
+            toggleButton->setColor(sf::Color::White, sf::Color::Black);
+            toggleButton->getSignal(gui::Event::LeftClicked)
+                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
+                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
+                    const bool              show = cb->getValue();
+                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshClosedList, show);
+                });
+            row->pack(toggleButton, false, true);
+
+            buttonLabel = gui::Label::create("Path Nodes");
+            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
+            toggleButton = gui::CheckButton::create(buttonLabel);
+            toggleButton->setColor(sf::Color::White, sf::Color::Black);
+            toggleButton->getSignal(gui::Event::LeftClicked)
+                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
+                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
+                    const bool              show = cb->getValue();
+                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshNodes, show);
+                });
+            row->pack(toggleButton, false, true);
+
+            buttonLabel = gui::Label::create("BV Tree");
+            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
+            toggleButton = gui::CheckButton::create(buttonLabel);
+            toggleButton->setColor(sf::Color::White, sf::Color::Black);
+            toggleButton->getSignal(gui::Event::LeftClicked)
+                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
+                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
+                    const bool              show = cb->getValue();
+                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshBVTree, show);
+                });
+            row->pack(toggleButton, false, true);
+
+            buttonLabel = gui::Label::create("Portals");
+            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
+            toggleButton = gui::CheckButton::create(buttonLabel);
+            toggleButton->setColor(sf::Color::White, sf::Color::Black);
+            toggleButton->getSignal(gui::Event::LeftClicked)
+                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
+                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
+                    const bool              show = cb->getValue();
+                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshPortals, show);
+                });
+            row->pack(toggleButton, false, true);
+
+            groupBox->pack(row, true, false);
+            controlBox->pack(groupBox, true, false);
         }
     }
 }
@@ -258,12 +270,20 @@ void NavmeshPlugin::process(const engine::event::WorldDestroyed& e) {
     refreshControls();
 }
 
-void NavmeshPlugin::showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId agentGroup, bool show) {
-    const auto it = std::find_if(debugMeshes.begin(), debugMeshes.end(), [world, agentGroup](const DebugNavmesh& m) {
-        return m.world == world && m.agentGroup == agentGroup;
-    });
+void NavmeshPlugin::showNavmesh(
+    unsigned int                 world,
+    ai::nav::NavmeshAgentGroupId agentGroup,
+    DebugNavmesh::Type           type,
+    bool                         show
+) {
+    const auto it =
+        std::find_if(debugMeshes.begin(), debugMeshes.end(), [world, agentGroup, type](const DebugNavmesh& m) {
+            return m.world == world && m.agentGroup == agentGroup && m.type == type;
+        });
     if (it != debugMeshes.end()) {
-        it->vertexBuffer.setHidden(!show);
+        it->vertexBufferPoints.setHidden(!show);
+        it->vertexBufferLines.setHidden(!show);
+        it->vertexBufferTris.setHidden(!show);
         return;
     }
 
@@ -286,7 +306,8 @@ void NavmeshPlugin::showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId
         BL_LOG_ERROR << "Failed to show navmesh for world " << world << " because the world has no navmesh";
         return;
     }
-    dtNavMesh* navmesh = navmeshComponent->getNavmesh(agentGroup);
+    dtNavMesh*      navmesh  = navmeshComponent->getNavmesh(agentGroup);
+    dtNavMeshQuery& navQuery = navmeshComponent->getNavmeshQuery(agentGroup);
     if (!navmesh) {
         BL_LOG_ERROR
             << "Failed to show navmesh for world "
@@ -299,16 +320,55 @@ void NavmeshPlugin::showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId
     DebugNavmesh& mesh = debugMeshes.emplace_back();
     mesh.world         = world;
     mesh.agentGroup    = agentGroup;
+    mesh.type          = type;
 
     RecastDebugDraw debugDraw;
-    duDebugDrawNavMesh(&debugDraw, *navmesh, 0xFF);
-
-    mesh.vertexBuffer.create(*worldRef, debugDraw.getOutput().size());
-    for (unsigned int i = 0; i < debugDraw.getOutput().size(); ++i) {
-        mesh.vertexBuffer[i] = debugDraw.getOutput()[i];
-        mesh.vertexBuffer[i].pos.y += 0.01f;
+    switch (type) {
+    case DebugNavmesh::Navmesh:
+        duDebugDrawNavMesh(&debugDraw, *navmesh, 0xFF);
+        break;
+    case DebugNavmesh::NavmeshClosedList:
+        duDebugDrawNavMeshWithClosedList(&debugDraw, *navmesh, navQuery, 0xFF);
+        break;
+    case DebugNavmesh::NavmeshNodes:
+        duDebugDrawNavMeshNodes(&debugDraw, navQuery);
+        break;
+    case DebugNavmesh::NavmeshBVTree:
+        duDebugDrawNavMeshBVTree(&debugDraw, *navmesh);
+        break;
+    case DebugNavmesh::NavmeshPortals:
+        duDebugDrawNavMeshPortals(&debugDraw, *navmesh);
+        break;
     }
-    mesh.vertexBuffer.addToScene(worldRef->scene(), rc::UpdateSpeed::Static);
+
+    const auto copyVertices = [](const std::vector<rc::prim::Vertex3D>& src, obj::o3d::VertexBuffer& dst) {
+        for (unsigned int i = 0; i < src.size(); ++i) {
+            dst[i] = src[i];
+            dst[i].pos.y += 0.01f;
+        }
+    };
+
+    if (!debugDraw.getOutputPoints().empty()) {
+        mesh.vertexBufferPoints.create(*worldRef, debugDraw.getOutputPoints().size());
+        copyVertices(debugDraw.getOutputPoints(), mesh.vertexBufferPoints);
+        // mesh.vertexBufferPoints.material().setPipeline(rc::cfg::MaterialPipelineIds::Geometry2DDebugPoints);
+        //  TODO - use pipeline specializations
+        //  TODO - move pipeline specialization to material instance
+        //  TODO - support multiple specializations per material instance
+        mesh.vertexBufferPoints.addToScene(worldRef->scene(), rc::UpdateSpeed::Static);
+    }
+    if (!debugDraw.getOutputLines().empty()) {
+        mesh.vertexBufferLines.create(*worldRef, debugDraw.getOutputLines().size());
+        copyVertices(debugDraw.getOutputLines(), mesh.vertexBufferLines);
+        // mesh.vertexBufferLines.material().setPipeline(rc::cfg::MaterialPipelineIds::Geometry2DDebugLines);
+        mesh.vertexBufferLines.addToScene(worldRef->scene(), rc::UpdateSpeed::Static);
+    }
+    if (!debugDraw.getOutputTris().empty()) {
+        mesh.vertexBufferTris.create(*worldRef, debugDraw.getOutputTris().size());
+        copyVertices(debugDraw.getOutputTris(), mesh.vertexBufferTris);
+        // mesh.vertexBufferTris.material().setPipeline(rc::cfg::MaterialPipelineIds::Geometry2DDebugTris);
+        mesh.vertexBufferTris.addToScene(worldRef->scene(), rc::UpdateSpeed::Static);
+    }
 }
 
 } // namespace plugins

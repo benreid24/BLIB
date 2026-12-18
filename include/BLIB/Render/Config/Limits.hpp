@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 namespace bl
 {
@@ -26,7 +27,7 @@ struct Limits {
 
     static constexpr std::uint32_t MaxRenderPasses = 8;
 
-    static constexpr std::uint32_t MaxPipelineSpecializations = 16;
+    static constexpr std::uint32_t MaxPipelineSpecializations = std::numeric_limits<std::uint32_t>::digits;
 
     static constexpr std::size_t  MaxRenderPhases  = 16;
     static constexpr std::uint8_t MaxRenderPhaseId = MaxRenderPhases - 1;

@@ -118,7 +118,7 @@ struct DrawableBase {
     /**
      * @brief Returns the current pipeline specialization of the object
      */
-    std::uint32_t getPipelineSpecialization() const { return pipelineSpecialization; }
+    std::uint32_t getPipelineSpecialization() const;
 
     /**
      * @brief Sets the current pipeline specialization for the object
@@ -155,7 +155,6 @@ private:
     com::Rendered*         renderComponent;
     com::MaterialInstance* material;
     SceneObjectRef         sceneRef;
-    std::uint32_t          pipelineSpecialization;
     bool                   hidden;
 
     friend class rc::Scene;

@@ -37,9 +37,20 @@ public:
 
 private:
     struct DebugNavmesh {
+        enum Type {
+            Navmesh,
+            NavmeshClosedList,
+            NavmeshNodes,
+            NavmeshBVTree,
+            NavmeshPortals
+        };
+
         unsigned int                 world;
         ai::nav::NavmeshAgentGroupId agentGroup;
-        obj::o3d::VertexBuffer       vertexBuffer;
+        Type                         type;
+        obj::o3d::VertexBuffer       vertexBufferPoints;
+        obj::o3d::VertexBuffer       vertexBufferLines;
+        obj::o3d::VertexBuffer       vertexBufferTris;
     };
 
     gui::Box::Ptr           controlBox;
@@ -49,7 +60,7 @@ private:
     virtual void update(float dt) override;
     void         refreshControls();
 
-    void         showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId agentGroup, bool show);
+    void showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId agentGroup, DebugNavmesh::Type type, bool show);
     virtual void process(const engine::event::WorldDestroyed& signal) override;
 };
 

@@ -24,6 +24,10 @@ struct MaterialPipelineIds {
     static constexpr std::uint32_t Slideshow2D       = 7;
     static constexpr std::uint32_t Lines2D           = 8;
     static constexpr std::uint32_t Skybox            = 9;
+
+    static constexpr std::uint32_t Mesh3DPointsDebug = 50;
+    static constexpr std::uint32_t Mesh3DLinesDebug  = 51;
+    static constexpr std::uint32_t Mesh3DTrisDebug   = 52;
 };
 
 } // namespace cfg

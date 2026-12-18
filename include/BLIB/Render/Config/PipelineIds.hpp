@@ -27,6 +27,10 @@ struct PipelineIds {
     static constexpr std::uint32_t Outline3D              = 8;
     static constexpr std::uint32_t Outline3DSkinned       = 9;
 
+    static constexpr std::uint32_t Mesh3DDebug       = 30;
+    static constexpr std::uint32_t Mesh3DPointsDebug = 31;
+    static constexpr std::uint32_t Mesh3DLinesDebug  = 32;
+
     static constexpr std::uint32_t PostProcess3D        = 50;
     static constexpr std::uint32_t BloomHighlightFilter = 51;
     static constexpr std::uint32_t BloomBlur            = 52;

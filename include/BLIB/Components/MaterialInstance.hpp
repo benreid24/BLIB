@@ -39,11 +39,13 @@ public:
      * @param renderer The renderer instance
      * @param drawComponent The drawable component for the entity
      * @param pipeline The pipeline to render with
+     * @param specializations The pipeline specializations to use
      */
     MaterialInstance(
         rc::Renderer&              renderer,
         rc::rcom::DrawableBase&    drawComponent,
-        rc::mat::MaterialPipeline* pipeline
+        rc::mat::MaterialPipeline* pipeline,
+        std::uint32_t              specializations = 0
     );
 
     /**
@@ -52,8 +54,14 @@ public:
      * @param renderer The renderer instance
      * @param drawComponent The drawable component for the entity
      * @param materialPipelineId The pipeline id to render with
+     * @param specializations The pipeline specializations to use
      */
-    MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent, std::uint32_t materialPipelineId);
+    MaterialInstance(
+        rc::Renderer&           renderer,
+        rc::rcom::DrawableBase& drawComponent,
+        std::uint32_t           materialPipelineId,
+        std::uint32_t           specializations = 0
+    );
 
     /**
      * @brief Creates the material instance from a pipeline and a material
@@ -62,12 +70,14 @@ public:
      * @param drawComponent The drawable component for the entity
      * @param pipeline The pipeline to render with
      * @param material The material to use
+     * @param specializations The pipeline specializations to use
      */
     MaterialInstance(
         rc::Renderer&               renderer,
         rc::rcom::DrawableBase&     drawComponent,
         rc::mat::MaterialPipeline*  pipeline,
-        const rc::res::MaterialRef& material
+        const rc::res::MaterialRef& material,
+        std::uint32_t               specializations = 0
     );
 
     /**
@@ -77,12 +87,14 @@ public:
      * @param drawComponent The drawable component for the entity
      * @param materialPipelineId The material pipeline id to render with
      * @param material The material to use
+     * @param specializations The pipeline specializations to use
      */
     MaterialInstance(
         rc::Renderer&               renderer,
         rc::rcom::DrawableBase&     drawComponent,
         std::uint32_t               materialPipelineId,
-        const rc::res::MaterialRef& material
+        const rc::res::MaterialRef& material,
+        std::uint32_t               specializations = 0
     );
 
     /**
@@ -96,6 +108,11 @@ public:
     rc::mat::MaterialPipeline& getPipeline() const;
 
     /**
+     * @brief Returns the pipeline specializations used by the entity
+     */
+    std::uint32_t getPipelineSpecializations() const { return specializationId; }
+
+    /**
      * @brief Update the material used by the entity
      *
      * @param material The new material to use
@@ -106,22 +123,32 @@ public:
      * @brief Update the pipeline used by the entity
      *
      * @param pipeline The pipeline to use
+     * @param specializations The pipeline specializations to use
      */
-    void setPipeline(rc::mat::MaterialPipeline* pipeline);
+    void setPipeline(rc::mat::MaterialPipeline* pipeline, std::uint32_t specializations = 0);
 
     /**
      * @brief Update the pipeline used by the entity
      *
      * @param pipeline The id of the pipeline to use
+     * @param specializations The pipeline specializations to use
      */
-    void setPipeline(std::uint32_t pipelineId);
+    void setPipeline(std::uint32_t pipelineId, std::uint32_t specializations = 0);
 
     /**
      * @brief Update the pipeline used by the entity
      *
      * @param pipeline The settings of the pipeline to use
+     * @param specializations The pipeline specializations to use
      */
-    void setPipeline(rc::mat::MaterialPipelineSettings&& settings);
+    void setPipeline(rc::mat::MaterialPipelineSettings&& settings, std::uint32_t specializations = 0);
+
+    /**
+     * @brief Update the pipeline specializations used by the entity
+     *
+     * @param specializations The pipeline specializations to use
+     */
+    void setPipelineSpecializations(std::uint32_t specializations);
 
     /**
      * @brief Copies the material settings from another instance
@@ -136,6 +163,7 @@ private:
     rc::rcom::DrawableBase&    drawable;
     rc::mat::MaterialPipeline* pipeline;
     rc::res::MaterialRef       material;
+    std::uint32_t              specializationId;
 
     void onPipelineChange();
     void onMaterialChange();

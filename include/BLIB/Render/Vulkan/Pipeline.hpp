@@ -83,14 +83,24 @@ public:
     std::uint32_t getId() const { return id; }
 
 private:
-    std::uint32_t                                                                                             id;
-    Renderer&                                                                                                 renderer;
-    PipelineLayout*                                                                                           layout;
-    std::array<std::array<VkPipeline, cfg::Limits::MaxRenderPasses>, cfg::Limits::MaxPipelineSpecializations> pipelines;
-    PipelineParameters createParams;
+    struct Permutation {
+        Permutation(std::uint32_t specialization, PipelineSpecialization&& specializationParams);
+        Permutation(Permutation&&)            = default;
+        Permutation& operator=(Permutation&&) = default;
+
+        std::uint32_t                                        specialization;
+        PipelineSpecialization                               specializationParams;
+        std::array<VkPipeline, cfg::Limits::MaxRenderPasses> pipelines;
+    };
+
+    std::uint32_t            id;
+    Renderer&                renderer;
+    PipelineLayout*          layout;
+    std::vector<Permutation> pipelines;
+    PipelineParameters       createParams;
 
     void recreateForRenderPass(std::uint32_t rpid);
-    void createForRenderPass(std::uint32_t rpid, std::uint32_t spec);
+    void createForRenderPass(std::uint32_t rpid, Permutation& permutation);
 
     virtual void process(const event::SettingsChanged& event) override;
     virtual void process(const event::RenderPassInvalidated& event) override;
@@ -101,11 +111,6 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 inline const PipelineLayout& Pipeline::pipelineLayout() const { return *layout; }
-
-inline VkPipeline Pipeline::rawPipeline(std::uint32_t rpid, std::uint32_t spec) {
-    if (!pipelines[spec][rpid]) { createForRenderPass(rpid, spec); }
-    return pipelines[spec][rpid];
-}
 
 inline const PipelineParameters& Pipeline::getCreationParameters() const { return createParams; }
 

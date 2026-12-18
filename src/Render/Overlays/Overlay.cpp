@@ -59,10 +59,12 @@ void Overlay::renderOpaqueObjects(scene::SceneRenderContext& ctx) {
         ovy::OverlayObject& obj = *renderStack.back();
         renderStack.pop_back();
 
-        if (!obj.component || obj.component->isHidden()) { continue; }
+        if (obj.component && obj.component->isHidden()) { continue; }
 
-        const std::uint32_t spec = obj.component->getPipelineSpecialization();
+        std::copy(obj.getChildren().rbegin(), obj.getChildren().rend(), std::inserter(renderStack, renderStack.end()));
+
         if (!obj.entity.flagSet(ecs::Flags::Dummy)) {
+            const std::uint32_t spec = obj.component->getPipelineSpecialization();
             vkCmdSetScissor(ctx.getCommandBuffer(), 0, 1, &obj.cachedScissor);
 
             const vk::PipelineLayout& layout = obj.pipeline->getPipeline(cfg::RenderPhases::Overlay)->pipelineLayout();
@@ -90,8 +92,6 @@ void Overlay::renderOpaqueObjects(scene::SceneRenderContext& ctx) {
             }
             ctx.renderObject(obj);
         }
-
-        std::copy(obj.getChildren().rbegin(), obj.getChildren().rend(), std::inserter(renderStack, renderStack.end()));
     }
 }
 

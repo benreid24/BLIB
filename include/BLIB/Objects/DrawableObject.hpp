@@ -242,9 +242,10 @@ void DrawableObject<TCom>::addToScene(rc::Scene* scene, rc::UpdateSpeed updateFr
 
 template<typename TCom>
 void DrawableObject<TCom>::setHidden(bool hide) {
-#ifdef BLIB_DEBUG
-    if (!handle) { throw std::runtime_error("Cannot hide un-created entity"); }
-#endif
+    if (!handle) {
+        BL_LOG_DEBUG << "Cannot set hidden on DrawableObject without a component";
+        return;
+    }
 
     component().setHidden(hide);
 }

@@ -13,21 +13,41 @@ Pipeline::Pipeline(Renderer& renderer, std::uint32_t id, PipelineParameters&& pa
 , renderer(renderer)
 , createParams(params) {
     layout = renderer.pipelineLayoutCache().getLayout(std::move(params.layoutParams));
-    for (auto& set : pipelines) { set.fill(nullptr); }
+    pipelines.reserve(8);
     subscribe(renderer.getSignalChannel());
 }
 
 Pipeline::~Pipeline() {
     for (auto& set : pipelines) {
-        for (const VkPipeline pipeline : set) {
+        for (const VkPipeline pipeline : set.pipelines) {
             if (pipeline != nullptr) { vkDestroyPipeline(renderer.vulkanState().getDevice(), pipeline, nullptr); }
         }
     }
 }
 
+VkPipeline Pipeline::rawPipeline(std::uint32_t renderPassId, std::uint32_t specializationId) {
+    auto it = std::lower_bound(
+        pipelines.begin(),
+        pipelines.end(),
+        specializationId,
+        [](const Permutation& left, std::uint32_t right) { return left.specialization < right; }
+    );
+    if (it == pipelines.end() || it->specialization != specializationId) {
+        // TODO - build params
+        PipelineSpecialization spec = createParams.mainSpecialization;
+        for (unsigned int i = 0; i < cfg::Limits::MaxPipelineSpecializations; ++i) {
+            if ((specializationId & (0x1 << i)) != 0) { spec.combine(createParams.specializations[i]); }
+        }
+        it = pipelines.emplace(it, specializationId, std::move(spec));
+    }
+
+    if (!it->pipelines[renderPassId]) { createForRenderPass(renderPassId, *it); }
+    return it->pipelines[renderPassId];
+}
+
 void Pipeline::bind(VkCommandBuffer commandBuffer, std::uint32_t renderPassId, std::uint32_t spec) {
-    if (!pipelines[spec][renderPassId]) { createForRenderPass(renderPassId, spec); }
-    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelines[spec][renderPassId]);
+    const VkPipeline pipeline = rawPipeline(renderPassId, spec);
+    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
     if (createParams.rasterizer.depthBiasEnable == VK_TRUE) {
         const auto& s = renderer.getSettings();
         vkCmdSetDepthBias(
@@ -39,19 +59,13 @@ void Pipeline::bind(VkCommandBuffer commandBuffer, std::uint32_t renderPassId, s
     }
 }
 
-void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
-    PipelineSpecialization& specialization = spec > 0 && spec <= createParams.specializations.size() ?
-                                                 createParams.specializations[spec - 1] :
-                                                 createParams.mainSpecialization;
-    if (spec > createParams.specializations.size()) {
-        BL_LOG_ERROR << "Pipeline being used with invalid specialization: " << spec;
-    }
-
-    RenderPass& renderPass = renderer.renderPassCache().getRenderPass(rpid);
+void Pipeline::createForRenderPass(std::uint32_t rpid, Permutation& permutation) {
+    PipelineSpecialization& specialization = permutation.specializationParams;
+    RenderPass&             renderPass     = renderer.renderPassCache().getRenderPass(rpid);
 
     // configure color blending
-    BlendParameters& colorBlending = specialization.attachmentBlendingSpecialized ? specialization.attachmentBlending :
-                                                                                    createParams.colorBlending;
+    BlendParameters& colorBlending = specialization.attachmentBlending ? specialization.attachmentBlending.value() :
+                                                                         createParams.colorBlending;
     colorBlending.build();
 
     // sample shading
@@ -132,7 +146,8 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     // Configure primitives
     VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
     inputAssembly.sType                  = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-    inputAssembly.topology               = createParams.primitiveType;
+    inputAssembly.topology               = specialization.primitiveTopology ? specialization.primitiveTopology.value() :
+                                                                              createParams.primitiveType;
     inputAssembly.primitiveRestartEnable = VK_FALSE;
 
     // Always have 1 dynamic viewport and scissor
@@ -147,6 +162,12 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     dynamicState.dynamicStateCount = createParams.dynamicStates.size();
     dynamicState.pDynamicStates    = createParams.dynamicStates.data();
 
+    VkPipelineRasterizationStateCreateInfo rasterizer = createParams.rasterizer;
+    if (specialization.polygonMode) { rasterizer.polygonMode = specialization.polygonMode.value(); }
+    if (specialization.lineWidth) { rasterizer.lineWidth = specialization.lineWidth.value(); }
+    if (specialization.cullMode) { rasterizer.cullMode = specialization.cullMode.value(); }
+    if (specialization.frontFace) { rasterizer.frontFace = specialization.frontFace.value(); }
+
     VkGraphicsPipelineCreateInfo pipelineInfo{};
     pipelineInfo.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
     pipelineInfo.stageCount          = shaderStages.size();
@@ -154,10 +175,10 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
     pipelineInfo.pVertexInputState   = &vertexInputInfo;
     pipelineInfo.pInputAssemblyState = &inputAssembly;
     pipelineInfo.pViewportState      = &viewportState;
-    pipelineInfo.pRasterizationState = &createParams.rasterizer;
+    pipelineInfo.pRasterizationState = &rasterizer;
     pipelineInfo.pMultisampleState   = &createParams.msaa;
-    pipelineInfo.pDepthStencilState  = specialization.depthStencilSpecialized ? &specialization.depthStencil :
-                                                                                createParams.depthStencil;
+    pipelineInfo.pDepthStencilState  = specialization.depthStencil ? &specialization.depthStencil.value() :
+                                                                     createParams.depthStencil;
     pipelineInfo.pColorBlendState    = &colorBlending.colorBlending;
     pipelineInfo.pDynamicState       = &dynamicState;
     pipelineInfo.layout              = layout->rawLayout();
@@ -172,7 +193,7 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, std::uint32_t spec) {
             1,
             &pipelineInfo,
             nullptr,
-            &pipelines[spec][rpid]
+            &permutation.pipelines[rpid]
         )
         != VK_SUCCESS) {
         throw std::runtime_error("Failed to create graphics pipeline");
@@ -201,15 +222,21 @@ void Pipeline::process(const event::SettingsChanged& event) {
 void Pipeline::process(const event::RenderPassInvalidated& event) { recreateForRenderPass(event.renderPass.getId()); }
 
 void Pipeline::recreateForRenderPass(std::uint32_t rpid) {
-    for (std::uint32_t spec = 0; spec < pipelines[rpid].size(); ++spec) {
-        if (pipelines[spec][rpid]) {
+    for (Permutation& permutation : pipelines) {
+        if (permutation.pipelines[rpid]) {
             renderer.getCleanupManager().add([device   = renderer.vulkanState().getDevice(),
-                                              pipeline = pipelines[spec][rpid]]() {
+                                              pipeline = permutation.pipelines[rpid]]() {
                 vkDestroyPipeline(device, pipeline, nullptr);
             });
-            createForRenderPass(rpid, spec);
+            createForRenderPass(rpid, permutation);
         }
     }
+}
+
+Pipeline::Permutation::Permutation(std::uint32_t specialization, PipelineSpecialization&& specializationParams)
+: specialization(specialization)
+, specializationParams(std::move(specializationParams)) {
+    pipelines.fill(nullptr);
 }
 
 } // namespace vk
