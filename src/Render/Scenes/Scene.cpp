@@ -37,6 +37,7 @@ std::uint32_t Scene::registerObserver(RenderTarget* target) {
 
 void Scene::unregisterObserver(std::uint32_t index) {
     RenderTarget* target = targetTable.removeTarget(index);
+    if (engine.getPhase() == engine::Phase::Stopping || engine.getPhase() == engine::Phase::Stopped) { return; }
     if (index < targetTable.nextId()) { doUnregisterObserver(target, index); }
 }
 

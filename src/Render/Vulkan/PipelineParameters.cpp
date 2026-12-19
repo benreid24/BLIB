@@ -1,6 +1,7 @@
 #include <BLIB/Render/Vulkan/PipelineParameters.hpp>
 
 #include <BLIB/Logging.hpp>
+#include <BLIB/Render/Config/PipelineSpecializationId.hpp>
 #include <BLIB/Render/Primitives/Vertex.hpp>
 #include <BLIB/Util/HashCombine.hpp>
 #include <stdexcept>
@@ -263,7 +264,11 @@ PipelineParameters& PipelineParameters::withSpecialization(
         return *this;
     }
 
-    const std::uint32_t i = id - 1;
+    if (!cfg::PipelineSpecializationId::validateSingleId(id)) {
+        throw std::runtime_error("Specialization id must be 0 or a single bit set");
+    }
+
+    const std::uint32_t i = cfg::PipelineSpecializationId::parseIndexFromId(id);
     if (i >= specializations.size()) { throw std::runtime_error("Specialization id out of range"); }
 
     specializations[i] = specialization;

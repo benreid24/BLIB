@@ -5,6 +5,7 @@
 #include <BLIB/Debug/Plugin.hpp>
 #include <BLIB/Engine/Events/Worlds.hpp>
 #include <BLIB/Interfaces/GUI/Elements/Box.hpp>
+#include <BLIB/Interfaces/GUI/Elements/Label.hpp>
 #include <BLIB/Objects/3D/VertexBuffer.hpp>
 #include <BLIB/Signals/Listener.hpp>
 #include <list>
@@ -53,14 +54,18 @@ private:
         obj::o3d::VertexBuffer       vertexBufferTris;
     };
 
+    gui::Label::Ptr         heightOffsetLabel;
     gui::Box::Ptr           controlBox;
     std::list<DebugNavmesh> debugMeshes;
+    float                   heightOffset;
 
     virtual void setup(PluginSetupContext& context) override;
     virtual void update(float dt) override;
     void         refreshControls();
 
+    void onHeightOffsetChanged(const gui::Event&);
     void showNavmesh(unsigned int world, ai::nav::NavmeshAgentGroupId agentGroup, DebugNavmesh::Type type, bool show);
+    bool getNavmeshVisible(unsigned int world, ai::nav::NavmeshAgentGroupId agentGroup, DebugNavmesh::Type type) const;
     virtual void process(const engine::event::WorldDestroyed& signal) override;
 };
 

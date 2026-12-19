@@ -85,6 +85,92 @@ PipelineSpecialization& PipelineSpecialization::withSimpleDepthStencil(
     return *this;
 }
 
+PipelineSpecialization& PipelineSpecialization::withDepthWrite(bool write) {
+    depthWrite = write;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearDepthWrite() {
+    depthWrite.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withDepthTest(bool test) {
+    depthTest = test;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearDepthTest() {
+    depthTest.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withSimpleStencilWrite(bool write, bool test) {
+    withSimpleStencilWriteFrontFace(write, test);
+    withSimpleStencilWriteBackFace(write, test);
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withSimpleStencilWriteFrontFace(bool write, bool test) {
+    if (write || test) { stencilTest = true; }
+
+    frontStencilWrite              = VkStencilOpState{};
+    frontStencilWrite->compareOp   = test ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
+    frontStencilWrite->compareMask = 0xFF;
+    frontStencilWrite->writeMask   = 0xFF;
+    frontStencilWrite->depthFailOp = VK_STENCIL_OP_KEEP;
+    frontStencilWrite->passOp      = write ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
+    frontStencilWrite->failOp      = VK_STENCIL_OP_KEEP;
+    frontStencilWrite->reference   = 1;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withSimpleStencilWriteBackFace(bool write, bool test) {
+    if (write || test) { stencilTest = true; }
+
+    backStencilWrite              = VkStencilOpState{};
+    backStencilWrite->compareOp   = test ? VK_COMPARE_OP_NOT_EQUAL : VK_COMPARE_OP_ALWAYS;
+    backStencilWrite->compareMask = 0xFF;
+    backStencilWrite->writeMask   = 0xFF;
+    backStencilWrite->depthFailOp = VK_STENCIL_OP_KEEP;
+    backStencilWrite->passOp      = write ? VK_STENCIL_OP_REPLACE : VK_STENCIL_OP_KEEP;
+    backStencilWrite->failOp      = VK_STENCIL_OP_KEEP;
+    backStencilWrite->reference   = 1;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withStencilWrite(const VkStencilOpState& stencilWrite) {
+    frontStencilWrite = stencilWrite;
+    backStencilWrite  = stencilWrite;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withStencilWriteFrontFace(const VkStencilOpState& stencilWrite) {
+    frontStencilWrite = stencilWrite;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withStencilWriteBackFace(const VkStencilOpState& stencilWrite) {
+    backStencilWrite = stencilWrite;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearStencilWrite() {
+    frontStencilWrite.reset();
+    backStencilWrite.reset();
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::withStencilTest(bool test) {
+    stencilTest = test;
+    return *this;
+}
+
+PipelineSpecialization& PipelineSpecialization::clearStencilTest() {
+    stencilTest.reset();
+    return *this;
+}
+
 PipelineSpecialization& PipelineSpecialization::clearDepthStencil() {
     depthStencil.reset();
     return *this;
@@ -222,6 +308,11 @@ PipelineSpecialization& PipelineSpecialization::combine(const PipelineSpecializa
     if (other.cullMode) { cullMode = other.cullMode; }
     if (other.frontFace) { frontFace = other.frontFace; }
     if (other.primitiveTopology) { primitiveTopology = other.primitiveTopology; }
+    if (other.depthWrite) { depthWrite = other.depthWrite; }
+    if (other.depthTest) { depthTest = other.depthTest; }
+    if (other.stencilTest) { stencilTest = other.stencilTest; }
+    if (other.frontStencilWrite) { frontStencilWrite = other.frontStencilWrite; }
+    if (other.backStencilWrite) { backStencilWrite = other.backStencilWrite; }
 
     return *this;
 }

@@ -33,9 +33,12 @@ VkPipeline Pipeline::rawPipeline(std::uint32_t renderPassId, std::uint32_t speci
         [](const Permutation& left, std::uint32_t right) { return left.specialization < right; }
     );
     if (it == pipelines.end() || it->specialization != specializationId) {
-        // TODO - build params
-        PipelineSpecialization spec = createParams.mainSpecialization;
-        for (unsigned int i = 0; i < cfg::Limits::MaxPipelineSpecializations; ++i) {
+        PipelineSpecialization spec    = createParams.mainSpecialization;
+        const std::uint32_t    maxSpec = std::min(
+            createParams.specializations.size(),
+            static_cast<std::size_t>(cfg::Limits::MaxPipelineSpecializations)
+        );
+        for (unsigned int i = 0; i < maxSpec; ++i) {
             if ((specializationId & (0x1 << i)) != 0) { spec.combine(createParams.specializations[i]); }
         }
         it = pipelines.emplace(it, specializationId, std::move(spec));
@@ -168,6 +171,20 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, Permutation& permutation)
     if (specialization.cullMode) { rasterizer.cullMode = specialization.cullMode.value(); }
     if (specialization.frontFace) { rasterizer.frontFace = specialization.frontFace.value(); }
 
+    VkPipelineDepthStencilStateCreateInfo depthStencil =
+        specialization.depthStencil ? specialization.depthStencil.value() : *createParams.depthStencil;
+    if (specialization.depthTest) {
+        depthStencil.depthTestEnable = specialization.depthTest.value() ? VK_TRUE : VK_FALSE;
+    }
+    if (specialization.depthWrite) {
+        depthStencil.depthWriteEnable = specialization.depthWrite.value() ? VK_TRUE : VK_FALSE;
+    }
+    if (specialization.stencilTest) {
+        depthStencil.stencilTestEnable = specialization.stencilTest.value() ? VK_TRUE : VK_FALSE;
+    }
+    if (specialization.frontStencilWrite) { depthStencil.front = specialization.frontStencilWrite.value(); }
+    if (specialization.backStencilWrite) { depthStencil.back = specialization.backStencilWrite.value(); }
+
     VkGraphicsPipelineCreateInfo pipelineInfo{};
     pipelineInfo.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
     pipelineInfo.stageCount          = shaderStages.size();
@@ -177,8 +194,7 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, Permutation& permutation)
     pipelineInfo.pViewportState      = &viewportState;
     pipelineInfo.pRasterizationState = &rasterizer;
     pipelineInfo.pMultisampleState   = &createParams.msaa;
-    pipelineInfo.pDepthStencilState  = specialization.depthStencil ? &specialization.depthStencil.value() :
-                                                                     createParams.depthStencil;
+    pipelineInfo.pDepthStencilState  = &depthStencil;
     pipelineInfo.pColorBlendState    = &colorBlending.colorBlending;
     pipelineInfo.pDynamicState       = &dynamicState;
     pipelineInfo.layout              = layout->rawLayout();

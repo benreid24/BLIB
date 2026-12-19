@@ -11,6 +11,9 @@ namespace engine
  * @ingroup Engine
  */
 enum struct Phase {
+    /// The engine is not running
+    Stopped,
+
     /// The engine is starting up
     Starting,
 

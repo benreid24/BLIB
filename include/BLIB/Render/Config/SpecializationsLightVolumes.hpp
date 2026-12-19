@@ -1,7 +1,7 @@
 #ifndef BLIB_RENDER_CONFIG_SPECIALIZATIONSLIGHTVOLUMES_HPP
 #define BLIB_RENDER_CONFIG_SPECIALIZATIONSLIGHTVOLUMES_HPP
 
-#include <cstdint>
+#include <BLIB/Render/Config/PipelineSpecializationId.hpp>
 
 namespace bl
 {
@@ -15,11 +15,11 @@ namespace cfg
  * @ingroup Renderer
  */
 struct SpecializationsLightVolumes {
-    static constexpr std::uint32_t Sunlight         = 0;
-    static constexpr std::uint32_t SpotlightShadow  = 1;
-    static constexpr std::uint32_t Spotlight        = 2;
-    static constexpr std::uint32_t PointlightShadow = 3;
-    static constexpr std::uint32_t Pointlight       = 4;
+    static constexpr std::uint32_t Sunlight         = PipelineSpecializationId::Main;
+    static constexpr std::uint32_t SpotlightShadow  = PipelineSpecializationId::createIdFromIndex(0);
+    static constexpr std::uint32_t Spotlight        = PipelineSpecializationId::createIdFromIndex(1);
+    static constexpr std::uint32_t PointlightShadow = PipelineSpecializationId::createIdFromIndex(2);
+    static constexpr std::uint32_t Pointlight       = PipelineSpecializationId::createIdFromIndex(3);
 };
 
 } // namespace cfg

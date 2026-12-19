@@ -61,7 +61,7 @@ public:
 
     /**
      * @brief Sets a different pipeline specialization to use for the first pass. Only needed if
-     *        using custom pipelines that don't use Specializations3D::OutlineMainPass
+     *        using custom pipelines that don't use Specializations3D::StencilWriteNoTest
      *
      * @param specialization The specialization to use for the main pass
      */

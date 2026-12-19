@@ -121,6 +121,109 @@ public:
     );
 
     /**
+     * @brief Overrides the depth write setting only of the depth stencil state
+     *
+     * @param depthWrite True to write, false to skip write
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withDepthWrite(bool depthWrite);
+
+    /**
+     * @brief Removes the depth write override
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearDepthWrite();
+
+    /**
+     * @brief Overrides the depth test setting only of the depth stencil state
+     *
+     * @param depthTest True to enable depth testing, false to disable
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withDepthTest(bool depthTest);
+
+    /**
+     * @brief Removes the depth test override
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearDepthTest();
+
+    /**
+     * @brief Overrides the stencil test setting only of the depth stencil state
+     *
+     * @param stencilTest True to enable stencil testing, false to disable
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withStencilTest(bool stencilTest);
+
+    /**
+     * @brief Removes the stencil test override
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearStencilTest();
+
+    /**
+     * @brief Overrides the stencil write state of the depth stencil state
+     *
+     * @param stencilWrite True to enable stencil writing, false to disable
+     * @param stencilTest True to enable stencil testing, false to disable
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withSimpleStencilWrite(bool stencilWrite, bool stencilTest);
+
+    /**
+     * @brief Overrides the stencil write state of the depth stencil state. Front face only
+     *
+     * @param stencilWrite True to enable stencil writing, false to disable
+     * @param stencilTest True to enable stencil testing, false to disable
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withSimpleStencilWriteFrontFace(bool stencilWrite, bool stencilTest);
+
+    /**
+     * @brief Overrides the stencil write state of the depth stencil state. Back face only
+     *
+     * @param stencilWrite True to enable stencil writing, false to disable
+     * @param stencilTest True to enable stencil testing, false to disable
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withSimpleStencilWriteBackFace(bool stencilWrite, bool stencilTest);
+
+    /**
+     * @brief Overrides the stencil write state of the depth stencil state
+     *
+     * @param stencilWrite The stencil write state to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withStencilWrite(const VkStencilOpState& stencilWrite);
+
+    /**
+     * @brief Overrides the stencil write state of the depth stencil state. Front face only
+     *
+     * @param stencilWrite The stencil write state to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withStencilWriteFrontFace(const VkStencilOpState& stencilWrite);
+
+    /**
+     * @brief Overrides the stencil write state of the depth stencil state. Back face only
+     *
+     * @param stencilWrite The stencil write state to use
+     * @return A reference to this object
+     */
+    PipelineSpecialization& withStencilWriteBackFace(const VkStencilOpState& stencilWrite);
+
+    /**
+     * @brief Removes the stencil write override
+     *
+     * @return A reference to this object
+     */
+    PipelineSpecialization& clearStencilWrite();
+
+    /**
      * @brief Removes the depth stencil override
      *
      * @return A reference to this object
@@ -239,6 +342,11 @@ private:
     std::optional<VkCullModeFlags>                       cullMode;
     std::optional<VkFrontFace>                           frontFace;
     std::optional<VkPrimitiveTopology>                   primitiveTopology;
+    std::optional<bool>                                  depthWrite;
+    std::optional<bool>                                  depthTest;
+    std::optional<VkStencilOpState>                      frontStencilWrite;
+    std::optional<VkStencilOpState>                      backStencilWrite;
+    std::optional<bool>                                  stencilTest;
 
     friend class Pipeline;
     friend class PipelineParameters;

@@ -10,6 +10,7 @@ target_sources(BLIB PRIVATE
 
 add_subdirectory(Buffers)
 add_subdirectory(Components)
+add_subdirectory(Config)
 add_subdirectory(Descriptors)
 add_subdirectory(Graph)
 add_subdirectory(Lighting)

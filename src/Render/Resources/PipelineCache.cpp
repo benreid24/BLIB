@@ -118,7 +118,37 @@ void PipelineCache::createBuiltins() {
         .setShaderSpecializationValue<std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, 0);
 
     vk::PipelineSpecialization stencilWriteSpecialization;
-    stencilWriteSpecialization.withSimpleDepthStencil(true, true, false, true);
+    stencilWriteSpecialization.withSimpleStencilWrite(true, false);
+
+    vk::PipelineSpecialization stencilTestSpecialization;
+    stencilTestSpecialization.withSimpleStencilWrite(false, true);
+
+    vk::PipelineSpecialization stencilWriteAndTestSpecialization;
+    stencilWriteAndTestSpecialization.withSimpleStencilWrite(true, true);
+
+    vk::PipelineSpecialization depthTestDisabledSpecialization;
+    depthTestDisabledSpecialization.withDepthTest(false);
+
+    vk::PipelineSpecialization depthWriteDisabledSpecialization;
+    depthWriteDisabledSpecialization.withDepthWrite(false);
+
+    vk::PipelineSpecialization primitivePointsSpecialization;
+    primitivePointsSpecialization.withPrimitiveTopology(VK_PRIMITIVE_TOPOLOGY_POINT_LIST);
+
+    vk::PipelineSpecialization primitiveLinesSpecialization;
+    primitiveLinesSpecialization.withPrimitiveTopology(VK_PRIMITIVE_TOPOLOGY_LINE_LIST);
+
+    vk::PipelineSpecialization wideLinesSpecialization;
+    wideLinesSpecialization.withLineWidth(2.f);
+
+    vk::PipelineSpecialization faceCullDisabledSpecialization;
+    faceCullDisabledSpecialization.withCullMode(VK_CULL_MODE_NONE);
+
+    vk::PipelineSpecialization polygonModePointsSpecialization;
+    polygonModePointsSpecialization.withPolygonMode(VK_POLYGON_MODE_POINT);
+
+    vk::PipelineSpecialization polygonModeLinesSpecialization;
+    polygonModeLinesSpecialization.withPolygonMode(VK_POLYGON_MODE_LINE);
 
     createPipeline(
         cfg::PipelineIds::Mesh3D,
@@ -131,9 +161,19 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
-            .withDeclareSpecializations(2)
+            .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
-            .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilTestNoWrite, stencilTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteAndTest, stencilWriteAndTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthTestDisabled, depthTestDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthWriteDisabled, depthWriteDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitivePoints, primitivePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitiveLines, primitiveLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::WideLines2, wideLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::FaceCullingDisabled, faceCullDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModePoints, polygonModePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModeLines, polygonModeLinesSpecialization)
             .build()
     );
 
@@ -151,9 +191,19 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
-            .withDeclareSpecializations(2)
+            .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
-            .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilTestNoWrite, stencilTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteAndTest, stencilWriteAndTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthTestDisabled, depthTestDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthWriteDisabled, depthWriteDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitivePoints, primitivePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitiveLines, primitiveLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::WideLines2, wideLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::FaceCullingDisabled, faceCullDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModePoints, polygonModePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModeLines, polygonModeLinesSpecialization)
             .build()
     );
 
@@ -168,9 +218,19 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
-            .withDeclareSpecializations(2)
+            .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
-            .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilTestNoWrite, stencilTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteAndTest, stencilWriteAndTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthTestDisabled, depthTestDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthWriteDisabled, depthWriteDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitivePoints, primitivePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitiveLines, primitiveLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::WideLines2, wideLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::FaceCullingDisabled, faceCullDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModePoints, polygonModePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModeLines, polygonModeLinesSpecialization)
             .build()
     );
 
@@ -188,9 +248,19 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DFactory>()
-            .withDeclareSpecializations(2)
+            .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
-            .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilTestNoWrite, stencilTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteAndTest, stencilWriteAndTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthTestDisabled, depthTestDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthWriteDisabled, depthWriteDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitivePoints, primitivePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitiveLines, primitiveLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::WideLines2, wideLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::FaceCullingDisabled, faceCullDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModePoints, polygonModePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModeLines, polygonModeLinesSpecialization)
             .build()
     );
 
@@ -208,9 +278,19 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DSkinnedFactory>()
-            .withDeclareSpecializations(2)
+            .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
-            .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilTestNoWrite, stencilTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteAndTest, stencilWriteAndTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthTestDisabled, depthTestDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthWriteDisabled, depthWriteDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitivePoints, primitivePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitiveLines, primitiveLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::WideLines2, wideLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::FaceCullingDisabled, faceCullDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModePoints, polygonModePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModeLines, polygonModeLinesSpecialization)
             .build()
     );
 
@@ -231,9 +311,19 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .addDescriptorSet<dsi::Scene3DFactory>()
             .addDescriptorSet<dsi::Object3DSkinnedFactory>()
-            .withDeclareSpecializations(2)
+            .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
-            .withSpecialization(cfg::Specializations3D::OutlineMainPass, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilTestNoWrite, stencilTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::StencilWriteAndTest, stencilWriteAndTestSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthTestDisabled, depthTestDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::DepthWriteDisabled, depthWriteDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitivePoints, primitivePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PrimitiveLines, primitiveLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::WideLines2, wideLinesSpecialization)
+            .withSpecialization(cfg::Specializations3D::FaceCullingDisabled, faceCullDisabledSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModePoints, polygonModePointsSpecialization)
+            .withSpecialization(cfg::Specializations3D::PolygonModeLines, polygonModeLinesSpecialization)
             .build()
     );
 
@@ -301,7 +391,7 @@ void PipelineCache::createBuiltins() {
                     .withBlendConfig(blendAdd)
             )
             .withSpecialization(
-                0,
+                cfg::PipelineSpecializationId::Main,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::uint32_t) * 2, 2)
                     .setShaderSpecializationValue<
@@ -352,7 +442,7 @@ void PipelineCache::createBuiltins() {
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
             )
             .withSpecialization(
-                0,
+                cfg::PipelineSpecializationId::Main,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(vertexAndFragment, sizeof(std::int32_t), 1)
                     .setShaderSpecializationValue<std::int32_t>(vertexAndFragment, 0, 0, sampleCount)
@@ -702,7 +792,7 @@ void PipelineCache::createBuiltins() {
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
             .addDescriptorSet<dsi::GlobalDataFactory>()
             .withSpecialization(
-                0,
+                cfg::PipelineSpecializationId::Main,
                 vk::PipelineSpecialization()
                     .createShaderSpecializations(VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(std::uint32_t) * 2, 2)
                     .setShaderSpecializationValue<std::uint32_t>(VK_SHADER_STAGE_FRAGMENT_BIT, 0, 0, 1)

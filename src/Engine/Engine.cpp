@@ -33,6 +33,7 @@ float toRealSeconds(std::int64_t microseconds, float scale) {
 
 Engine::Engine(const Settings& settings)
 : engineSettings(settings)
+, phase(Phase::Stopped)
 , timeScale(1.f)
 , isSetup(false)
 , extraState(StateMask::None)
@@ -67,6 +68,8 @@ Engine::Engine(const Settings& settings)
 }
 
 Engine::~Engine() {
+    phase = Phase::Stopping;
+
     if (renderingThread.has_value()) {
         renderThreadShouldRun = false;
         renderingCv.notify_one();
@@ -153,6 +156,7 @@ bool Engine::run(StateFactory&& factory) {
 bool Engine::setup() {
     if (isSetup) { return true; }
     isSetup = true;
+    phase   = Phase::Starting;
 
     assetRepository.loadRepository();
 
@@ -192,6 +196,8 @@ bool Engine::loop() {
     workers.start();
     fastTaskWorkers.start(2);
     longTaskWorkers.start(2);
+    phase = Phase::Running;
+
     states.top()->activate(*this);
     logging::Config::setIsBuffering(true);
     eventEmitter.emit<event::Startup>({states.top()});

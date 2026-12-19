@@ -28,12 +28,13 @@ VkPhysicalDeviceProperties* globalDeviceProperties = nullptr;
 const std::unordered_set<std::string> RequestedValidationLayers{"VK_LAYER_KHRONOS_validation"};
 #endif
 
-constexpr std::array<const char*, 5> RequiredDeviceExtensions{
+constexpr std::array<const char*, 6> RequiredDeviceExtensions{
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_EXT_DEPTH_CLIP_ENABLE_EXTENSION_NAME,
     VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME,
     VK_KHR_UNIFORM_BUFFER_STANDARD_LAYOUT_EXTENSION_NAME,
-    VK_KHR_MAINTENANCE_4_EXTENSION_NAME
+    VK_KHR_MAINTENANCE_4_EXTENSION_NAME,
+    VK_KHR_MAINTENANCE_5_EXTENSION_NAME
 };
 constexpr std::array<const char*, 1> OptionalDeviceExtensions{VK_EXT_DEBUG_UTILS_EXTENSION_NAME};
 
@@ -381,10 +382,15 @@ void VulkanLayer::createLogicalDevice() {
     maintenance4Features.sType        = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_FEATURES;
     maintenance4Features.maintenance4 = VK_TRUE;
 
+    VkPhysicalDeviceMaintenance5Features maintenance5Features{};
+    maintenance5Features.sType        = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_FEATURES;
+    maintenance5Features.maintenance5 = VK_TRUE;
+    maintenance5Features.pNext        = &maintenance4Features;
+
     VkPhysicalDeviceVulkan12Features vulkan12Features{};
     vulkan12Features.sType                       = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
     vulkan12Features.uniformBufferStandardLayout = VK_TRUE;
-    vulkan12Features.pNext                       = &maintenance4Features;
+    vulkan12Features.pNext                       = &maintenance5Features;
 
     // extension features
     VkPhysicalDeviceShaderAtomicFloatFeaturesEXT atomicFloatFeatures{};

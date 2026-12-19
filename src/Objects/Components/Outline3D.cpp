@@ -16,7 +16,7 @@ Outline3D::Outline3D()
 , outline(nullptr)
 , drawable(nullptr)
 , returnSpecialization(0)
-, outlineSpecialization(rc::cfg::Specializations3D::OutlineMainPass) {}
+, outlineSpecialization(rc::cfg::Specializations3D::StencilWriteNoTest) {}
 
 void Outline3D::init(ecs::Registry& r, ecs::Entity e, rc::rcom::DrawableBase* d) {
     entityId = e;

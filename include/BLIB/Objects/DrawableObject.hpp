@@ -70,6 +70,13 @@ public:
     void setHidden(bool hide);
 
     /**
+     * @brief Returns whether the entity is hidden or not. May only be called on entities in a scene
+     *
+     * @return True if hidden, false if visible
+     */
+    bool isHidden() const;
+
+    /**
      * @brief Removes the entity from the scene or overlay that it is in
      */
     void removeFromScene();
@@ -248,6 +255,15 @@ void DrawableObject<TCom>::setHidden(bool hide) {
     }
 
     component().setHidden(hide);
+}
+
+template<typename TCom>
+bool DrawableObject<TCom>::isHidden() const {
+    if (!handle) {
+        BL_LOG_DEBUG << "Cannot get hidden on DrawableObject without a component";
+        return true;
+    }
+    return component().isHidden();
 }
 
 template<typename TCom>
