@@ -11,6 +11,7 @@ set(JPH_USE_VK OFF)
 set(JPH_USE_MTL OFF)
 set(JPH_USE_DX12 OFF)
 
+add_compile_definitions(JPH_DEBUG_RENDERER=1)
 include("${PHYSICS_REPO_ROOT}/Jolt/Jolt.cmake")
 
 # Restore them for subsequent targets.

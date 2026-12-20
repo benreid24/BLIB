@@ -10,7 +10,8 @@ class Debug;
 namespace plugins
 {
 class NavmeshPlugin;
-}
+class JoltPhysicsPlugin;
+} // namespace plugins
 
 /**
  * @brief Collection of builtin debug plugins
@@ -24,8 +25,14 @@ public:
      */
     plugins::NavmeshPlugin& getNavmeshPlugin() { return *navmeshPlugin; }
 
+    /**
+     * @brief Returns the jolt physics debug plugin
+     */
+    plugins::JoltPhysicsPlugin& getJoltPhysicsPlugin() { return *joltPhysicsPlugin; }
+
 private:
-    plugins::NavmeshPlugin* navmeshPlugin = nullptr;
+    plugins::NavmeshPlugin*     navmeshPlugin = nullptr;
+    plugins::JoltPhysicsPlugin* joltPhysicsPlugin;
 
     BuiltinPlugins() = default;
     void init(Debug& owner);

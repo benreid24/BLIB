@@ -82,6 +82,9 @@ function(configure_blib_target target_name)
         endif()
     endif()
 
+    # Jolt physics debug renderer
+    target_compile_definitions(${target_name} PUBLIC JPH_DEBUG_RENDERER)
+
     # Include directories
     target_include_directories(${target_name} PUBLIC
         ${BLIB_PATH}/include

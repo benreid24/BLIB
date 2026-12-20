@@ -222,9 +222,7 @@ void NavmeshPlugin::setup(PluginSetupContext& context) {
     subscribe(context.getEngine().getSignalChannel());
 }
 
-void NavmeshPlugin::update(float dt) {
-    // TODO - update navmesh debug rendering
-}
+void NavmeshPlugin::update(float) {}
 
 void NavmeshPlugin::refreshControls() {
     controlBox->clearChildren(true);
