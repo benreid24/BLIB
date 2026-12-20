@@ -43,7 +43,16 @@ private:
             NavmeshClosedList,
             NavmeshNodes,
             NavmeshBVTree,
-            NavmeshPortals
+            NavmeshPortals,
+            HeightFieldSolid,
+            HeightFieldWalkable,
+            CompactHeightFieldSolid,
+            CompactHeightFieldRegions,
+            CompactHeightFieldDistance,
+            RegionConnections,
+            RawContours,
+            PolyMesh,
+            PolyMeshDetail
         };
 
         unsigned int                 world;

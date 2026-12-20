@@ -96,7 +96,7 @@ public:
             std::uint32_t       newSize = std::max(getSize(), static_cast<std::uint32_t>(1)) * 2;
             while (newSize < size) { newSize *= 2; }
             resize(newSize);
-            for (DirtyRange& dirty : dirtyRanges) { dirty.markDirty(oldSize, newSize); }
+            for (DirtyRange& dirty : dirtyRanges) { dirty.markDirty(oldSize, newSize - oldSize); }
             return true;
         }
         return false;

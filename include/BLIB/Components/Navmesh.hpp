@@ -124,6 +124,46 @@ public:
      */
     Poly getPoly(ai::nav::NavmeshAgentGroupId groupId, dtPolyRef ref) const;
 
+    /**
+     * @brief Returns the heightfield for the given group
+     *
+     * @param groupId The group id to get the heightfield for
+     * @return A pointer to the heightfield for the given group
+     */
+    rcHeightfield* getHeightfield(ai::nav::NavmeshAgentGroupId groupId);
+
+    /**
+     * @brief Returns the compact heightfield for the given group
+     *
+     * @param groupId The group id to get the compact heightfield for
+     * @return A pointer to the compact heightfield for the given group
+     */
+    rcCompactHeightfield* getCompactHeightfield(ai::nav::NavmeshAgentGroupId groupId);
+
+    /**
+     * @brief Returns the contour set for the given group
+     *
+     * @param groupId The group id to get the contour set for
+     * @return A pointer to the contour set for the given group
+     */
+    rcContourSet* getContourSet(ai::nav::NavmeshAgentGroupId groupId);
+
+    /**
+     * @brief Returns the poly mesh for the given group
+     *
+     * @param groupId The group id to get the poly mesh for
+     * @return A pointer to the poly mesh for the given group
+     */
+    rcPolyMesh* getPolyMesh(ai::nav::NavmeshAgentGroupId groupId);
+
+    /**
+     * @brief Returns the poly mesh detail for the given group
+     *
+     * @param groupId The group id to get the poly mesh detail for
+     * @return A pointer to the poly mesh detail for the given group
+     */
+    rcPolyMeshDetail* getPolyMeshDetail(ai::nav::NavmeshAgentGroupId groupId);
+
 private:
     struct Instance {
         dtNavMesh*            navmesh            = nullptr;

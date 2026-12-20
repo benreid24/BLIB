@@ -32,6 +32,8 @@ Overlay::Overlay(engine::Engine& e)
 }
 
 Overlay::~Overlay() {
+    if (engine.getPhase() == engine::Phase::Stopped || engine.getPhase() == engine::Phase::Stopping) { return; }
+
     // reset viewports to prevent read into invalid memory
     for (ovy::OverlayObject* obj : all) { obj->overlayViewport = nullptr; }
 }

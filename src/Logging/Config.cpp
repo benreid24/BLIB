@@ -196,8 +196,20 @@ void Config::flushBuffer(unsigned int i) {
     std::unique_lock outputLock(outputMutex);
     std::unique_lock flushLock(buffer.flushMutex);
 
-    const unsigned int lineCount = buffer.head.load();
+    unsigned int lineCount = buffer.head.load();
     if (lineCount == 0) { return; }
+
+    if (lineCount > buffer.lines.size()) {
+        outputLineLocked(
+            "Log buffer overflow, increase buffer size or flush frequency. Dropping "
+                + std::to_string(lineCount - buffer.lines.size())
+                + " lines.",
+            Critical,
+            std::time(nullptr),
+            false
+        );
+        lineCount = buffer.lines.size();
+    }
 
     for (unsigned int i = 0; i < lineCount; ++i) {
         Line& line = buffer.lines[i];

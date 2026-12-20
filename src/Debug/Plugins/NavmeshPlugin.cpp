@@ -7,6 +7,7 @@
 #include <BLIB/Systems/PathfindingSystem3D.hpp>
 #include <DebugDraw.h>
 #include <DetourDebugDraw.h>
+#include <RecastDebugDraw.h>
 #include <format>
 
 namespace bl
@@ -240,79 +241,64 @@ void NavmeshPlugin::refreshControls() {
             const auto&       group = world->getNavmeshAgentGroupTable().getGroupConfig(j);
             const std::string label = std::format("{} Agent ({:.1f}h, {:.1f}r)", prefix, group.height, group.radius);
 
-            gui::Box::Ptr   groupBox = gui::Box::create(gui::LinePacker::create(gui::LinePacker::Vertical));
-            gui::Box::Ptr   row      = gui::Box::create(gui::LinePacker::create());
-            gui::Label::Ptr lbl      = gui::Label::create(label);
-            lbl->setColor(sf::Color::White, sf::Color::Transparent);
-            row->pack(lbl, true, true);
-            groupBox->pack(row, true, false);
+            gui::Box::Ptr groupBox = gui::Box::create(gui::LinePacker::create(gui::LinePacker::Vertical));
+            groupBox->setColor(sf::Color::Transparent, sf::Color(100, 155, 255));
+            groupBox->setOutlineThickness(1.f);
 
+            gui::Box::Ptr   row = gui::Box::create(gui::LinePacker::create());
+            gui::Label::Ptr lbl = gui::Label::create(label);
+            lbl->setColor(sf::Color(100, 155, 255), sf::Color::Transparent);
+            lbl->setStyle(sf::Text::Bold);
+            row->pack(lbl, true, true);
+
+            groupBox->pack(row, true, false);
             row = gui::Box::create(gui::LinePacker::create());
 
-            gui::Label::Ptr buttonLabel = gui::Label::create("Navmesh");
-            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
-            gui::CheckButton::Ptr toggleButton = gui::CheckButton::create(buttonLabel);
-            toggleButton->setColor(sf::Color::White, sf::Color::Black);
-            toggleButton->setValue(getNavmeshVisible(i, j, DebugNavmesh::Type::Navmesh));
-            toggleButton->getSignal(gui::Event::LeftClicked)
-                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
-                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
-                    const bool              show = cb->getValue();
-                    showNavmesh(i, j, DebugNavmesh::Type::Navmesh, show);
-                });
-            row->pack(toggleButton, false, true);
+            const auto addButton = [this, world, i, j, &row](std::string label, DebugNavmesh::Type type) {
+                gui::Label::Ptr buttonLabel = gui::Label::create(label);
+                buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
+                gui::CheckButton::Ptr toggleButton = gui::CheckButton::create(buttonLabel);
+                toggleButton->setColor(sf::Color::White, sf::Color::Black);
+                toggleButton->setValue(getNavmeshVisible(i, j, type));
+                toggleButton->getSignal(gui::Event::LeftClicked)
+                    .willAlwaysCall([this, i, j, type, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
+                        const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
+                        const bool              show = cb->getValue();
+                        showNavmesh(i, j, type, show);
+                    });
+                row->pack(toggleButton, false, true);
+            };
 
-            buttonLabel = gui::Label::create("Closed list");
-            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
-            toggleButton = gui::CheckButton::create(buttonLabel);
-            toggleButton->setColor(sf::Color::White, sf::Color::Black);
-            toggleButton->setValue(getNavmeshVisible(i, j, DebugNavmesh::Type::NavmeshClosedList));
-            toggleButton->getSignal(gui::Event::LeftClicked)
-                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
-                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
-                    const bool              show = cb->getValue();
-                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshClosedList, show);
-                });
-            row->pack(toggleButton, false, true);
+            addButton("Navmesh", DebugNavmesh::Type::Navmesh);
+            addButton("Closed list", DebugNavmesh::Type::NavmeshClosedList);
+            addButton("Path Nodes", DebugNavmesh::Type::NavmeshNodes);
+            addButton("BV Tree", DebugNavmesh::Type::NavmeshBVTree);
+            addButton("Portals", DebugNavmesh::Type::NavmeshPortals);
 
-            buttonLabel = gui::Label::create("Path Nodes");
-            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
-            toggleButton = gui::CheckButton::create(buttonLabel);
-            toggleButton->setColor(sf::Color::White, sf::Color::Black);
-            toggleButton->setValue(getNavmeshVisible(i, j, DebugNavmesh::Type::NavmeshNodes));
-            toggleButton->getSignal(gui::Event::LeftClicked)
-                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
-                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
-                    const bool              show = cb->getValue();
-                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshNodes, show);
-                });
-            row->pack(toggleButton, false, true);
+            groupBox->pack(row, true, false);
+            row = gui::Box::create(gui::LinePacker::create());
 
-            buttonLabel = gui::Label::create("BV Tree");
-            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
-            toggleButton = gui::CheckButton::create(buttonLabel);
-            toggleButton->setColor(sf::Color::White, sf::Color::Black);
-            toggleButton->setValue(getNavmeshVisible(i, j, DebugNavmesh::Type::NavmeshBVTree));
-            toggleButton->getSignal(gui::Event::LeftClicked)
-                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
-                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
-                    const bool              show = cb->getValue();
-                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshBVTree, show);
-                });
-            row->pack(toggleButton, false, true);
+            addButton("Heightfield Solid", DebugNavmesh::Type::HeightFieldSolid);
+            addButton("Heightfield Walkable", DebugNavmesh::Type::HeightFieldWalkable);
 
-            buttonLabel = gui::Label::create("Portals");
-            buttonLabel->setColor(sf::Color::White, sf::Color::Transparent);
-            toggleButton = gui::CheckButton::create(buttonLabel);
-            toggleButton->setColor(sf::Color::White, sf::Color::Black);
-            toggleButton->setValue(getNavmeshVisible(i, j, DebugNavmesh::Type::NavmeshPortals));
-            toggleButton->getSignal(gui::Event::LeftClicked)
-                .willAlwaysCall([this, i, j, lbl = buttonLabel](const gui::Event&, gui::Element* btn) {
-                    const gui::CheckButton* cb   = dynamic_cast<const gui::CheckButton*>(btn);
-                    const bool              show = cb->getValue();
-                    showNavmesh(i, j, DebugNavmesh::Type::NavmeshPortals, show);
-                });
-            row->pack(toggleButton, false, true);
+            groupBox->pack(row, true, false);
+            row = gui::Box::create(gui::LinePacker::create());
+
+            addButton("Compact Heightfield Solid", DebugNavmesh::Type::CompactHeightFieldSolid);
+            addButton("Compact Heightfield Regions", DebugNavmesh::Type::CompactHeightFieldRegions);
+
+            groupBox->pack(row, true, false);
+            row = gui::Box::create(gui::LinePacker::create());
+
+            addButton("Compact Heightfield Distance", DebugNavmesh::Type::CompactHeightFieldDistance);
+            addButton("Region Connections", DebugNavmesh::Type::RegionConnections);
+
+            groupBox->pack(row, true, false);
+            row = gui::Box::create(gui::LinePacker::create());
+
+            addButton("Raw Contours", DebugNavmesh::Type::RawContours);
+            addButton("Poly Mesh", DebugNavmesh::Type::PolyMesh);
+            addButton("Poly Mesh Detail", DebugNavmesh::Type::PolyMeshDetail);
 
             groupBox->pack(row, true, false);
             controlBox->pack(groupBox, true, false);
@@ -393,6 +379,33 @@ void NavmeshPlugin::showNavmesh(
         break;
     case DebugNavmesh::NavmeshPortals:
         duDebugDrawNavMeshPortals(&debugDraw, *navmesh);
+        break;
+    case DebugNavmesh::HeightFieldSolid:
+        duDebugDrawHeightfieldSolid(&debugDraw, *navmeshComponent->getHeightfield(agentGroup));
+        break;
+    case DebugNavmesh::HeightFieldWalkable:
+        duDebugDrawHeightfieldWalkable(&debugDraw, *navmeshComponent->getHeightfield(agentGroup));
+        break;
+    case DebugNavmesh::CompactHeightFieldSolid:
+        duDebugDrawCompactHeightfieldSolid(&debugDraw, *navmeshComponent->getCompactHeightfield(agentGroup));
+        break;
+    case DebugNavmesh::CompactHeightFieldRegions:
+        duDebugDrawCompactHeightfieldRegions(&debugDraw, *navmeshComponent->getCompactHeightfield(agentGroup));
+        break;
+    case DebugNavmesh::CompactHeightFieldDistance:
+        duDebugDrawCompactHeightfieldDistance(&debugDraw, *navmeshComponent->getCompactHeightfield(agentGroup));
+        break;
+    case DebugNavmesh::RegionConnections:
+        duDebugDrawRegionConnections(&debugDraw, *navmeshComponent->getContourSet(agentGroup));
+        break;
+    case DebugNavmesh::RawContours:
+        duDebugDrawRawContours(&debugDraw, *navmeshComponent->getContourSet(agentGroup));
+        break;
+    case DebugNavmesh::PolyMesh:
+        duDebugDrawPolyMesh(&debugDraw, *navmeshComponent->getPolyMesh(agentGroup));
+        break;
+    case DebugNavmesh::PolyMeshDetail:
+        duDebugDrawPolyMeshDetail(&debugDraw, *navmeshComponent->getPolyMeshDetail(agentGroup));
         break;
     }
 

@@ -326,6 +326,31 @@ dtNavMesh* Navmesh::getNavmesh(ai::nav::NavmeshAgentGroupId groupId) {
     return navmeshes[groupId].navmesh;
 }
 
+rcHeightfield* Navmesh::getHeightfield(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return navmeshes[groupId].heightfield;
+}
+
+rcCompactHeightfield* Navmesh::getCompactHeightfield(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return navmeshes[groupId].compactHeightfield;
+}
+
+rcContourSet* Navmesh::getContourSet(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return navmeshes[groupId].contourSet;
+}
+
+rcPolyMesh* Navmesh::getPolyMesh(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return navmeshes[groupId].polyMesh;
+}
+
+rcPolyMeshDetail* Navmesh::getPolyMeshDetail(ai::nav::NavmeshAgentGroupId groupId) {
+    if (groupId >= navmeshes.size()) { groupId = ai::nav::NavmeshAgentConfig::DefaultGroupId; }
+    return navmeshes[groupId].polyMeshDetail;
+}
+
 Navmesh::Poly Navmesh::getPoly(ai::nav::NavmeshAgentGroupId group, dtPolyRef ref) const {
     auto& nav = navmeshes[group];
 
