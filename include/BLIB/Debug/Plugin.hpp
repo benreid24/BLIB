@@ -49,7 +49,13 @@ protected:
     virtual void setup(PluginSetupContext& context) = 0;
 
     /**
-     * @brief Derived classes should put any per-tick update logic in here
+     * @brief Called once per engine update loop before any system updates are dispatched
+     */
+    virtual void preUpdate() {}
+
+    /**
+     * @brief Derived classes should put any per-tick update logic in here. Called after all per-tick system updates
+     *        complete and before the render thread is unblocked
      *
      * @param dt Elapsed engine time in seconds
      */

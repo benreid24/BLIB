@@ -44,6 +44,11 @@ void Debug::cleanup() {
     world.release();
 }
 
+void Debug::preUpdate() {
+    if (!active) { return; }
+    for (auto& [_, plugin] : plugins) { plugin->preUpdate(); }
+}
+
 void Debug::update(float dt) {
     if (!active) { return; }
     for (auto& [_, plugin] : plugins) { plugin->update(dt); }

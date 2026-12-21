@@ -96,22 +96,22 @@ public:
     bool isActive() { return active; }
 
     /**
-     * @brief Returns the observer that debug entities should be rendered in
+     * @brief Returns the observer that debug UI entities should be rendered in
      */
     rc::Observer& getObserver() { return *observer; }
 
     /**
-     * @brief Returns the world that debug entities should be created in
+     * @brief Returns the world that debug UI entities should be created in
      */
     engine::World& getWorld() { return *world; }
 
     /**
-     * @brief Returns the world that debug entities should be created in
+     * @brief Returns the world that debug UI entities should be created in
      */
     engine::World::Ref<World> getWorldRef() { return world; }
 
     /**
-     * @brief Returns the overlay that debug entities are rendered in
+     * @brief Returns the overlay that debug UI entities are rendered in
      */
     rc::Overlay& getOverlay() { return world->typedScene(); }
 
@@ -132,6 +132,7 @@ private:
     Debug(engine::Engine& engine);
     void init();
     void cleanup();
+    void preUpdate();
     void update(float dt);
     void initPlugin(Plugin& plugin);
     bool processEvent(const sf::Event& event);

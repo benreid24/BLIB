@@ -347,7 +347,7 @@ TCamera* RenderTarget::setCamera(TArgs&&... args) {
 template<typename TCamera>
 TCamera* RenderTarget::getCurrentCamera() {
     if (hasScene()) {
-        TCamera* camera = dynamic_cast<TCamera*>(scenes.back().camera.get());
+        TCamera* camera = dynamic_cast<TCamera*>(scenes.back().effectiveCamera);
         if (!camera) { BL_LOG_WARN << "Could not convert current camera to type: " << typeid(TCamera).name(); }
         return camera;
     }

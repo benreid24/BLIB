@@ -3,7 +3,11 @@
 
 #include <Jolt/Jolt.h>
 
+#include <BLIB/Objects/3D/Mesh.hpp>
+#include <BLIB/Objects/3D/VertexBuffer.hpp>
 #include <Jolt/Renderer/DebugRenderer.h>
+#include <array>
+#include <atomic>
 #include <cstdint>
 
 namespace bl
@@ -11,7 +15,8 @@ namespace bl
 namespace engine
 {
 class Engine;
-}
+class World3D;
+} // namespace engine
 
 namespace debug
 {
@@ -44,9 +49,67 @@ public:
      */
     void init(engine::Engine& engine);
 
+    /**
+     * @brief Called once per frame to reset instanced draws and accumulated primitives
+     */
+    void reset();
+
 private:
-    engine::Engine* engine;
-    // TODO
+    struct InstancedBatchDraw {
+        obj::o3d::BasicMesh mesh;
+        // TODO - buffer for indexed draw
+
+        void create(
+            engine::Engine&                   engine,
+            const std::vector<Vertex>&        vertices,
+            const std::vector<std::uint32_t>& indices,
+            std::uint32_t                     specialization
+        );
+        void reset();
+        void add(JPH::RMat44Arg modelMatrix, JPH::ColorArg modelColor);
+    };
+
+    struct BatchImpl : public JPH::RefTargetVirtual {
+        BatchImpl(engine::Engine& engine, const Triangle* inTriangles, int inTriangleCount);
+        BatchImpl(
+            engine::Engine&      engine,
+            const Vertex*        inVertices,
+            int                  inVertexCount,
+            const std::uint32_t* inIndices,
+            int                  inIndexCount
+        );
+        virtual ~BatchImpl() = default;
+
+        virtual void AddRef() override { ++refCount; }
+        virtual void Release() override {
+            if (--refCount == 0) { delete this; }
+        }
+
+        engine::Engine&                    engine;
+        std::array<InstancedBatchDraw, 12> drawsByPipeline;
+        std::vector<Vertex>                sourceVertices;
+        std::vector<std::uint32_t>         sourceIndices;
+
+        void                reset();
+        InstancedBatchDraw& getDraw(ECullMode cullMode, ECastShadow castShadow, EDrawMode drawMode);
+
+    private:
+        std::atomic<std::uint32_t> refCount = 0;
+    };
+
+    struct VertexAccumulator {
+        obj::o3d::VertexBuffer buffer;
+
+        void create(engine::Engine& engine, std::uint32_t specialization);
+        void reset();
+        void add(const JPH::Vec3Arg position, JPH::ColorArg color);
+    };
+
+    engine::Engine*                  engine;
+    VertexAccumulator                accumulatedLines;
+    VertexAccumulator                accumulatedTris;
+    VertexAccumulator                accumulatedTrisNoShadow;
+    std::vector<JPH::Ref<BatchImpl>> batches;
 
     virtual void DrawLine(const JPH::Vec3Arg inFrom, const JPH::Vec3Arg inTo, JPH::ColorArg inColor) override;
 

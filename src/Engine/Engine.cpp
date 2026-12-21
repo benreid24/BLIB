@@ -309,6 +309,7 @@ bool Engine::loop() {
         std::uint64_t      totalDt     = 0;
         updateMeasureTimer.restart();
 
+        debugSystem.preUpdate();
         if (!settings().debugPausesSimulation() || !debugSystem.isActive()) {
             ecsSystems.notifyFrameStart();
 
