@@ -1,5 +1,8 @@
 #include <BLIB/Debug/Plugins/JoltPhysicsPlugin.hpp>
 
+#include <BLIB/Engine/Engine.hpp>
+#include <BLIB/Systems/Physics3D.hpp>
+
 namespace bl
 {
 namespace debug
@@ -10,6 +13,9 @@ JoltPhysicsPlugin::JoltPhysicsPlugin()
 : Plugin("Jolt Physics") {}
 
 void JoltPhysicsPlugin::setup(PluginSetupContext& context) {
+    // initializes global Jolt physics allocator etc
+    context.getEngine().systems().registerSystemIfNotExists<sys::Physics3D>();
+
     renderer.init(context.getEngine());
     // TODO - setup UI
 }

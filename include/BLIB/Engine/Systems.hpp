@@ -243,6 +243,9 @@ T& Systems::registerSystem(TArgs&&... args) {
 
 template<typename T, typename... TArgs>
 T& Systems::registerSystemIfNotExists(TArgs&&... args) {
+    const auto it = typeMap.find(typeid(T));
+    if (it != typeMap.end()) { return *static_cast<T*>(it->second); }
+
     std::unique_ptr<T> sys = std::make_unique<T>(std::forward<TArgs>(args)...);
     if (sys->getFrameStage() >= systems.size()) {
         BL_LOG_CRITICAL << "Out of range frame stage index: " << sys->getFrameStage();

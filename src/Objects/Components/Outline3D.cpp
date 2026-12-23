@@ -31,7 +31,7 @@ void Outline3D::showOutline(const rc::Color& color, float thickness) {
     }
     else { outline = registry->emplaceComponent<com::Outline>(entityId, color, thickness); }
     returnSpecialization = drawable->getPipelineSpecialization();
-    drawable->setPipelineSpecialization(outlineSpecialization);
+    drawable->setPipelineSpecialization(returnSpecialization | outlineSpecialization);
 }
 
 void Outline3D::removeOutline(std::uint32_t spec) {
@@ -48,7 +48,7 @@ void Outline3D::removeOutline(std::uint32_t spec) {
 
 void Outline3D::setOutlineSpecialization(std::uint32_t specialization) {
     outlineSpecialization = specialization;
-    if (drawable && outline) { drawable->setPipelineSpecialization(specialization); }
+    if (drawable && outline) { drawable->setPipelineSpecialization(returnSpecialization | specialization); }
 }
 
 } // namespace bcom
