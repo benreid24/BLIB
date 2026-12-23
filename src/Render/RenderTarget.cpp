@@ -314,6 +314,8 @@ void RenderTarget::renderScene(VkCommandBuffer commandBuffer) {
 #endif
 
         currentScene.graph.execute(commandBuffer, currentScene.observerIndex, isRenderTexture);
+        currentScene.descriptorCache.postSceneRender();
+        if (currentScene.overlayDescriptorCache) { currentScene.overlayDescriptorCache->postSceneRender(); }
     }
 }
 

@@ -27,7 +27,7 @@ void SlideshowInstance::bindForPipeline(
     animSystem.bindSlideshowSet(ctx.getCommandBuffer(), layout, setIndex);
 }
 
-void SlideshowInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
+void SlideshowInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) {
     // noop
 }
 

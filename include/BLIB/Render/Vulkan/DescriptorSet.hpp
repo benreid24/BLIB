@@ -89,6 +89,11 @@ public:
     void allocate(VkDescriptorSetLayout layout, bool dedicatedPool = false);
 
     /**
+     * @brief Returns whether or not the descriptor set has been allocated
+     */
+    bool isAllocated() const { return renderer != nullptr && set != VK_NULL_HANDLE; }
+
+    /**
      * @brief Immediately releases the descriptor set if any
      */
     void release();

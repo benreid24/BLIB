@@ -51,6 +51,11 @@ public:
     void updateDescriptors();
 
     /**
+     * @brief Called once after all scenes have rendered but before command buffers are submitted
+     */
+    void postSceneRender();
+
+    /**
      * @brief Fetches the contained descriptor set by type, if present
      *
      * @tparam T The type of descriptor set to fetch

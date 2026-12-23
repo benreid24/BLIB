@@ -81,6 +81,21 @@ public:
     virtual void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) = 0;
 
     /**
+     * @brief Bindful descriptors should implement this to write the per-object set for the given object and frame
+     *
+     * @param writer The writer for the descriptor set being updated
+     * @param set The descriptor set to write to
+     * @param key The scene key of the object being written
+     * @param frameIndex The index to use for PerFrame resources
+     */
+    virtual void writeObjectSet(SetWriteHelper& writer, VkDescriptorSet set, scene::Key key, std::uint32_t frameIndex) {
+        (void)writer;
+        (void)set;
+        (void)key;
+        (void)frameIndex;
+    }
+
+    /**
      * @brief Called when a new object will be using the descriptor set
      *
      * @param entity The ECS id of the new object
@@ -111,6 +126,17 @@ public:
      * @brief Should return whether or not the static descriptor set needs to be updated
      */
     virtual bool dynamicDescriptorUpdateRequired() const = 0;
+
+    /**
+     * @brief Bindful descriptors should implement this to indicate when an object needs its descriptors updated
+     *
+     * @param key The scene key of the object
+     * @return True if the descriptor sets need to be updated, false if they are good to go
+     */
+    virtual bool objectDescriptorUpdateRequired(scene::Key key) const {
+        (void)key;
+        return false;
+    }
 
     /**
      * @brief Returns the dynamic offset to use at pipeline bind time

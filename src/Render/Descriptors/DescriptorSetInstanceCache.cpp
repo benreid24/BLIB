@@ -28,6 +28,10 @@ void DescriptorSetInstanceCache::updateDescriptors() {
     for (auto& pair : cache) { pair.second->updateDescriptors(); }
 }
 
+void DescriptorSetInstanceCache::postSceneRender() {
+    for (auto& pair : cache) { pair.second->postSceneRender(); }
+}
+
 } // namespace ds
 } // namespace rc
 } // namespace bl

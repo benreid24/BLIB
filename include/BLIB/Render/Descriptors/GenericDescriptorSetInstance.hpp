@@ -1,6 +1,7 @@
 #ifndef BLIB_RENDER_DESCRIPTORS_GENERICDESCRIPTORSETINSTANCE_HPP
 #define BLIB_RENDER_DESCRIPTORS_GENERICDESCRIPTORSETINSTANCE_HPP
 
+#include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
 #include <BLIB/Render/Descriptors/DescriptorSetInstance.hpp>
 #include <BLIB/Render/Descriptors/Generic/Bindings.hpp>
@@ -87,10 +88,11 @@ private:
         VkPipelineLayout           layout,
         std::uint32_t              setIndex,
         scene::Key                 objectKey
-    ) const override;
+    ) override;
     virtual bool allocateObject(ecs::Entity entity, scene::Key key) override;
     virtual void releaseObject(ecs::Entity entity, scene::Key key) override;
     virtual void updateDescriptors() override;
+    virtual void postSceneRender() override;
 
     void updateStaticDescriptors(std::uint32_t frame);
     void updateDynamicDescriptors(std::uint32_t frame);
@@ -117,7 +119,10 @@ GenericDescriptorSetInstance<TBindings>::GenericDescriptorSetInstance(
     }
     else {
         auto& s = descriptorSets.emplace<BindfulDesriptorSets>();
-        // TODO - any init here?
+        s.objectDescriptorSets.emptyInit(
+            HeaderHelpers::getVulkanLayer(renderer),
+            cfg::Constants::DefaultSceneObjectCapacity
+        );
     }
 }
 
@@ -165,13 +170,18 @@ void GenericDescriptorSetInstance<TBindings>::bindForObject(
     VkPipelineLayout           layout,
     std::uint32_t              setIndex,
     scene::Key                 sceneKey
-) const {
+) {
     if (isBindless()) { return; }
 
-    // TODO - check if update required here and update set per object lazily
+    auto& [objectDescriptorSets] = std::get<BindfulDesriptorSets>(descriptorSets);
+    auto& set                    = objectDescriptorSets.current(sceneKey.sceneId);
+    if (!set.isAllocated() || bindings.objectDescriptorUpdateRequired(sceneKey)) {
+        set.init(renderer);
+        set.allocate(descriptorSetLayout);
+        bindings.writeObjectSet(setWriter, set.getSet(), sceneKey, sceneKey.sceneId);
+    }
 
-    const auto& [objectDescriptorSets] = std::get<BindfulDesriptorSets>(descriptorSets);
-    const auto set                     = objectDescriptorSets.current(sceneKey.sceneId).getSet();
+    const auto setRaw = set.getSet();
 
     std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings> dynamicOffsets;
     const std::uint32_t                                           dynamicCount =
@@ -183,7 +193,7 @@ void GenericDescriptorSetInstance<TBindings>::bindForObject(
         layout,
         setIndex,
         1,
-        &set,
+        &setRaw,
         dynamicCount,
         dynamicOffsets.data()
     );
@@ -191,6 +201,10 @@ void GenericDescriptorSetInstance<TBindings>::bindForObject(
 
 template<typename TBindings>
 bool GenericDescriptorSetInstance<TBindings>::allocateObject(ecs::Entity entity, scene::Key key) {
+    if (!isBindless()) {
+        auto& [objectDescriptorSets] = std::get<BindfulDesriptorSets>(descriptorSets);
+        objectDescriptorSets.ensureCapacity(key.sceneId + 1);
+    }
     return bindings.allocateObject(entity, key);
 }
 
@@ -211,8 +225,16 @@ void GenericDescriptorSetInstance<TBindings>::updateDescriptors() {
 }
 
 template<typename TBindings>
+void GenericDescriptorSetInstance<TBindings>::postSceneRender() {
+    if (isBindless()) { return; }
+
+    // per-object sets are lazy updated. perform all writes in batch here
+    setWriter.performWrite(HeaderHelpers::getVulkanLayer(renderer).getDevice());
+}
+
+template<typename TBindings>
 void GenericDescriptorSetInstance<TBindings>::updateStaticDescriptors(std::uint32_t frame) {
-    if (!isBindless()) { return; } // TODO
+    if (!isBindless()) { return; }
 
     auto& [staticDescriptorSet, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
     staticDescriptorSet.allocate(descriptorSetLayout);
@@ -222,7 +244,7 @@ void GenericDescriptorSetInstance<TBindings>::updateStaticDescriptors(std::uint3
 
 template<typename TBindings>
 void GenericDescriptorSetInstance<TBindings>::updateDynamicDescriptors(std::uint32_t i) {
-    if (!isBindless()) { return; } // TODO
+    if (!isBindless()) { return; }
 
     auto& [staticDescriptorSet, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
     dynamicDescriptorSets.getRaw(i).allocate(descriptorSetLayout);

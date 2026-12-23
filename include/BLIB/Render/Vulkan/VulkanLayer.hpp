@@ -507,6 +507,14 @@ void PerFrameVector<T>::cleanup(const U& visitor) {
 }
 
 template<typename T>
+void PerFrameVector<T>::ensureCapacity(std::uint32_t capacity) {
+    if (capacity > cap) {
+        cap = capacity;
+        items.resize(capacity * cfg::Limits::MaxConcurrentFrames);
+    }
+}
+
+template<typename T>
 T& PerFrameVector<T>::current(std::uint32_t i) {
     return items[i * cfg::Limits::MaxConcurrentFrames + vs->currentFrameIndex()];
 }

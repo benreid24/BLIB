@@ -27,7 +27,7 @@ void GlobalDataInstance::bindForPipeline(
     );
 }
 
-void GlobalDataInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
+void GlobalDataInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) {
     // noop
 }
 

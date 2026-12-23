@@ -86,6 +86,13 @@ public:
     const T& getRaw(std::uint32_t i, std::uint32_t frame) const;
 
     /**
+     * @brief Ensures the vector has at least the given capacity, resizing if necessary
+     *
+     * @param capacity The minimum capacity to ensure
+     */
+    void ensureCapacity(std::uint32_t capacity);
+
+    /**
      * @brief Returns the number of elements in the vector
      */
     constexpr std::uint32_t size() const;

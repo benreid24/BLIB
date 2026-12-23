@@ -53,7 +53,7 @@ private:
         VkPipelineLayout           layout,
         std::uint32_t              setIndex,
         scene::Key                 objectKey
-    ) const override;
+    ) override;
     virtual bool allocateObject(ecs::Entity entity, scene::Key key) override;
     virtual void releaseObject(ecs::Entity entity, scene::Key key) override;
     virtual void updateDescriptors() override;

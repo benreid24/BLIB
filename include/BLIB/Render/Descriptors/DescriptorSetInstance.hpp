@@ -91,7 +91,7 @@ public:
         VkPipelineLayout           layout,
         std::uint32_t              setIndex,
         scene::Key                 objectKey
-    ) const = 0;
+    ) = 0;
 
     /**
      * @brief Called by the scene when new objects are created that require this set
@@ -114,6 +114,12 @@ public:
      * @brief Called once each frame. Use to update modifed descriptors
      */
     virtual void updateDescriptors() = 0;
+
+    /**
+     * @brief Called after all scenes are rendered but before command buffers are submitted. Use to write lazily updated
+     *        descriptors in batch
+     */
+    virtual void postSceneRender() {}
 
 protected:
     /**

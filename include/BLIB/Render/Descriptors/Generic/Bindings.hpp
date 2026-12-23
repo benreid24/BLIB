@@ -63,6 +63,16 @@ public:
     void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex);
 
     /**
+     * @brief Called when a descriptor set needs to be written for a specific object
+     *
+     * @param writer The set writer to use
+     * @param set The descriptor set to write to
+     * @param key The scene key of the object being written for
+     * @param frameIndex The index to use for PerFrame resources
+     */
+    void writeObjectSet(SetWriteHelper& writer, VkDescriptorSet set, scene::Key key, std::uint32_t frameIndex);
+
+    /**
      * @brief Called when a new object will be using the descriptor set
      *
      * @param entity The ECS id of the new object
@@ -88,6 +98,14 @@ public:
      * @brief Returns the speed mode for the descriptor set with these bindings
      */
     DescriptorSetInstance::SpeedBucketSetting getSpeedMode() const;
+
+    /**
+     * @brief Returns whether or not the object descriptor set needs to be updated for the given object
+     *
+     * @param key The scene key of the object
+     * @return True if the object descriptor set needs to be updated, false otherwise
+     */
+    bool objectDescriptorUpdateRequired(scene::Key key) const;
 
     /**
      * @brief Returns whether or not the static descriptor set needs to be updated
@@ -169,6 +187,16 @@ void Bindings<TBindings...>::writeSet(
 }
 
 template<typename... TBindings>
+void Bindings<TBindings...>::writeObjectSet(
+    SetWriteHelper& writer,
+    VkDescriptorSet set,
+    scene::Key      key,
+    std::uint32_t   frameIndex
+) {
+    ((std::get<TBindings>(bindings).writeObjectSet(writer, set, key, frameIndex)), ...);
+}
+
+template<typename... TBindings>
 bool Bindings<TBindings...>::allocateObject(ecs::Entity entity, scene::Key key) {
     const bool success = ((std::get<TBindings>(bindings).allocateObject(entity, key)) && ...);
     if (!success) { releaseObject(entity, key); }
@@ -191,6 +219,11 @@ DescriptorSetInstance::SpeedBucketSetting Bindings<TBindings...>::getSpeedMode()
     const bool speedRequired =
         ((std::get<TBindings>(bindings).getSpeedMode() == DescriptorSetInstance::RebindForNewSpeed) || ...);
     return speedRequired ? DescriptorSetInstance::RebindForNewSpeed : DescriptorSetInstance::SpeedAgnostic;
+}
+
+template<typename... TBindings>
+bool Bindings<TBindings...>::objectDescriptorUpdateRequired(scene::Key key) const {
+    return ((std::get<TBindings>(bindings).objectDescriptorUpdateRequired(key)) || ...);
 }
 
 template<typename... TBindings>

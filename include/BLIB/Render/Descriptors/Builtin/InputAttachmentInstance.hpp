@@ -132,8 +132,7 @@ private:
         std::uint32_t              setIndex,
         UpdateSpeed                updateFreq
     ) const override;
-    virtual void bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const override {
-    }
+    virtual void bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) override {}
     virtual void releaseObject(ecs::Entity, scene::Key) override {}
     virtual void init(ds::InitContext&) override {}
     virtual bool allocateObject(ecs::Entity, scene::Key) override { return true; }

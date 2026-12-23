@@ -38,7 +38,7 @@ void Scene2DInstance::bindForPipeline(
     );
 }
 
-void Scene2DInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) const {
+void Scene2DInstance::bindForObject(scene::SceneRenderContext&, VkPipelineLayout, std::uint32_t, scene::Key) {
     // n/a
 }
 

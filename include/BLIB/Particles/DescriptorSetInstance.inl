@@ -9,35 +9,34 @@ namespace bl
 namespace pcl
 {
 template<typename T, typename GpuT>
-DescriptorSetInstance<T, GpuT>::DescriptorSetInstance(engine::Engine& engine,
-                                                      VkDescriptorSetLayout layout)
+DescriptorSetInstance<T, GpuT>::DescriptorSetInstance(engine::Engine& engine, VkDescriptorSetLayout layout)
 : rc::ds::DescriptorSetInstance(Bindful, SpeedAgnostic)
 , engine(engine)
 , layout(layout) {}
 
 template<typename T, typename GpuT>
-void DescriptorSetInstance<T, GpuT>::bindForObject(rc::scene::SceneRenderContext& ctx,
-                                                   VkPipelineLayout layout, std::uint32_t setIndex,
-                                                   rc::scene::Key objectKey) const {
+void DescriptorSetInstance<T, GpuT>::bindForObject(
+    rc::scene::SceneRenderContext& ctx,
+    VkPipelineLayout               layout,
+    std::uint32_t                  setIndex,
+    rc::scene::Key                 objectKey
+) {
     const auto it = instances.find(objectKey.sceneId);
     if (it == instances.end()) {
         BL_LOG_ERROR << "Failed to find instance for ParticleSystem " << objectKey.sceneId;
         return;
     }
 
-    it->second.descriptorSets.current().bind(
-        ctx.getCommandBuffer(), VK_PIPELINE_BIND_POINT_GRAPHICS, layout, setIndex);
+    it->second.descriptorSets.current().bind(ctx.getCommandBuffer(), VK_PIPELINE_BIND_POINT_GRAPHICS, layout, setIndex);
 }
 
 template<typename T, typename GpuT>
 bool DescriptorSetInstance<T, GpuT>::allocateObject(ecs::Entity entity, rc::scene::Key key) {
     if (key.updateFreq != bl::rc::UpdateSpeed::Dynamic) {
-        BL_LOG_WARN
-            << "All ParticleManagers should use Dynamic scene speed to avoid key collisions";
+        BL_LOG_WARN << "All ParticleManagers should use Dynamic scene speed to avoid key collisions";
     }
     if (!instances.try_emplace(key.sceneId, engine, layout, entity).second) {
-        BL_LOG_ERROR << "Collision for ParticleManager " << entity << " with scene key "
-                     << key.sceneId;
+        BL_LOG_ERROR << "Collision for ParticleManager " << entity << " with scene key " << key.sceneId;
         return false;
     }
     return true;
@@ -54,9 +53,11 @@ void DescriptorSetInstance<T, GpuT>::updateDescriptors() {
 }
 
 template<typename T, typename GpuT>
-DescriptorSetInstance<T, GpuT>::Instance::Instance(engine::Engine& engine,
-                                                   VkDescriptorSetLayout layout,
-                                                   bl::ecs::Entity entity)
+DescriptorSetInstance<T, GpuT>::Instance::Instance(
+    engine::Engine&       engine,
+    VkDescriptorSetLayout layout,
+    bl::ecs::Entity       entity
+)
 : device(engine.renderer().vulkanState().getDevice())
 , layout(layout) {
     if constexpr (HasGlobals) {
@@ -68,11 +69,10 @@ DescriptorSetInstance<T, GpuT>::Instance::Instance(engine::Engine& engine,
     globalSystemInfo.create(engine.renderer(), 1);
     globalSystemInfo.transferEveryFrame();
     unsigned int i = 0;
-    descriptorSets.init(engine.renderer().vulkanState(),
-                        [this, &engine, layout, &i](rc::vk::DescriptorSet& set) {
-                            set.init(engine.renderer());
-                            writeDescriptorSet(i++, set);
-                        });
+    descriptorSets.init(engine.renderer().vulkanState(), [this, &engine, layout, &i](rc::vk::DescriptorSet& set) {
+        set.init(engine.renderer());
+        writeDescriptorSet(i++, set);
+    });
     link = engine.ecs().getComponent<Link<T>>(entity);
     if (!link) {
         BL_LOG_CRITICAL << "Link component not created for ParticleSystem: " << entity;
@@ -81,11 +81,10 @@ DescriptorSetInstance<T, GpuT>::Instance::Instance(engine::Engine& engine,
 }
 
 template<typename T, typename GpuT>
-void DescriptorSetInstance<T, GpuT>::Instance::writeDescriptorSet(unsigned int i,
-                                                                  rc::vk::DescriptorSet& set) {
+void DescriptorSetInstance<T, GpuT>::Instance::writeDescriptorSet(unsigned int i, rc::vk::DescriptorSet& set) {
     set.allocate(layout);
 
-    bl::rc::vk::Buffer& buffer = storage.getBuffer(i);
+    bl::rc::vk::Buffer&    buffer = storage.getBuffer(i);
     VkDescriptorBufferInfo bufferInfo{};
     bufferInfo.buffer = buffer.getBuffer();
     bufferInfo.offset = 0;
@@ -101,10 +100,10 @@ void DescriptorSetInstance<T, GpuT>::Instance::writeDescriptorSet(unsigned int i
     setWrites[0].descriptorType  = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
 
     VkDescriptorBufferInfo systemInfo{};
-    bl::rc::vk::Buffer& ibuf = globalSystemInfo.getBuffer(i);
-    systemInfo.buffer        = ibuf.getBuffer();
-    systemInfo.offset        = 0;
-    systemInfo.range         = ibuf.getSize();
+    bl::rc::vk::Buffer&    ibuf = globalSystemInfo.getBuffer(i);
+    systemInfo.buffer           = ibuf.getBuffer();
+    systemInfo.offset           = 0;
+    systemInfo.range            = ibuf.getSize();
 
     setWrites[1].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
     setWrites[1].descriptorCount = 1;
@@ -141,8 +140,7 @@ void DescriptorSetInstance<T, GpuT>::Instance::copyData() {
     storage.writeDirect(link->base, link->len);
     if (grew) {
         unsigned int i = 0;
-        descriptorSets.visit(
-            [this, &i](bl::rc::vk::DescriptorSet& ds) { writeDescriptorSet(i++, ds); });
+        descriptorSets.visit([this, &i](bl::rc::vk::DescriptorSet& ds) { writeDescriptorSet(i++, ds); });
     }
 
     if constexpr (HasGlobals) { globals.writeDirect(link->globals, 1, 0); }
