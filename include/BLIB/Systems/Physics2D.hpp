@@ -2,6 +2,7 @@
 #define BLIB_SYSTEMS_PHYSICS2D_HPP
 
 #include <BLIB/Components/Physics2D.hpp>
+#include <BLIB/ECS/ComponentSet.hpp>
 #include <BLIB/ECS/Events.hpp>
 #include <BLIB/Engine/Events/Worlds.hpp>
 #include <BLIB/Engine/System.hpp>

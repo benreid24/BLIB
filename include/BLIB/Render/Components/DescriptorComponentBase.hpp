@@ -1,12 +1,8 @@
 #ifndef BLIB_RENDER_COMPONENTS_DESCRIPTORCOMPONENTBASE_HPP
 #define BLIB_RENDER_COMPONENTS_DESCRIPTORCOMPONENTBASE_HPP
 
-#include <BLIB/ECS/Entity.hpp>
 #include <BLIB/Logging.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResource.hpp>
-#include <array>
-#include <cstdint>
 #include <type_traits>
 
 namespace bl
@@ -65,7 +61,7 @@ public:
      * @param descriptorSet The descriptor set module to link to
      * @param sceneKeyh The key of the object in the scene
      */
-    void link(sr::EntityComponentShaderResourceBase* descriptorSet, scene::Key sceneKey);
+    void link(void* descriptorSet, scene::Key sceneKey);
 
     /**
      * @brief Unlinks the component from a scene object
@@ -97,9 +93,9 @@ protected:
     bool markDirty();
 
 private:
-    sr::EntityComponentShaderResourceBase* descriptorSet;
-    scene::Key                             sceneKey;
-    bool                                   dirty;
+    void*      descriptorSet;
+    scene::Key sceneKey;
+    bool       dirty;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -115,10 +111,7 @@ DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::DescriptorComponentB
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::link(
-    sr::EntityComponentShaderResourceBase* set,
-    scene::Key                             k
-) {
+void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::link(void* set, scene::Key k) {
 #ifdef BLIB_DEBUG
     if (descriptorSet != nullptr && descriptorSet != set) {
         BL_LOG_ERROR << "Component is used in more than one descriptor set component module";

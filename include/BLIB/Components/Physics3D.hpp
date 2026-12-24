@@ -21,8 +21,9 @@ class Physics3D;
 }
 namespace engine
 {
+class Engine;
 class World3D;
-}
+} // namespace engine
 
 namespace com
 {
