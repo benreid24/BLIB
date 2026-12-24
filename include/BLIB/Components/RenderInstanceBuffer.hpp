@@ -5,6 +5,7 @@
 #include <BLIB/ECS/Traits/AliasesBase.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
+#include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
 #include <BLIB/Util/DirtyRange.hpp>
 #include <tuple>
 #include <type_traits>
@@ -32,7 +33,7 @@ namespace com
 template<typename TInstancePayload, typename TComponent, typename TPayload, TPayload TInstancePayload::* Member>
 struct RenderInstanceComponent {
     static_assert(
-        std::is_base_of_v<rc::rcom::priv::DescriptorComponentPayloadBase<TComponent, TPayload>, TComponent>,
+        std::is_base_of_v<rc::rcom::priv::ShaderResourceComponentPayloadBase<TComponent, TPayload>, TComponent>,
         "TComponent must inherit from ShaderResourceComponentBase"
     );
 
@@ -110,6 +111,7 @@ using RenderInstanceBufferCopy = std::span<TInstancePayload>;
 template<typename TInstancePayload, typename... TComponents>
 class RenderInstanceBuffer
 : public detail::RenderInstanceBufferBase
+, public rc::sr::EntityComponentShaderResourceBase
 , public ecs::trait::AliasesBase<detail::RenderInstanceBufferBase>
 , public rc::rcom::ShaderResourceComponentBase<
       RenderInstanceBuffer<TInstancePayload, TComponents...>,
@@ -210,9 +212,8 @@ private:
     std::vector<TInstancePayload>                  instanceData;
     std::vector<InstanceMetadata>                  instanceMetadata;
     std::unordered_map<ecs::Entity, std::uint32_t> entityToInstanceIndex;
-    util::DirtyRange                               dirtyRange;
 
-    virtual void refreshDescriptor(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
+    virtual void refreshShaderPayload(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -234,6 +235,7 @@ template<typename TInstancePayload, typename... TComponents>
 TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstance(TInstancePayload&& instance) {
     TInstancePayload& newInstance = instanceData.emplace_back(std::move(instance));
     instanceMetadata.emplace_back();
+    markInstanceDirty(instanceData.size() - 1);
     return newInstance;
 }
 
@@ -252,6 +254,7 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
         metadata.components
     );
     std::apply([&newInstance](auto&... component) { (component.refresh(newInstance), ...); }, metadata.components);
+    markInstanceDirty(instanceData.size() - 1);
     return false;
 }
 
@@ -262,6 +265,7 @@ std::size_t RenderInstanceBuffer<TInstancePayload, TComponents...>::getInstanceC
 
 template<typename TInstancePayload, typename... TComponents>
 TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::operator[](std::size_t index) {
+    markInstanceDirty(index);
     return instanceData[index];
 }
 
@@ -309,25 +313,31 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstanceByEnt
 
 template<typename TInstancePayload, typename... TComponents>
 void RenderInstanceBuffer<TInstancePayload, TComponents...>::markInstanceDirty(std::size_t index) {
-    dirtyRange.combine(rc::buf::DirtyRange(index, 1));
+    dirtyStatic.markDirty(index, 1);
+    this->markDirty(); // signals to shader resource that we need a copy
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshDescriptor(
+void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayload(
     detail::RenderInstanceBufferCopy<TInstancePayload>& payload
 ) {
-    // TODO - can remove full scan once components mark themselves dirty with owner
-    for (unsigned int i = 0; i < instanceMetadata.size(); ++i) {
-        bool dirty = false;
-        std::apply([&dirty](auto&... component) { dirty |= component.isDirty(); }, instanceMetadata[i].components);
-        if (dirty) { markInstanceDirty(i); }
-    }
-
-    const auto start = instanceData.begin() + dirtyRange.start;
-    payload          = detail::RenderInstanceBufferCopy<TInstancePayload>(start, dirtyRange.size);
+    util::DirtyRange range = dirtyStatic;
+    range.combine(dirtyDynamic);
 
     // per frame dirty range is handled in the buffers themselves
-    dirtyRange.reset();
+    dirtyStatic.reset();
+    dirtyDynamic.reset();
+
+    for (unsigned int i = range.start; i < range.size; ++i) {
+        auto& payload = instanceData[i];
+        std::apply(
+            [&payload](auto&... component) { (component.refresh(payload), ...); },
+            instanceMetadata[i].components
+        );
+    }
+
+    const auto start = instanceData.begin() + range.start;
+    payload          = detail::RenderInstanceBufferCopy<TInstancePayload>(start, range.size);
 }
 
 template<typename TInstancePayload, typename... TComponents>

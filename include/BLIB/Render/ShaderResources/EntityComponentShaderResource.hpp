@@ -7,11 +7,10 @@
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
-#include <BLIB/Render/Scenes/Key.hpp>
+#include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
 #include <BLIB/Render/ShaderResources/ShaderResource.hpp>
 #include <BLIB/Render/Vulkan/PerFrame.hpp>
 #include <BLIB/Render/Vulkan/VulkanLayer.hpp>
-#include <BLIB/Util/DirtyRange.hpp>
 #include <BLIB/Vulkan.hpp>
 #include <functional>
 #include <vector>
@@ -22,40 +21,6 @@ namespace rc
 {
 namespace sr
 {
-/**
- * @brief Base class for shader inputs derived from ECS components
- *
- * @ingroup Renderer
- */
-class EntityComponentShaderResourceBase : public sr::ShaderResource {
-public:
-    /**
-     * @brief Does nothing
-     */
-    virtual ~EntityComponentShaderResourceBase() = default;
-
-    /**
-     * @brief Marks the given object's descriptors dirty for this frame
-     *
-     * @param key The scene key of the object that refreshed descriptors
-     */
-    void markObjectDirty(scene::Key key);
-
-    /**
-     * @brief Returns the ranges of dirty dynamic elements
-     */
-    const util::DirtyRange& dirtyDynamicRange() const;
-
-    /**
-     * @brief Returns the ranges of static dynamic elements
-     */
-    const util::DirtyRange& dirtyStaticRange() const;
-
-protected:
-    util::DirtyRange dirtyDynamic;
-    util::DirtyRange dirtyStatic;
-};
-
 /**
  * @brief Generic class to provide per-object storage for descriptor set components
  *
@@ -154,15 +119,6 @@ private:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline void EntityComponentShaderResourceBase::markObjectDirty(scene::Key key) {
-    auto& range = key.updateFreq == UpdateSpeed::Dynamic ? dirtyDynamic : dirtyStatic;
-    range.markDirty(key.sceneId, 1);
-}
-
-inline const util::DirtyRange& EntityComponentShaderResourceBase::dirtyDynamicRange() const { return dirtyDynamic; }
-
-inline const util::DirtyRange& EntityComponentShaderResourceBase::dirtyStaticRange() const { return dirtyStatic; }
-
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::EntityComponentShaderResource()
 : dynamicRefresh(0x1 << cfg::Limits::MaxConcurrentFrames)
@@ -240,20 +196,20 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::copyFromSource() {
-    for (TCom* com : srcDynamicComponents) {
+    for (unsigned int i = 0; i < dirtyDynamic.size; i++) {
+        TCom* com = srcDynamicComponents[dirtyDynamic.start + i];
         if (com && com->isDirty()) {
             auto& payload     = dynamicBuffer[com->getSceneKey().sceneId];
             using PayloadType = std::remove_reference_t<decltype(payload)>;
             com->template refresh<PayloadType>(payload);
-            markObjectDirty(com->getSceneKey());
         }
     }
-    for (TCom* com : srcStaticComponents) {
+    for (unsigned int i = 0; i < dirtyStatic.size; i++) {
+        TCom* com = srcStaticComponents[dirtyStatic.start + i];
         if (com && com->isDirty()) {
             auto& payload     = staticBuffer[com->getSceneKey().sceneId];
             using PayloadType = std::remove_reference_t<decltype(payload)>;
             com->template refresh<PayloadType>(payload);
-            markObjectDirty(com->getSceneKey());
         }
     }
 }

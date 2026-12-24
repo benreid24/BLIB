@@ -169,8 +169,8 @@ private:
     void onMaterialChange();
 
     // from descriptor base
-    virtual void refreshDescriptor(rc::mat::MaterialId& descriptor) override;
-    virtual void refreshDescriptor(std::uint32_t& textureId) override;
+    virtual void refreshShaderPayload(rc::mat::MaterialId& descriptor) override;
+    virtual void refreshShaderPayload(std::uint32_t& textureId) override;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

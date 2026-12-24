@@ -9,6 +9,10 @@ namespace bl
 {
 namespace rc
 {
+namespace sr
+{
+class EntityComponentShaderResourceBase;
+}
 namespace vk
 {
 struct VulkanLayer;
@@ -18,6 +22,19 @@ namespace rcom
 {
 namespace priv
 {
+class ShaderResourceComponentBase {
+public:
+    ShaderResourceComponentBase();
+
+    virtual ~ShaderResourceComponentBase() = default;
+
+protected:
+    sr::EntityComponentShaderResourceBase* shaderResource;
+    scene::Key                             sceneKey;
+
+    void markDirtyOnShaderResource();
+};
+
 /**
  * @brief Base class helper for ShaderResourceComponentBase. Provides the interface for refreshing a
  *        single payload type
@@ -33,7 +50,7 @@ public:
      *
      * @param payload The payload in the descriptor set buffer to update
      */
-    virtual void refreshDescriptor(TPayload& payload) = 0;
+    virtual void refreshShaderPayload(TPayload& payload) = 0;
 };
 } // namespace priv
 
@@ -47,7 +64,8 @@ public:
  */
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 class ShaderResourceComponentBase
-: public priv::ShaderResourceComponentPayloadBase<TCom, TFirstPayload>
+: public priv::ShaderResourceComponentBase
+, public priv::ShaderResourceComponentPayloadBase<TCom, TFirstPayload>
 , public priv::ShaderResourceComponentPayloadBase<TCom, TPayloads>... {
 public:
     /**
@@ -58,10 +76,10 @@ public:
     /**
      * @brief Links this component to an object in a scene
      *
-     * @param descriptorSet The descriptor set module to link to
+     * @param shaderResource The descriptor set module to link to
      * @param sceneKeyh The key of the object in the scene
      */
-    void link(void* descriptorSet, scene::Key sceneKey);
+    void link(sr::EntityComponentShaderResourceBase* shaderResource, scene::Key sceneKey);
 
     /**
      * @brief Unlinks the component from a scene object
@@ -93,31 +111,32 @@ protected:
     bool markDirty();
 
 private:
-    void*      descriptorSet;
-    scene::Key sceneKey;
-    bool       dirty;
+    bool dirty;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::ShaderResourceComponentBase()
-: descriptorSet(nullptr)
+: priv::ShaderResourceComponentBase()
 , dirty(false) {
     static_assert(
         std::is_base_of_v<ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>, TCom>,
-        "Descriptor component must inherit ShaderResourceComponentBase"
+        "Shader resource component must inherit ShaderResourceComponentBase"
     );
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::link(void* set, scene::Key k) {
+void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::link(
+    sr::EntityComponentShaderResourceBase* set,
+    scene::Key                             k
+) {
 #ifdef BLIB_DEBUG
-    if (descriptorSet != nullptr && descriptorSet != set) {
-        BL_LOG_ERROR << "Component is used in more than one descriptor set component module";
+    if (shaderResource != nullptr && shaderResource != set) {
+        BL_LOG_ERROR << "Component is used in more than one shader resource module";
     }
 #endif
-    descriptorSet = set;
+    shaderResource = set;
     if (k.sceneId != scene::Key::InvalidSceneId) {
         sceneKey = k;
         dirty    = false;
@@ -127,22 +146,23 @@ void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::link(void* 
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 inline void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::unlink() {
-    descriptorSet = nullptr;
-    dirty         = false;
+    shaderResource = nullptr;
+    dirty          = false;
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 template<typename TPayload>
 void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::refresh(TPayload& payload) {
     using PayloadBase = priv::ShaderResourceComponentPayloadBase<TCom, TPayload>;
-    static_cast<PayloadBase*>(this)->refreshDescriptor(payload);
+    static_cast<PayloadBase*>(this)->refreshShaderPayload(payload);
     dirty = false;
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 bool ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::markDirty() {
-    if (!dirty && descriptorSet != nullptr) {
+    if (!dirty && shaderResource != nullptr) {
         dirty = true;
+        this->markDirtyOnShaderResource();
         return true;
     }
     return false;

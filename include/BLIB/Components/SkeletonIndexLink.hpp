@@ -31,7 +31,7 @@ struct SkeletonIndexLink : public rc::rcom::ShaderResourceComponentBase<Skeleton
      *
      * @param dst The output transform array
      */
-    virtual void refreshDescriptor(std::uint32_t& offset) override { offset = baseBoneIndex; }
+    virtual void refreshShaderPayload(std::uint32_t& offset) override { offset = baseBoneIndex; }
 };
 
 } // namespace com

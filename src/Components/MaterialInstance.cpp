@@ -101,9 +101,9 @@ void MaterialInstance::onPipelineChange() { drawable.rebucket(); }
 
 void MaterialInstance::onMaterialChange() { markDirty(); }
 
-void MaterialInstance::refreshDescriptor(rc::mat::MaterialId& d) { d = material.getId(); }
+void MaterialInstance::refreshShaderPayload(rc::mat::MaterialId& d) { d = material.getId(); }
 
-void MaterialInstance::refreshDescriptor(std::uint32_t& tid) {
+void MaterialInstance::refreshShaderPayload(std::uint32_t& tid) {
     if (material) { tid = material->getTexture().id(); }
 }
 

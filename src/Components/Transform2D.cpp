@@ -101,7 +101,7 @@ void Transform2D::rotate(float delta) {
     makeDirty();
 }
 
-void Transform2D::refreshDescriptor(glm::mat4& dest) { dest = getGlobalTransform(); }
+void Transform2D::refreshShaderPayload(glm::mat4& dest) { dest = getGlobalTransform(); }
 
 glm::mat4 Transform2D::createTransformMatrix(
     const glm::vec2& origin,

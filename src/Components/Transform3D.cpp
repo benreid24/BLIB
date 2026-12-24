@@ -55,7 +55,7 @@ glm::vec3 Transform3D::getGlobalUpDir() const {
     return glm::normalize(getGlobalRotation() * rc::cfg::Constants::UpDirection);
 }
 
-void Transform3D::refreshDescriptor(rc::dsi::Transform3DPayload& dest) {
+void Transform3D::refreshShaderPayload(rc::dsi::Transform3DPayload& dest) {
     dest = getGlobalTransform();
     markRefreshed();
 }

@@ -3,6 +3,8 @@
 #include <BLIB/Game.hpp>
 #include <BLIB/Objects.hpp>
 
+#include <BLIB/Components/RenderInstanceBuffer.hpp>
+
 namespace controls
 {
 enum Type : unsigned int {

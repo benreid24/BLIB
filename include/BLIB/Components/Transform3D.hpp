@@ -133,7 +133,7 @@ public:
      *
      * @param dest The payload to populate
      */
-    virtual void refreshDescriptor(rc::dsi::Transform3DPayload& dest) override;
+    virtual void refreshShaderPayload(rc::dsi::Transform3DPayload& dest) override;
 
     /**
      * @brief Returns the local transform matrix of this transform
