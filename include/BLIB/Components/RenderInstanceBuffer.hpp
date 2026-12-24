@@ -3,7 +3,7 @@
 
 #include <BLIB/ECS/Entity.hpp>
 #include <BLIB/ECS/Traits/AliasesBase.hpp>
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
 #include <BLIB/Util/DirtyRange.hpp>
 #include <tuple>
@@ -33,7 +33,7 @@ template<typename TInstancePayload, typename TComponent, typename TPayload, TPay
 struct RenderInstanceComponent {
     static_assert(
         std::is_base_of_v<rc::rcom::priv::DescriptorComponentPayloadBase<TComponent, TPayload>, TComponent>,
-        "TComponent must inherit from DescriptorComponentBase"
+        "TComponent must inherit from ShaderResourceComponentBase"
     );
 
     using ComponentType = TComponent;
@@ -111,7 +111,7 @@ template<typename TInstancePayload, typename... TComponents>
 class RenderInstanceBuffer
 : public detail::RenderInstanceBufferBase
 , public ecs::trait::AliasesBase<detail::RenderInstanceBufferBase>
-, public rc::rcom::DescriptorComponentBase<
+, public rc::rcom::ShaderResourceComponentBase<
       RenderInstanceBuffer<TInstancePayload, TComponents...>,
       detail::RenderInstanceBufferCopy<TInstancePayload>> {
     static_assert(

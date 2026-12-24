@@ -15,7 +15,7 @@
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Buffers/IndexBuffer.hpp>
 #include <BLIB/Render/Color.hpp>
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Components/SceneObjectRef.hpp>
 #include <BLIB/Render/Config/Constants.hpp>

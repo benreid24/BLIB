@@ -88,7 +88,7 @@ void Transform3D::setTransform(const glm::mat4& mat) {
 
 bool Transform3D::isDirty() const {
     if (ParentAwareVersioned::refreshRequired()) { return true; }
-    return DescriptorComponentBase::isDirty();
+    return ShaderResourceComponentBase::isDirty();
 }
 
 void Transform3D::setParent(Transform3D& parent) {

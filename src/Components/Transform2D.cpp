@@ -127,7 +127,7 @@ const glm::mat4& Transform2D::getGlobalTransform() {
 
 bool Transform2D::isDirty() const {
     if (ParentAwareVersioned::refreshRequired()) { return true; }
-    return DescriptorComponentBase::isDirty();
+    return ShaderResourceComponentBase::isDirty();
 }
 
 void Transform2D::makeDirty() {
@@ -137,7 +137,7 @@ void Transform2D::makeDirty() {
 void Transform2D::ensureUpdated() {
     if (ParentAwareVersioned::refreshRequired()) {
         incrementVersion(); // for children to pick up change
-        DescriptorComponentBase::markDirty();
+        ShaderResourceComponentBase::markDirty();
         markRefreshed();
 
         if (hasParent()) {

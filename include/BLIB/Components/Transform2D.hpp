@@ -2,7 +2,7 @@
 #define BLIB_COMPONENTS_TRANSFORM2D_HPP
 
 #include <BLIB/ECS/Traits/ParentAwareVersioned.hpp>
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <glm/glm.hpp>
 
 namespace bl
@@ -16,7 +16,7 @@ namespace com
  * @ingroup Components
  */
 class Transform2D
-: public rc::rcom::DescriptorComponentBase<Transform2D, glm::mat4>
+: public rc::rcom::ShaderResourceComponentBase<Transform2D, glm::mat4>
 , public ecs::trait::ParentAwareVersioned<Transform2D> {
 public:
     /**

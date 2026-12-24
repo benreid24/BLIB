@@ -1,8 +1,8 @@
 #ifndef BLIB_COMPONENTS_MATERIALINSTANCE_HPP
 #define BLIB_COMPONENTS_MATERIALINSTANCE_HPP
 
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
 #include <BLIB/Render/Components/DrawableBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Materials/MaterialDescriptor.hpp>
 #include <BLIB/Render/Materials/MaterialId.hpp>
 #include <BLIB/Render/Materials/MaterialPipeline.hpp>
@@ -23,7 +23,7 @@ namespace com
  * @ingroup Components
  */
 class MaterialInstance
-: public rc::rcom::DescriptorComponentBase<MaterialInstance, rc::mat::MaterialId, std::uint32_t> {
+: public rc::rcom::ShaderResourceComponentBase<MaterialInstance, rc::mat::MaterialId, std::uint32_t> {
 public:
     /**
      * @brief Creates the material instance using the default pipeline from the drawable component

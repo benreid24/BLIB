@@ -1,7 +1,7 @@
 #ifndef BLIB_COMPONENTS_SKELETONINDEXLINK_HPP
 #define BLIB_COMPONENTS_SKELETONINDEXLINK_HPP
 
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 
 namespace bl
 {
@@ -12,7 +12,7 @@ namespace com
  *
  * @ingroup Components
  */
-struct SkeletonIndexLink : public rc::rcom::DescriptorComponentBase<SkeletonIndexLink, std::uint32_t> {
+struct SkeletonIndexLink : public rc::rcom::ShaderResourceComponentBase<SkeletonIndexLink, std::uint32_t> {
     std::uint32_t baseBoneIndex;
 
     /**

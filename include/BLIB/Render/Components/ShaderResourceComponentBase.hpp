@@ -1,5 +1,5 @@
-#ifndef BLIB_RENDER_COMPONENTS_DESCRIPTORCOMPONENTBASE_HPP
-#define BLIB_RENDER_COMPONENTS_DESCRIPTORCOMPONENTBASE_HPP
+#ifndef BLIB_RENDER_COMPONENTS_SHADERRESOURCECOMPONENTBASE_HPP
+#define BLIB_RENDER_COMPONENTS_SHADERRESOURCECOMPONENTBASE_HPP
 
 #include <BLIB/Logging.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
@@ -19,14 +19,14 @@ namespace rcom
 namespace priv
 {
 /**
- * @brief Base class helper for DescriptorComponentBase. Provides the interface for refreshing a
+ * @brief Base class helper for ShaderResourceComponentBase. Provides the interface for refreshing a
  *        single payload type
  *
  * @tparam TCom The ECS component type with the descriptor data
  * @tparam TPayload The descriptor payload itself
  */
 template<typename TCom, typename TPayload>
-class DescriptorComponentPayloadBase {
+class ShaderResourceComponentPayloadBase {
 public:
     /**
      * @brief Derived classes should implement this to perform refresh+sync logic
@@ -46,14 +46,14 @@ public:
  * @ingroup Renderer
  */
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-class DescriptorComponentBase
-: public priv::DescriptorComponentPayloadBase<TCom, TFirstPayload>
-, public priv::DescriptorComponentPayloadBase<TCom, TPayloads>... {
+class ShaderResourceComponentBase
+: public priv::ShaderResourceComponentPayloadBase<TCom, TFirstPayload>
+, public priv::ShaderResourceComponentPayloadBase<TCom, TPayloads>... {
 public:
     /**
      * @brief Performs basic setup
      */
-    DescriptorComponentBase();
+    ShaderResourceComponentBase();
 
     /**
      * @brief Links this component to an object in a scene
@@ -101,17 +101,17 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::DescriptorComponentBase()
+ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::ShaderResourceComponentBase()
 : descriptorSet(nullptr)
 , dirty(false) {
     static_assert(
-        std::is_base_of_v<DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>, TCom>,
-        "Descriptor component must inherit DescriptorComponentBase"
+        std::is_base_of_v<ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>, TCom>,
+        "Descriptor component must inherit ShaderResourceComponentBase"
     );
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::link(void* set, scene::Key k) {
+void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::link(void* set, scene::Key k) {
 #ifdef BLIB_DEBUG
     if (descriptorSet != nullptr && descriptorSet != set) {
         BL_LOG_ERROR << "Component is used in more than one descriptor set component module";
@@ -126,21 +126,21 @@ void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::link(void* set,
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-inline void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::unlink() {
+inline void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::unlink() {
     descriptorSet = nullptr;
     dirty         = false;
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 template<typename TPayload>
-void DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::refresh(TPayload& payload) {
-    using PayloadBase = priv::DescriptorComponentPayloadBase<TCom, TPayload>;
+void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::refresh(TPayload& payload) {
+    using PayloadBase = priv::ShaderResourceComponentPayloadBase<TCom, TPayload>;
     static_cast<PayloadBase*>(this)->refreshDescriptor(payload);
     dirty = false;
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-bool DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::markDirty() {
+bool ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::markDirty() {
     if (!dirty && descriptorSet != nullptr) {
         dirty = true;
         return true;
@@ -149,7 +149,7 @@ bool DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::markDirty() {
 }
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
-bool DescriptorComponentBase<TCom, TFirstPayload, TPayloads...>::isDirty() const {
+bool ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::isDirty() const {
     return dirty;
 }
 

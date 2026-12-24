@@ -4,7 +4,7 @@
 #include <BLIB/Components/Orientation3D.hpp>
 #include <BLIB/ECS/Traits/ParentAwareVersioned.hpp>
 #include <BLIB/Reflection/ReflectedObject.hpp>
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Descriptors/Builtin/Transform3DPayload.hpp>
 #include <glm/glm.hpp>
@@ -21,7 +21,7 @@ namespace com
  * @ingroup Components
  */
 class Transform3D
-: public rc::rcom::DescriptorComponentBase<Transform3D, rc::dsi::Transform3DPayload>
+: public rc::rcom::ShaderResourceComponentBase<Transform3D, rc::dsi::Transform3DPayload>
 , public ecs::trait::ParentAwareVersioned<Transform3D> {
 public:
     /**

@@ -5,7 +5,7 @@
 #include <BLIB/Assets/TypedRef.hpp>
 #include <BLIB/Containers/StaticVector.hpp>
 #include <BLIB/Models/Model.hpp>
-#include <BLIB/Render/Components/DescriptorComponentBase.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/ShaderResources/SkeletalBonesResource.hpp>
 
 namespace bl
