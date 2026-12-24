@@ -1,5 +1,6 @@
 target_sources(BLIB PRIVATE
     Base64.cpp
+    DirtyRange.cpp
     FileUtil.cpp
     ImageStitcher.cpp
     RAIICleanup.cpp

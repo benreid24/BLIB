@@ -1,12 +1,10 @@
-#include <BLIB/Render/Buffers/DirtyRange.hpp>
+#include <BLIB/Util/DirtyRange.hpp>
 
 #include <algorithm>
 
 namespace bl
 {
-namespace rc
-{
-namespace buf
+namespace util
 {
 DirtyRange::DirtyRange()
 : start(0)
@@ -17,6 +15,12 @@ DirtyRange::DirtyRange(std::uint32_t i, std::uint32_t n)
 , size(n) {}
 
 void DirtyRange::combine(const DirtyRange& other) {
+    if (size == 0) {
+        start = other.start;
+        size  = other.size;
+        return;
+    }
+
     const std::uint32_t end = std::max(start + size, other.start + other.size);
     start                   = std::min(start, other.start);
     size                    = end - start;
@@ -29,6 +33,5 @@ void DirtyRange::reset() {
 
 void DirtyRange::markDirty(std::uint32_t i, std::uint32_t n) { combine(DirtyRange{i, n}); }
 
-} // namespace buf
-} // namespace rc
+} // namespace util
 } // namespace bl

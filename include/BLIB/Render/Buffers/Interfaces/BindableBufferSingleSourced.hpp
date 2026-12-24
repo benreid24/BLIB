@@ -112,12 +112,12 @@ protected:
      */
     virtual void executeTransfer(VkCommandBuffer commandBuffer, tfr::TransferContext& context) override {
         if (this->isDirectWritable()) {
-            const DirtyRange range = this->getCurrentDirtyRange();
+            const util::DirtyRange range = this->getCurrentDirtyRange();
             if (range.size > 0) { this->writeDirect(&sourceBuffer[range.start], range.size, range.start); }
             this->markClean();
         }
         else {
-            const DirtyRange range = this->getCurrentDirtyRange();
+            const util::DirtyRange range = this->getCurrentDirtyRange();
             if (range.size > 0) {
                 const VkDeviceSize copySize = range.size * this->getAlignedElementSize();
                 VkBuffer           stagingBuffer;

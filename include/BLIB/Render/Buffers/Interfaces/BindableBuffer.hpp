@@ -3,16 +3,15 @@
 
 #include <BLIB/Logging.hpp>
 #include <BLIB/Render/Buffers/Alignment.hpp>
-#include <BLIB/Render/Buffers/DirtyRange.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
 #include <BLIB/Render/HeaderHelpers.hpp>
 #include <BLIB/Render/Transfers/Transferable.hpp>
 #include <BLIB/Render/Vulkan/Buffer.hpp>
 #include <BLIB/Render/Vulkan/VulkanLayer.hpp>
+#include <BLIB/Util/DirtyRange.hpp>
 #include <BLIB/Vulkan.hpp>
 #include <algorithm>
 #include <array>
-#include <cstddef>
 #include <cstdint>
 
 namespace bl
@@ -96,7 +95,7 @@ public:
             std::uint32_t       newSize = std::max(getSize(), static_cast<std::uint32_t>(1)) * 2;
             while (newSize < size) { newSize *= 2; }
             resize(newSize);
-            for (DirtyRange& dirty : dirtyRanges) { dirty.markDirty(oldSize, newSize - oldSize); }
+            for (auto& dirty : dirtyRanges) { dirty.markDirty(oldSize, newSize - oldSize); }
             return true;
         }
         return false;
@@ -156,7 +155,7 @@ public:
     /**
      * @brief Marks the entire buffer as dirty
      */
-    void markFullDirty() { dirtyRanges.fill(DirtyRange(0, getSize())); }
+    void markFullDirty() { dirtyRanges.fill(util::DirtyRange(0, getSize())); }
 
     /**
      * @brief Sets whether to always copy the entire buffer on transfer. Default is false. When
@@ -200,17 +199,17 @@ protected:
     /**
      * @brief Returns the range of elements marked dirty in the current frame
      */
-    DirtyRange getCurrentDirtyRange() const {
-        return copyFullRange ? DirtyRange{0, getSize()} : dirtyRanges[currentDirtyRange];
+    util::DirtyRange getCurrentDirtyRange() const {
+        return copyFullRange ? util::DirtyRange{0, getSize()} : dirtyRanges[currentDirtyRange];
     }
 
     /**
      * @brief Returns the total range of elements marked dirty for all frames in flight
      */
-    DirtyRange getAccumulatedDirtyRange() const {
+    util::DirtyRange getAccumulatedDirtyRange() const {
         if (copyFullRange) { return {0, getSize()}; }
 
-        DirtyRange accum;
+        util::DirtyRange accum;
         for (const auto& r : dirtyRanges) { accum.combine(r); }
         return accum;
     }
@@ -220,14 +219,14 @@ protected:
      */
     void markClean() {
         currentDirtyRange              = (currentDirtyRange + 1) % dirtyRanges.size();
-        dirtyRanges[currentDirtyRange] = DirtyRange();
+        dirtyRanges[currentDirtyRange] = util::DirtyRange();
     }
 
 private:
-    std::uint32_t                                            alignment;
-    std::array<DirtyRange, cfg::Limits::MaxConcurrentFrames> dirtyRanges;
-    std::uint32_t                                            currentDirtyRange;
-    bool                                                     copyFullRange;
+    std::uint32_t                                                  alignment;
+    std::array<util::DirtyRange, cfg::Limits::MaxConcurrentFrames> dirtyRanges;
+    std::uint32_t                                                  currentDirtyRange;
+    bool                                                           copyFullRange;
 };
 
 } // namespace base

@@ -1,18 +1,16 @@
-#ifndef BLIB_RENDER_BUFFERS_DIRTYRANGE_HPP
-#define BLIB_RENDER_BUFFERS_DIRTYRANGE_HPP
+#ifndef BLIB_UTIL_DIRTYRANGE_HPP
+#define BLIB_UTIL_DIRTYRANGE_HPP
 
 #include <cstdint>
 
 namespace bl
 {
-namespace rc
-{
-namespace buf
+namespace util
 {
 /**
  * @brief Basic helper struct to track dirty ranges of buffers
  *
- * @ingroup Renderer
+ * @ingroup Util
  */
 struct DirtyRange {
     std::uint32_t start;
@@ -52,8 +50,7 @@ struct DirtyRange {
     void markDirty(std::uint32_t i, std::uint32_t n = 1);
 };
 
-} // namespace buf
-} // namespace rc
+} // namespace util
 } // namespace bl
 
 #endif

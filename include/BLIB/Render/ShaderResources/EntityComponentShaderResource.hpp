@@ -11,6 +11,7 @@
 #include <BLIB/Render/ShaderResources/ShaderResource.hpp>
 #include <BLIB/Render/Vulkan/PerFrame.hpp>
 #include <BLIB/Render/Vulkan/VulkanLayer.hpp>
+#include <BLIB/Util/DirtyRange.hpp>
 #include <BLIB/Vulkan.hpp>
 #include <functional>
 #include <vector>
@@ -29,18 +30,6 @@ namespace sr
 class EntityComponentShaderResourceBase : public sr::ShaderResource {
 public:
     /**
-     * @brief Represents a range of dirty elements
-     */
-    struct DirtyRange {
-        std::uint32_t start;
-        std::uint32_t end;
-
-        DirtyRange()
-        : start(1)
-        , end(0) {}
-    };
-
-    /**
      * @brief Does nothing
      */
     virtual ~EntityComponentShaderResourceBase() = default;
@@ -55,16 +44,16 @@ public:
     /**
      * @brief Returns the ranges of dirty dynamic elements
      */
-    const DirtyRange& dirtyDynamicRange() const;
+    const util::DirtyRange& dirtyDynamicRange() const;
 
     /**
      * @brief Returns the ranges of static dynamic elements
      */
-    const DirtyRange& dirtyStaticRange() const;
+    const util::DirtyRange& dirtyStaticRange() const;
 
 protected:
-    DirtyRange dirtyDynamic;
-    DirtyRange dirtyStatic;
+    util::DirtyRange dirtyDynamic;
+    util::DirtyRange dirtyStatic;
 };
 
 /**
@@ -167,25 +156,12 @@ private:
 
 inline void EntityComponentShaderResourceBase::markObjectDirty(scene::Key key) {
     auto& range = key.updateFreq == UpdateSpeed::Dynamic ? dirtyDynamic : dirtyStatic;
-    if (range.start > range.end) {
-        range.start = key.sceneId;
-        range.end   = key.sceneId;
-    }
-    else {
-        range.start = key.sceneId < range.start ? key.sceneId : range.start;
-        range.end   = key.sceneId > range.end ? key.sceneId : range.end;
-    }
+    range.markDirty(key.sceneId, 1);
 }
 
-inline const EntityComponentShaderResourceBase::DirtyRange& EntityComponentShaderResourceBase::
-    dirtyDynamicRange() const {
-    return dirtyDynamic;
-}
+inline const util::DirtyRange& EntityComponentShaderResourceBase::dirtyDynamicRange() const { return dirtyDynamic; }
 
-inline const EntityComponentShaderResourceBase::DirtyRange& EntityComponentShaderResourceBase::
-    dirtyStaticRange() const {
-    return dirtyStatic;
-}
+inline const util::DirtyRange& EntityComponentShaderResourceBase::dirtyStaticRange() const { return dirtyStatic; }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::EntityComponentShaderResource()
@@ -249,14 +225,14 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::performTransfer() {
-    if (dirtyStatic.end >= dirtyStatic.start) {
-        staticBuffer.markDirty(dirtyStatic.start, dirtyStatic.end - dirtyStatic.start + 1);
+    if (dirtyStatic.size > 0) {
+        staticBuffer.markDirty(dirtyStatic.start, dirtyStatic.size);
         staticBuffer.queueTransfer();
-        dirtyStatic = DirtyRange();
+        dirtyStatic.reset();
     }
-    if (dirtyDynamic.end >= dirtyDynamic.start) {
-        dynamicBuffer.markDirty(dirtyDynamic.start, dirtyDynamic.end - dirtyDynamic.start + 1);
-        dirtyDynamic = DirtyRange();
+    if (dirtyDynamic.size > 0) {
+        dynamicBuffer.markDirty(dirtyDynamic.start, dirtyDynamic.size);
+        dirtyDynamic.reset();
     }
     dynamicRefresh = dynamicRefresh >> 1;
     staticRefresh  = staticRefresh >> 1;

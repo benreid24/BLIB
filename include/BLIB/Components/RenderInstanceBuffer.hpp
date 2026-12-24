@@ -3,9 +3,9 @@
 
 #include <BLIB/ECS/Entity.hpp>
 #include <BLIB/ECS/Traits/AliasesBase.hpp>
-#include <BLIB/Render/Buffers/DirtyRange.hpp>
 #include <BLIB/Render/Components/DescriptorComponentBase.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
+#include <BLIB/Util/DirtyRange.hpp>
 #include <tuple>
 #include <type_traits>
 #include <unordered_map>
@@ -210,7 +210,7 @@ private:
     std::vector<TInstancePayload>                  instanceData;
     std::vector<InstanceMetadata>                  instanceMetadata;
     std::unordered_map<ecs::Entity, std::uint32_t> entityToInstanceIndex;
-    rc::buf::DirtyRange                            dirtyRange;
+    util::DirtyRange                               dirtyRange;
 
     virtual void refreshDescriptor(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
 };
@@ -326,7 +326,7 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshDescriptor(
     const auto start = instanceData.begin() + dirtyRange.start;
     payload          = detail::RenderInstanceBufferCopy<TInstancePayload>(start, dirtyRange.size);
 
-    // TODO - do we need to copy more than once for double buffering?
+    // per frame dirty range is handled in the buffers themselves
     dirtyRange.reset();
 }
 
