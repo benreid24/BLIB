@@ -20,6 +20,7 @@ void DirtyRange::combine(const DirtyRange& other) {
         size  = other.size;
         return;
     }
+    if (other.size == 0) { return; }
 
     const std::uint32_t end = std::max(start + size, other.start + other.size);
     start                   = std::min(start, other.start);

@@ -1,0 +1,152 @@
+#include <BLIB/Components/RenderInstanceBuffer.hpp>
+#include <gtest/gtest.h>
+
+namespace bl
+{
+namespace com
+{
+namespace unittest
+{
+namespace
+{
+struct Payload {
+    int   a;
+    float b;
+};
+
+struct Component : rc::rcom::ShaderResourceComponentBase<Component, int> {
+    int value;
+
+    void refreshShaderPayload(int& payload) override { payload = value; }
+    void set(int v) {
+        value = v;
+        markDirty();
+    }
+};
+
+struct Component2 : rc::rcom::ShaderResourceComponentBase<Component2, int> {
+    int value;
+
+    void refreshShaderPayload(int& payload) override { payload = value * 3; }
+    void set(int v) {
+        value = v;
+        markDirty();
+    }
+};
+
+struct ComponentPayload {
+    int a;
+    int b;
+};
+
+using BufferComponent1 = RenderInstanceComponent<ComponentPayload, Component, int, &ComponentPayload::a>;
+using BufferComponent2 = RenderInstanceComponent<ComponentPayload, Component2, int, &ComponentPayload::b>;
+
+struct Impostor {
+    static int& getPayload(ComponentPayload& payload) { return payload.a; }
+};
+
+static_assert(detail::IsRenderInstanceComponent<BufferComponent1, ComponentPayload>);
+static_assert(detail::IsRenderInstanceComponent<BufferComponent2, ComponentPayload>);
+static_assert(!detail::IsRenderInstanceComponent<BufferComponent1, Payload>);
+static_assert(!detail::IsRenderInstanceComponent<Impostor, ComponentPayload>);
+static_assert(!detail::IsRenderInstanceComponent<int, ComponentPayload>);
+
+} // namespace
+
+TEST(RenderInstanceBuffer, RawBuffer) {
+    using Buffer = RenderInstanceBuffer<Payload>;
+    Buffer buffer(4);
+
+    EXPECT_EQ(buffer.getInstanceCount(), 0);
+
+    auto& p0 = buffer.addInstance(Payload{1, 2.0f});
+    EXPECT_EQ(p0.a, 1);
+    EXPECT_EQ(buffer.getInstanceCount(), 1);
+
+    auto& p1 = buffer.addInstance(Payload{3, 4.0f});
+    EXPECT_EQ(p1.a, 3);
+    EXPECT_EQ(buffer.getInstanceCount(), 2);
+
+    auto& p2 = buffer.addInstance(Payload{5, 6.0f});
+    EXPECT_EQ(p2.a, 5);
+    EXPECT_EQ(buffer.getInstanceCount(), 3);
+
+    buffer.removeInstance(0);
+    EXPECT_EQ(buffer.getInstanceCount(), 2);
+    EXPECT_EQ(buffer[0].a, 5);
+}
+
+TEST(RenderInstanceBuffer, ComponentBacked) {
+    using Buffer = RenderInstanceBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
+
+    Buffer        buffer(4);
+    ecs::Registry registry;
+    auto          entity = registry.createEntity(0);
+    auto*         comp1  = registry.emplaceComponent<Component>(entity);
+    comp1->value         = 42;
+    auto* comp2          = registry.emplaceComponent<Component2>(entity);
+    comp2->value         = 21;
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity));
+    EXPECT_EQ(buffer.getInstanceCount(), 1);
+    EXPECT_EQ(buffer[0].a, 42);
+    EXPECT_EQ(buffer[0].b, 63);
+
+    buffer.refreshDirtyComponents(); // reset dirty state from add
+    comp1->set(100);
+    const auto r1 = buffer.refreshDirtyComponents();
+    EXPECT_EQ(r1.start, 0);
+    EXPECT_EQ(r1.size, 1);
+    EXPECT_EQ(buffer[0].a, 100);
+    EXPECT_EQ(buffer[0].b, 63);
+
+    comp2->set(100);
+    const auto r2 = buffer.refreshDirtyComponents();
+    EXPECT_EQ(r2.start, 0);
+    EXPECT_EQ(r2.size, 1);
+    EXPECT_EQ(buffer[0].a, 100);
+    EXPECT_EQ(buffer[0].b, 300);
+
+    auto  entity2 = registry.createEntity(0);
+    auto* comp2a  = registry.emplaceComponent<Component>(entity2);
+    comp2a->value = 5;
+    auto* comp2b  = registry.emplaceComponent<Component2>(entity2);
+    comp2b->value = 10;
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity2));
+    EXPECT_EQ(buffer.getInstanceCount(), 2);
+    EXPECT_EQ(buffer[1].a, 5);
+    EXPECT_EQ(buffer[1].b, 30);
+
+    buffer.refreshDirtyComponents(); // reset dirty state from add
+    comp2a->set(50);
+    comp2b->set(100);
+    const auto r3 = buffer.refreshDirtyComponents();
+    EXPECT_EQ(r3.start, 1);
+    EXPECT_EQ(r3.size, 1);
+    EXPECT_EQ(buffer[0].a, 100);
+    EXPECT_EQ(buffer[0].b, 300);
+    EXPECT_EQ(buffer[1].a, 50);
+    EXPECT_EQ(buffer[1].b, 300);
+
+    auto  entity3 = registry.createEntity(0);
+    auto* comp3a  = registry.emplaceComponent<Component>(entity3);
+    comp3a->value = -10;
+    auto* comp3b  = registry.emplaceComponent<Component2>(entity3);
+    comp3b->value = -50;
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity3));
+    EXPECT_EQ(buffer.getInstanceCount(), 3);
+    EXPECT_EQ(buffer[2].a, -10);
+    EXPECT_EQ(buffer[2].b, -150);
+
+    buffer.removeInstanceByEntity(entity);
+    EXPECT_EQ(buffer.getInstanceCount(), 2);
+    EXPECT_EQ(&buffer[0], buffer.getByEntity(entity3));
+    EXPECT_EQ(buffer[0].a, -10);
+    EXPECT_EQ(buffer[0].b, -150);
+    EXPECT_EQ(buffer[1].a, 50);
+    EXPECT_EQ(buffer[1].b, 300);
+}
+
+} // namespace unittest
+} // namespace com
+} // namespace bl
