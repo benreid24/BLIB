@@ -25,7 +25,7 @@ namespace detail
  * @ingroup Signals
  */
 template<typename... TSignals>
-class Listener : public Handler<TSignals>... {
+class Listener : public virtual Handler<TSignals>... {
 public:
     /**
      * @brief Initializes the listener

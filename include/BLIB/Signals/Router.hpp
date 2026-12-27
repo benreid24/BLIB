@@ -104,9 +104,6 @@ public:
      * @brief Returns whether the listener is currently subscribed to a channel
      */
     bool isSubscribed() const;
-
-private:
-    using CheckSignal = typename std::tuple_element<0, std::tuple<TSignals...>>::type;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -153,7 +150,7 @@ void Router<TSignals...>::unsubscribeDeferred() {
 
 template<typename... TSignals>
 bool Router<TSignals...>::isSubscribed() const {
-    return Handler<CheckSignal>::subscribedTo != nullptr;
+    return ((static_cast<const Handler<TSignals>*>(this)->isSubscribed()) || ...);
 }
 
 template<typename... TSignals>

@@ -35,8 +35,8 @@ struct Component2 : rc::rcom::ShaderResourceComponentBase<Component2, int> {
 };
 
 struct ComponentPayload {
-    int a;
-    int b;
+    int a = -1;
+    int b = -1;
 };
 
 using BufferComponent1 = RenderInstanceComponent<ComponentPayload, Component, int, &ComponentPayload::a>;
@@ -145,6 +145,49 @@ TEST(RenderInstanceBuffer, ComponentBacked) {
     EXPECT_EQ(buffer[0].b, -150);
     EXPECT_EQ(buffer[1].a, 50);
     EXPECT_EQ(buffer[1].b, 300);
+}
+
+TEST(RenderInstanceBuffer, EntityDelete) {
+    using Buffer = RenderInstanceBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
+
+    Buffer        buffer(4);
+    ecs::Registry registry;
+    auto          entity = registry.createEntity(0);
+    auto*         comp1  = registry.emplaceComponent<Component>(entity);
+    comp1->value         = 42;
+    auto* comp2          = registry.emplaceComponent<Component2>(entity);
+    comp2->value         = 21;
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity));
+    EXPECT_EQ(buffer.getInstanceCount(), 1);
+    EXPECT_EQ(buffer[0].a, 42);
+    EXPECT_EQ(buffer[0].b, 63);
+
+    registry.destroyEntity(entity);
+    EXPECT_EQ(buffer.getInstanceCount(), 0);
+}
+
+TEST(RenderInstanceBuffer, ComponentSync) {
+    using Buffer = RenderInstanceBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
+
+    Buffer        buffer(4);
+    ecs::Registry registry;
+    auto          entity = registry.createEntity(0);
+    auto*         comp1  = registry.emplaceComponent<Component>(entity);
+    comp1->set(42);
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity, true));
+    EXPECT_EQ(buffer[0].a, 42);
+    EXPECT_EQ(buffer[0].b, -1);
+
+    auto* comp2 = registry.emplaceComponent<Component2>(entity);
+    comp2->set(21);
+    buffer.refreshDirtyComponents();
+    EXPECT_EQ(buffer[0].b, 63);
+
+    registry.removeComponent<Component2>(entity);
+    comp1->set(50);
+    buffer.refreshDirtyComponents();
+    EXPECT_EQ(buffer[0].a, 50);
+    EXPECT_EQ(buffer[0].b, 63); // stale but no crash
 }
 
 } // namespace unittest

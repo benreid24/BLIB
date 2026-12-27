@@ -7,6 +7,7 @@
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
 #include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
+#include <BLIB/Signals.hpp>
 #include <BLIB/Util/DirtyRange.hpp>
 #include <span>
 #include <tuple>
@@ -16,6 +17,10 @@
 
 namespace bl
 {
+namespace sys
+{
+class RenderInstanceBufferSystem;
+}
 namespace ecs
 {
 class Registry;
@@ -115,14 +120,43 @@ struct IsRenderInstanceComponentImpl<
 template<typename T, typename TInstancePayload>
 concept IsRenderInstanceComponent = IsRenderInstanceComponentImpl<T, TInstancePayload>::value;
 
-struct RenderInstanceBufferBase {
-    virtual void removeInstanceByEntity(ecs::Entity entity) = 0;
+template<typename T>
+struct RenderInstanceComponentSignals {};
+
+template<typename TInstancePayload, typename TComponent, typename TPayload, TPayload TInstancePayload::* Member>
+struct RenderInstanceComponentSignals<RenderInstanceComponent<TInstancePayload, TComponent, TPayload, Member>> {
+    using TRemoveEvent = ecs::event::ComponentRemoved<TComponent>;
+    using TAddEvent    = ecs::event::ComponentAdded<TComponent>;
 };
 
 template<typename TInstancePayload>
 using RenderInstanceBufferCopy = std::span<TInstancePayload>;
 
 } // namespace detail
+
+/**
+ * @brief Base class for render instance group buffers. Aliased in the ECS
+ *
+ * @ingroup Components
+ */
+struct RenderInstanceBufferBase {
+    /**
+     * @brief Adds the given entity to the instance buffer
+     *
+     * @param registry The ECS registry
+     * @param entity The entity to add
+     * @param allowPartial True to allow some components to be missing, false to require all
+     * @return True if the entity was able to be added, false if all components missing
+     */
+    virtual bool addInstanceFromEntity(ecs::Registry& registry, ecs::Entity entity, bool allowPartial = false) = 0;
+
+    /**
+     * @brief Removes the given entity from the buffer if present
+     *
+     * @param entity The entity to add to the buffer
+     */
+    virtual void removeInstanceByEntity(ecs::Entity entity) = 0;
+};
 
 /**
  * @brief Buffer storage component for instanced rendering
@@ -133,12 +167,14 @@ using RenderInstanceBufferCopy = std::span<TInstancePayload>;
  */
 template<typename TInstancePayload, typename... TComponents>
 class RenderInstanceBuffer
-: public detail::RenderInstanceBufferBase
+: public RenderInstanceBufferBase
 , public rc::sr::EntityComponentShaderResourceBase
-, public ecs::trait::AliasesBase<detail::RenderInstanceBufferBase>
+, public ecs::trait::AliasesBase<RenderInstanceBufferBase>
 , public rc::rcom::ShaderResourceComponentBase<
       RenderInstanceBuffer<TInstancePayload, TComponents...>,
-      detail::RenderInstanceBufferCopy<TInstancePayload>> {
+      detail::RenderInstanceBufferCopy<TInstancePayload>>
+, public detail::RenderInstanceComponentSignals<TComponents>...
+, public sig::Listener<ecs::event::EntityDestroyed> {
     static_assert(
         (detail::IsRenderInstanceComponent<TComponents, TInstancePayload> && ...),
         "All TComponents must be RenderInstanceComponent specializations for TInstancePayload"
@@ -166,13 +202,15 @@ public:
     TInstancePayload& addInstance(TInstancePayload&& instance);
 
     /**
-     * @brief Adds a new instance to the buffer from an ECS entity. The entity must have all required components
+     * @brief Adds a new instance to the buffer from an ECS entity. An entry is always created regardless of component
+     *        presence. If desired, the entry can be removed by the caller if the return value is false
      *
      * @param registry The ECS registry to use for component lookup
      * @param entity The ECS entity to add
+     * @param allowPartial True to pass on some components being present, false to require all
      * @return True if the instance was added, false otherwise
      */
-    bool addInstanceFromEntity(ecs::Registry& registry, ecs::Entity entity);
+    virtual bool addInstanceFromEntity(ecs::Registry& registry, ecs::Entity entity, bool allowPartial = false) override;
 
     /**
      * @brief Gets the number of instances in the buffer
@@ -250,7 +288,7 @@ private:
 
         InstanceMetadata(ecs::Registry& registry, ecs::Entity entity, std::uint32_t index);
 
-        bool isLoaded() const;
+        bool isLoaded(bool allowPartial) const;
 
         ecs::Entity                entity;
         std::uint32_t              instanceIndex;
@@ -260,8 +298,13 @@ private:
     std::vector<TInstancePayload>                  instanceData;
     std::vector<InstanceMetadata>                  instanceMetadata;
     std::unordered_map<ecs::Entity, std::uint32_t> entityToInstanceIndex;
+    sig::Router<
+        typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent...,
+        typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent...>
+        router;
 
     virtual void refreshShaderPayload(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
+    virtual void process(const ecs::event::EntityDestroyed& event) override;
 
     // from EntityComponentShaderResourceBase but not used here (never gets called)
     virtual void init(engine::Engine&, rc::RenderTarget&) override {}
@@ -300,7 +343,8 @@ TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::addIns
 template<typename TInstancePayload, typename... TComponents>
 bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEntity(
     ecs::Registry& registry,
-    ecs::Entity    entity
+    ecs::Entity    entity,
+    bool           allowPartial
 ) {
     TInstancePayload&     newInstance = instanceData.emplace_back();
     InstanceMetadata&     metadata    = instanceMetadata.emplace_back(registry, entity, instanceData.size() - 1);
@@ -314,7 +358,41 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
     std::apply([&newInstance](auto&... component) { (component.refresh(newInstance), ...); }, metadata.components);
     entityToInstanceIndex[entity] = metadata.instanceIndex;
 
-    return metadata.isLoaded();
+    if (!this->isSubscribed()) {
+        this->subscribe(registry.getSignalChannel());
+        router.subscribe(registry.getSignalChannel());
+
+        if constexpr (sizeof...(TComponents) > 0) {
+            (router.route<typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent>(
+                 [this](const typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent& event) {
+                     for (auto& metadata : instanceMetadata) {
+                         if (metadata.entity == event.entity) {
+                             std::get<TComponents>(metadata.components).component = nullptr;
+                             break;
+                         }
+                     }
+                 }
+             ),
+             ...);
+
+            (router.route<typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent>(
+                 [this](const typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent& event) {
+                     for (auto& metadata : instanceMetadata) {
+                         if (metadata.entity == event.entity) {
+                             auto& c     = std::get<TComponents>(metadata.components);
+                             c.component = &event.component;
+                             c.link(this, rc::scene::Key(this->getSceneKey().updateFreq, metadata.instanceIndex));
+                             c.refresh(instanceData[metadata.instanceIndex]);
+                             break;
+                         }
+                     }
+                 }
+             ),
+             ...);
+        }
+    }
+
+    return metadata.isLoaded(allowPartial);
 }
 
 template<typename TInstancePayload, typename... TComponents>
@@ -418,6 +496,11 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayloa
 }
 
 template<typename TInstancePayload, typename... TComponents>
+void RenderInstanceBuffer<TInstancePayload, TComponents...>::process(const ecs::event::EntityDestroyed& event) {
+    removeInstanceByEntity(event.entity);
+}
+
+template<typename TInstancePayload, typename... TComponents>
 RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::InstanceMetadata(
     ecs::Registry& registry,
     ecs::Entity    entity,
@@ -429,10 +512,15 @@ RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::Instan
 }
 
 template<typename TInstancePayload, typename... TComponents>
-bool RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::isLoaded() const {
-    bool l = false;
-    std::apply([&l](auto&... component) { l = ((component.component != nullptr) && ...); }, components);
-    return l;
+bool RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::isLoaded(bool allowPartial) const {
+    if (!allowPartial) {
+        bool all = false;
+        std::apply([&all](auto&... component) { all = ((component.component != nullptr) && ...); }, components);
+    }
+
+    bool some = false;
+    std::apply([&some](auto&... component) { some = ((component.component != nullptr) || ...); }, components);
+    return some;
 }
 
 } // namespace com
