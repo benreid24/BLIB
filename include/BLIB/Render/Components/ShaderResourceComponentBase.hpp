@@ -20,6 +20,9 @@ struct VulkanLayer;
 
 namespace rcom
 {
+template<typename TCom, typename TFirstPayload, typename... TPayloads>
+class ShaderResourceComponentBase;
+
 namespace priv
 {
 class ShaderResourceComponentBase {
@@ -32,7 +35,11 @@ protected:
     sr::EntityComponentShaderResourceBase* shaderResource;
     scene::Key                             sceneKey;
 
+private:
     void markDirtyOnShaderResource();
+
+    template<typename TCom, typename TFirstPayload, typename... TPayloads>
+    friend class ::bl::rc::rcom::ShaderResourceComponentBase;
 };
 
 /**

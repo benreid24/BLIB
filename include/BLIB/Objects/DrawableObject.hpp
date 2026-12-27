@@ -6,6 +6,7 @@
 #include <BLIB/ECS.hpp>
 #include <BLIB/Engine.hpp>
 #include <BLIB/Engine/HeaderHelpers.hpp>
+#include <BLIB/Objects/Components/DrawableProvider.hpp>
 #include <BLIB/Objects/Object.hpp>
 #include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Scenes/CodeScene.hpp>
@@ -30,7 +31,9 @@ namespace obj
  * @ingroup Objects
  */
 template<typename TCom>
-class DrawableObject : public Object {
+class DrawableObject
+: public virtual Object
+, public virtual bcom::DrawableProvider {
     static_assert(std::is_base_of_v<rc::rcom::DrawableBase, TCom>, "TCom must derive from DrawableBase");
 
 public:
@@ -203,6 +206,11 @@ protected:
      * @param require True to require, false to not
      */
     void setRequiresComponentOnSelf(bool require);
+
+    /**
+     * @brief Returns the drawable component. May be nullptr
+     */
+    virtual rc::rcom::DrawableBase* getDrawable() override { return handle; }
 
 private:
     TCom*                  handle;

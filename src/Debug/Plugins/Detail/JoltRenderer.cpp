@@ -1,8 +1,13 @@
 #include <BLIB/Debug/Plugins/Detail/JoltRenderer.hpp>
 
 #include <BLIB/Cameras/3D/Camera3D.hpp>
+#include <BLIB/Components/RenderInstanceBuffer.hpp>
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Render/Config/Specializations3D.hpp>
+
+// TODO - remove
+#include <BLIB/Components/Color.hpp>
+#include <BLIB/Objects/Components/InstanceGroup.hpp>
 
 namespace bl
 {
@@ -15,7 +20,27 @@ namespace detail
 namespace
 {
 constexpr std::uint32_t InitialVertexCapacity = 1024;
-}
+
+struct InstancePayload {
+    JPH::Mat44 modelMatrix;
+    glm::vec4  color;
+};
+
+using InstanceBufferComponent = com::RenderInstanceBuffer<InstancePayload>;
+
+// TODO - shader resource
+// TODO - descriptor binding
+// TODO - descriptor set
+// TODO - pipeline + shaders
+//
+// TODO - add instance groups to base drawable classes
+// TODO - create physics shape component + refactor object classes & components
+// TODO - add color component object class
+// TODO - create instanced object class, inherits from transform, color, physics shape
+// TODO - physics shape class support creating in instanced mode to inherit shape from instance group
+//        - consider just treating physics3D as the source there and avoid larger refactor and split
+
+} // namespace
 
 JoltRenderer::JoltRenderer()
 : engine(nullptr) {}
