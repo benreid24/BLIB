@@ -2,7 +2,7 @@
 #define BLIB_RENDER_SHADERRESOURCES_SHADOWMAPCAMERASHADERRESOURCE_HPP
 
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
 #include <array>
 #include <glm/glm.hpp>
@@ -28,7 +28,7 @@ struct ShadowMapCameraPayload {
  *
  * @ingroup Renderer
  */
-using ShadowMapCameraShaderResource = sr::BufferShaderResource<
+using ShadowMapCameraShaderResource = sr::StaticBufferShaderResource<
     buf::BufferSingleDeviceLocalSourced<ShadowMapCameraPayload, buf::Role::UBOBindSlots>,
     cfg::Limits::MaxSpotShadows + cfg::Limits::MaxPointShadows>;
 

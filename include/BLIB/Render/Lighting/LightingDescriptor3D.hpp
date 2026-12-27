@@ -8,8 +8,8 @@
 #include <BLIB/Render/Lighting/SpotLight3D.hpp>
 #include <BLIB/Render/Lighting/SpotLight3DShadow.hpp>
 #include <BLIB/Render/Lighting/SunLight3D.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <array>
 
 namespace bl
@@ -56,7 +56,7 @@ namespace sri
  *
  * @ingroup Renderer
  */
-using LightingBuffer3D = sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::LightingDescriptor3D>, 1>;
+using LightingBuffer3D = sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::LightingDescriptor3D>, 1>;
 
 constexpr sr::Key<LightingBuffer3D> Scene3DLightingKey("__builtin_Scene3DLighting");
 } // namespace sri

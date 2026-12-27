@@ -28,7 +28,7 @@ public:
      *
      * @param key The scene key of the object that refreshed descriptors
      */
-    void markObjectDirty(scene::Key key);
+    virtual void markObjectDirty(scene::Key key);
 
     /**
      * @brief Returns the ranges of dirty dynamic elements

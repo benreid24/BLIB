@@ -2,7 +2,7 @@
 #define BLIB_RENDER_SHADERRESOURCES_AUTOEXPOSUREBUFFERSHADERRESOURCE_HPP
 
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
 
 namespace bl
@@ -26,7 +26,7 @@ struct AutoExposureBufferPayload {
  * @ingroup Renderer
  */
 using AutoExposureBufferShaderResource =
-    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedSSBO<AutoExposureBufferPayload>, 1>;
+    sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourcedSSBO<AutoExposureBufferPayload>, 1>;
 
 /**
  * @brief Resource key for the work buffer used by the auto exposure compute pipelines

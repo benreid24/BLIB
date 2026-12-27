@@ -19,7 +19,7 @@ CameraBufferShaderResource::CameraBufferShaderResource(RenderTarget& owner, Over
 , isOverlay(true) {}
 
 void CameraBufferShaderResource::init(engine::Engine& engine, RenderTarget& owner) {
-    BufferShaderResource::init(engine, owner);
+    StaticBufferShaderResource::init(engine, owner);
     buffer.transferEveryFrame(tfr::Transferable::SyncRequirement::Immediate);
 }
 

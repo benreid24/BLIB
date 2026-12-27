@@ -9,6 +9,7 @@
 #include <BLIB/Components/Color.hpp>
 #include <BLIB/Objects/3D/InstancedObject3D.hpp>
 #include <BLIB/Objects/Components/InstanceGroup.hpp>
+#include <BLIB/Render/ShaderResources/InstanceBufferShaderResource.hpp>
 
 namespace bl
 {
@@ -29,17 +30,16 @@ struct InstancePayload {
 
 using InstanceBufferComponent = com::RenderInstanceBuffer<InstancePayload>;
 
+// TODO - buffer shader resource base which provides getBuffer(frameIndex, speed, objIndex)
+// TODO - combine ObjectBufferBinding and BufferBinding generic bindings, use new base above
+//        - Always defer descriptor update required to shader resource
+//        - Get bind and speed mode from shader resource
+// TODO - Add support for bindful buffers in above combined class
+
 // TODO - shader resource
 // TODO - descriptor binding
 // TODO - descriptor set
 // TODO - pipeline + shaders
-//
-// TODO - add instance groups to base drawable classes
-// TODO - create physics shape component + refactor object classes & components
-// TODO - add color component object class
-// TODO - create instanced object class, inherits from transform, color, physics shape
-// TODO - physics shape class support creating in instanced mode to inherit shape from instance group
-//        - consider just treating physics3D as the source there and avoid larger refactor and split
 
 } // namespace
 

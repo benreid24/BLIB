@@ -4,7 +4,7 @@
 #include <BLIB/Render/Buffers/BufferDoubleStaged.hpp>
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Settings.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
 
 namespace bl
@@ -29,7 +29,7 @@ struct SettingsUniformPayload {
  * @ingroup Renderer
  */
 using SettingsUniformResource =
-    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourced<SettingsUniformPayload, buf::Role::UBOBindSlots>, 2>;
+    sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourced<SettingsUniformPayload, buf::Role::UBOBindSlots>, 2>;
 
 /**
  * @brief Resource key for the global renderer settings
@@ -55,7 +55,7 @@ struct FrameDataUniformPayload {
  *
  * @ingroup Renderer
  */
-using FrameDataUniformResource = sr::BufferShaderResource<buf::BufferDoubleStagedUBO<FrameDataUniformPayload>, 1>;
+using FrameDataUniformResource = sr::StaticBufferShaderResource<buf::BufferDoubleStagedUBO<FrameDataUniformPayload>, 1>;
 
 /**
  * @brief Resource key for the frame timing shader resource
@@ -79,7 +79,7 @@ struct DynamicSettingsUniformPayload {
  * @ingroup Renderer
  */
 using DynamicSettingsUniformResource =
-    sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedSSBO<DynamicSettingsUniformPayload>, 1>;
+    sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourcedSSBO<DynamicSettingsUniformPayload>, 1>;
 
 /**
  * @brief Resource key for the dynamic settings shader resource

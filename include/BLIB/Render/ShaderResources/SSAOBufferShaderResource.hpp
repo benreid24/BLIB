@@ -3,7 +3,7 @@
 
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Events/SettingsChanged.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
 #include <BLIB/Signals/Listener.hpp>
 #include <glm/glm.hpp>
@@ -36,7 +36,7 @@ struct SSAOBufferPayload {
  * @ingroup Renderer
  */
 class SSAOBufferShaderResource
-: public sr::BufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<SSAOBufferPayload>, 1>
+: public sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<SSAOBufferPayload>, 1>
 , public sig::Listener<event::SettingsChanged> {
 public:
     /**

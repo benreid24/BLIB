@@ -3,7 +3,7 @@
 
 #include <BLIB/Cameras/Camera.hpp>
 #include <BLIB/Render/Buffers/BufferDoubleStaged.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
 #include <glm/glm.hpp>
 
@@ -33,7 +33,7 @@ struct CameraBufferUniform {
  *
  * @ingroup Renderer
  */
-class CameraBufferShaderResource : public sr::BufferShaderResource<buf::BufferDoubleStagedUBO<CameraBufferUniform>, 1> {
+class CameraBufferShaderResource : public sr::StaticBufferShaderResource<buf::BufferDoubleStagedUBO<CameraBufferUniform>, 1> {
 public:
     /**
      * @brief Creates the shader resource

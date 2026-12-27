@@ -2,7 +2,7 @@
 #define BLIB_RENDER_SHADERRESOURCES_SKELETALBONESRESOURCE_HPP
 
 #include <BLIB/Render/Buffers/BufferDoubleHostVisibleSourced.hpp>
-#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Util/RangeAllocatorUnbounded.hpp>
 
 namespace bl
@@ -25,7 +25,7 @@ namespace sri
  *
  * @ingroup Renderer
  */
-class SkeletalBonesResource : public sr::BufferShaderResource<buf::BufferDoubleHostVisibleSourced<glm::mat4>, 512> {
+class SkeletalBonesResource : public sr::StaticBufferShaderResource<buf::BufferDoubleHostVisibleSourced<glm::mat4>, 512> {
 public:
     /**
      * @brief Creates the shader resource

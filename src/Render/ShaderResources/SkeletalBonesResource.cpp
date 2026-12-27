@@ -18,7 +18,7 @@ SkeletalBonesResource::SkeletalBonesResource()
 , dirtyFrames(0) {}
 
 void SkeletalBonesResource::init(engine::Engine& engine, RenderTarget& owner) {
-    BufferShaderResource::init(engine, owner);
+    StaticBufferShaderResource::init(engine, owner);
     registry = &engine.ecs();
     buffer.transferEveryFrame();
 }

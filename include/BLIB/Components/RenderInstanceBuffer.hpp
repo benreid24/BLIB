@@ -189,6 +189,8 @@ class RenderInstanceBuffer
     );
 
 public:
+    using InstancePayloadType = TInstancePayload;
+
     /**
      * @brief Creates a new instance buffer component
      *

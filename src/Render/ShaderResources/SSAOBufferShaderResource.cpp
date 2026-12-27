@@ -31,8 +31,8 @@ float lerp(float a, float b, float f) { return a + f * (b - a); }
 } // namespace
 
 void SSAOBufferShaderResource::init(engine::Engine& engine, RenderTarget& owner) {
-    BufferShaderResource::init(engine, owner);
-    BufferShaderResource::getBuffer().setCopyFullRange(true);
+    StaticBufferShaderResource::init(engine, owner);
+    StaticBufferShaderResource::getBuffer().setCopyFullRange(true);
     settings = &engine.renderer().getSettings();
     subscribe(engine.renderer().getSignalChannel());
     populateAndTransfer();
