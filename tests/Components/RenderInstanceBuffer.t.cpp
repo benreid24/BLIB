@@ -42,6 +42,12 @@ struct ComponentPayload {
 using BufferComponent1 = RenderInstanceComponent<ComponentPayload, Component, int, &ComponentPayload::a>;
 using BufferComponent2 = RenderInstanceComponent<ComponentPayload, Component2, int, &ComponentPayload::b>;
 
+struct TestDrawable : public rc::rcom::DrawableBase {
+    TestDrawable() { drawParams.instanceCount = 0; }
+
+    virtual std::uint32_t getDefaultMaterialPipelineId() const override { return 0; }
+};
+
 struct Impostor {
     static int& getPayload(ComponentPayload& payload) { return payload.a; }
 };
@@ -188,6 +194,27 @@ TEST(RenderInstanceBuffer, ComponentSync) {
     buffer.refreshDirtyComponents();
     EXPECT_EQ(buffer[0].a, 50);
     EXPECT_EQ(buffer[0].b, 63); // stale but no crash
+}
+
+TEST(RenderInstanceBuffer, DrawableSync) {
+    using Buffer = RenderInstanceBuffer<Payload>;
+
+    Buffer       buffer(4);
+    TestDrawable drawable;
+    EXPECT_EQ(buffer.getInstanceCount(), 0);
+    EXPECT_EQ(drawable.getDrawParameters().instanceCount, 0u);
+
+    buffer.addInstance({});
+    EXPECT_EQ(drawable.getDrawParameters().instanceCount, 0u);
+
+    buffer.syncInstanceCount(drawable);
+    EXPECT_EQ(drawable.getDrawParameters().instanceCount, 1u);
+
+    buffer.addInstance({});
+    EXPECT_EQ(drawable.getDrawParameters().instanceCount, 2u);
+
+    buffer.removeInstance(0);
+    EXPECT_EQ(drawable.getDrawParameters().instanceCount, 1u);
 }
 
 } // namespace unittest

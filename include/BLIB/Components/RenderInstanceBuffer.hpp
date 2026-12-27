@@ -4,6 +4,7 @@
 #include <BLIB/ECS/Entity.hpp>
 #include <BLIB/ECS/Registry.hpp>
 #include <BLIB/ECS/Traits/AliasesBase.hpp>
+#include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
 #include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
@@ -156,6 +157,13 @@ struct RenderInstanceBufferBase {
      * @param entity The entity to add to the buffer
      */
     virtual void removeInstanceByEntity(ecs::Entity entity) = 0;
+
+    /**
+     * @brief Syncs the instance count to draw with the given drawable component
+     *
+     * @param drawable The component to sync with
+     */
+    virtual void syncInstanceCount(rc::rcom::DrawableBase& drawable) = 0;
 };
 
 /**
@@ -218,6 +226,13 @@ public:
      * @return The number of instances
      */
     std::size_t getInstanceCount() const;
+
+    /**
+     * @brief Syncs the instance count to draw with the given drawable component
+     *
+     * @param drawable The component to sync with
+     */
+    virtual void syncInstanceCount(rc::rcom::DrawableBase& drawable) override;
 
     /**
      * @brief Returns a reference to the instance payload at the given index. Marks the slot dirty
@@ -301,10 +316,12 @@ private:
     sig::Router<
         typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent...,
         typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent...>
-        router;
+                            router;
+    rc::rcom::DrawableBase* syncTo;
 
     virtual void refreshShaderPayload(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
     virtual void process(const ecs::event::EntityDestroyed& event) override;
+    void         updateDrawCount();
 
     // from EntityComponentShaderResourceBase but not used here (never gets called)
     virtual void init(engine::Engine&, rc::RenderTarget&) override {}
@@ -320,7 +337,8 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TInstancePayload, typename... TComponents>
-RenderInstanceBuffer<TInstancePayload, TComponents...>::RenderInstanceBuffer(std::size_t sizeHint) {
+RenderInstanceBuffer<TInstancePayload, TComponents...>::RenderInstanceBuffer(std::size_t sizeHint)
+: syncTo(nullptr) {
     instanceData.reserve(sizeHint);
     instanceMetadata.reserve(sizeHint);
 }
@@ -337,6 +355,7 @@ TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::addIns
     TInstancePayload& newInstance = instanceData.emplace_back(std::move(instance));
     instanceMetadata.emplace_back();
     markInstanceDirty(instanceData.size() - 1);
+    updateDrawCount();
     return newInstance;
 }
 
@@ -392,12 +411,20 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
         }
     }
 
+    updateDrawCount();
+
     return metadata.isLoaded(allowPartial);
 }
 
 template<typename TInstancePayload, typename... TComponents>
 std::size_t RenderInstanceBuffer<TInstancePayload, TComponents...>::getInstanceCount() const {
     return instanceData.size();
+}
+
+template<typename TInstancePayload, typename... TComponents>
+void RenderInstanceBuffer<TInstancePayload, TComponents...>::syncInstanceCount(rc::rcom::DrawableBase& drawable) {
+    syncTo = &drawable;
+    updateDrawCount();
 }
 
 template<typename TInstancePayload, typename... TComponents>
@@ -452,6 +479,8 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstance(std:
         instanceMetadata.clear();
         entityToInstanceIndex.clear();
     }
+
+    updateDrawCount();
 }
 
 template<typename TInstancePayload, typename... TComponents>
@@ -498,6 +527,11 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayloa
 template<typename TInstancePayload, typename... TComponents>
 void RenderInstanceBuffer<TInstancePayload, TComponents...>::process(const ecs::event::EntityDestroyed& event) {
     removeInstanceByEntity(event.entity);
+}
+
+template<typename TInstancePayload, typename... TComponents>
+void RenderInstanceBuffer<TInstancePayload, TComponents...>::updateDrawCount() {
+    if (syncTo) { syncTo->getDrawParametersForEdit().instanceCount = getInstanceCount(); }
 }
 
 template<typename TInstancePayload, typename... TComponents>
