@@ -39,6 +39,7 @@ public:
     void createInstanceGroup(std::uint32_t instanceCountHint) {
         instanceBuffer = this->engine().ecs().emplaceComponent<TInstanceBuffer>(entity(), instanceCountHint);
         automaticallySyncInstanceCount();
+        instanceBuffer->addInstanceFromEntity(this->engine().ecs(), entity(), true);
     }
 
     /**

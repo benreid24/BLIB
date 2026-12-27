@@ -7,6 +7,7 @@
 
 // TODO - remove
 #include <BLIB/Components/Color.hpp>
+#include <BLIB/Objects/3D/InstancedObject3D.hpp>
 #include <BLIB/Objects/Components/InstanceGroup.hpp>
 
 namespace bl

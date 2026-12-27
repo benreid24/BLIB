@@ -64970,7 +64970,7 @@ as::TypedRef<asi::FontPayload> load(as::Repository& repo) {
         );
         return repo.getOrCreateAsset<asi::FontPayload>(FontTag, std::string(FontTag), params);
     }
-    return {};
+    else { return {}; }
 }
 } // namespace
 

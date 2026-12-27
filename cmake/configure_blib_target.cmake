@@ -52,6 +52,7 @@ function(configure_blib_target target_name)
             /wd26451
             /wd4201
             /wd4324
+            /wd4250
         )
 
         # No warnings from VMA

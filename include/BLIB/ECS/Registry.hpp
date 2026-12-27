@@ -249,8 +249,13 @@ public:
      *
      * @param resource The entity being depended on
      * @param user The entity using the resource
+     * @param behavior What to do when the resource is destroyed while still depended on
      */
-    void addDependency(Entity resource, Entity user);
+    void addDependency(
+        Entity                        resource,
+        Entity                        user,
+        DependencyDestructionBehavior behavior = DependencyDestructionBehavior::BlockResourceDestruction
+    );
 
     /**
      * @brief Adds a dependency on resource from user. Controls whether or not an entity may be
@@ -259,8 +264,14 @@ public:
      * @param resource The entity being depended on
      * @param user The entity using the resource
      * @param transaction The transaction to use to synchronize access
+     * @param behavior What to do when the resource is destroyed while still depended on
      */
-    void addDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>& transaction);
+    void addDependency(
+        Entity                             resource,
+        Entity                             user,
+        const Transaction<tx::EntityRead>& transaction,
+        DependencyDestructionBehavior      behavior = DependencyDestructionBehavior::BlockResourceDestruction
+    );
 
     /**
      * @brief Removes the given dependency. Will destroy the resource if a prior call to

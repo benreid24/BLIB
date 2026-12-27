@@ -2,6 +2,7 @@
 #define BLIB_OBJECTS_3D_DRAWABLEOBJECT3D_HPP
 
 #include <BLIB/Objects/Components/Camera3D.hpp>
+#include <BLIB/Objects/Components/InstanceGroup.hpp>
 #include <BLIB/Objects/Components/Outline3D.hpp>
 #include <BLIB/Objects/Components/Transform3D.hpp>
 #include <BLIB/Objects/DrawableObject.hpp>
@@ -23,7 +24,8 @@ class DrawableObject3D
 : public virtual DrawableObject<TCom>
 , public virtual bcom::Transform3D
 , public virtual bcom::Outline3D
-, public virtual bcom::Camera3D {
+, public virtual bcom::Camera3D
+, public virtual bcom::DefaultInstanceGroup3D {
 public:
     /**
      * @brief Destroys the object

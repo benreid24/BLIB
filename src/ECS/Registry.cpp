@@ -77,16 +77,26 @@ bool Registry::destroyEntity(Entity start, const Transaction<tx::EntityRead>& tx
 }
 
 bool Registry::queueEntityDestroy(Entity start) {
-    // check if we can remove due to dependencies
-    if (dependencyGraph.hasDependencies(start)) {
-        markEntityForRemoval(start);
-        return false;
+    std::unique_lock     deleteLock(deletionState.mutex);
+    std::vector<Entity>& toVisit = deletionState.toVisit;
+
+    // recursively visit dependencies of us and mark them for removal. only proceed if all are able to be removed
+    bool allDepsClear = true;
+    toVisit.emplace_back(start);
+    while (!toVisit.empty()) {
+        const Entity visiting = toVisit.back();
+        toVisit.pop_back();
+
+        for (const Dependency& dep : dependencyGraph.getDependsOn(visiting)) {
+            if (dep.behavior == DependencyDestructionBehavior::BlockResourceDestruction) { allDepsClear = false; }
+            markEntityForRemoval(visiting);
+            toVisit.emplace_back(dep.entity);
+        }
     }
+    if (!allDepsClear) { return false; }
 
     // determine list of entities to remove due to parenting and dependencies
-    std::unique_lock     deleteLock(deletionState.mutex);
     std::vector<Entity>& toRemove   = deletionState.toRemove;
-    std::vector<Entity>& toVisit    = deletionState.toVisit;
     std::vector<Entity>& toUnparent = deletionState.toUnparent;
     toRemove.reserve(16);
     toVisit.reserve(16);
@@ -112,13 +122,24 @@ bool Registry::queueEntityDestroy(Entity start) {
             if (ComponentMask::has(mask, pool->ComponentIndex)) { pool->fireRemoveEventOnly(visiting); }
         }
 
-        // add marked dependencies
-        for (Entity resource : dependencyGraph.getResources(visiting)) {
-            dependencyGraph.removeDependency(resource, visiting);
-            if (!dependencyGraph.hasDependencies(resource)) {
-                const std::uint32_t i = resource.getIndex();
-                if (i < markedForRemoval.size() && markedForRemoval[i]) { toVisit.emplace_back(resource); }
+        // add marked dependencies that we depend on that were blocked by us
+        auto                    formerDeps = dependencyGraph.getDependedOn(visiting);
+        std::vector<Dependency> formerDepsCopy(formerDeps.begin(), formerDeps.end());
+        for (auto& resource : formerDepsCopy) {
+            dependencyGraph.removeDependency(resource.entity, visiting);
+            if (!dependencyGraph.hasDependencies(resource.entity)) {
+                const std::uint32_t i = resource.entity.getIndex();
+                if (i < markedForRemoval.size() && markedForRemoval[i]) { toVisit.emplace_back(resource.entity); }
             }
+        }
+
+        // add dependencies that depend on us (at this point they are all either marked or deleted with us)
+        auto dependents = dependencyGraph.getDependsOn(visiting);
+        formerDepsCopy.clear();
+        formerDepsCopy.insert(formerDepsCopy.end(), dependents.begin(), dependents.end());
+        for (auto& child : formerDepsCopy) {
+            dependencyGraph.removeDependency(visiting, child.entity);
+            toVisit.emplace_back(child.entity);
         }
 
         // add children
@@ -316,11 +337,16 @@ void Registry::removeEntityParentLocked(Entity child, bool fromDestroy) {
     emitter.emit<event::EntityParentRemoved>({child, fromDestroy});
 }
 
-void Registry::addDependency(Entity resource, Entity user) {
-    addDependency(resource, user, Transaction<tx::EntityRead>(*this));
+void Registry::addDependency(Entity resource, Entity user, DependencyDestructionBehavior behavior) {
+    addDependency(resource, user, Transaction<tx::EntityRead>(*this), behavior);
 }
 
-void Registry::addDependency(Entity resource, Entity user, const Transaction<tx::EntityRead>&) {
+void Registry::addDependency(
+    Entity resource,
+    Entity user,
+    const Transaction<tx::EntityRead>&,
+    DependencyDestructionBehavior behavior
+) {
     if (!entityExistsLocked(resource) || !entityExistsLocked(user)) {
         BL_LOG_ERROR
             << "Tried to add bad dependency (entities do not exist). Resource: "
@@ -330,7 +356,7 @@ void Registry::addDependency(Entity resource, Entity user, const Transaction<tx:
         return;
     }
 
-    dependencyGraph.addDependency(resource, user);
+    dependencyGraph.addDependency(resource, user, behavior);
 
     emitter.emit<event::EntityDependencyAdded>({resource, user});
 }

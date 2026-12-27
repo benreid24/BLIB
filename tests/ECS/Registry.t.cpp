@@ -458,7 +458,7 @@ TEST(ECS, ChildComponentReAdd) {
     ASSERT_EQ(parentCom->getChildren().front(), childCom);
 }
 
-TEST(ECS, Dependencies) {
+TEST(ECS, DependencyParentBlocksThenDestroyed) {
     Registry testRegistry;
 
     Entity child  = testRegistry.createEntity(0);
@@ -471,31 +471,84 @@ TEST(ECS, Dependencies) {
     EXPECT_TRUE(testRegistry.destroyEntity(child));
     testRegistry.flushDeletions();
     EXPECT_FALSE(testRegistry.entityExists(parent));
+}
+
+TEST(ECS, DependencyAddThenRemove) {
+    Registry testRegistry;
+
+    Entity child  = testRegistry.createEntity(0);
+    Entity parent = testRegistry.createEntity(0);
 
     // test add and remove dep
-    child  = testRegistry.createEntity(0);
-    parent = testRegistry.createEntity(0);
     testRegistry.addDependency(parent, child);
     testRegistry.removeDependency(parent, child);
     EXPECT_TRUE(testRegistry.destroyEntity(parent));
     EXPECT_TRUE(testRegistry.destroyEntity(child));
     testRegistry.flushDeletions();
+}
+
+TEST(ECS, DependencyDestroyBehavior) {
+    Registry testRegistry;
+
+    Entity child  = testRegistry.createEntity(0);
+    Entity parent = testRegistry.createEntity(0);
 
     // test remove in order
-    child  = testRegistry.createEntity(0);
-    parent = testRegistry.createEntity(0);
     testRegistry.addDependency(parent, child);
     EXPECT_TRUE(testRegistry.destroyEntity(child));
     EXPECT_TRUE(testRegistry.destroyEntity(parent));
     testRegistry.flushDeletions();
+}
+
+TEST(ECS, DependencyDestroyOnRemoveChild) {
+    Registry testRegistry;
+
+    Entity child  = testRegistry.createEntity(0);
+    Entity parent = testRegistry.createEntity(0);
 
     // test delete on remove
-    child  = testRegistry.createEntity(0);
-    parent = testRegistry.createEntity(0);
     testRegistry.addDependency(parent, child);
     testRegistry.removeDependencyAndDestroyIfPossible(parent, child);
     testRegistry.flushDeletions();
     EXPECT_FALSE(testRegistry.entityExists(parent));
+}
+
+TEST(ECS, DependencyDestroyAllBehvaior) {
+    Registry testRegistry;
+
+    Entity child      = testRegistry.createEntity(0);
+    Entity parent     = testRegistry.createEntity(0);
+    Entity grandchild = testRegistry.createEntity(0);
+
+    testRegistry.addDependency(parent, child, DependencyDestructionBehavior::DestroyDependent);
+    testRegistry.addDependency(child, grandchild, DependencyDestructionBehavior::DestroyDependent);
+    testRegistry.destroyEntity(parent);
+    testRegistry.flushDeletions();
+    EXPECT_FALSE(testRegistry.entityExists(parent));
+    EXPECT_FALSE(testRegistry.entityExists(child));
+    EXPECT_FALSE(testRegistry.entityExists(grandchild));
+}
+
+TEST(ECS, DependencyMiddleChildBlockBehavior) {
+    Registry testRegistry;
+
+    Entity child      = testRegistry.createEntity(0);
+    Entity parent     = testRegistry.createEntity(0);
+    Entity grandchild = testRegistry.createEntity(0);
+
+    // test middle dependency
+    testRegistry.addDependency(parent, child, DependencyDestructionBehavior::DestroyDependent);
+    testRegistry.addDependency(child, grandchild, DependencyDestructionBehavior::BlockResourceDestruction);
+    testRegistry.destroyEntity(parent);
+    testRegistry.flushDeletions();
+    EXPECT_TRUE(testRegistry.entityExists(parent));
+    EXPECT_TRUE(testRegistry.entityExists(child));
+    EXPECT_TRUE(testRegistry.entityExists(grandchild));
+    testRegistry.destroyEntity(grandchild);
+    testRegistry.flushDeletions();
+    EXPECT_FALSE(testRegistry.entityExists(parent));
+    EXPECT_FALSE(testRegistry.entityExists(child));
+    EXPECT_FALSE(testRegistry.entityExists(grandchild));
 }
 
 namespace

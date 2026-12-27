@@ -56,6 +56,17 @@ public:
     bool hasValue(TKey key, const TValue& value) const;
 
     /**
+     * @brief Returns if the given key contains any value that matches the predicate
+     *
+     * @tparam Pred The predicate type
+     * @param key The key to check the values of
+     * @param predicate The predicate to test values against. Should return true to match the value
+     * @return True if the key has a matching value, false otherwise
+     */
+    template<typename Pred>
+    bool hasValueIf(TKey key, Pred&& predicate) const;
+
+    /**
      * @brief Returns the range of values for a given key. May be empty
      *
      * @param key The key to get the values for
@@ -70,6 +81,16 @@ public:
      * @param value The value to remove
      */
     void removeValue(TKey key, const TValue& value);
+
+    /**
+     * @brief Removes all values for the given key that match the predicate. Safe if no values match
+     *
+     * @tparam Pred The predicate type
+     * @param key The key to remove values for
+     * @param predicate The predicate to test values against. Should return true to remove the value
+     */
+    template<typename Pred>
+    void removeIf(TKey key, Pred&& predicate);
 
     /**
      * @brief Removes all values for the given key
@@ -260,6 +281,19 @@ bool IndexMappedList<TKey, TValue>::hasValue(TKey key, const TValue& value) cons
 }
 
 template<typename TKey, typename TValue>
+template<typename Pred>
+bool IndexMappedList<TKey, TValue>::hasValueIf(TKey key, Pred&& predicate) const {
+    if (key >= keyToStartIndex.size()) { return false; }
+
+    std::uint32_t i = keyToStartIndex[key];
+    while (i < storage.size()) {
+        if (predicate(storage[i].payload.value())) { return true; }
+        i = storage[i].next;
+    }
+    return false;
+}
+
+template<typename TKey, typename TValue>
 typename IndexMappedList<TKey, TValue>::Range IndexMappedList<TKey, TValue>::getValues(TKey key) {
     return {hasValues(key) ? Iterator(&storage, keyToStartIndex[key]) : Iterator()};
 }
@@ -279,6 +313,31 @@ void IndexMappedList<TKey, TValue>::removeValue(TKey key, const TValue& value) {
                 std::uint32_t prev = i;
                 i                  = storage[i].next;
                 if (storage[i].payload.value() == value) {
+                    storage[prev].next = storage[i].next;
+                    reset(i);
+                    break;
+                }
+            } while (storage[i].next != NoNext);
+        }
+    }
+}
+
+template<typename TKey, typename TValue>
+template<typename Pred>
+void IndexMappedList<TKey, TValue>::removeIf(TKey key, Pred&& predicate) {
+    if (key >= keyToStartIndex.size()) { return; }
+
+    std::uint32_t i = keyToStartIndex[key];
+    if (i != NoNext) {
+        if (predicate(storage[i].payload.value())) {
+            keyToStartIndex[key] = storage[i].next;
+            reset(i);
+        }
+        else if (storage[i].next != NoNext) {
+            do {
+                std::uint32_t prev = i;
+                i                  = storage[i].next;
+                if (predicate(storage[i].payload.value())) {
                     storage[prev].next = storage[i].next;
                     reset(i);
                     break;

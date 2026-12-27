@@ -220,6 +220,11 @@ public:
      */
     void writebackTransform(float dt);
 
+    /**
+     * @brief Returns the physics shape of the entity
+     */
+    JPH::Ref<JPH::Shape> getShape() const { return shape; }
+
 private:
     ecs::Entity          entity;
     engine::World3D*     world;

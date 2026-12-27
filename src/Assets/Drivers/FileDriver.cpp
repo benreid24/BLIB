@@ -36,6 +36,7 @@ bool FileDriver::doWrite(as::WriteContext& ctx, const FilePayload& payload) {
         stream::OutputStream output;
         if (!ctx.setupWriteStream("file", output)) { return false; }
         output.write(payload.getData().data(), payload.getData().size());
+        return true;
     }
     catch (const stream::StreamError& e) {
         BL_LOG_ERROR << "Failed to write file asset: " << e.what();
