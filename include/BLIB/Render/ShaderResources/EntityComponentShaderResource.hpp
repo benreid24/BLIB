@@ -7,8 +7,8 @@
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
-#include <BLIB/Render/ShaderResources/ShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/EntityDirtyRangeTracker.hpp>
 #include <BLIB/Render/Vulkan/PerFrame.hpp>
 #include <BLIB/Render/Vulkan/VulkanLayer.hpp>
 #include <BLIB/Vulkan.hpp>
@@ -35,8 +35,11 @@ template<
     typename TPayload,
     typename TDynamicStorage = buf::BufferDoubleHostVisibleSourced<TPayload>,
     typename TStaticStorage  = buf::BufferSingleDeviceLocalSourcedSSBO<TPayload>>
-class EntityComponentShaderResource : public EntityComponentShaderResourceBase {
+class EntityComponentShaderResource : public BufferShaderResource {
 public:
+    static constexpr ds::EntityBindMode     EntityBindMode = ds::EntityBindMode::Bindless;
+    static constexpr ds::SpeedBucketSetting SpeedBindMode  = ds::SpeedBucketSetting::RebindForNewSpeed;
+
     /**
      * @brief Creates a new component backed shader input
      */
@@ -107,14 +110,25 @@ public:
      */
     virtual bool staticDescriptorUpdateRequired() const override;
 
+    /**
+     * @brief Returns the buffer to bind for the given update speed and frame index. Ignores object index
+     *
+     * @param speed The update speed of the requested buffer
+     * @param frameIndex The frame index of the requested buffer
+     * @param objectSceneIndex Ignored
+     * @return A reference to the buffer to bind for the given permutation of parameters
+     */
+    virtual vk::Buffer& getBuffer(UpdateSpeed speed, std::uint32_t frameIndex, std::uint32_t objectSceneIndex) override;
+
 private:
-    ecs::Registry*     registry;
-    std::vector<TCom*> srcStaticComponents;
-    std::vector<TCom*> srcDynamicComponents;
-    TDynamicStorage    dynamicBuffer;
-    TStaticStorage     staticBuffer;
-    std::uint8_t       dynamicRefresh;
-    std::uint8_t       staticRefresh;
+    ecs::Registry*          registry;
+    std::vector<TCom*>      srcStaticComponents;
+    std::vector<TCom*>      srcDynamicComponents;
+    TDynamicStorage         dynamicBuffer;
+    TStaticStorage          staticBuffer;
+    EntityDirtyRangeTracker dirtyTracker;
+    std::uint8_t            dynamicRefresh;
+    std::uint8_t            staticRefresh;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -150,19 +164,21 @@ bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
     TCom* component = registry->getComponent<TCom>(entity);
     if (!component) { return false; }
 
+    component->link(&dirtyTracker, key);
+    dirtyTracker.markObjectDirty(key);
+
     if (key.updateFreq == UpdateSpeed::Dynamic) {
         if (dynamicBuffer.ensureSize(key.sceneId + 1)) { dynamicRefresh = 0x1 << cfg::Limits::MaxConcurrentFrames; }
-        component->link(this, key);
+
         if (srcDynamicComponents.size() <= key.sceneId) { srcDynamicComponents.resize(key.sceneId + 1, nullptr); }
         srcDynamicComponents[key.sceneId] = component;
     }
     else {
         if (staticBuffer.ensureSize(key.sceneId + 1)) { staticRefresh = 0x1 << cfg::Limits::MaxConcurrentFrames; }
-        component->link(this, key);
         if (srcStaticComponents.size() <= key.sceneId) { srcStaticComponents.resize(key.sceneId + 1, nullptr); }
         srcStaticComponents[key.sceneId] = component;
     }
-    markObjectDirty(key);
+
     return true;
 }
 
@@ -181,21 +197,23 @@ void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStora
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::performTransfer() {
-    if (dirtyStatic.size > 0) {
-        staticBuffer.markDirty(dirtyStatic.start, dirtyStatic.size);
+    if (dirtyTracker.dirtyStaticRange().size > 0) {
+        staticBuffer.markDirty(dirtyTracker.dirtyStaticRange().start, dirtyTracker.dirtyStaticRange().size);
         staticBuffer.queueTransfer();
-        dirtyStatic.reset();
     }
-    if (dirtyDynamic.size > 0) {
-        dynamicBuffer.markDirty(dirtyDynamic.start, dirtyDynamic.size);
-        dirtyDynamic.reset();
+    if (dirtyTracker.dirtyDynamicRange().size > 0) {
+        dynamicBuffer.markDirty(dirtyTracker.dirtyDynamicRange().start, dirtyTracker.dirtyDynamicRange().size);
     }
+    dirtyTracker.reset();
     dynamicRefresh = dynamicRefresh >> 1;
     staticRefresh  = staticRefresh >> 1;
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 void EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::copyFromSource() {
+    const util::DirtyRange& dirtyDynamic = dirtyTracker.dirtyDynamicRange();
+    const util::DirtyRange& dirtyStatic  = dirtyTracker.dirtyStaticRange();
+
     for (unsigned int i = 0; i < dirtyDynamic.size; i++) {
         TCom* com = srcDynamicComponents[dirtyDynamic.start + i];
         if (com && com->isDirty()) {
@@ -234,6 +252,16 @@ template<typename TCom, typename TPayload, typename TDynamicStorage, typename TS
 bool EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::
     staticDescriptorUpdateRequired() const {
     return staticRefresh != 0;
+}
+
+template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
+vk::Buffer& EntityComponentShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::getBuffer(
+    UpdateSpeed   speed,
+    std::uint32_t frameIndex,
+    std::uint32_t
+) {
+    if (speed == UpdateSpeed::Dynamic) { return dynamicBuffer.getBuffer(frameIndex); }
+    else { return staticBuffer.getBuffer(frameIndex); }
 }
 
 } // namespace sr

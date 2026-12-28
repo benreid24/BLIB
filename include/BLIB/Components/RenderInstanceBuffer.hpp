@@ -7,7 +7,7 @@
 #include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
+#include <BLIB/Render/ShaderResources/EntityDirtyRangeTracker.hpp>
 #include <BLIB/Signals.hpp>
 #include <BLIB/Util/DirtyRange.hpp>
 #include <span>
@@ -69,7 +69,7 @@ struct RenderInstanceComponent {
      * @param owner The owning instance buffer component
      * @param key The instance-local scene key of the instanced object
      */
-    void link(rc::sr::EntityComponentShaderResourceBase* owner, rc::scene::Key key) {
+    void link(rc::sr::EntityDirtyRangeTracker* owner, rc::scene::Key key) {
         if (component) { component->link(owner, key); }
     }
 
@@ -176,12 +176,10 @@ struct RenderInstanceBufferBase {
 template<typename TInstancePayload, typename... TComponents>
 class RenderInstanceBuffer
 : public RenderInstanceBufferBase
-, public rc::sr::EntityComponentShaderResourceBase
 , public ecs::trait::AliasesBase<RenderInstanceBufferBase>
 , public rc::rcom::ShaderResourceComponentBase<
       RenderInstanceBuffer<TInstancePayload, TComponents...>,
       detail::RenderInstanceBufferCopy<TInstancePayload>>
-, public detail::RenderInstanceComponentSignals<TComponents>...
 , public sig::Listener<ecs::event::EntityDestroyed> {
     static_assert(
         (detail::IsRenderInstanceComponent<TComponents, TInstancePayload> && ...),
@@ -318,22 +316,13 @@ private:
     sig::Router<
         typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent...,
         typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent...>
-                            router;
-    rc::rcom::DrawableBase* syncTo;
+                                    router;
+    rc::rcom::DrawableBase*         syncTo;
+    rc::sr::EntityDirtyRangeTracker dirtyTracker;
 
     virtual void refreshShaderPayload(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
     virtual void process(const ecs::event::EntityDestroyed& event) override;
     void         updateDrawCount();
-
-    // from EntityComponentShaderResourceBase but not used here (never gets called)
-    virtual void init(engine::Engine&, rc::RenderTarget&) override {}
-    virtual void cleanup() override {}
-    virtual void performTransfer() override {}
-    virtual void copyFromSource() override {}
-    virtual bool dynamicDescriptorUpdateRequired() const override { return false; }
-    virtual bool staticDescriptorUpdateRequired() const override { return false; }
-    virtual bool allocateObject(ecs::Entity, rc::scene::Key) override { return false; }
-    virtual void releaseObject(ecs::Entity, rc::scene::Key) override {}
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -372,7 +361,7 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
     const rc::UpdateSpeed speed       = this->getSceneKey().updateFreq;
     std::apply(
         [this, &metadata, speed](auto&... component) {
-            (component.link(this, rc::scene::Key(speed, metadata.instanceIndex)), ...);
+            (component.link(&dirtyTracker, rc::scene::Key(speed, metadata.instanceIndex)), ...);
         },
         metadata.components
     );
@@ -402,7 +391,10 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
                          if (metadata.entity == event.entity) {
                              auto& c     = std::get<TComponents>(metadata.components);
                              c.component = &event.component;
-                             c.link(this, rc::scene::Key(this->getSceneKey().updateFreq, metadata.instanceIndex));
+                             c.link(
+                                 &dirtyTracker,
+                                 rc::scene::Key(this->getSceneKey().updateFreq, metadata.instanceIndex)
+                             );
                              c.refresh(instanceData[metadata.instanceIndex]);
                              break;
                          }
@@ -467,7 +459,7 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstance(std:
             instanceMetadata[index].instanceIndex                 = index;
             std::apply(
                 [this, index](auto&... component) {
-                    (component.link(this, rc::scene::Key(this->getSceneKey().updateFreq, index)), ...);
+                    (component.link(&dirtyTracker, rc::scene::Key(this->getSceneKey().updateFreq, index)), ...);
                 },
                 instanceMetadata[index].components
             );
@@ -493,18 +485,17 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstanceByEnt
 
 template<typename TInstancePayload, typename... TComponents>
 void RenderInstanceBuffer<TInstancePayload, TComponents...>::markInstanceDirty(std::size_t index) {
-    dirtyStatic.markDirty(index, 1);
+    dirtyTracker.markObjectDirty(rc::scene::Key(this->getSceneKey().updateFreq, index));
     this->markDirty(); // signals to shader resource that we need a copy
 }
 
 template<typename TInstancePayload, typename... TComponents>
 util::DirtyRange RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshDirtyComponents() {
-    util::DirtyRange range = dirtyStatic;
-    range.combine(dirtyDynamic);
+    util::DirtyRange range = dirtyTracker.dirtyStaticRange();
+    range.combine(dirtyTracker.dirtyDynamicRange());
 
     // per frame dirty range is handled in the buffers themselves
-    dirtyStatic.reset();
-    dirtyDynamic.reset();
+    dirtyTracker.reset();
 
     for (unsigned int i = range.start; i < range.start + range.size; ++i) {
         auto& payload = instanceData[i];

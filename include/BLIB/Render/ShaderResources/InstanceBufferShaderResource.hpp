@@ -3,7 +3,8 @@
 
 #include <BLIB/Render/Buffers/BufferDoubleHostVisibleSourced.hpp>
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
+#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/EntityDirtyRangeTracker.hpp>
 
 namespace bl
 {
@@ -15,8 +16,11 @@ template<
     typename TInstanceBuffer,
     typename TDynamicStorage = buf::BufferDoubleHostVisibleSourced<typename TInstanceBuffer::InstancePayloadType>,
     typename TStaticStorage  = buf::BufferSingleDeviceLocalSourcedSSBO<typename TInstanceBuffer::InstancePayloadType>>
-class InstanceBufferShaderResource : public EntityComponentShaderResourceBase {
+class InstanceBufferShaderResource : public BufferShaderResource {
 public:
+    static constexpr ds::EntityBindMode     EntityBindMode = ds::EntityBindMode::Bindful;
+    static constexpr ds::SpeedBucketSetting SpeedBindMode  = ds::SpeedBucketSetting::RebindForNewSpeed;
+
     /**
      * @brief Creates the instance buffer shader resource
      */

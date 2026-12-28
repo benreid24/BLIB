@@ -1,8 +1,7 @@
-#ifndef BLIB_RENDER_SHADERRESOURCES_ENTITYCOMPONENTSHADERRESOURCES_HPP
-#define BLIB_RENDER_SHADERRESOURCES_ENTITYCOMPONENTSHADERRESOURCES_HPP
+#ifndef BLIB_RENDER_SHADERRESOURCES_ENTITYDIRTYRANGETRACKER_HPP
+#define BLIB_RENDER_SHADERRESOURCES_ENTITYDIRTYRANGETRACKER_HPP
 
 #include <BLIB/Render/Scenes/Key.hpp>
-#include <BLIB/Render/ShaderResources/ShaderResource.hpp>
 #include <BLIB/Util/DirtyRange.hpp>
 
 namespace bl
@@ -12,23 +11,18 @@ namespace rc
 namespace sr
 {
 /**
- * @brief Base class for shader inputs derived from ECS components
+ * @brief Utility class to track dirty ranges of scene objects that need their data transfered
  *
  * @ingroup Renderer
  */
-class EntityComponentShaderResourceBase : public sr::ShaderResource {
+class EntityDirtyRangeTracker {
 public:
-    /**
-     * @brief Does nothing
-     */
-    virtual ~EntityComponentShaderResourceBase() = default;
-
     /**
      * @brief Marks the given object's descriptors dirty for this frame
      *
      * @param key The scene key of the object that refreshed descriptors
      */
-    virtual void markObjectDirty(scene::Key key);
+    void markObjectDirty(scene::Key key);
 
     /**
      * @brief Returns the ranges of dirty dynamic elements
@@ -40,6 +34,11 @@ public:
      */
     const util::DirtyRange& dirtyStaticRange() const;
 
+    /**
+     * @brief Resets both dirty ranges
+     */
+    void reset();
+
 protected:
     util::DirtyRange dirtyDynamic;
     util::DirtyRange dirtyStatic;
@@ -47,14 +46,19 @@ protected:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline void EntityComponentShaderResourceBase::markObjectDirty(scene::Key key) {
+inline void EntityDirtyRangeTracker::markObjectDirty(scene::Key key) {
     auto& range = key.updateFreq == UpdateSpeed::Dynamic ? dirtyDynamic : dirtyStatic;
     range.markDirty(key.sceneId, 1);
 }
 
-inline const util::DirtyRange& EntityComponentShaderResourceBase::dirtyDynamicRange() const { return dirtyDynamic; }
+inline const util::DirtyRange& EntityDirtyRangeTracker::dirtyDynamicRange() const { return dirtyDynamic; }
 
-inline const util::DirtyRange& EntityComponentShaderResourceBase::dirtyStaticRange() const { return dirtyStatic; }
+inline const util::DirtyRange& EntityDirtyRangeTracker::dirtyStaticRange() const { return dirtyStatic; }
+
+inline void EntityDirtyRangeTracker::reset() {
+    dirtyDynamic.reset();
+    dirtyStatic.reset();
+}
 
 } // namespace sr
 } // namespace rc

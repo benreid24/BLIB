@@ -1,6 +1,6 @@
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResourceBase.hpp>
+#include <BLIB/Render/ShaderResources/EntityDirtyRangeTracker.hpp>
 
 namespace bl
 {

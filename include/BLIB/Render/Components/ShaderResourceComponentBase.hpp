@@ -11,7 +11,7 @@ namespace rc
 {
 namespace sr
 {
-class EntityComponentShaderResourceBase;
+class EntityDirtyRangeTracker;
 }
 namespace vk
 {
@@ -32,7 +32,7 @@ public:
     virtual ~ShaderResourceComponentBase() = default;
 
 protected:
-    sr::EntityComponentShaderResourceBase* shaderResource;
+    sr::EntityDirtyRangeTracker* shaderResource;
     scene::Key                             sceneKey;
 
 private:
@@ -86,7 +86,7 @@ public:
      * @param shaderResource The descriptor set module to link to
      * @param sceneKeyh The key of the object in the scene
      */
-    void link(sr::EntityComponentShaderResourceBase* shaderResource, scene::Key sceneKey);
+    void link(sr::EntityDirtyRangeTracker* shaderResource, scene::Key sceneKey);
 
     /**
      * @brief Unlinks the component from a scene object
@@ -135,7 +135,7 @@ ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::ShaderResourceCo
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::link(
-    sr::EntityComponentShaderResourceBase* set,
+    sr::EntityDirtyRangeTracker* set,
     scene::Key                             k
 ) {
 #ifdef BLIB_DEBUG
