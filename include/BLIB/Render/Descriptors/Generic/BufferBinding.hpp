@@ -34,7 +34,8 @@ public:
      * @brief Creates the binding
      */
     BufferBinding()
-    : Binding(DescriptorType) {}
+    : Binding(DescriptorType)
+    , buffer(nullptr) {}
 
     /**
      * @brief Destroys the binding
@@ -72,7 +73,17 @@ template<
     VkDescriptorType         DescriptorType>
 DescriptorSetInstance::EntityBindMode BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
     getBindMode() const {
-    return buffer->getBindMode();
+    if (buffer) { return buffer->getBindMode(); }
+    if constexpr (requires { requires std::same_as<decltype(TShaderResource::EntityBindMode), EntityBindMode>; }) {
+        return TShaderResource::EntityBindMode;
+    }
+    if constexpr (std::is_constructible_v<TShaderResource>) { return TShaderResource().getBindMode(); }
+
+    BL_ASSERT(
+        false,
+        "Unable to determine entity bind mode. TShaderResource should define a static member EntityBindMode or be "
+        "default constructable"
+    );
 }
 
 template<
@@ -82,7 +93,17 @@ template<
     VkDescriptorType         DescriptorType>
 DescriptorSetInstance::SpeedBucketSetting BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
     getSpeedMode() const {
-    return buffer->getSpeedMode();
+    if (buffer) { return buffer->getSpeedMode(); }
+    if constexpr (requires { requires std::same_as<decltype(TShaderResource::SpeedBindMode), SpeedBucketSetting>; }) {
+        return TShaderResource::SpeedBindMode;
+    }
+    if constexpr (std::is_constructible_v<TShaderResource>) { return TShaderResource().getSpeedMode(); }
+
+    BL_ASSERT(
+        false,
+        "Unable to determine speed bind mode. TShaderResource should define a static member SpeedBindMode or be "
+        "default constructable"
+    );
 }
 
 template<
