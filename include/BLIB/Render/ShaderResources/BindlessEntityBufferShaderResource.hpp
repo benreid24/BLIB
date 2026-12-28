@@ -154,7 +154,12 @@ void BindlessEntityBufferShaderResource<TCom, TPayload, TDynamicStorage, TStatic
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
 void BindlessEntityBufferShaderResource<TCom, TPayload, TDynamicStorage, TStaticStorage>::cleanup() {
-    // handled by destructors
+    for (TCom* com : srcDynamicComponents) {
+        if (com) { com->unlink(); }
+    }
+    for (TCom* com : srcStaticComponents) {
+        if (com) { com->unlink(); }
+    }
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>
@@ -189,11 +194,10 @@ void BindlessEntityBufferShaderResource<TCom, TPayload, TDynamicStorage, TStatic
     scene::Key  key
 ) {
     TCom* component = registry->getComponent<TCom>(entity);
-    if (component) {
-        component->unlink();
-        auto& src        = key.updateFreq == UpdateSpeed::Dynamic ? srcDynamicComponents : srcStaticComponents;
-        src[key.sceneId] = nullptr;
-    }
+    if (component) { component->unlink(); }
+
+    auto& src        = key.updateFreq == UpdateSpeed::Dynamic ? srcDynamicComponents : srcStaticComponents;
+    src[key.sceneId] = nullptr;
 }
 
 template<typename TCom, typename TPayload, typename TDynamicStorage, typename TStaticStorage>

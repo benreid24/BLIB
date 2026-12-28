@@ -9,7 +9,7 @@
 #include <BLIB/Components/Color.hpp>
 #include <BLIB/Objects/3D/InstancedObject3D.hpp>
 #include <BLIB/Objects/Components/InstanceGroup.hpp>
-#include <BLIB/Render/ShaderResources/InstanceBufferShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/BindfulEntityBufferShaderResource.hpp>
 
 namespace bl
 {
@@ -28,7 +28,8 @@ struct InstancePayload {
     glm::vec4  color;
 };
 
-using InstanceBufferComponent = com::RenderInstanceBuffer<InstancePayload>;
+using InstanceBufferComponent      = com::RenderInstanceBuffer<InstancePayload>;
+using InstanceBufferShaderResource = rc::sr::BindfulEntityBufferShaderResource<InstanceBufferComponent>;
 
 // TODO - shader resource
 // TODO - descriptor binding

@@ -56,6 +56,13 @@ struct RenderInstanceComponent {
     : component(nullptr) {}
 
     /**
+     * @brief Unlinks the component if pointed at one
+     */
+    ~RenderInstanceComponent() {
+        if (component) { component->unlink(); }
+    }
+
+    /**
      * @brief Loads the component from the ECS registry for the given entity
      *
      * @param registry The ECS registry to use for component lookup
@@ -130,9 +137,6 @@ struct RenderInstanceComponentSignals<RenderInstanceComponent<TInstancePayload, 
     using TAddEvent    = ecs::event::ComponentAdded<TComponent>;
 };
 
-template<typename TInstancePayload>
-using RenderInstanceBufferCopy = std::span<TInstancePayload>;
-
 } // namespace detail
 
 /**
@@ -177,9 +181,8 @@ template<typename TInstancePayload, typename... TComponents>
 class RenderInstanceBuffer
 : public RenderInstanceBufferBase
 , public ecs::trait::AliasesBase<RenderInstanceBufferBase>
-, public rc::rcom::ShaderResourceComponentBase<
-      RenderInstanceBuffer<TInstancePayload, TComponents...>,
-      detail::RenderInstanceBufferCopy<TInstancePayload>>
+, public rc::rcom::
+      ShaderResourceComponentBase<RenderInstanceBuffer<TInstancePayload, TComponents...>, std::span<TInstancePayload>>
 , public sig::Listener<ecs::event::EntityDestroyed> {
     static_assert(
         (detail::IsRenderInstanceComponent<TComponents, TInstancePayload> && ...),
@@ -187,7 +190,7 @@ class RenderInstanceBuffer
     );
 
 public:
-    using InstancePayloadType = TInstancePayload;
+    using TBufferPayload = TInstancePayload;
 
     /**
      * @brief Creates a new instance buffer component
@@ -222,10 +225,20 @@ public:
 
     /**
      * @brief Gets the number of instances in the buffer
-     *
-     * @return The number of instances
      */
     std::size_t getInstanceCount() const;
+
+    /**
+     * @brief Returns the number of instances in the buffer. Provided to satisfy BindfulEntityBufferShaderResource
+     */
+    std::size_t getSize() const { return getInstanceCount(); }
+
+    /**
+     * @brief Returns a span to the full buffer contents. Provided to satisfy BindfulEntityBufferShaderResource
+     */
+    std::span<const TInstancePayload> getFullSpan() const {
+        return std::span<TInstancePayload>(instanceData.data(), instanceData.size());
+    }
 
     /**
      * @brief Syncs the instance count to draw with the given drawable component
@@ -320,7 +333,7 @@ private:
     rc::rcom::DrawableBase*         syncTo;
     rc::sr::EntityDirtyRangeTracker dirtyTracker;
 
-    virtual void refreshShaderPayload(detail::RenderInstanceBufferCopy<TInstancePayload>& payload) override;
+    virtual void refreshShaderPayload(std::span<TInstancePayload>& payload) override;
     virtual void process(const ecs::event::EntityDestroyed& event) override;
     void         updateDrawCount();
 };
@@ -510,11 +523,11 @@ util::DirtyRange RenderInstanceBuffer<TInstancePayload, TComponents...>::refresh
 
 template<typename TInstancePayload, typename... TComponents>
 void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayload(
-    detail::RenderInstanceBufferCopy<TInstancePayload>& payload
+    std::span<TInstancePayload>& payload
 ) {
     const auto range = refreshDirtyComponents();
     const auto start = instanceData.begin() + range.start;
-    payload          = detail::RenderInstanceBufferCopy<TInstancePayload>(start, range.size);
+    payload          = std::span<TInstancePayload>(start, range.size);
 }
 
 template<typename TInstancePayload, typename... TComponents>
