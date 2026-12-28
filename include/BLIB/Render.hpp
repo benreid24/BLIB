@@ -15,9 +15,9 @@
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Buffers/IndexBuffer.hpp>
 #include <BLIB/Render/Color.hpp>
-#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Components/SceneObjectRef.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
 #include <BLIB/Render/Config/MaterialPipelineIds.hpp>
@@ -42,7 +42,6 @@
 #include <BLIB/Render/Descriptors/DescriptorSetInstanceCache.hpp>
 #include <BLIB/Render/Descriptors/Generic/Binding.hpp>
 #include <BLIB/Render/Descriptors/Generic/BufferBinding.hpp>
-#include <BLIB/Render/Descriptors/Generic/ObjectBufferBinding.hpp>
 #include <BLIB/Render/Descriptors/GenericDescriptorSetFactory.hpp>
 #include <BLIB/Render/Descriptors/GenericDescriptorSetInstance.hpp>
 #include <BLIB/Render/Descriptors/SetWriteHelper.hpp>
@@ -100,7 +99,7 @@
 #include <BLIB/Render/Scenes/SceneObject.hpp>
 #include <BLIB/Render/Scenes/SceneObjectStorage.hpp>
 #include <BLIB/Render/Scenes/SceneRenderContext.hpp>
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/BindlessEntityBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/ShaderResourceStore.hpp>
 #include <BLIB/Render/Transfers/TransferContext.hpp>
 #include <BLIB/Render/Transfers/TransferEngine.hpp>

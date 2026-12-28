@@ -8,7 +8,6 @@
 #include <BLIB/Components/Transform3D.hpp>
 #include <BLIB/Render/Descriptors/Builtin/Transform3DPayload.hpp>
 #include <BLIB/Render/Descriptors/Generic/BufferBinding.hpp>
-#include <BLIB/Render/Descriptors/Generic/ObjectBufferBinding.hpp>
 #include <BLIB/Render/Descriptors/GenericDescriptorSetInstance.hpp>
 #include <BLIB/Render/Materials/MaterialId.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
@@ -23,20 +22,20 @@ class Renderer;
 
 namespace sri
 {
-using Transform2DBuffer = sr::EntityComponentShaderResource<com::Transform2D, glm::mat4>;
+using Transform2DBuffer = sr::BindlessEntityBufferShaderResource<com::Transform2D, glm::mat4>;
 constexpr sr::Key<Transform2DBuffer> Transform2DBufferKey{"__builtin__Transform2DBuffer"};
 
-using TextureIdBuffer = sr::EntityComponentShaderResource<
+using TextureIdBuffer = sr::BindlessEntityBufferShaderResource<
     com::MaterialInstance,
     std::uint32_t,
     buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>,
     buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>>;
 constexpr sr::Key<TextureIdBuffer> TextureIdBufferKey{"__builtin_TextureIdBuffer"};
 
-using Transform3DBuffer = sr::EntityComponentShaderResource<com::Transform3D, dsi::Transform3DPayload>;
+using Transform3DBuffer = sr::BindlessEntityBufferShaderResource<com::Transform3D, dsi::Transform3DPayload>;
 constexpr sr::Key<Transform3DBuffer> Transform3DBufferKey{"__builtin__Transform3DBuffer"};
 
-using MaterialIdBuffer = sr::EntityComponentShaderResource<
+using MaterialIdBuffer = sr::BindlessEntityBufferShaderResource<
     com::MaterialInstance,
     mat::MaterialId,
     buf::BufferSingleDeviceLocalSourcedSSBO<mat::MaterialId>,
@@ -45,7 +44,7 @@ constexpr sr::Key<MaterialIdBuffer> MaterialIdBufferKey{"__builtin_MaterialIdBuf
 
 constexpr sr::Key<sri::SkeletalBonesResource> SkeletalBonesBufferKey{"__builtin_SkeletalBonesBuffer"};
 
-using SkeletalBonesOffsetBufferResource = sr::EntityComponentShaderResource<
+using SkeletalBonesOffsetBufferResource = sr::BindlessEntityBufferShaderResource<
     com::SkeletonIndexLink,
     std::uint32_t,
     buf::BufferSingleDeviceLocalSourcedSSBO<std::uint32_t>,
@@ -61,15 +60,23 @@ namespace dsi
 {
 namespace priv
 {
-using Transform2DBinding = ds::ObjectBufferBinding<sri::Transform2DBuffer, sri::Transform2DBufferKey>;
+using Transform2DBinding = ds::BufferBinding<sri::Transform2DBuffer, sri::Transform2DBufferKey, sr::StoreKey::Scene>;
 
-using Transform3DBinding = ds::ObjectBufferBinding<sri::Transform3DBuffer, sri::Transform3DBufferKey>;
+using Transform3DBinding = ds::BufferBinding<sri::Transform3DBuffer, sri::Transform3DBufferKey, sr::StoreKey::Scene>;
 
-using TextureBinding =
-    ds::ObjectBufferBinding<sri::TextureIdBuffer, sri::TextureIdBufferKey, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, true>;
+using TextureBinding = ds::BufferBinding<
+    sri::TextureIdBuffer,
+    sri::TextureIdBufferKey,
+    sr::StoreKey::Scene,
+    VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    true>;
 
-using MaterialBinding =
-    ds::ObjectBufferBinding<sri::MaterialIdBuffer, sri::MaterialIdBufferKey, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, true>;
+using MaterialBinding = ds::BufferBinding<
+    sri::MaterialIdBuffer,
+    sri::MaterialIdBufferKey,
+    sr::StoreKey::Scene,
+    VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    true>;
 
 using SkeletalBonesBinding = ds::BufferBinding<
     sri::SkeletalBonesResource,
@@ -77,9 +84,10 @@ using SkeletalBonesBinding = ds::BufferBinding<
     sr::StoreKey::Scene,
     VK_DESCRIPTOR_TYPE_STORAGE_BUFFER>;
 
-using SkeletalBonesOffsetBinding = ds::ObjectBufferBinding<
+using SkeletalBonesOffsetBinding = ds::BufferBinding<
     sri::SkeletalBonesOffsetBufferResource,
     sri::SkeletalBonesOffsetBufferKey,
+    sr::StoreKey::Scene,
     VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
     false>;
 

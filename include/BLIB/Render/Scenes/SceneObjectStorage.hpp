@@ -6,7 +6,7 @@
 #include <BLIB/Render/Scenes/Key.hpp>
 #include <BLIB/Render/Scenes/Scene.hpp>
 #include <BLIB/Render/Scenes/SceneObject.hpp>
-#include <BLIB/Render/ShaderResources/EntityComponentShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/BindlessEntityBufferShaderResource.hpp>
 #include <BLIB/Util/IdAllocatorUnbounded.hpp>
 #include <queue>
 #include <type_traits>

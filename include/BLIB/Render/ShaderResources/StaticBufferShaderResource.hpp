@@ -2,7 +2,7 @@
 #define BLIB_RENDER_DESCRIPTORS_STATICBUFFERSHADERINPUT_HPP
 
 #include <BLIB/Engine/HeaderHelpers.hpp>
-#include <BLIB/Render/ShaderResources/ShaderResource.hpp>
+#include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
 #include <cstdint>
 #include <type_traits>
 
@@ -17,10 +17,11 @@ namespace sr
  *
  * @tparam TBuffer The type of buffer to create
  * @tparam DefaultCapacity Optional size to create the buffer with on init
+ * @tparam FullTransfer True to automatically transfer the full buffer every frame
  * @ingroup Renderer
  */
-template<typename TBuffer, std::uint32_t DefaultCapacity>
-class StaticBufferShaderResource : public ShaderResource {
+template<typename TBuffer, std::uint32_t DefaultCapacity, bool FullTransfer = false>
+class StaticBufferShaderResource : public BufferShaderResource {
 public:
     /**
      * @brief Initializes the buffer shader input
@@ -42,6 +43,10 @@ public:
     virtual void init(engine::Engine& engine, RenderTarget&) override {
         renderer = &engine::HeaderHelpers::getRenderer(engine);
         if constexpr (DefaultCapacity > 0) { buffer.create(*renderer, DefaultCapacity); }
+        if constexpr (FullTransfer) {
+            buffer.transferEveryFrame();
+            buffer.setCopyFullRange(true);
+        }
     }
 
     /**
@@ -64,17 +69,18 @@ public:
     virtual void copyFromSource() override {}
 
     /**
-     * @brief Always returns false
+     * @brief Returns the underlying buffer for the given frame index
+     *
+     * @param Unused
+     * @param frameIndex The frame index to get the buffer for
+     * @param Unused
      */
-    virtual bool dynamicDescriptorUpdateRequired() const override { return false; }
+    virtual const vk::Buffer& getBuffer(UpdateSpeed, std::uint32_t frameIndex, std::uint32_t) const override {
+        return buffer.getBuffer(frameIndex);
+    }
 
     /**
-     * @brief Always returns false
-     */
-    virtual bool staticDescriptorUpdateRequired() const override { return false; }
-
-    /**
-     * @brief Returns the underlying buffer
+     * @brief Returns a reference to the underlying buffer
      */
     TBuffer& getBuffer() { return buffer; }
 

@@ -14,8 +14,7 @@ namespace rc
 namespace sri
 {
 SkeletalBonesResource::SkeletalBonesResource()
-: allocator(512)
-, dirtyFrames(0) {}
+: allocator(512) {}
 
 void SkeletalBonesResource::init(engine::Engine& engine, RenderTarget& owner) {
     StaticBufferShaderResource::init(engine, owner);
@@ -42,10 +41,7 @@ bool SkeletalBonesResource::allocateObject(ecs::Entity entity, scene::Key) {
     tx.unlock();
 
     const auto alloc = allocator.alloc(skeleton->bones.size());
-    if (alloc.poolExpanded) {
-        buffer.resize(alloc.newPoolSize);
-        dirtyFrames = 0x1 << cfg::Limits::MaxConcurrentFrames;
-    }
+    if (alloc.poolExpanded) { buffer.resize(alloc.newPoolSize); }
 
     for (unsigned int i = 0; i < skeleton->bones.size(); ++i) { buffer[alloc.range.start + i] = glm::mat4(1.f); }
 
@@ -77,13 +73,7 @@ void SkeletalBonesResource::performTransfer() {
         buffer.markDirty(skeleton->resourceLink.offset, skeleton->bones.size());
     }
     toTransfer.clear();
-
-    dirtyFrames = dirtyFrames >> 1;
 }
-
-bool SkeletalBonesResource::dynamicDescriptorUpdateRequired() const { return dirtyFrames > 0; }
-
-bool SkeletalBonesResource::staticDescriptorUpdateRequired() const { return dirtyFrames > 0; }
 
 void SkeletalBonesResource::ComponentLink::markForTransfer(com::Skeleton* skeleton) {
     if (resource) { resource->toTransfer.emplace_back(skeleton); }

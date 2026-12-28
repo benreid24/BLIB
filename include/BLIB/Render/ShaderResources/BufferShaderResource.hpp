@@ -25,7 +25,11 @@ public:
      * @param objectSceneIndex The index of the object the buffer is requested for. Bindless resources can ignore
      * @return A reference to the buffer to bind for the given permutation of parameters
      */
-    virtual vk::Buffer& getBuffer(UpdateSpeed speed, std::uint32_t frameIndex, std::uint32_t objectSceneIndex) = 0;
+    virtual const vk::Buffer& getBuffer(
+        UpdateSpeed   speed,
+        std::uint32_t frameIndex,
+        std::uint32_t objectSceneIndex
+    ) const = 0;
 };
 
 } // namespace sr

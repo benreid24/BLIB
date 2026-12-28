@@ -81,14 +81,11 @@ private:
     std::array<ShadowMap, cfg::Limits::MaxSpotShadows>  spotShadowMaps;
     std::array<ShadowMap, cfg::Limits::MaxPointShadows> pointShadowMaps;
     sig::Emitter<event::ShadowMapsInvalidated>          emitter;
-    unsigned int                                        dirtyFrames;
 
     virtual void init(engine::Engine& engine, RenderTarget& owner) override;
     virtual void cleanup() override;
     virtual void performTransfer() override;
     virtual void copyFromSource() override;
-    virtual bool dynamicDescriptorUpdateRequired() const override;
-    virtual bool staticDescriptorUpdateRequired() const override;
     virtual void process(const event::SettingsChanged& e) override;
     void         createImages();
 };

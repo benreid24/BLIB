@@ -63,15 +63,11 @@ void ShadowMapShaderResource::cleanup() {
     // handled by dtor
 }
 
-void ShadowMapShaderResource::performTransfer() { dirtyFrames = dirtyFrames >> 1; }
+void ShadowMapShaderResource::performTransfer() {}
 
 void ShadowMapShaderResource::copyFromSource() {
     // noop
 }
-
-bool ShadowMapShaderResource::dynamicDescriptorUpdateRequired() const { return dirtyFrames != 0; }
-
-bool ShadowMapShaderResource::staticDescriptorUpdateRequired() const { return dirtyFrames != 0; }
 
 void ShadowMapShaderResource::process(const event::SettingsChanged& e) {
     if (e.setting == event::SettingsChanged::ShadowMapResolution) {

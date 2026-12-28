@@ -93,6 +93,15 @@ public:
     virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) override { return deviceBuffers.getBuffer(frameIndex); }
 
     /**
+     * @brief Returns the underlying buffer for the given frame index
+     *
+     * @param frameIndex The frame index to get the buffer for
+     */
+    const virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) const override {
+        return deviceBuffers.getBuffer(frameIndex);
+    }
+
+    /**
      * @brief Returns the number of elements currently in the buffer
      */
     virtual std::uint32_t getSize() const override { return deviceBuffers.getSize(); }

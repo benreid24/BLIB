@@ -59,18 +59,15 @@ public:
      * @param writer The set writer to use
      * @param set The descriptor set to write to
      * @param frameIndex The index to use for PerFrame resources
+     * @param objectIndex The index of the object for the set. Bindless sets can ignore
      */
-    void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex);
-
-    /**
-     * @brief Called when a descriptor set needs to be written for a specific object
-     *
-     * @param writer The set writer to use
-     * @param set The descriptor set to write to
-     * @param key The scene key of the object being written for
-     * @param frameIndex The index to use for PerFrame resources
-     */
-    void writeObjectSet(SetWriteHelper& writer, VkDescriptorSet set, scene::Key key, std::uint32_t frameIndex);
+    void writeSet(
+        SetWriteHelper& writer,
+        VkDescriptorSet set,
+        UpdateSpeed     speed,
+        std::uint32_t   frameIndex,
+        std::uint32_t   objectIndex
+    );
 
     /**
      * @brief Called when a new object will be using the descriptor set
@@ -92,30 +89,22 @@ public:
     /**
      * @brief Returns the bind mode for the descriptor set with these bindings
      */
-    DescriptorSetInstance::EntityBindMode getBindMode() const;
+    EntityBindMode getBindMode() const;
 
     /**
      * @brief Returns the speed mode for the descriptor set with these bindings
      */
-    DescriptorSetInstance::SpeedBucketSetting getSpeedMode() const;
+    SpeedBucketSetting getSpeedMode() const;
 
     /**
-     * @brief Returns whether or not the object descriptor set needs to be updated for the given object
+     * @brief Returns whether or not the bindless descriptor set needs to be updated
      *
-     * @param key The scene key of the object
-     * @return True if the object descriptor set needs to be updated, false otherwise
+     * @param frameIndex The current frame index
+     * @param speed The current update speed
+     * @param objectIndex The index of the object for the set. Bindless sets can ignore
+     * @return True if the bindless descriptor set needs to be updated, false otherwise
      */
-    bool objectDescriptorUpdateRequired(scene::Key key) const;
-
-    /**
-     * @brief Returns whether or not the static descriptor set needs to be updated
-     */
-    bool staticDescriptorUpdateRequired() const;
-
-    /**
-     * @brief Returns whether or not the static descriptor set needs to be updated
-     */
-    bool dynamicDescriptorUpdateRequired() const;
+    bool descriptorUpdateRequired(std::uint32_t frameIndex, UpdateSpeed speed, std::uint32_t objectIndex) const;
 
     /**
      * @brief Gets the dynamic bind offsets for the dynamic bindings in this set
@@ -181,19 +170,10 @@ void Bindings<TBindings...>::writeSet(
     SetWriteHelper& writer,
     VkDescriptorSet set,
     UpdateSpeed     speed,
-    std::uint32_t   frameIndex
+    std::uint32_t   frameIndex,
+    std::uint32_t   objectIndex
 ) {
-    ((std::get<TBindings>(bindings).writeSet(writer, set, speed, frameIndex)), ...);
-}
-
-template<typename... TBindings>
-void Bindings<TBindings...>::writeObjectSet(
-    SetWriteHelper& writer,
-    VkDescriptorSet set,
-    scene::Key      key,
-    std::uint32_t   frameIndex
-) {
-    ((std::get<TBindings>(bindings).writeObjectSet(writer, set, key, frameIndex)), ...);
+    ((std::get<TBindings>(bindings).writeSet(writer, set, speed, frameIndex, objectIndex)), ...);
 }
 
 template<typename... TBindings>
@@ -222,18 +202,12 @@ SpeedBucketSetting Bindings<TBindings...>::getSpeedMode() const {
 }
 
 template<typename... TBindings>
-bool Bindings<TBindings...>::objectDescriptorUpdateRequired(scene::Key key) const {
-    return ((std::get<TBindings>(bindings).objectDescriptorUpdateRequired(key)) || ...);
-}
-
-template<typename... TBindings>
-bool Bindings<TBindings...>::staticDescriptorUpdateRequired() const {
-    return ((std::get<TBindings>(bindings).staticDescriptorUpdateRequired()) || ...);
-}
-
-template<typename... TBindings>
-bool Bindings<TBindings...>::dynamicDescriptorUpdateRequired() const {
-    return ((std::get<TBindings>(bindings).dynamicDescriptorUpdateRequired()) || ...);
+inline bool Bindings<TBindings...>::descriptorUpdateRequired(
+    std::uint32_t frameIndex,
+    UpdateSpeed   speed,
+    std::uint32_t objectIndex
+) const {
+    return ((std::get<TBindings>(bindings).descriptorUpdateRequired(frameIndex, speed, objectIndex)) || ...);
 }
 
 template<typename... TBindings>

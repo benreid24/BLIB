@@ -9,7 +9,7 @@ namespace rc
 namespace dsi
 {
 GlobalDataInstance::GlobalDataInstance(res::GlobalDescriptors& globals)
-: DescriptorSetInstance(EntityBindMode::Bindless, SpeedBucketSetting::SpeedAgnostic)
+: DescriptorSetInstance(ds::EntityBindMode::Bindless, ds::SpeedBucketSetting::SpeedAgnostic)
 , globals(globals) {}
 
 void GlobalDataInstance::bindForPipeline(

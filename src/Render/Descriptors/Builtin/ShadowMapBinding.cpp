@@ -18,7 +18,13 @@ void ShadowMapBinding::init(vk::VulkanLayer&, ds::InitContext& ctx) {
     storage->getBuffer().setCopyFullRange(true);
 }
 
-void ShadowMapBinding::writeSet(ds::SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed, std::uint32_t fi) {
+void ShadowMapBinding::writeSet(
+    ds::SetWriteHelper& writer,
+    VkDescriptorSet     set,
+    UpdateSpeed,
+    std::uint32_t fi,
+    std::uint32_t
+) {
     VkDescriptorBufferInfo& bufferInfo = writer.getNewBufferInfo();
     bufferInfo.buffer                  = storage->getBuffer().getRawBuffer(fi);
     bufferInfo.offset                  = 0;
@@ -28,10 +34,6 @@ void ShadowMapBinding::writeSet(ds::SetWriteHelper& writer, VkDescriptorSet set,
     write.dstBinding            = getBindingIndex();
     write.pBufferInfo           = &bufferInfo;
     write.descriptorType        = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
-}
-
-void ShadowMapBinding::onFrameStart() {
-    // Scene3DInstance copies the light cameras into the buffer
 }
 
 std::uint32_t ShadowMapBinding::getDynamicOffsetForPipeline(

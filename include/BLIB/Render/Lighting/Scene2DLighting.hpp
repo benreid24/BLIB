@@ -3,8 +3,8 @@
 
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
 #include <BLIB/Render/Lighting/Light2D.hpp>
-#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Render/ShaderResources/Key.hpp>
+#include <BLIB/Render/ShaderResources/StaticBufferShaderResource.hpp>
 #include <BLIB/Util/IdAllocator.hpp>
 #include <array>
 #include <cstdint>
@@ -116,7 +116,7 @@ namespace sri
  * @ingroup Renderer
  */
 using LightingBuffer2D =
-    sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::Scene2DLighting::Lighting>, 1>;
+    sr::StaticBufferShaderResource<buf::BufferSingleDeviceLocalSourcedUBO<lgt::Scene2DLighting::Lighting>, 1, true>;
 
 constexpr sr::Key<LightingBuffer2D> Scene2DLightingKey("__builtin_Scene2DLighting");
 } // namespace sri

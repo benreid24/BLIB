@@ -57,7 +57,6 @@ private:
     Renderer*              renderer;
     RenderTarget*          owner;
     vk::AttachmentImageSet images;
-    unsigned int           dirtyFrameCount;
 
     virtual void init(engine::Engine& engine, RenderTarget& o) override {
         renderer = &engine::HeaderHelpers::getRenderer(engine);
@@ -68,13 +67,9 @@ private:
 
     virtual void cleanup() override { images.deferDestroy(); }
 
-    virtual void performTransfer() override { dirtyFrameCount = dirtyFrameCount >> 1; }
+    virtual void performTransfer() override {}
 
     virtual void copyFromSource() override {}
-
-    virtual bool dynamicDescriptorUpdateRequired() const override { return dirtyFrameCount != 0; }
-
-    virtual bool staticDescriptorUpdateRequired() const override { return dirtyFrameCount != 0; }
 
     virtual void process(const event::SettingsChanged& evt) override {
         if constexpr (FollowSettings) {
@@ -96,7 +91,6 @@ private:
     }
 
     void create() {
-        dirtyFrameCount                         = 0x1 << cfg::Limits::MaxConcurrentFrames;
         const VkSampleCountFlagBits sampleCount = FollowSettings ? renderer->getSettings().getMSAASampleCount() :
                                                                    VK_SAMPLE_COUNT_1_BIT;
         const glm::u32vec2          size        = TargetSize::getSize(Size, owner->getRegionSize());

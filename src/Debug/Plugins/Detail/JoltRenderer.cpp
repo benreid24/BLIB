@@ -30,12 +30,6 @@ struct InstancePayload {
 
 using InstanceBufferComponent = com::RenderInstanceBuffer<InstancePayload>;
 
-// TODO - buffer shader resource base which provides getBuffer(frameIndex, speed, objIndex)
-// TODO - combine ObjectBufferBinding and BufferBinding generic bindings, use new base above
-//        - Always defer descriptor update required to shader resource
-//        - Get bind and speed mode from shader resource
-// TODO - Add support for bindful buffers in above combined class
-
 // TODO - shader resource
 // TODO - descriptor binding
 // TODO - descriptor set

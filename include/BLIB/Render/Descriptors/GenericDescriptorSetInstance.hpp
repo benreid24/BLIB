@@ -47,10 +47,10 @@ public:
      * @param speedMode The speed requirement for this set
      */
     GenericDescriptorSetInstance(
-        Renderer&                                 renderer,
-        VkDescriptorSetLayout                     descriptorSetLayout,
-        DescriptorSetInstance::EntityBindMode     bindMode,
-        DescriptorSetInstance::SpeedBucketSetting speedMode
+        Renderer&             renderer,
+        VkDescriptorSetLayout descriptorSetLayout,
+        EntityBindMode        bindMode,
+        SpeedBucketSetting    speedMode
     );
 
     /**
@@ -60,7 +60,7 @@ public:
 
 private:
     struct BindlessDescriptorSets {
-        vk::DescriptorSet               staticDescriptorSet;
+        vk::PerFrame<vk::DescriptorSet> staticDescriptorSets;
         vk::PerFrame<vk::DescriptorSet> dynamicDescriptorSets;
     };
 
@@ -94,18 +94,17 @@ private:
     virtual void updateDescriptors() override;
     virtual void postSceneRender() override;
 
-    void updateStaticDescriptors(std::uint32_t frame);
-    void updateDynamicDescriptors(std::uint32_t frame);
+    void updateBindlessDescriptors(UpdateSpeed spd, std::uint32_t frame);
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TBindings>
 GenericDescriptorSetInstance<TBindings>::GenericDescriptorSetInstance(
-    Renderer&                                 renderer,
-    VkDescriptorSetLayout                     descriptorSetLayout,
-    DescriptorSetInstance::EntityBindMode     bindMode,
-    DescriptorSetInstance::SpeedBucketSetting speedMode
+    Renderer&             renderer,
+    VkDescriptorSetLayout descriptorSetLayout,
+    EntityBindMode        bindMode,
+    SpeedBucketSetting    speedMode
 )
 : DescriptorSetInstance(bindMode, speedMode)
 , descriptorSetLayout(descriptorSetLayout)
@@ -115,7 +114,9 @@ GenericDescriptorSetInstance<TBindings>::GenericDescriptorSetInstance(
         s.dynamicDescriptorSets.init(HeaderHelpers::getVulkanLayer(renderer), [&renderer](vk::DescriptorSet& set) {
             set.init(renderer);
         });
-        s.staticDescriptorSet.init(renderer);
+        s.staticDescriptorSets.init(HeaderHelpers::getVulkanLayer(renderer), [&renderer](vk::DescriptorSet& set) {
+            set.init(renderer);
+        });
     }
     else {
         auto& s = descriptorSets.emplace<BindfulDesriptorSets>();
@@ -131,8 +132,8 @@ void GenericDescriptorSetInstance<TBindings>::init(InitContext& ctx) {
     bindings.init(HeaderHelpers::getVulkanLayer(renderer), ctx);
 
     for (std::uint32_t i = 0; i < cfg::Limits::MaxConcurrentFrames; ++i) {
-        updateStaticDescriptors(i);
-        updateDynamicDescriptors(i);
+        updateBindlessDescriptors(UpdateSpeed::Static, i);
+        updateBindlessDescriptors(UpdateSpeed::Dynamic, i);
     }
 }
 
@@ -145,8 +146,8 @@ void GenericDescriptorSetInstance<TBindings>::bindForPipeline(
 ) const {
     if (!isBindless()) { return; }
 
-    const auto& [staticDescriptorSet, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
-    const auto set = updateFreq == UpdateSpeed::Static ? staticDescriptorSet.getSet() :
+    const auto& [staticDescriptorSets, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
+    const auto set = updateFreq == UpdateSpeed::Static ? staticDescriptorSets.current().getSet() :
                                                          dynamicDescriptorSets.current().getSet();
 
     std::array<std::uint32_t, cfg::Limits::MaxDescriptorBindings> dynamicOffsets;
@@ -173,12 +174,13 @@ void GenericDescriptorSetInstance<TBindings>::bindForObject(
 ) {
     if (isBindless()) { return; }
 
-    auto& [objectDescriptorSets] = std::get<BindfulDesriptorSets>(descriptorSets);
-    auto& set                    = objectDescriptorSets.current(sceneKey.sceneId);
-    if (!set.isAllocated() || bindings.objectDescriptorUpdateRequired(sceneKey)) {
+    auto& [objectDescriptorSets]   = std::get<BindfulDesriptorSets>(descriptorSets);
+    auto&               set        = objectDescriptorSets.current(sceneKey.sceneId);
+    const std::uint32_t frameIndex = HeaderHelpers::getVulkanLayer(renderer).currentFrameIndex();
+    if (!set.isAllocated() || bindings.descriptorUpdateRequired(frameIndex, sceneKey.updateFreq, sceneKey.sceneId)) {
         set.init(renderer);
         set.allocate(descriptorSetLayout);
-        bindings.writeObjectSet(setWriter, set.getSet(), sceneKey, sceneKey.sceneId);
+        bindings.writeSet(setWriter, set.getSet(), sceneKey.updateFreq, frameIndex, sceneKey.sceneId);
     }
 
     const auto setRaw = set.getSet();
@@ -216,11 +218,12 @@ void GenericDescriptorSetInstance<TBindings>::releaseObject(ecs::Entity entity, 
 template<typename TBindings>
 void GenericDescriptorSetInstance<TBindings>::updateDescriptors() {
     bindings.onFrameStart();
-    if (bindings.staticDescriptorUpdateRequired()) {
-        updateStaticDescriptors(HeaderHelpers::getVulkanLayer(renderer).currentFrameIndex());
+    const std::uint32_t frameIndex = HeaderHelpers::getVulkanLayer(renderer).currentFrameIndex();
+    if (bindings.descriptorUpdateRequired(frameIndex, UpdateSpeed::Static, 0)) {
+        updateBindlessDescriptors(UpdateSpeed::Static, frameIndex);
     }
-    if (bindings.dynamicDescriptorUpdateRequired()) {
-        updateDynamicDescriptors(HeaderHelpers::getVulkanLayer(renderer).currentFrameIndex());
+    if (bindings.descriptorUpdateRequired(frameIndex, UpdateSpeed::Dynamic, 0)) {
+        updateBindlessDescriptors(UpdateSpeed::Dynamic, frameIndex);
     }
 }
 
@@ -233,22 +236,13 @@ void GenericDescriptorSetInstance<TBindings>::postSceneRender() {
 }
 
 template<typename TBindings>
-void GenericDescriptorSetInstance<TBindings>::updateStaticDescriptors(std::uint32_t frame) {
+void GenericDescriptorSetInstance<TBindings>::updateBindlessDescriptors(UpdateSpeed spd, std::uint32_t frame) {
     if (!isBindless()) { return; }
 
-    auto& [staticDescriptorSet, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
-    staticDescriptorSet.allocate(descriptorSetLayout);
-    bindings.writeSet(setWriter, staticDescriptorSet.getSet(), UpdateSpeed::Static, frame);
-    setWriter.performWrite(HeaderHelpers::getVulkanLayer(renderer).getDevice());
-}
-
-template<typename TBindings>
-void GenericDescriptorSetInstance<TBindings>::updateDynamicDescriptors(std::uint32_t i) {
-    if (!isBindless()) { return; }
-
-    auto& [staticDescriptorSet, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
-    dynamicDescriptorSets.getRaw(i).allocate(descriptorSetLayout);
-    bindings.writeSet(setWriter, dynamicDescriptorSets.getRaw(i).getSet(), UpdateSpeed::Dynamic, i);
+    auto& [staticDescriptorSets, dynamicDescriptorSets] = std::get<BindlessDescriptorSets>(descriptorSets);
+    auto& sets = spd == UpdateSpeed::Static ? staticDescriptorSets : dynamicDescriptorSets;
+    sets.getRaw(frame).allocate(descriptorSetLayout);
+    bindings.writeSet(setWriter, sets.getRaw(frame).getSet(), spd, frame, 0);
     setWriter.performWrite(HeaderHelpers::getVulkanLayer(renderer).getDevice());
 }
 

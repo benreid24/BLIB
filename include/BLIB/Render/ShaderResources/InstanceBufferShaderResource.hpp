@@ -24,7 +24,7 @@ public:
     /**
      * @brief Creates the instance buffer shader resource
      */
-    InstanceBufferShaderResource();
+    InstanceBufferShaderResource(); // TODO - rename to BindfulEntityBufferShaderResource
 
     /**
      * @brief Frees resources
@@ -77,16 +77,6 @@ public:
      * @brief Performs the copy from ECS components to renderer buffers
      */
     virtual void copyFromSource() override;
-
-    /**
-     * @brief Returns true if the dynamic descriptor sets need to be updated this frame
-     */
-    virtual bool dynamicDescriptorUpdateRequired() const override;
-
-    /**
-     * @brief Returns true if the static descriptor sets need to be updated this frame
-     */
-    virtual bool staticDescriptorUpdateRequired() const override;
 
     /**
      * @brief Returns a reference to the underlying dynamic buffer for the given scene object

@@ -30,9 +30,6 @@ namespace ds
  */
 class DescriptorSetInstance {
 public:
-    using EntityBindMode     = EntityBindMode;
-    using SpeedBucketSetting = SpeedBucketSetting;
-
     /**
      * @brief Destroys the descriptor set instance
      */

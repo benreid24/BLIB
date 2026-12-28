@@ -12,8 +12,7 @@ namespace sri
 DepthBufferShaderResource::DepthBufferShaderResource()
 : engine(nullptr)
 , owner(nullptr)
-, mode(FullScreen)
-, dirtyFrames(0) {}
+, mode(FullScreen) {}
 
 void DepthBufferShaderResource::clear(VkCommandBuffer commandBuffer) {
     buffer.clearAndTransition(
@@ -44,12 +43,7 @@ void DepthBufferShaderResource::copyFromSource() {
     if (buffer.getSize().width != requiredSize.x || buffer.getSize().height != requiredSize.y) {
         createAttachment(requiredSize);
     }
-    dirtyFrames = dirtyFrames >> 1;
 }
-
-bool DepthBufferShaderResource::dynamicDescriptorUpdateRequired() const { return dirtyFrames != 0; }
-
-bool DepthBufferShaderResource::staticDescriptorUpdateRequired() const { return dirtyFrames != 0; }
 
 void DepthBufferShaderResource::process(const event::SettingsChanged& event) {
     if (event.setting == event::SettingsChanged::Setting::AntiAliasing) {
@@ -72,7 +66,6 @@ void DepthBufferShaderResource::createAttachment(const glm::u32vec2& size) {
          .allocFlags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT,
          .samples    = r.getSettings().getMSAASampleCount()}
     );
-    dirtyFrames = 0x1 << cfg::Limits::MaxConcurrentFrames;
 }
 
 glm::u32vec2 DepthBufferShaderResource::getSize(const glm::u32vec2& targetSize) const {

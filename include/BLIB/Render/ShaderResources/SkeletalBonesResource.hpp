@@ -25,7 +25,8 @@ namespace sri
  *
  * @ingroup Renderer
  */
-class SkeletalBonesResource : public sr::StaticBufferShaderResource<buf::BufferDoubleHostVisibleSourced<glm::mat4>, 512> {
+class SkeletalBonesResource
+: public sr::StaticBufferShaderResource<buf::BufferDoubleHostVisibleSourced<glm::mat4>, 512> {
 public:
     /**
      * @brief Creates the shader resource
@@ -102,12 +103,9 @@ public:
 private:
     ecs::Registry*                               registry;
     util::RangeAllocatorUnbounded<std::uint32_t> allocator;
-    std::uint32_t                                dirtyFrames;
     std::vector<com::Skeleton*>                  toTransfer;
 
     virtual void init(engine::Engine& engine, RenderTarget&) override;
-    virtual bool dynamicDescriptorUpdateRequired() const override;
-    virtual bool staticDescriptorUpdateRequired() const override;
     virtual void performTransfer() override;
 };
 

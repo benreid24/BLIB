@@ -78,6 +78,13 @@ public:
     virtual vk::Buffer& getBuffer(std::uint32_t) override { return buffer; }
 
     /**
+     * @brief Returns the underlying buffer for the given frame index
+     *
+     * @param Unused
+     */
+    virtual const vk::Buffer& getBuffer(std::uint32_t) const override { return buffer; }
+
+    /**
      * @brief Returns the number of elements currently in the buffer
      */
     virtual std::uint32_t getSize() const override { return numElements; }

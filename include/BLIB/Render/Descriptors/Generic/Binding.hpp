@@ -2,6 +2,7 @@
 #define BLIB_RENDER_DESCRIPTORS_GENERIC_BINDING_HPP
 
 #include <BLIB/ECS/Entity.hpp>
+#include <BLIB/Logging/Assert.hpp>
 #include <BLIB/Render/Descriptors/DescriptorSetInstance.hpp>
 #include <BLIB/Render/Descriptors/SetWriteHelper.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
@@ -55,12 +56,12 @@ public:
     /**
      * @brief Should return the bind mode required by this binding
      */
-    virtual DescriptorSetInstance::EntityBindMode getBindMode() const = 0;
+    virtual EntityBindMode getBindMode() const = 0;
 
     /**
      * @brief Should return the speed mode required by this binding
      */
-    virtual DescriptorSetInstance::SpeedBucketSetting getSpeedMode() const = 0;
+    virtual SpeedBucketSetting getSpeedMode() const = 0;
 
     /**
      * @brief Called once after the descriptor set is created
@@ -77,23 +78,15 @@ public:
      * @param set The descriptor set to write to
      * @param speed The speed of the set being written
      * @param frameIndex The index to use for PerFrame resources
+     * @param objectIndex The index of the object being written. Bindless sets can ignore
      */
-    virtual void writeSet(SetWriteHelper& writer, VkDescriptorSet set, UpdateSpeed speed, std::uint32_t frameIndex) = 0;
-
-    /**
-     * @brief Bindful descriptors should implement this to write the per-object set for the given object and frame
-     *
-     * @param writer The writer for the descriptor set being updated
-     * @param set The descriptor set to write to
-     * @param key The scene key of the object being written
-     * @param frameIndex The index to use for PerFrame resources
-     */
-    virtual void writeObjectSet(SetWriteHelper& writer, VkDescriptorSet set, scene::Key key, std::uint32_t frameIndex) {
-        (void)writer;
-        (void)set;
-        (void)key;
-        (void)frameIndex;
-    }
+    virtual void writeSet(
+        SetWriteHelper& writer,
+        VkDescriptorSet set,
+        UpdateSpeed     speed,
+        std::uint32_t   frameIndex,
+        std::uint32_t   objectIndex
+    ) = 0;
 
     /**
      * @brief Called when a new object will be using the descriptor set
@@ -102,7 +95,11 @@ public:
      * @param key The scene key of the new object
      * @return True if the object could be allocated, false otherwise
      */
-    virtual bool allocateObject(ecs::Entity entity, scene::Key key) = 0;
+    virtual bool allocateObject(ecs::Entity entity, scene::Key key) {
+        (void)entity;
+        (void)key;
+        return true;
+    }
 
     /**
      * @brief Called when an object will no longer be using the set
@@ -110,33 +107,29 @@ public:
      * @param entity The ECS id of the new object
      * @param key The scene key of the new object
      */
-    virtual void releaseObject(ecs::Entity entity, scene::Key key) = 0;
+    virtual void releaseObject(ecs::Entity entity, scene::Key key) {
+        (void)entity;
+        (void)key;
+    }
 
     /**
      * @brief Called once at the beginning of every frame
      */
-    virtual void onFrameStart() = 0;
+    virtual void onFrameStart() {}
 
     /**
-     * @brief Should return whether or not the static descriptor set needs to be updated
-     */
-    virtual bool staticDescriptorUpdateRequired() const = 0;
-
-    /**
-     * @brief Should return whether or not the static descriptor set needs to be updated
-     */
-    virtual bool dynamicDescriptorUpdateRequired() const = 0;
-
-    /**
-     * @brief Bindful descriptors should implement this to indicate when an object needs its descriptors updated
+     * @brief Returns whether or not the bindless descriptor set needs to be updated
      *
-     * @param key The scene key of the object
-     * @return True if the descriptor sets need to be updated, false if they are good to go
+     * @param frameIndex The current frame index
+     * @param speed The current update speed
+     * @param objectIndex The index of the object for the set. Bindless sets can ignore
+     * @return True if the bindless descriptor set needs to be updated, false otherwise
      */
-    virtual bool objectDescriptorUpdateRequired(scene::Key key) const {
-        (void)key;
-        return false;
-    }
+    virtual bool descriptorUpdateRequired(
+        std::uint32_t frameIndex,
+        UpdateSpeed   speed,
+        std::uint32_t objectIndex
+    ) const = 0;
 
     /**
      * @brief Returns the dynamic offset to use at pipeline bind time

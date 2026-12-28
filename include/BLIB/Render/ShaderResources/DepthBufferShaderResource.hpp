@@ -73,14 +73,11 @@ private:
     RenderTarget*   owner;
     SizeMode        mode;
     vk::Image       buffer;
-    unsigned int    dirtyFrames;
 
     virtual void init(engine::Engine& engine, RenderTarget& owner) override;
     virtual void cleanup() override;
     virtual void performTransfer() override;
     virtual void copyFromSource() override;
-    virtual bool dynamicDescriptorUpdateRequired() const override;
-    virtual bool staticDescriptorUpdateRequired() const override;
     virtual void process(const event::SettingsChanged& event) override;
 
     glm::u32vec2 getSize(const glm::u32vec2& targetSize) const;

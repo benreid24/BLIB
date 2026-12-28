@@ -30,25 +30,20 @@ public:
 private:
     sri::ShadowMapCameraShaderResource* storage;
 
-    virtual ds::DescriptorSetInstance::EntityBindMode getBindMode() const override {
-        return ds::DescriptorSetInstance::EntityBindMode::Bindless;
-    }
-    virtual ds::DescriptorSetInstance::SpeedBucketSetting getSpeedMode() const override {
-        return ds::DescriptorSetInstance::SpeedBucketSetting::SpeedAgnostic;
-    }
+    virtual ds::EntityBindMode     getBindMode() const override { return ds::EntityBindMode::Bindless; }
+    virtual ds::SpeedBucketSetting getSpeedMode() const override { return ds::SpeedBucketSetting::SpeedAgnostic; }
 
     virtual void init(vk::VulkanLayer& vulkanState, ds::InitContext& ctx) override;
     virtual void writeSet(
         ds::SetWriteHelper& writer,
         VkDescriptorSet     set,
         UpdateSpeed,
-        std::uint32_t frameIndex
+        std::uint32_t frameIndex,
+        std::uint32_t objectIndex
     ) override;
-    virtual bool          allocateObject(ecs::Entity, scene::Key) override { return true; }
-    virtual void          releaseObject(ecs::Entity, scene::Key) override {}
-    virtual void          onFrameStart() override;
-    virtual bool          staticDescriptorUpdateRequired() const override { return false; }
-    virtual bool          dynamicDescriptorUpdateRequired() const override { return false; }
+    virtual bool allocateObject(ecs::Entity, scene::Key) override { return true; }
+    virtual void releaseObject(ecs::Entity, scene::Key) override {}
+    virtual bool descriptorUpdateRequired(std::uint32_t, UpdateSpeed, std::uint32_t) const override { return false; }
     virtual std::uint32_t getDynamicOffsetForPipeline(
         scene::SceneRenderContext& ctx,
         VkPipelineLayout,

@@ -124,6 +124,13 @@ public:
     virtual vk::Buffer& getBuffer(std::uint32_t frameIndex) = 0;
 
     /**
+     * @brief Returns the underlying buffer for the given frame index
+     *
+     * @param frameIndex The frame index to get the buffer for
+     */
+    virtual const vk::Buffer& getBuffer(std::uint32_t frameIndex) const = 0;
+
+    /**
      * @brief Returns the underlying buffer for the current frame
      */
     vk::Buffer& getCurrentFrameBuffer() { return getBuffer(getVulkanState().currentFrameIndex()); }

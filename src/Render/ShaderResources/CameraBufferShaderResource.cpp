@@ -21,12 +21,13 @@ CameraBufferShaderResource::CameraBufferShaderResource(RenderTarget& owner, Over
 void CameraBufferShaderResource::init(engine::Engine& engine, RenderTarget& owner) {
     StaticBufferShaderResource::init(engine, owner);
     buffer.transferEveryFrame(tfr::Transferable::SyncRequirement::Immediate);
+    buffer.setCopyFullRange(true);
 }
 
 void CameraBufferShaderResource::copyFromSource() {
     cam::Camera* camera = isOverlay ? &owner.getOverlayCamera() : owner.getCurrentCamera();
     if (camera) {
-        auto& dst          = *getBuffer().getWriteAddress();
+        auto& dst          = *buffer.getWriteAddress();
         dst.view           = camera->getViewMatrix();
         dst.projection     = camera->getProjectionMatrix(owner.getViewport());
         dst.cameraPosition = camera->getObserverPosition();

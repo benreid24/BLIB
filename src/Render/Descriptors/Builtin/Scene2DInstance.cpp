@@ -65,12 +65,14 @@ void Scene2DInstance::init(ds::InitContext& ctx) {
     setWriter.hintBufferInfoCount(descriptorSets.size() * cfg::Limits::MaxConcurrentFrames * 4);
 
     for (std::uint32_t j = 0; j < cfg::Limits::MaxConcurrentFrames; ++j) {
-        const auto set = descriptorSets.getRaw(j);
+        const auto  set         = descriptorSets.getRaw(j);
+        const auto& buf         = cameraBuffer->getBuffer(UpdateSpeed::Static, j, 0);
+        auto&       lightingBuf = lightingBuffer->getBuffer(UpdateSpeed::Static, j, 0);
 
         VkDescriptorBufferInfo& cameraBufferInfo = setWriter.getNewBufferInfo();
-        cameraBufferInfo.buffer                  = cameraBuffer->getBuffer().getRawBuffer(j);
+        cameraBufferInfo.buffer                  = buf.getBuffer();
         cameraBufferInfo.offset                  = 0;
-        cameraBufferInfo.range                   = cameraBuffer->getBuffer().getTotalAlignedSize();
+        cameraBufferInfo.range                   = buf.getSize();
 
         VkWriteDescriptorSet& cameraWrite = setWriter.getNewSetWrite(set);
         cameraWrite.descriptorCount       = 1;
@@ -80,9 +82,9 @@ void Scene2DInstance::init(ds::InitContext& ctx) {
         cameraWrite.descriptorType        = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
         VkDescriptorBufferInfo& lightingBufferWrite = setWriter.getNewBufferInfo();
-        lightingBufferWrite.buffer                  = lightingBuffer->getBuffer().getCurrentFrameRawBuffer();
+        lightingBufferWrite.buffer                  = lightingBuf.getBuffer();
         lightingBufferWrite.offset                  = 0;
-        lightingBufferWrite.range                   = lightingBuffer->getBuffer().getTotalAlignedSize();
+        lightingBufferWrite.range                   = lightingBuf.getSize();
 
         VkWriteDescriptorSet& setWrite = setWriter.getNewSetWrite(set);
         setWrite.sType                 = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
@@ -99,11 +101,6 @@ void Scene2DInstance::init(ds::InitContext& ctx) {
     auto& l      = lightingBuffer->getBuffer()[0];
     l.lightCount = 0;
     l.ambient    = glm::vec3{1.f};
-
-    cameraBuffer->getBuffer().transferEveryFrame();
-    cameraBuffer->getBuffer().setCopyFullRange(true);
-    lightingBuffer->getBuffer().transferEveryFrame();
-    lightingBuffer->getBuffer().setCopyFullRange(true);
 }
 
 bool Scene2DInstance::allocateObject(ecs::Entity, scene::Key) {
