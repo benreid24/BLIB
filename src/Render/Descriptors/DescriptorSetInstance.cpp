@@ -1,7 +1,5 @@
 #include <BLIB/Render/Descriptors/DescriptorSetInstance.hpp>
 
-#include <limits>
-
 namespace bl
 {
 namespace rc
@@ -9,8 +7,8 @@ namespace rc
 namespace ds
 {
 DescriptorSetInstance::DescriptorSetInstance(EntityBindMode bindMode, SpeedBucketSetting speedSetting)
-: bindless(bindMode == Bindless)
-, speedBind(speedSetting == RebindForNewSpeed) {}
+: bindless(bindMode == EntityBindMode::Bindless)
+, speedBind(speedSetting == SpeedBucketSetting::RebindForNewSpeed) {}
 
 } // namespace ds
 } // namespace rc

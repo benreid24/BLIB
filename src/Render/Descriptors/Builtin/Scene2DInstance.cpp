@@ -14,7 +14,7 @@ namespace rc
 namespace dsi
 {
 Scene2DInstance::Scene2DInstance(vk::VulkanLayer& vulkanState, VkDescriptorSetLayout layout)
-: DescriptorSetInstance(Bindless, SpeedAgnostic)
+: DescriptorSetInstance(ds::EntityBindMode::Bindless, ds::SpeedBucketSetting::SpeedAgnostic)
 , vulkanState(vulkanState)
 , setLayout(layout) {}
 

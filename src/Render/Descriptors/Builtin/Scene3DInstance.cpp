@@ -17,7 +17,7 @@ namespace rc
 namespace dsi
 {
 Scene3DInstance::Scene3DInstance(Renderer& renderer, VkDescriptorSetLayout layout)
-: DescriptorSetInstance(Bindless, SpeedAgnostic)
+: DescriptorSetInstance(ds::EntityBindMode::Bindless, ds::SpeedBucketSetting::SpeedAgnostic)
 , renderer(renderer)
 , setLayout(layout)
 , shadowMaps(nullptr)

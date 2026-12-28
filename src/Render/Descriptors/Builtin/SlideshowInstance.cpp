@@ -11,7 +11,7 @@ namespace rc
 namespace dsi
 {
 SlideshowInstance::SlideshowInstance(engine::Engine& engine)
-: DescriptorSetInstance(Bindless, SpeedAgnostic)
+: DescriptorSetInstance(ds::EntityBindMode::Bindless, ds::SpeedBucketSetting::SpeedAgnostic)
 , animSystem(engine.systems().getSystem<sys::Animation2DSystem>()) {}
 
 void SlideshowInstance::init(ds::InitContext&) {

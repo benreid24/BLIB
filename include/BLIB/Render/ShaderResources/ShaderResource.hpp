@@ -1,6 +1,7 @@
 #ifndef BLIB_RENDER_SHADERASSETS_SHADERASSET_HPP
 #define BLIB_RENDER_SHADERASSETS_SHADERASSET_HPP
 
+#include <BLIB/Render/Descriptors/DescriptorSetEnums.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
 
 namespace bl
@@ -70,6 +71,17 @@ public:
     virtual bool staticDescriptorUpdateRequired() const = 0;
 
     /**
+     * @brief Bindful shader resources should return whether the given object needs its sets updated or not
+     *
+     * @param key The scene key of the object being queried
+     * @return True if the given object needs its sets updated, false if they are current
+     */
+    virtual bool objectDescriptorUpdateRequired(scene::Key key) const {
+        (void)key;
+        return false;
+    }
+
+    /**
      * @brief Called when an object is allocated in a scene. Provides the hook for custom resources
      *        to interact with entities and their components
      *
@@ -93,6 +105,16 @@ public:
         (void)entity;
         (void)key;
     }
+
+    /**
+     * @brief Derived classes should return their bind mode here. Defaults to bindless
+     */
+    virtual ds::EntityBindMode getBindMode() const { return ds::EntityBindMode::Bindless; }
+
+    /**
+     * @brief Derived classes should return their speed bucket setting here. Default is speed agnostic
+     */
+    virtual ds::SpeedBucketSetting getSpeedMode() const { return ds::SpeedBucketSetting::SpeedAgnostic; }
 };
 
 } // namespace sr

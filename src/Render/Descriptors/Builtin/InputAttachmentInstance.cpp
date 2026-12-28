@@ -16,7 +16,7 @@ InputAttachmentInstance::InputAttachmentInstance(
     std::uint32_t         attachmentCount,
     std::uint32_t         startIndex
 )
-: DescriptorSetInstance(DescriptorSetInstance::Bindless, DescriptorSetInstance::SpeedAgnostic)
+: DescriptorSetInstance(ds::EntityBindMode::Bindless, ds::SpeedBucketSetting::SpeedAgnostic)
 , startIndex(startIndex)
 , attachmentCount(attachmentCount)
 , renderer(renderer)

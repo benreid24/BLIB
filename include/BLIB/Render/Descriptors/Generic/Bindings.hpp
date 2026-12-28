@@ -209,16 +209,16 @@ void Bindings<TBindings...>::releaseObject(ecs::Entity entity, scene::Key key) {
 }
 
 template<typename... TBindings>
-DescriptorSetInstance::EntityBindMode Bindings<TBindings...>::getBindMode() const {
-    const bool bindful = ((std::get<TBindings>(bindings).getBindMode() == DescriptorSetInstance::Bindful) || ...);
-    return bindful ? DescriptorSetInstance::Bindful : DescriptorSetInstance::Bindless;
+EntityBindMode Bindings<TBindings...>::getBindMode() const {
+    const bool bindful = ((std::get<TBindings>(bindings).getBindMode() == EntityBindMode::Bindful) || ...);
+    return bindful ? EntityBindMode::Bindful : EntityBindMode::Bindless;
 }
 
 template<typename... TBindings>
-DescriptorSetInstance::SpeedBucketSetting Bindings<TBindings...>::getSpeedMode() const {
+SpeedBucketSetting Bindings<TBindings...>::getSpeedMode() const {
     const bool speedRequired =
-        ((std::get<TBindings>(bindings).getSpeedMode() == DescriptorSetInstance::RebindForNewSpeed) || ...);
-    return speedRequired ? DescriptorSetInstance::RebindForNewSpeed : DescriptorSetInstance::SpeedAgnostic;
+        ((std::get<TBindings>(bindings).getSpeedMode() == SpeedBucketSetting::RebindForNewSpeed) || ...);
+    return speedRequired ? SpeedBucketSetting::RebindForNewSpeed : SpeedBucketSetting::SpeedAgnostic;
 }
 
 template<typename... TBindings>

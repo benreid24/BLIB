@@ -55,6 +55,7 @@ public:
     virtual void onFrameStart() override;
     virtual bool staticDescriptorUpdateRequired() const override;
     virtual bool dynamicDescriptorUpdateRequired() const override;
+    virtual bool objectDescriptorUpdateRequired(scene::Key key) const override;
 
 private:
     TShaderResource*       buffer;
@@ -71,7 +72,7 @@ template<
     VkDescriptorType         DescriptorType>
 DescriptorSetInstance::EntityBindMode BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
     getBindMode() const {
-    return DescriptorSetInstance::EntityBindMode::Bindless;
+    return buffer->getBindMode();
 }
 
 template<
@@ -81,7 +82,7 @@ template<
     VkDescriptorType         DescriptorType>
 DescriptorSetInstance::SpeedBucketSetting BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
     getSpeedMode() const {
-    return DescriptorSetInstance::SpeedBucketSetting::SpeedAgnostic;
+    return buffer->getSpeedMode();
 }
 
 template<
@@ -174,6 +175,17 @@ template<
 bool BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::
     dynamicDescriptorUpdateRequired() const {
     return buffer->getBuffer().getCurrentFrameRawBuffer() != boundDynamic.current();
+}
+
+template<
+    typename TShaderResource,
+    sr::Key<TShaderResource> ResourceKey,
+    sr::StoreKey             ResourceStore,
+    VkDescriptorType         DescriptorType>
+bool BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType>::objectDescriptorUpdateRequired(
+    scene::Key key
+) const {
+    return buffer->objectDescriptorUpdateRequired(key);
 }
 
 } // namespace ds

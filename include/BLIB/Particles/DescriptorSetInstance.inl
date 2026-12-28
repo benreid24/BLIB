@@ -10,7 +10,7 @@ namespace pcl
 {
 template<typename T, typename GpuT>
 DescriptorSetInstance<T, GpuT>::DescriptorSetInstance(engine::Engine& engine, VkDescriptorSetLayout layout)
-: rc::ds::DescriptorSetInstance(Bindful, SpeedAgnostic)
+: rc::ds::DescriptorSetInstance(rc::ds::EntityBindMode::Bindful, rc::ds::SpeedBucketSetting::SpeedAgnostic)
 , engine(engine)
 , layout(layout) {}
 

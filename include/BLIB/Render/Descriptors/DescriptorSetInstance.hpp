@@ -2,6 +2,7 @@
 #define BLIB_RENDER_DESCRIPTORS_DESCRIPTORSETINSTANCE_HPP
 
 #include <BLIB/ECS/Entity.hpp>
+#include <BLIB/Render/Descriptors/DescriptorSetEnums.hpp>
 #include <BLIB/Render/Descriptors/InitContext.hpp>
 #include <BLIB/Render/Scenes/Key.hpp>
 #include <BLIB/Render/Scenes/SceneObject.hpp>
@@ -29,17 +30,8 @@ namespace ds
  */
 class DescriptorSetInstance {
 public:
-    /// Bind mode of the descriptor set
-    enum EntityBindMode {
-        Bindless,
-        Bindful
-    };
-
-    /// Whether or not the descriptor set needs to be re-bound for different update speeds
-    enum SpeedBucketSetting {
-        RebindForNewSpeed,
-        SpeedAgnostic
-    };
+    using EntityBindMode     = EntityBindMode;
+    using SpeedBucketSetting = SpeedBucketSetting;
 
     /**
      * @brief Destroys the descriptor set instance
