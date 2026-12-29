@@ -1,6 +1,7 @@
 #include <BLIB/Render/Resources/PipelineCache.hpp>
 
 #include <BLIB/Logging.hpp>
+#include <BLIB/Render/Config/DescriptorFamily3D.hpp>
 #include <BLIB/Render/Config/PipelineIds.hpp>
 #include <BLIB/Render/Config/ShaderIds.hpp>
 #include <BLIB/Render/Config/Specializations3D.hpp>
@@ -158,9 +159,13 @@ void PipelineCache::createBuiltins() {
             .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::GlobalDataFactory>()
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
@@ -188,9 +193,13 @@ void PipelineCache::createBuiltins() {
             .withBlendConfig(
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite, 4)
             )
-            .addDescriptorSet<dsi::GlobalDataFactory>()
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
@@ -215,9 +224,13 @@ void PipelineCache::createBuiltins() {
             .withVertexFormat(prim::Vertex3D::bindingDescription(), prim::Vertex3D::attributeDescriptions())
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::GlobalDataFactory>()
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
@@ -245,9 +258,13 @@ void PipelineCache::createBuiltins() {
             .withBlendConfig(
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite, 4)
             )
-            .addDescriptorSet<dsi::GlobalDataFactory>()
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
@@ -275,9 +292,13 @@ void PipelineCache::createBuiltins() {
             )
             .withRasterizer(rasterizer3d)
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::GlobalDataFactory>()
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DSkinnedFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DSkinnedFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DSkinnedInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
@@ -308,9 +329,13 @@ void PipelineCache::createBuiltins() {
             .withBlendConfig(
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite, 4)
             )
-            .addDescriptorSet<dsi::GlobalDataFactory>()
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DSkinnedFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DSkinnedFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::GlobalDataFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DSkinnedInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .withDeclareSpecializations(12)
             .withSpecialization(cfg::Specializations3D::LightingDisabled, lightingDisabledSpecialization)
             .withSpecialization(cfg::Specializations3D::StencilWriteNoTest, stencilWriteSpecialization)
@@ -517,11 +542,36 @@ void PipelineCache::createBuiltins() {
             .withBlendConfig(
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
             )
-            .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_VERTEX_BIT)
-            .addPushConstantRange(16, sizeof(glm::vec4), VK_SHADER_STAGE_FRAGMENT_BIT)
             .withSimpleDepthStencil(true, true, true, false)
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::DefaultBindless,
+                0,
+                sizeof(float),
+                VK_SHADER_STAGE_VERTEX_BIT
+            )
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::DefaultBindless,
+                16,
+                sizeof(glm::vec4),
+                VK_SHADER_STAGE_FRAGMENT_BIT
+            )
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::InstancedBindful,
+                0,
+                sizeof(float),
+                VK_SHADER_STAGE_VERTEX_BIT
+            )
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::InstancedBindful,
+                16,
+                sizeof(glm::vec4),
+                VK_SHADER_STAGE_FRAGMENT_BIT
+            )
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .build()
     );
 
@@ -538,11 +588,36 @@ void PipelineCache::createBuiltins() {
             .withBlendConfig(
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::Overwrite)
             )
-            .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_VERTEX_BIT)
-            .addPushConstantRange(16, sizeof(glm::vec4), VK_SHADER_STAGE_FRAGMENT_BIT)
             .withSimpleDepthStencil(true, true, true, false)
-            .addDescriptorSet<dsi::Scene3DFactory>()
-            .addDescriptorSet<dsi::Object3DSkinnedFactory>()
+            .withDescriptorFamilies(2)
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::DefaultBindless,
+                0,
+                sizeof(float),
+                VK_SHADER_STAGE_VERTEX_BIT
+            )
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::DefaultBindless,
+                16,
+                sizeof(glm::vec4),
+                VK_SHADER_STAGE_FRAGMENT_BIT
+            )
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::InstancedBindful,
+                0,
+                sizeof(float),
+                VK_SHADER_STAGE_VERTEX_BIT
+            )
+            .addPushConstantRange(
+                cfg::DescriptorFamily3D::InstancedBindful,
+                16,
+                sizeof(glm::vec4),
+                VK_SHADER_STAGE_FRAGMENT_BIT
+            )
+            .addDescriptorSet<dsi::Scene3DFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .build()
     );
 
@@ -561,8 +636,11 @@ void PipelineCache::createBuiltins() {
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
             )
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::ShadowMapFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .build()
     );
 
@@ -581,8 +659,11 @@ void PipelineCache::createBuiltins() {
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
             )
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::ShadowMapFactory>()
-            .addDescriptorSet<dsi::Object3DSkinnedFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DSkinnedFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DSkinnedInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .build()
     );
 
@@ -604,8 +685,11 @@ void PipelineCache::createBuiltins() {
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
             )
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::ShadowMapFactory>()
-            .addDescriptorSet<dsi::Object3DFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .build()
     );
 
@@ -627,8 +711,11 @@ void PipelineCache::createBuiltins() {
                 vk::BlendParameters().withSimpleColorBlendState(vk::BlendParameters::ColorBlendBehavior::None)
             )
             .withDepthStencilState(&depthStencilDepthEnabled)
-            .addDescriptorSet<dsi::ShadowMapFactory>()
-            .addDescriptorSet<dsi::Object3DSkinnedFactory>()
+            .withDescriptorFamilies(2)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::Object3DSkinnedFactory>(cfg::DescriptorFamily3D::DefaultBindless)
+            .addDescriptorSet<dsi::ShadowMapFactory>(cfg::DescriptorFamily3D::InstancedBindful)
+            .addDescriptorSet<dsi::Object3DSkinnedInstancedFactory>(cfg::DescriptorFamily3D::InstancedBindful)
             .build()
     );
 
@@ -774,7 +861,7 @@ void PipelineCache::createBuiltins() {
             )
             .withDepthStencilState(&depthStencilDepthDisabled)
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
-            .addPushConstantRange(0, sizeof(float), VK_SHADER_STAGE_FRAGMENT_BIT)
+            .addPushConstantRange(0, 0, sizeof(float), VK_SHADER_STAGE_FRAGMENT_BIT)
             .build()
     );
 
@@ -838,7 +925,7 @@ void PipelineCache::createBuiltins() {
             )
             .withDepthStencilState(&depthStencilDepthDisabled)
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
-            .addPushConstantRange(0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
+            .addPushConstantRange(0, 0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
             .build()
     );
     createPipeline(
@@ -849,7 +936,7 @@ void PipelineCache::createBuiltins() {
             .withRasterizer(rasterizer)
             .withDepthStencilState(&depthStencilDepthDisabled)
             .addDescriptorSet<dsi::InputAttachmentFactory<1>>()
-            .addPushConstantRange(0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
+            .addPushConstantRange(0, 0, BloomPcSize, VK_SHADER_STAGE_FRAGMENT_BIT)
             .build()
     );
 }

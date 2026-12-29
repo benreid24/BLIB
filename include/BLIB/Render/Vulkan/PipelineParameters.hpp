@@ -2,6 +2,7 @@
 #define BLIB_RENDER_VULKAN_PIPELINEPARAMETERS_HPP
 
 #include <BLIB/Containers/StaticVector.hpp>
+#include <BLIB/Render/Config/Limits.hpp>
 #include <BLIB/Render/Descriptors/DescriptorSetFactory.hpp>
 #include <BLIB/Render/Events/SettingsChanged.hpp>
 #include <BLIB/Render/Vulkan/BlendParameters.hpp>
@@ -187,17 +188,27 @@ public:
     PipelineParameters& withDoesOwnResolve(bool resolves);
 
     /**
+     * @brief Declares the number of descriptor set families (sets of descriptor sets, all with the same layout but
+     *        different data providers). Default is 1. Used for instanced rendering
+     *
+     * @param count The number of descriptor set families
+     * @return A reference to this object
+     */
+    PipelineParameters& withDescriptorFamilies(unsigned int count);
+
+    /**
      * @brief Adds a descriptor set factory to the pipeline. The factory is allocated here and then
      *        deduped on actual pipeline creation. Descriptor set indices are determined by the
      *        order they are added in
      *
      * @tparam TFactory The type of descriptor set factory to create and add
      * @tparam ...TArgs Types of arguments to the factory's constructor
+     * @param family The index of the descriptor set family to add this descriptor set to
      * @param ...args Arguments to the factory's constructor
      * @return A reference to this object
      */
     template<typename TFactory, typename... TArgs>
-    PipelineParameters& addDescriptorSet(TArgs&&... args);
+    PipelineParameters& addDescriptorSet(unsigned int family = 0, TArgs&&... args);
 
     /**
      * @brief Like addDescriptorSet but replaces an existing descriptor set factory at the given
@@ -206,32 +217,36 @@ public:
      * @tparam TFactory The type of descriptor set factory to create and add
      * @tparam ...TArgs Types of arguments to the factory's constructor
      * @param i The index of the descriptor set to replace
+     * @param family The index of the descriptor set family to add this descriptor set to
      * @param ...args Arguments to the factory's constructor
      * @return A reference to this object
      */
     template<typename TFactory, typename... TArgs>
-    PipelineParameters& replaceDescriptorSet(unsigned int i, TArgs&&... args);
+    PipelineParameters& replaceDescriptorSet(unsigned int family, unsigned int i, TArgs&&... args);
 
     /**
      * @brief Removes the descriptor set factory at the given index
      *
+     * @param family The index of the descriptor set family to remove this descriptor set from
      * @param i The index of the descriptor set to remove
      * @return A reference to this object
      */
-    PipelineParameters& removeDescriptorSet(unsigned int i);
+    PipelineParameters& removeDescriptorSet(unsigned int family, unsigned int i);
 
     /**
      * @brief Adds a push constant range config to this pipeline
      *
+     * @param descriptorFamily The index of the descriptor set family to add this push constant range to
      * @param offset The offset to place the push constant at
      * @param size The size of the push constant
      * @param shaderStages The shader stages to expose the constant to
      * @return PipelineParameters& A reference to this object
      */
     PipelineParameters& addPushConstantRange(
+        unsigned int       descriptorFamily,
         std::uint32_t      offset,
         std::uint32_t      size,
-        VkShaderStageFlags shaderStages = VK_SHADER_STAGE_ALL_GRAPHICS
+        VkShaderStageFlags shaderStages
     );
 
     /**
@@ -332,22 +347,22 @@ public:
     bool operator!=(const PipelineParameters& right) const;
 
 private:
-    PipelineLayout::LayoutParams                            layoutParams;
-    ctr::StaticVector<ShaderParameters, 5>                  shaders;
-    ctr::StaticVector<ShaderParameters, 5>                  resolveShaders;
-    ctr::StaticVector<ShaderParameters, 5>                  sampleShaders;
-    ctr::StaticVector<VkDynamicState, 8>                    dynamicStates;
-    VkVertexInputBindingDescription                         vertexBinding;
-    ctr::StaticVector<VkVertexInputAttributeDescription, 8> vertexAttributes;
-    VkPrimitiveTopology                                     primitiveType;
-    VkPipelineRasterizationStateCreateInfo                  rasterizer;
-    BlendParameters                                         colorBlending;
-    VkPipelineDepthStencilStateCreateInfo*                  depthStencil;
-    VkPipelineMultisampleStateCreateInfo                    msaa;
-    PipelineSpecialization                                  mainSpecialization;
-    std::vector<PipelineSpecialization>                     specializations;
-    std::vector<DynamicModifier>                            dynamicModifiers;
-    bool                                                    doesOwnResolve;
+    ctr::StaticVector<PipelineLayout::LayoutParams, cfg::Limits::MaxDescriptorFamilies> layoutParams;
+    ctr::StaticVector<ShaderParameters, 5>                                              shaders;
+    ctr::StaticVector<ShaderParameters, 5>                                              resolveShaders;
+    ctr::StaticVector<ShaderParameters, 5>                                              sampleShaders;
+    ctr::StaticVector<VkDynamicState, 8>                                                dynamicStates;
+    VkVertexInputBindingDescription                                                     vertexBinding;
+    ctr::StaticVector<VkVertexInputAttributeDescription, 8>                             vertexAttributes;
+    VkPrimitiveTopology                                                                 primitiveType;
+    VkPipelineRasterizationStateCreateInfo                                              rasterizer;
+    BlendParameters                                                                     colorBlending;
+    VkPipelineDepthStencilStateCreateInfo*                                              depthStencil;
+    VkPipelineMultisampleStateCreateInfo                                                msaa;
+    PipelineSpecialization                                                              mainSpecialization;
+    std::vector<PipelineSpecialization>                                                 specializations;
+    std::vector<DynamicModifier>                                                        dynamicModifiers;
+    bool                                                                                doesOwnResolve;
 
     VkPipelineRasterizationDepthClipStateCreateInfoEXT localDepthClipping;
     VkPipelineDepthStencilStateCreateInfo              localDepthStencil;
@@ -372,14 +387,14 @@ PipelineParameters& PipelineParameters::withVertexFormat(
 }
 
 template<typename T, typename... TArgs>
-PipelineParameters& PipelineParameters::addDescriptorSet(TArgs&&... args) {
-    layoutParams.addDescriptorSet<T>(std::forward<TArgs>(args)...);
+PipelineParameters& PipelineParameters::addDescriptorSet(unsigned int family, TArgs&&... args) {
+    layoutParams[family].addDescriptorSet<T>(std::forward<TArgs>(args)...);
     return *this;
 }
 
 template<typename TFactory, typename... TArgs>
-PipelineParameters& PipelineParameters::replaceDescriptorSet(unsigned int i, TArgs&&... args) {
-    layoutParams.replaceDescriptorSet<TFactory>(i, std::forward<TArgs>(args)...);
+PipelineParameters& PipelineParameters::replaceDescriptorSet(unsigned int family, unsigned int i, TArgs&&... args) {
+    layoutParams[family].replaceDescriptorSet<TFactory>(i, std::forward<TArgs>(args)...);
     return *this;
 }
 

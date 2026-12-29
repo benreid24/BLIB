@@ -35,8 +35,8 @@ void SSAOTask::create(const rg::InitContext& ctx) {
     vk::Pipeline&                   blur = ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::SSAOBlur);
     ds::DescriptorSetInstanceCache& sets = *ctx.target.getDescriptorSetCache(ctx.scene);
 
-    genPipeline.init(&gen, sets);
-    blurPipeline.init(&blur, sets);
+    genPipeline.init(&gen, 0, sets);
+    blurPipeline.init(&blur, 0, sets);
 
     fullscreenRect.create(ctx.renderer, 4, 6);
     fullscreenRect.indices()  = {0, 1, 3, 1, 2, 3};

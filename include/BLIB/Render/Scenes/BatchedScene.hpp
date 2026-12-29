@@ -106,7 +106,7 @@ private:
 
     struct PipelineBatch {
         PipelineBatch(const PipelineBatch& src);
-        PipelineBatch(Scene* scene, mat::MaterialPipeline& pipeline);
+        PipelineBatch(Scene* scene, mat::MaterialPipeline& pipeline, unsigned int family);
 
         void initObserversMaybe(TargetTable& targets);
         void registerObserver(unsigned int index, RenderTarget& observer);
@@ -119,6 +119,7 @@ private:
 
         bool                                                                            needsObserverInit;
         mat::MaterialPipeline&                                                          pipeline;
+        unsigned int                                                                    descriptorFamily;
         std::array<ds::InstanceTable, cfg::Limits::MaxRenderPhases>                     perPhaseDescriptors;
         ctr::StaticVector<SpecializationBatch, cfg::Limits::MaxPipelineSpecializations> specBatches;
         ctr::StaticVector<ds::DescriptorSetInstance*, cfg::Limits::MaxDescriptorSets * cfg::Limits::MaxRenderPhases>
@@ -127,9 +128,8 @@ private:
 
     struct ObjectBatch {
         ObjectBatch() { batches.reserve(8); }
-        void           registerObserver(unsigned int index, RenderTarget& observer);
-        PipelineBatch& getOrCreateBatch(Scene* scene, mat::MaterialPipeline& pipeline);
-        PipelineBatch* getBatch(mat::MaterialPipeline* pipeline);
+        PipelineBatch& getOrCreateBatch(Scene* scene, mat::MaterialPipeline& pipeline, unsigned int family);
+        PipelineBatch* getBatch(mat::MaterialPipeline* pipeline, unsigned int family);
         PipelineBatch& getBatch(const PipelineBatch& src);
         void           removeObject(
             ecs::Entity            entity,

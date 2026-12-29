@@ -331,7 +331,12 @@ ds::DescriptorSetInstanceCache* RenderTarget::getDescriptorSetCache(Scene* scene
     return nullptr;
 }
 
-void RenderTarget::initPipelineInstance(Scene* scene, std::uint32_t pid, vk::PipelineInstance& instance) {
+void RenderTarget::initPipelineInstance(
+    Scene*                scene,
+    std::uint32_t         pid,
+    unsigned int          descriptorFamily,
+    vk::PipelineInstance& instance
+) {
     vk::Pipeline*                   pipeline       = &renderer.pipelineCache().getPipeline(pid);
     ds::DescriptorSetInstanceCache* descriptorSets = getDescriptorSetCache(scene);
     if (!pipeline) {
@@ -342,7 +347,7 @@ void RenderTarget::initPipelineInstance(Scene* scene, std::uint32_t pid, vk::Pip
         BL_LOG_ERROR << "Failed to get descriptor set cache for scene. RenderTarget does not render it";
         return;
     }
-    instance.init(pipeline, *descriptorSets);
+    instance.init(pipeline, descriptorFamily, *descriptorSets);
 }
 
 } // namespace rc

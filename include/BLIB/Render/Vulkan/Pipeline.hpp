@@ -50,9 +50,10 @@ public:
     /**
      * @brief Returns the layout of this pipeline
      *
+     * @param family The descriptor family to get the layout for. 0 for default
      * @return The layout of this pipeline
      */
-    const PipelineLayout& pipelineLayout() const;
+    const PipelineLayout& pipelineLayout(unsigned int family) const;
 
     /**
      * @brief Returns the underlying Vulkan pipeline handle
@@ -93,11 +94,11 @@ private:
         std::array<VkPipeline, cfg::Limits::MaxRenderPasses> pipelines;
     };
 
-    std::uint32_t            id;
-    Renderer&                renderer;
-    PipelineLayout*          layout;
-    std::vector<Permutation> pipelines;
-    PipelineParameters       createParams;
+    std::uint32_t                                                          id;
+    Renderer&                                                              renderer;
+    ctr::StaticVector<PipelineLayout*, cfg::Limits::MaxDescriptorFamilies> layouts;
+    std::vector<Permutation>                                               pipelines;
+    PipelineParameters                                                     createParams;
 
     void recreateForRenderPass(std::uint32_t rpid);
     void createForRenderPass(std::uint32_t rpid, Permutation& permutation);
@@ -110,7 +111,7 @@ private:
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
-inline const PipelineLayout& Pipeline::pipelineLayout() const { return *layout; }
+inline const PipelineLayout& Pipeline::pipelineLayout(unsigned int family) const { return *layouts[family]; }
 
 inline const PipelineParameters& Pipeline::getCreationParameters() const { return createParams; }
 

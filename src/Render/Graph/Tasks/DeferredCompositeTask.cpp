@@ -73,7 +73,7 @@ void DeferredCompositeTask::onGraphInit() {
 }
 
 void DeferredCompositeTask::execute(const rg::ExecutionContext& ctx, rg::Asset* output) {
-    const auto        layout   = pipeline->pipelineLayout().rawLayout();
+    const auto        layout   = pipeline->pipelineLayout(0).rawLayout();
     const auto&       lighting = lightingBuffer->getBuffer()[0];
     FramebufferAsset* fb       = dynamic_cast<FramebufferAsset*>(output);
     if (!fb) { throw std::runtime_error("Got bad output"); }

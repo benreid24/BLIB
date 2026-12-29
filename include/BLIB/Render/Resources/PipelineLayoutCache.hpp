@@ -27,6 +27,15 @@ public:
      */
     vk::PipelineLayout* getLayout(vk::PipelineLayout::LayoutParams&& params);
 
+    /**
+     * @brief Creates or fetches a layout that has the given creation parameters
+     *
+     * @param parent The parent layout to inherit from
+     * @param params Desired pipeline layout
+     * @return A pointer to a PipelineLayout with the desired format
+     */
+    vk::PipelineLayout* getLayout(const vk::PipelineLayout& parent, vk::PipelineLayout::LayoutParams&& params);
+
 private:
     Renderer&                                                                renderer;
     std::unordered_map<vk::PipelineLayout::LayoutParams, vk::PipelineLayout> cache;

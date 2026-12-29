@@ -21,12 +21,20 @@ public:
      * @param component The Drawable component to use for rendering
      * @param scene The scene to add to
      * @param updateSpeed The expected frequency of descriptor updates for this entity
+     * @param descriptorFamily The descriptor family to use for this entity. Most pipelines only use 0
      */
-    Rendered(ecs::Entity entity, rc::rcom::DrawableBase& component, rc::Scene* scene, rc::UpdateSpeed updateSpeed)
+    Rendered(
+        ecs::Entity             entity,
+        rc::rcom::DrawableBase& component,
+        rc::Scene*              scene,
+        rc::UpdateSpeed         updateSpeed,
+        unsigned int            descriptorFamily
+    )
     : entity(entity)
     , component(&component)
     , scene(scene)
-    , updateSpeed(updateSpeed) {}
+    , updateSpeed(updateSpeed)
+    , descriptorFamily(descriptorFamily) {}
 
     /**
      * @brief Returns the entity rendered by this component
@@ -48,11 +56,17 @@ public:
      */
     rc::UpdateSpeed getUpdateSpeed() const { return updateSpeed; }
 
+    /**
+     * @brief Returns the descriptor family for this entity
+     */
+    unsigned int getDescriptorFamily() const { return descriptorFamily; }
+
 private:
     ecs::Entity             entity;
     rc::rcom::DrawableBase* component;
     rc::Scene*              scene;
     rc::UpdateSpeed         updateSpeed;
+    unsigned int            descriptorFamily;
 
     void invalidate() { scene = nullptr; }
 

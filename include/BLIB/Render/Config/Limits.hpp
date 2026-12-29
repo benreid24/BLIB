@@ -23,6 +23,8 @@ struct Limits {
 
     static constexpr std::size_t MaxDescriptorSets = 4;
 
+    static constexpr std::size_t MaxDescriptorFamilies = 4;
+
     static constexpr std::size_t MaxDescriptorBindings = 8;
 
     static constexpr std::uint32_t MaxRenderPasses = 8;

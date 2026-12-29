@@ -103,6 +103,11 @@ struct RenderBufferComponent {
      */
     void refresh(TInstancePayload& instance) {
         if (component) { component->refresh(getPayload(instance)); }
+        else {
+            if constexpr (rc::rcom::ShaderResourceComponentProvidesDefault<TComponent, TPayload>) {
+                TComponent::setDefaultShaderPayload(getPayload(instance));
+            }
+        }
     }
 
     /**

@@ -104,6 +104,20 @@ public:
      */
     sf::Color getSfColor() const { return color; }
 
+    /**
+     * @brief PRovides a default color of white for objects that do not have a color component
+     *
+     * @param payload The renderer payload to set
+     */
+    static void setDefaultShaderPayload(glm::vec4& payload) { payload = rc::Color(1.f, 1.f, 1.f, 1.f); }
+
+    /**
+     * @brief PRovides a default color of white for objects that do not have a color component
+     *
+     * @param payload The renderer payload to set
+     */
+    static void setDefaultShaderPayload(rc::Color& payload) { payload = rc::Color(1.f, 1.f, 1.f, 1.f); }
+
 private:
     rc::Color color;
 

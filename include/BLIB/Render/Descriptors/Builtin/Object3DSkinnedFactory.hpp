@@ -22,6 +22,18 @@ using Object3DSkinnedFactory = ds::GenericDescriptorSetFactory<
     VK_SHADER_STAGE_VERTEX_BIT,
     VK_SHADER_STAGE_VERTEX_BIT>;
 
+/**
+ * @brief Descriptor set factory used by meshes rendered using default built-in pipelines with instancing
+ *
+ * @ingroup Renderer
+ */
+using Object3DSkinnedInstancedFactory = ds::GenericDescriptorSetFactory<
+    priv::Object3DSkinnedBindings,
+    VK_SHADER_STAGE_VERTEX_BIT,
+    VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+    VK_SHADER_STAGE_VERTEX_BIT,
+    VK_SHADER_STAGE_VERTEX_BIT>;
+
 } // namespace dsi
 } // namespace rc
 } // namespace bl

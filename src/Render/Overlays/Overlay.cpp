@@ -69,7 +69,8 @@ void Overlay::renderOpaqueObjects(scene::SceneRenderContext& ctx) {
             const std::uint32_t spec = obj.component->getPipelineSpecialization();
             vkCmdSetScissor(ctx.getCommandBuffer(), 0, 1, &obj.cachedScissor);
 
-            const vk::PipelineLayout& layout = obj.pipeline->getPipeline(cfg::RenderPhases::Overlay)->pipelineLayout();
+            const vk::PipelineLayout& layout = obj.pipeline->getPipeline(cfg::RenderPhases::Overlay)
+                                                   ->pipelineLayout(obj.component->getDescriptorFamily());
             const VkPipelineLayout    vkl    = layout.rawLayout();
             const VkPipeline vkp = obj.pipeline->getRawPipeline(ctx.getRenderPhase(), ctx.currentRenderPass(), spec);
             if (vkl != currentPipelineLayout || currentSpeed != obj.sceneKey.updateFreq) {
@@ -100,10 +101,14 @@ void Overlay::renderOpaqueObjects(scene::SceneRenderContext& ctx) {
 scene::SceneObject* Overlay::doAdd(ecs::Entity entity, rcom::DrawableBase& object, UpdateSpeed updateFreq) {
     ovy::OverlayObject& obj = *objects.allocate(updateFreq, entity);
 
-    obj.entity   = entity;
-    obj.overlay  = this;
-    obj.pipeline = object.getCurrentPipeline();
-    obj.descriptors.init(this, obj.pipeline->getPipeline(cfg::RenderPhases::Overlay)->pipelineLayout());
+    obj.entity    = entity;
+    obj.overlay   = this;
+    obj.component = &object;
+    obj.pipeline  = object.getCurrentPipeline();
+    obj.descriptors.init(
+        this,
+        obj.pipeline->getPipeline(cfg::RenderPhases::Overlay)->pipelineLayout(object.getDescriptorFamily())
+    );
     obj.descriptors.addObservers(targetTable);
     obj.descriptors.allocateObject(entity, obj.sceneKey);
     obj.overlayViewport = &cachedParentViewport;
@@ -153,8 +158,12 @@ void Overlay::doBatchChange(const BatchChange& change, mat::MaterialPipeline* og
     if (ogPipeline != change.newPipeline) {
         ovy::OverlayObject& object = *static_cast<ovy::OverlayObject*>(change.changed);
         object.pipeline            = change.newPipeline;
-        object.descriptors
-            .reinit(object.pipeline->getPipeline(cfg::RenderPhases::Overlay)->pipelineLayout(), targetTable, object);
+        object.descriptors.reinit(
+            object.pipeline->getPipeline(cfg::RenderPhases::Overlay)
+                ->pipelineLayout(object.component->getDescriptorFamily()),
+            targetTable,
+            object
+        );
     }
 }
 

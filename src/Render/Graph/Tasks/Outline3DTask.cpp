@@ -35,8 +35,8 @@ void Outline3DTask::create(const rg::InitContext& ctx) {
     auto&         descriptorSets = *ctx.target.getDescriptorSetCache(scene);
     vk::Pipeline* standard       = &ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::Outline3D);
     vk::Pipeline* skinned        = &ctx.renderer.pipelineCache().getPipeline(cfg::PipelineIds::Outline3DSkinned);
-    standardPipeline.init(standard, descriptorSets);
-    skinnedPipeline.init(skinned, descriptorSets);
+    standardPipeline.init(standard, 0, descriptorSets);
+    skinnedPipeline.init(skinned, 0, descriptorSets);
 
     // load outlines that were added before this call
     ecs::Transaction<ecs::tx::EntityUnlocked, ecs::tx::ComponentRead<com::Rendered, com::Outline>> tx(ctx.engine.ecs());

@@ -97,7 +97,7 @@ void BloomTask::execute(const rg::ExecutionContext& ctx, rg::Asset*) {
         ctx.renderingToRenderTexture
     );
 
-    VkPipelineLayout layout = filterHighlightPipeline->pipelineLayout().rawLayout();
+    VkPipelineLayout layout = filterHighlightPipeline->pipelineLayout(0).rawLayout();
     UniformPayload   pushConstants(*renderer);
 
     // copy only highlights to first target

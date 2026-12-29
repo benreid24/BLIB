@@ -189,7 +189,7 @@ private:
  * @ingroup Components
  */
 using MaterialRenderComponentBuffer =
-    RenderComponentBuffer<std::uint32_t, RenderBufferComponent<std::uint32_t, MaterialInstance>>;
+    RenderComponentBuffer<rc::mat::MaterialId, RenderBufferComponent<rc::mat::MaterialId, MaterialInstance>>;
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 

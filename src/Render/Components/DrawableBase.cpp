@@ -16,7 +16,8 @@ DrawableBase::DrawableBase()
 : containsTransparency(false)
 , renderComponent(nullptr)
 , material(nullptr)
-, hidden(false) {}
+, hidden(false)
+, descriptorFamily(0) {}
 
 DrawableBase::~DrawableBase() {
     if (renderComponent) { renderComponent->component = nullptr; }
@@ -41,14 +42,21 @@ void DrawableBase::setPipelineSpecialization(std::uint32_t spec) { material->set
 
 std::uint32_t DrawableBase::getPipelineSpecialization() const { return material->getPipelineSpecializations(); }
 
-void DrawableBase::addToScene(ecs::Registry& ecs, ecs::Entity entity, Scene* scene, UpdateSpeed updateSpeed) {
+void DrawableBase::addToScene(
+    ecs::Registry& ecs,
+    ecs::Entity    entity,
+    Scene*         scene,
+    UpdateSpeed    updateSpeed,
+    unsigned int   family
+) {
     if (sceneRef.scene) {
         if (scene == sceneRef.scene) { return; }
         removeFromScene(ecs, entity);
         sceneRef.scene = nullptr;
     }
 
-    renderComponent = ecs.emplaceComponent<com::Rendered>(entity, entity, *this, scene, updateSpeed);
+    descriptorFamily = family;
+    renderComponent  = ecs.emplaceComponent<com::Rendered>(entity, entity, *this, scene, updateSpeed, descriptorFamily);
 }
 
 void DrawableBase::removeFromScene(ecs::Registry& ecs, ecs::Entity entity) {

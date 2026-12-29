@@ -13,7 +13,10 @@ namespace priv
 {
 using Object3DSkinnedBindings =
     ds::Bindings<Transform3DBinding, MaterialBinding, SkeletalBonesBinding, SkeletalBonesOffsetBinding>;
-}
+
+using Object3DSkinnedInstancedBindings = ds::
+    Bindings<Transform3DInstancedBinding, MaterialInstancedBinding, SkeletalBonesBinding, SkeletalBonesOffsetBinding>;
+} // namespace priv
 
 /**
  * @brief Descriptor set instance used for skinned skeletal meshes
@@ -21,6 +24,13 @@ using Object3DSkinnedBindings =
  * @ingroup Renderer
  */
 using Object3DSkinnedInstance = ds::GenericDescriptorSetInstance<priv::Object3DSkinnedBindings>;
+
+/**
+ * @brief Descriptor set instance used for skinned skeletal meshes that are instanced
+ *
+ * @ingroup Renderer
+ */
+using Object3DSkinnedInstancedInstance = ds::GenericDescriptorSetInstance<priv::Object3DSkinnedInstancedBindings>;
 
 } // namespace dsi
 } // namespace rc

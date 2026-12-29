@@ -47,7 +47,7 @@ void FadeEffectTask::create(const rg::InitContext& ctx) {
     scene    = ctx.scene;
 
     // fetch pipeline and descriptor set
-    ctx.target.initPipelineInstance(scene, cfg::PipelineIds::FadeEffect, pipeline);
+    ctx.target.initPipelineInstance(scene, cfg::PipelineIds::FadeEffect, 0, pipeline);
 
     // create index buffer
     indexBuffer.create(ctx.renderer, 4, 6);

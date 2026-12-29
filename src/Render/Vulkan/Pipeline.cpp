@@ -12,7 +12,13 @@ Pipeline::Pipeline(Renderer& renderer, std::uint32_t id, PipelineParameters&& pa
 : id(id)
 , renderer(renderer)
 , createParams(params) {
-    layout = renderer.pipelineLayoutCache().getLayout(std::move(params.layoutParams));
+    BL_ASSERT(createParams.layoutParams.size() > 0, "Pipeline must have at least descriptor family");
+    layouts.resize(createParams.layoutParams.size());
+    layouts[0] = renderer.pipelineLayoutCache().getLayout(std::move(params.layoutParams[0]));
+    for (unsigned int i = 1; i < createParams.layoutParams.size(); ++i) {
+        layouts[i] = renderer.pipelineLayoutCache().getLayout(*layouts[0], std::move(params.layoutParams[i]));
+    }
+
     pipelines.reserve(8);
     subscribe(renderer.getSignalChannel());
 }
@@ -197,7 +203,7 @@ void Pipeline::createForRenderPass(std::uint32_t rpid, Permutation& permutation)
     pipelineInfo.pDepthStencilState  = &depthStencil;
     pipelineInfo.pColorBlendState    = &colorBlending.colorBlending;
     pipelineInfo.pDynamicState       = &dynamicState;
-    pipelineInfo.layout              = layout->rawLayout();
+    pipelineInfo.layout              = layouts[0]->rawLayout();
     pipelineInfo.subpass             = 0;              // TODO - consider dynamic subpass if needed
     pipelineInfo.basePipelineHandle  = VK_NULL_HANDLE; // Optional
     pipelineInfo.basePipelineIndex   = -1;             // Optional

@@ -44,9 +44,10 @@ public:
      * @brief Initializes the pipeline instance
      *
      * @param pipeline The pipeline to instantiate
+     * @param descriptorFamily The descriptor family to use for the descriptor sets
      * @param cache The cache to get descriptor sets from
      */
-    void init(Pipeline* pipeline, ds::DescriptorSetInstanceCache& cache);
+    void init(Pipeline* pipeline, unsigned int descriptorFamily, ds::DescriptorSetInstanceCache& cache);
 
     /**
      * @brief Initializes the pipeline instance
@@ -135,6 +136,7 @@ private:
     };
     ctr::StaticVector<ds::DescriptorSetInstance*, 4>        descriptorSets;
     std::vector<std::unique_ptr<ds::DescriptorSetInstance>> ownedSets;
+    unsigned int                                            descriptorFamily;
 
     void initDescriptors(ds::DescriptorSetInstanceCache& cache, const PipelineLayout& layout);
 };

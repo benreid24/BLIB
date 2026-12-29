@@ -256,9 +256,15 @@ public:
      *
      * @param scene The scene to get the descriptor sets from
      * @param pipelineId The id of the pipeline to fetch and create the instance for
+     * @param descriptorFamily The descriptor set family to use for the instance
      * @param instance The instance to populate with pipeline and descriptor sets
      */
-    void initPipelineInstance(Scene* scene, std::uint32_t pipelineId, vk::PipelineInstance& instance);
+    void initPipelineInstance(
+        Scene*                scene,
+        std::uint32_t         pipelineId,
+        unsigned int          descriptorFamily,
+        vk::PipelineInstance& instance
+    );
 
     /**
      * @brief Returns the current viewport of the render target

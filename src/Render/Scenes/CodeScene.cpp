@@ -70,7 +70,10 @@ SceneObject* CodeScene::doAdd(ecs::Entity entity, rcom::DrawableBase& object, Up
     CodeSceneObject& obj = *objects.allocate(updateFreq, entity).newObject;
 
     obj.pipeline = object.getCurrentPipeline();
-    obj.descriptors.init(this, obj.pipeline->getPipeline(cfg::RenderPhases::Forward)->pipelineLayout());
+    obj.descriptors.init(
+        this,
+        obj.pipeline->getPipeline(cfg::RenderPhases::Forward)->pipelineLayout(object.getDescriptorFamily())
+    );
     obj.descriptors.addObservers(targetTable);
     obj.descriptors.allocateObject(entity, obj.sceneKey);
 
@@ -90,8 +93,12 @@ void CodeScene::doBatchChange(const BatchChange& change, mat::MaterialPipeline* 
     if (ogPipeline != change.newPipeline) {
         CodeSceneObject& object = *static_cast<CodeSceneObject*>(change.changed);
         object.pipeline         = change.newPipeline;
-        object.descriptors
-            .reinit(object.pipeline->getPipeline(cfg::RenderPhases::Forward)->pipelineLayout(), targetTable, object);
+        object.descriptors.reinit(
+            object.pipeline->getPipeline(cfg::RenderPhases::Forward)
+                ->pipelineLayout(change.changed->component->getDescriptorFamily()),
+            targetTable,
+            object
+        );
     }
 }
 
@@ -106,20 +113,19 @@ void CodeScene::RenderContext::renderObject(rcom::DrawableBase& object) {
 #endif
 
     if (!object.isHidden()) {
+        const auto layout = obj->pipeline->getPipeline(cfg::RenderPhases::Forward)
+                                ->pipelineLayout(object.getDescriptorFamily())
+                                .rawLayout();
         renderContext.bindPipeline(*obj->pipeline, object.getPipelineSpecialization());
         renderContext.bindDescriptors(
-            obj->pipeline->getPipeline(cfg::RenderPhases::Forward)->pipelineLayout().rawLayout(),
+            layout,
             obj->sceneKey.updateFreq,
             obj->descriptors.get(renderContext.currentObserverIndex()).data(),
             obj->descriptors.getDescriptorSetCount()
         );
         for (std::uint8_t i = obj->descriptors.getPerObjectStart(); i < obj->descriptors.getDescriptorSetCount(); ++i) {
-            obj->descriptors.get(renderContext.currentObserverIndex())[i]->bindForObject(
-                renderContext,
-                obj->pipeline->getPipeline(cfg::RenderPhases::Forward)->pipelineLayout().rawLayout(),
-                i,
-                obj->sceneKey
-            );
+            obj->descriptors.get(renderContext.currentObserverIndex())[i]
+                ->bindForObject(renderContext, layout, i, obj->sceneKey);
         }
         renderContext.renderObject(*obj);
     }

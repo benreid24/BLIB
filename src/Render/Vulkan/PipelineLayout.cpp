@@ -9,7 +9,8 @@ namespace rc
 namespace vk
 {
 PipelineLayout::PipelineLayout(Renderer& renderer, LayoutParams&& params)
-: renderer(renderer) {
+: renderer(renderer)
+, ownsLayout(true) {
     // setup descriptors
     std::array<VkDescriptorSetLayout, cfg::Limits::MaxDescriptorSets> descriptorLayouts;
     for (unsigned int i = 0; i < params.descriptorSets.size(); ++i) {
@@ -33,7 +34,21 @@ PipelineLayout::PipelineLayout(Renderer& renderer, LayoutParams&& params)
     }
 }
 
-PipelineLayout::~PipelineLayout() { vkDestroyPipelineLayout(renderer.vulkanState().getDevice(), layout, nullptr); }
+PipelineLayout::PipelineLayout(const PipelineLayout& other, LayoutParams&& params)
+: renderer(other.renderer)
+, layout(other.layout)
+, ownsLayout(false) {
+    for (unsigned int i = 0; i < params.descriptorSets.size(); ++i) {
+        descriptorSets.emplace_back(renderer.descriptorFactoryCache().getOrAddFactory(
+            params.descriptorSets[i].factoryType,
+            std::move(params.descriptorSets[i].factory)
+        ));
+    }
+}
+
+PipelineLayout::~PipelineLayout() {
+    if (ownsLayout) { vkDestroyPipelineLayout(renderer.vulkanState().getDevice(), layout, nullptr); }
+}
 
 void PipelineLayout::createDescriptorSets(
     ds::DescriptorSetInstanceCache&          cache,

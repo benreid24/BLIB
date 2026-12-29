@@ -20,6 +20,16 @@ using Object3DFactory = ds::GenericDescriptorSetFactory<
     VK_SHADER_STAGE_VERTEX_BIT,
     VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT>;
 
+/**
+ * @brief Descriptor set factory used by meshes rendered using default built-in pipelines for instanced rendering
+ *
+ * @ingroup Renderer
+ */
+using Object3DInstancedFactory = ds::GenericDescriptorSetFactory<
+    priv::Object3DInstancedBindings,
+    VK_SHADER_STAGE_VERTEX_BIT,
+    VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT>;
+
 } // namespace dsi
 } // namespace rc
 } // namespace bl

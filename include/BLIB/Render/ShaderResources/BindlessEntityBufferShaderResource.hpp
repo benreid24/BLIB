@@ -5,6 +5,7 @@
 #include <BLIB/Engine/HeaderHelpers.hpp>
 #include <BLIB/Render/Buffers/BufferDoubleHostVisibleSourced.hpp>
 #include <BLIB/Render/Buffers/BufferSingleDeviceLocalSourced.hpp>
+#include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
 #include <BLIB/Render/ShaderResources/BufferShaderResource.hpp>
@@ -36,6 +37,11 @@ template<
     typename TDynamicStorage = buf::BufferDoubleHostVisibleSourced<TPayload>,
     typename TStaticStorage  = buf::BufferSingleDeviceLocalSourcedSSBO<TPayload>>
 class BindlessEntityBufferShaderResource : public BufferShaderResource {
+    static_assert(
+        std::is_base_of_v<rc::rcom::priv::ShaderResourceComponentPayloadBase<TCom, TPayload>, TCom>,
+        "TCom must inherit from ShaderResourceComponentBase"
+    );
+
 public:
     static constexpr ds::EntityBindMode     EntityBindMode = ds::EntityBindMode::Bindless;
     static constexpr ds::SpeedBucketSetting SpeedBindMode  = ds::SpeedBucketSetting::RebindForNewSpeed;
@@ -218,19 +224,26 @@ void BindlessEntityBufferShaderResource<TCom, TPayload, TDynamicStorage, TStatic
     const util::DirtyRange& dirtyStatic  = dirtyTracker.dirtyStaticRange();
 
     for (unsigned int i = 0; i < dirtyDynamic.size; i++) {
-        TCom* com = srcDynamicComponents[dirtyDynamic.start + i];
-        if (com && com->isDirty()) {
-            auto& payload     = dynamicBuffer[com->getSceneKey().sceneId];
-            using PayloadType = std::remove_reference_t<decltype(payload)>;
-            com->template refresh<PayloadType>(payload);
+        TCom* com         = srcDynamicComponents[dirtyDynamic.start + i];
+        auto& payload     = dynamicBuffer[dirtyDynamic.start + i];
+        using PayloadType = std::remove_reference_t<decltype(payload)>;
+
+        if (com && com->isDirty()) { com->template refresh<PayloadType>(payload); }
+        else if (!com) {
+            if constexpr (rcom::ShaderResourceComponentProvidesDefault<TCom, TPayload>) {
+                TCom::setDefaultShaderPayload(payload);
+            }
         }
     }
     for (unsigned int i = 0; i < dirtyStatic.size; i++) {
-        TCom* com = srcStaticComponents[dirtyStatic.start + i];
-        if (com && com->isDirty()) {
-            auto& payload     = staticBuffer[com->getSceneKey().sceneId];
-            using PayloadType = std::remove_reference_t<decltype(payload)>;
-            com->template refresh<PayloadType>(payload);
+        TCom* com         = srcStaticComponents[dirtyStatic.start + i];
+        auto& payload     = staticBuffer[com->getSceneKey().sceneId];
+        using PayloadType = std::remove_reference_t<decltype(payload)>;
+        if (com && com->isDirty()) { com->template refresh<PayloadType>(payload); }
+        else if (!com) {
+            if constexpr (rcom::ShaderResourceComponentProvidesDefault<TCom, TPayload>) {
+                TCom::setDefaultShaderPayload(payload);
+            }
         }
     }
 }

@@ -33,7 +33,7 @@ public:
 
 protected:
     sr::EntityDirtyRangeTracker* shaderResource;
-    scene::Key                             sceneKey;
+    scene::Key                   sceneKey;
 
 private:
     void markDirtyOnShaderResource();
@@ -62,7 +62,9 @@ public:
 } // namespace priv
 
 /**
- * @brief Base class for ECS components that map into descriptor sets
+ * @brief Base class for ECS components that map into descriptor sets. Derived classes provide methods to copy their
+ *        state into the render payloads. They can optionally also define a static setDefaultShaderPayload method for
+ *        each payload type to set defaults if the component is not present on an object (such as setting default color)
  *
  * @tparam TCom The type of the derived class
  * @tparam TFirstPayload The first type of descriptor payload that can be populated
@@ -121,6 +123,16 @@ private:
     bool dirty;
 };
 
+/**
+ * @brief Helper to determine if a shader resource component can set a default value
+ *
+ * @ingroup Renderer
+ */
+template<typename TCom, typename TPayload>
+concept ShaderResourceComponentProvidesDefault = requires(TPayload& payload) {
+    { TCom::setDefaultShaderPayload(payload) } -> std::same_as<void>;
+};
+
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
@@ -136,7 +148,7 @@ ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::ShaderResourceCo
 template<typename TCom, typename TFirstPayload, typename... TPayloads>
 void ShaderResourceComponentBase<TCom, TFirstPayload, TPayloads...>::link(
     sr::EntityDirtyRangeTracker* set,
-    scene::Key                             k
+    scene::Key                   k
 ) {
 #ifdef BLIB_DEBUG
     if (shaderResource != nullptr && shaderResource != set) {

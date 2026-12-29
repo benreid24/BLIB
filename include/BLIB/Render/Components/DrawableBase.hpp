@@ -65,8 +65,15 @@ struct DrawableBase {
      * @param entity The id of the entity that this component belongs to
      * @param scene The scene to add to
      * @param updateSpeed The expected frequency of changes to descriptors for this entity
+     * @param descriptorFamily The descriptor family to use for this entity. Most pipelines only use 0
      */
-    void addToScene(ecs::Registry& ecs, ecs::Entity entity, Scene* scene, UpdateSpeed updateSpeed);
+    void addToScene(
+        ecs::Registry& ecs,
+        ecs::Entity    entity,
+        Scene*         scene,
+        UpdateSpeed    updateSpeed,
+        unsigned int   descriptorFamily = 0
+    );
 
     /**
      * @brief Removes this component from its current scene
@@ -147,6 +154,11 @@ struct DrawableBase {
      */
     virtual std::uint32_t getDefaultMaterialPipelineId() const = 0;
 
+    /**
+     * @brief Returns the descriptor family used by this component. Most pipelines only use 0
+     */
+    unsigned int getDescriptorFamily() const { return descriptorFamily; }
+
 protected:
     prim::DrawParameters drawParams;
     bool                 containsTransparency;
@@ -155,6 +167,7 @@ private:
     com::Rendered*         renderComponent;
     com::MaterialInstance* material;
     SceneObjectRef         sceneRef;
+    unsigned int           descriptorFamily;
     bool                   hidden;
 
     friend class rc::Scene;

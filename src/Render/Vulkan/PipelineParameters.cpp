@@ -42,6 +42,7 @@ PipelineParameters::PipelineParameters()
     msaa.alphaToOneEnable      = VK_FALSE;
 
     withDynamicStates({VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_VIEWPORT});
+    withDescriptorFamilies(1);
 }
 
 PipelineParameters::PipelineParameters(const PipelineParameters& copy)
@@ -184,12 +185,18 @@ PipelineParameters& PipelineParameters::withDoesOwnResolve(bool r) {
     return *this;
 }
 
-PipelineParameters& PipelineParameters::removeDescriptorSet(unsigned int i) {
-    layoutParams.removeDescriptorSet(i);
+PipelineParameters& PipelineParameters::withDescriptorFamilies(unsigned int count) {
+    layoutParams.resize(count);
+    return *this;
+}
+
+PipelineParameters& PipelineParameters::removeDescriptorSet(unsigned int family, unsigned int i) {
+    layoutParams[family].removeDescriptorSet(i);
     return *this;
 }
 
 PipelineParameters& PipelineParameters::addPushConstantRange(
+    unsigned int       family,
     std::uint32_t      offset,
     std::uint32_t      len,
     VkShaderStageFlags stages
@@ -206,7 +213,7 @@ PipelineParameters& PipelineParameters::addPushConstantRange(
     }
 #endif
 
-    layoutParams.addPushConstantRange(offset, len, stages);
+    layoutParams[family].addPushConstantRange(offset, len, stages);
 
     return *this;
 }
@@ -293,7 +300,10 @@ bool PipelineParameters::handleChange(Renderer& renderer, const event::SettingsC
 }
 
 bool PipelineParameters::operator==(const PipelineParameters& right) const {
-    if (layoutParams != right.layoutParams) { return false; }
+    if (layoutParams.size() != right.layoutParams.size()) { return false; }
+    for (unsigned int i = 0; i < layoutParams.size(); ++i) {
+        if (layoutParams[i] != right.layoutParams[i]) { return false; }
+    }
     if (shaders.size() != right.shaders.size()) { return false; }
     for (unsigned int i = 0; i < shaders.size(); ++i) {
         if (shaders[i].stage != right.shaders[i].stage) { return false; }

@@ -127,6 +127,15 @@ public:
     PipelineLayout(Renderer& renderer, LayoutParams&& params);
 
     /**
+     * @brief Creates a pipeline layout which uses the same underlying VkPipelineLayout but different descriptor set
+     *        providers via params. MUST be the same actual layout or you will get runtime errors on the GPU
+     *
+     * @param parent The parent layout with the actual VkPipelineLayout
+     * @param params Parameters containing the new descriptor set providers to use with the same layout
+     */
+    PipelineLayout(const PipelineLayout& parent, LayoutParams&& params);
+
+    /**
      * @brief Frees Vulkan resources
      */
     ~PipelineLayout();
@@ -173,6 +182,7 @@ private:
     Renderer&                                       renderer;
     VkPipelineLayout                                layout;
     ctr::StaticVector<ds::DescriptorSetFactory*, 4> descriptorSets;
+    bool                                            ownsLayout;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////

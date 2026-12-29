@@ -50,6 +50,8 @@ struct DirectComponent : rc::rcom::ShaderResourceComponentBase<DirectComponent, 
         v = value;
         markDirty();
     }
+
+    static void setDefaultShaderPayload(int& payload) { payload = 123; }
 };
 
 using DirectBuffer = RenderComponentBuffer<int, RenderBufferComponent<int, DirectComponent>>;
@@ -252,6 +254,14 @@ TEST(RenderComponentBuffer, DirectComponentPayload) {
     util::DirtyRange range;
     buffer.refreshShaderPayload(range);
     EXPECT_EQ(buffer[0], 200);
+}
+
+TEST(RenderComponentBuffer, DefaultValue) {
+    DirectBuffer  buffer(4);
+    ecs::Registry registry;
+    auto          entity = registry.createEntity(0);
+    buffer.addInstanceFromEntity(registry, entity);
+    EXPECT_EQ(buffer[0], 123);
 }
 
 } // namespace unittest

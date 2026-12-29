@@ -11,12 +11,14 @@ namespace vk
 {
 PipelineInstance::PipelineInstance()
 : state(Uninitialized)
-, gfxPipeline(nullptr) {}
+, gfxPipeline(nullptr)
+, descriptorFamily(0) {}
 
-void PipelineInstance::init(Pipeline* p, ds::DescriptorSetInstanceCache& cache) {
-    state       = Graphics;
-    gfxPipeline = p;
-    initDescriptors(cache, p->pipelineLayout());
+void PipelineInstance::init(Pipeline* p, unsigned int df, ds::DescriptorSetInstanceCache& cache) {
+    state            = Graphics;
+    gfxPipeline      = p;
+    descriptorFamily = df;
+    initDescriptors(cache, p->pipelineLayout(descriptorFamily));
 }
 
 void PipelineInstance::init(ComputePipeline* p, ds::DescriptorSetInstanceCache& cache) {
@@ -82,7 +84,7 @@ void PipelineInstance::bind(
 const PipelineLayout& PipelineInstance::getPipelineLayout() const {
     switch (state) {
     case Graphics:
-        return gfxPipeline->pipelineLayout();
+        return gfxPipeline->pipelineLayout(descriptorFamily);
     case Compute:
         return computePipeline->pipelineLayout();
     case Uninitialized:
