@@ -1,5 +1,5 @@
-#ifndef BLIB_COMPONENTS_RENDERINSTANCEBUFFER_HPP
-#define BLIB_COMPONENTS_RENDERINSTANCEBUFFER_HPP
+#ifndef BLIB_COMPONENTS_RENDERCOMPONENTBUFFER_HPP
+#define BLIB_COMPONENTS_RENDERCOMPONENTBUFFER_HPP
 
 #include <BLIB/ECS/Entity.hpp>
 #include <BLIB/ECS/Registry.hpp>
@@ -30,16 +30,20 @@ class Registry;
 namespace com
 {
 /**
- * @brief Helper class to allow existing shader resource components to contribute to instanced drawing buffers
+ * @brief Helper class to allow existing shader resource components to contribute to render component buffers
  *
  * @tparam TInstancePayload The instance buffer payload for the instanced object
  * @tparam TComponent The ECS component that populates a member of the buffer
  * @tparam TPayload The member type in the instance buffer that gets populated
- * @tparam Member A pointer to the member in the instance buffer to populate
+ * @tparam MemberOffset The offset of the member in the instance buffer to populate
  * @ingroup Components
  */
-template<typename TInstancePayload, typename TComponent, typename TPayload, TPayload TInstancePayload::* Member>
-struct RenderInstanceComponent {
+template<
+    typename TInstancePayload,
+    typename TComponent,
+    typename TPayload        = TInstancePayload,
+    std::size_t MemberOffset = 0>
+struct RenderBufferComponent {
     static_assert(
         std::is_base_of_v<rc::rcom::priv::ShaderResourceComponentPayloadBase<TComponent, TPayload>, TComponent>,
         "TComponent must inherit from ShaderResourceComponentBase"
@@ -52,13 +56,13 @@ struct RenderInstanceComponent {
     /**
      * @brief Initializes the component
      */
-    RenderInstanceComponent()
+    RenderBufferComponent()
     : component(nullptr) {}
 
     /**
      * @brief Unlinks the component if pointed at one
      */
-    ~RenderInstanceComponent() {
+    ~RenderBufferComponent() {
         if (component) { component->unlink(); }
     }
 
@@ -107,32 +111,34 @@ struct RenderInstanceComponent {
      * @param instance The instance buffer payload to get the member from
      * @return A reference to the payload member
      */
-    static TPayload& getPayload(TInstancePayload& instance) { return instance.*Member; }
+    static TPayload& getPayload(TInstancePayload& instance) {
+        return *reinterpret_cast<TPayload*>(reinterpret_cast<std::uint8_t*>(&instance) + MemberOffset);
+    }
 };
 
 namespace detail
 {
 template<typename T, typename TInstancePayload>
-struct IsRenderInstanceComponentImpl : std::false_type {};
+struct IsRenderComponentImpl : std::false_type {};
 
 template<
     typename TInstancePayload,
     typename TComponent,
     typename TPayload,
-    TPayload TInstancePayload::* Member,
+    std::size_t MemberOffset,
     typename TBufferPayload>
-struct IsRenderInstanceComponentImpl<
-    RenderInstanceComponent<TInstancePayload, TComponent, TPayload, Member>,
+struct IsRenderComponentImpl<
+    RenderBufferComponent<TInstancePayload, TComponent, TPayload, MemberOffset>,
     TBufferPayload> : std::is_same<TInstancePayload, TBufferPayload> {};
 
 template<typename T, typename TInstancePayload>
-concept IsRenderInstanceComponent = IsRenderInstanceComponentImpl<T, TInstancePayload>::value;
+concept IsRenderComponent = IsRenderComponentImpl<T, TInstancePayload>::value;
 
 template<typename T>
-struct RenderInstanceComponentSignals {};
+struct RenderComponentSignals {};
 
-template<typename TInstancePayload, typename TComponent, typename TPayload, TPayload TInstancePayload::* Member>
-struct RenderInstanceComponentSignals<RenderInstanceComponent<TInstancePayload, TComponent, TPayload, Member>> {
+template<typename TInstancePayload, typename TComponent, typename TPayload, std::size_t MemberOffset>
+struct RenderComponentSignals<RenderBufferComponent<TInstancePayload, TComponent, TPayload, MemberOffset>> {
     using TRemoveEvent = ecs::event::ComponentRemoved<TComponent>;
     using TAddEvent    = ecs::event::ComponentAdded<TComponent>;
 };
@@ -144,7 +150,7 @@ struct RenderInstanceComponentSignals<RenderInstanceComponent<TInstancePayload, 
  *
  * @ingroup Components
  */
-struct RenderInstanceBufferBase {
+struct RenderComponentBufferBase {
     /**
      * @brief Adds the given entity to the instance buffer
      *
@@ -174,18 +180,19 @@ struct RenderInstanceBufferBase {
  * @brief Buffer storage component for instanced rendering
  *
  * @tparam TInstancePayload The payload in the buffer for each instanced object
- * @tparam ...TComponents RenderInstanceComponent specializations for TInstancePayload
+ * @tparam ...TComponents RenderBufferComponent specializations for TInstancePayload
  * @ingroup Components
  */
 template<typename TInstancePayload, typename... TComponents>
-class RenderInstanceBuffer
-: public RenderInstanceBufferBase
-, public ecs::trait::AliasesBase<RenderInstanceBufferBase>
-, public rc::rcom::ShaderResourceComponentBase<RenderInstanceBuffer<TInstancePayload, TComponents...>, util::DirtyRange>
+class RenderComponentBuffer
+: public RenderComponentBufferBase
+, public ecs::trait::AliasesBase<RenderComponentBufferBase>
+, public rc::rcom::
+      ShaderResourceComponentBase<RenderComponentBuffer<TInstancePayload, TComponents...>, util::DirtyRange>
 , public sig::Listener<ecs::event::EntityDestroyed> {
     static_assert(
-        (detail::IsRenderInstanceComponent<TComponents, TInstancePayload> && ...),
-        "All TComponents must be RenderInstanceComponent specializations for TInstancePayload"
+        (detail::IsRenderComponent<TComponents, TInstancePayload> && ...),
+        "All TComponents must be RenderBufferComponent specializations for TInstancePayload"
     );
 
 public:
@@ -196,12 +203,12 @@ public:
      *
      * @param sizeHint The expected number of instances to be stored in the buffer
      */
-    RenderInstanceBuffer(std::size_t sizeHint = 0);
+    RenderComponentBuffer(std::size_t sizeHint = 0);
 
     /**
      * @brief Destroys the instance buffer component
      */
-    ~RenderInstanceBuffer();
+    ~RenderComponentBuffer();
 
     /**
      * @brief Adds a new instance to the buffer for manual control. References may be invalidated
@@ -319,8 +326,8 @@ private:
     std::vector<InstanceMetadata>                  instanceMetadata;
     std::unordered_map<ecs::Entity, std::uint32_t> entityToInstanceIndex;
     sig::Router<
-        typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent...,
-        typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent...>
+        typename detail::RenderComponentSignals<TComponents>::TRemoveEvent...,
+        typename detail::RenderComponentSignals<TComponents>::TAddEvent...>
                                     router;
     rc::rcom::DrawableBase*         syncTo;
     rc::sr::EntityDirtyRangeTracker dirtyTracker;
@@ -332,21 +339,21 @@ private:
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 
 template<typename TInstancePayload, typename... TComponents>
-RenderInstanceBuffer<TInstancePayload, TComponents...>::RenderInstanceBuffer(std::size_t sizeHint)
+RenderComponentBuffer<TInstancePayload, TComponents...>::RenderComponentBuffer(std::size_t sizeHint)
 : syncTo(nullptr) {
     instanceData.reserve(sizeHint);
     instanceMetadata.reserve(sizeHint);
 }
 
 template<typename TInstancePayload, typename... TComponents>
-RenderInstanceBuffer<TInstancePayload, TComponents...>::~RenderInstanceBuffer() {
+RenderComponentBuffer<TInstancePayload, TComponents...>::~RenderComponentBuffer() {
     for (auto& metadata : instanceMetadata) {
         std::apply([](auto&... component) { (component.unlink(), ...); }, metadata.components);
     }
 }
 
 template<typename TInstancePayload, typename... TComponents>
-TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstance(TInstancePayload&& instance) {
+TInstancePayload& RenderComponentBuffer<TInstancePayload, TComponents...>::addInstance(TInstancePayload&& instance) {
     TInstancePayload& newInstance = instanceData.emplace_back(std::move(instance));
     instanceMetadata.emplace_back();
     markInstanceDirty(instanceData.size() - 1);
@@ -355,7 +362,7 @@ TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::addIns
 }
 
 template<typename TInstancePayload, typename... TComponents>
-bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEntity(
+bool RenderComponentBuffer<TInstancePayload, TComponents...>::addInstanceFromEntity(
     ecs::Registry& registry,
     ecs::Entity    entity,
     bool           allowPartial
@@ -377,8 +384,8 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
         router.subscribe(registry.getSignalChannel());
 
         if constexpr (sizeof...(TComponents) > 0) {
-            (router.route<typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent>(
-                 [this](const typename detail::RenderInstanceComponentSignals<TComponents>::TRemoveEvent& event) {
+            (router.route<typename detail::RenderComponentSignals<TComponents>::TRemoveEvent>(
+                 [this](const typename detail::RenderComponentSignals<TComponents>::TRemoveEvent& event) {
                      for (auto& metadata : instanceMetadata) {
                          if (metadata.entity == event.entity) {
                              std::get<TComponents>(metadata.components).component = nullptr;
@@ -389,8 +396,8 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
              ),
              ...);
 
-            (router.route<typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent>(
-                 [this](const typename detail::RenderInstanceComponentSignals<TComponents>::TAddEvent& event) {
+            (router.route<typename detail::RenderComponentSignals<TComponents>::TAddEvent>(
+                 [this](const typename detail::RenderComponentSignals<TComponents>::TAddEvent& event) {
                      for (auto& metadata : instanceMetadata) {
                          if (metadata.entity == event.entity) {
                              auto& c     = std::get<TComponents>(metadata.components);
@@ -415,41 +422,41 @@ bool RenderInstanceBuffer<TInstancePayload, TComponents...>::addInstanceFromEnti
 }
 
 template<typename TInstancePayload, typename... TComponents>
-std::size_t RenderInstanceBuffer<TInstancePayload, TComponents...>::getInstanceCount() const {
+std::size_t RenderComponentBuffer<TInstancePayload, TComponents...>::getInstanceCount() const {
     return instanceData.size();
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::syncInstanceCount(rc::rcom::DrawableBase& drawable) {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::syncInstanceCount(rc::rcom::DrawableBase& drawable) {
     syncTo = &drawable;
     updateDrawCount();
 }
 
 template<typename TInstancePayload, typename... TComponents>
-TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::getByIndexForChange(std::size_t index) {
+TInstancePayload& RenderComponentBuffer<TInstancePayload, TComponents...>::getByIndexForChange(std::size_t index) {
     markInstanceDirty(index);
     return instanceData[index];
 }
 
 template<typename TInstancePayload, typename... TComponents>
-const TInstancePayload& RenderInstanceBuffer<TInstancePayload, TComponents...>::operator[](std::size_t index) const {
+const TInstancePayload& RenderComponentBuffer<TInstancePayload, TComponents...>::operator[](std::size_t index) const {
     return instanceData[index];
 }
 
 template<typename TInstancePayload, typename... TComponents>
-TInstancePayload* RenderInstanceBuffer<TInstancePayload, TComponents...>::getByEntity(ecs::Entity entity) {
+TInstancePayload* RenderComponentBuffer<TInstancePayload, TComponents...>::getByEntity(ecs::Entity entity) {
     const auto it = entityToInstanceIndex.find(entity);
     return it != entityToInstanceIndex.end() && it->second < instanceData.size() ? &instanceData[it->second] : nullptr;
 }
 
 template<typename TInstancePayload, typename... TComponents>
-const TInstancePayload* RenderInstanceBuffer<TInstancePayload, TComponents...>::getByEntity(ecs::Entity entity) const {
+const TInstancePayload* RenderComponentBuffer<TInstancePayload, TComponents...>::getByEntity(ecs::Entity entity) const {
     const auto it = entityToInstanceIndex.find(entity);
     return it != entityToInstanceIndex.end() && it->second < instanceData.size() ? &instanceData[it->second] : nullptr;
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstance(std::size_t index) {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::removeInstance(std::size_t index) {
     if (index >= instanceData.size()) { return; }
 
     if (instanceData.size() > 1) {
@@ -482,26 +489,28 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstance(std:
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::removeInstanceByEntity(ecs::Entity entity) {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::removeInstanceByEntity(ecs::Entity entity) {
     const auto it = entityToInstanceIndex.find(entity);
     if (it != entityToInstanceIndex.end()) { removeInstance(it->second); }
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::markInstanceDirty(std::size_t index) {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::markInstanceDirty(std::size_t index) {
     dirtyTracker.markObjectDirty(rc::scene::Key(this->getSceneKey().updateFreq, index));
     this->markDirty(); // signals to shader resource that we need a copy
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayload(util::DirtyRange& range) {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::refreshShaderPayload(util::DirtyRange& range) {
     range = dirtyTracker.dirtyStaticRange();
     range.combine(dirtyTracker.dirtyDynamicRange());
 
     // per frame dirty range is handled in the buffers themselves
     dirtyTracker.reset();
 
-    for (unsigned int i = range.start; i < range.start + range.size; ++i) {
+    // we may have shrunk since dirty range was set
+    const unsigned int end = std::min(range.start + range.size, static_cast<unsigned int>(instanceData.size()));
+    for (unsigned int i = range.start; i < end; ++i) {
         auto& payload = instanceData[i];
         std::apply(
             [&payload](auto&... component) { (component.refresh(payload), ...); },
@@ -511,17 +520,17 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayloa
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::process(const ecs::event::EntityDestroyed& event) {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::process(const ecs::event::EntityDestroyed& event) {
     removeInstanceByEntity(event.entity);
 }
 
 template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::updateDrawCount() {
+void RenderComponentBuffer<TInstancePayload, TComponents...>::updateDrawCount() {
     if (syncTo) { syncTo->getDrawParametersForEdit().instanceCount = getInstanceCount(); }
 }
 
 template<typename TInstancePayload, typename... TComponents>
-RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::InstanceMetadata(
+RenderComponentBuffer<TInstancePayload, TComponents...>::InstanceMetadata::InstanceMetadata(
     ecs::Registry& registry,
     ecs::Entity    entity,
     std::uint32_t  index
@@ -532,7 +541,7 @@ RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::Instan
 }
 
 template<typename TInstancePayload, typename... TComponents>
-bool RenderInstanceBuffer<TInstancePayload, TComponents...>::InstanceMetadata::isLoaded(bool allowPartial) const {
+bool RenderComponentBuffer<TInstancePayload, TComponents...>::InstanceMetadata::isLoaded(bool allowPartial) const {
     if (!allowPartial) {
         bool all = false;
         std::apply([&all](auto&... component) { all = ((component.component != nullptr) && ...); }, components);

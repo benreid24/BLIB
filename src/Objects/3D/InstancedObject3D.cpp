@@ -27,9 +27,8 @@ bool InstancedObject3D::create(
         return false;
     }
 
-    com::RenderInstanceBufferBase* instanceBuffer =
-        world.engine().ecs().getAliasedComponents<com::RenderInstanceBufferBase>().get(groupEntity);
-    if (!instanceBuffer) {
+    auto& bufferPool = world.engine().ecs().getAliasedComponents<com::RenderComponentBufferBase>();
+    if (!bufferPool.get(groupEntity)) {
         BL_LOG_ERROR
             << "Cannot create instanced object because entity "
             << groupEntity
@@ -40,8 +39,12 @@ bool InstancedObject3D::create(
     Object::createEntityOnly(world);
     Transform3D::create(world.engine().ecs(), entity());
     Color::addColor(rc::Color(1.f, 1.f, 1.f, 1.f));
+    Material::createMaterialForInstancedRender();
     this->groupEntity = groupEntity;
     world.engine().ecs().addDependency(groupEntity, entity(), behavior);
+    bufferPool.forEach(groupEntity, [this](com::RenderComponentBufferBase& buffer) {
+        buffer.addInstanceFromEntity(engine().ecs(), entity(), true);
+    });
 
     return true;
 }
@@ -77,6 +80,15 @@ JPH::Ref<JPH::Shape> InstancedObject3D::createPhysicsShape(JPH::Ref<JPH::Physics
     }
 
     return groupPhysics->getShape();
+}
+
+bool InstancedObject3D::create(bcom::InstanceGroup& instanceGroup, ecs::DependencyDestructionBehavior behavior) {
+    auto world = engine().getWorldChecked<engine::World3D>(instanceGroup.entity().getWorldIndex());
+    if (!world) {
+        BL_LOG_ERROR << "Instance group is not in a 3D world, refusing to create instanced object";
+        return false;
+    }
+    return create(*world, instanceGroup.entity(), behavior);
 }
 
 } // namespace o3d

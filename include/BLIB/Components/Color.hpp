@@ -1,6 +1,7 @@
 #ifndef BLIB_COMPONENTS_COLOR_HPP
 #define BLIB_COMPONENTS_COLOR_HPP
 
+#include <BLIB/Components/RenderComponentBuffer.hpp>
 #include <BLIB/Render/Color.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <cstdint>
@@ -110,6 +111,13 @@ private:
 
     virtual void refreshShaderPayload(rc::Color& payload) override { payload = color; }
 };
+
+/**
+ * @brief Specialization of the RenderComponentBuffer component for storing colors
+ *
+ * @ingroup Components
+ */
+using ColorRenderComponentBuffer = RenderComponentBuffer<glm::vec4, RenderBufferComponent<glm::vec4, Color>>;
 
 } // namespace com
 } // namespace bl

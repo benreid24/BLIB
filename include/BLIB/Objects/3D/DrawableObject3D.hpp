@@ -4,6 +4,7 @@
 #include <BLIB/Objects/Components/Camera3D.hpp>
 #include <BLIB/Objects/Components/InstanceGroup.hpp>
 #include <BLIB/Objects/Components/Outline3D.hpp>
+#include <BLIB/Objects/Components/RenderComponentBuffer.hpp>
 #include <BLIB/Objects/Components/Transform3D.hpp>
 #include <BLIB/Objects/DrawableObject.hpp>
 
@@ -25,8 +26,19 @@ class DrawableObject3D
 , public virtual bcom::Transform3D
 , public virtual bcom::Outline3D
 , public virtual bcom::Camera3D
-, public virtual bcom::DefaultInstanceGroup3D {
+, public virtual bcom::InstanceGroup
+, public bcom::RenderComponentBuffer<com::Transform3DRenderComponentBuffer>
+, public bcom::RenderComponentBuffer<com::MaterialRenderComponentBuffer>
+, public bcom::RenderComponentBuffer<com::ColorRenderComponentBuffer> {
 public:
+    /**
+     * @brief Initializes the object
+     */
+    DrawableObject3D()
+    : bcom::RenderComponentBuffer<com::Transform3DRenderComponentBuffer>(*this)
+    , bcom::RenderComponentBuffer<com::MaterialRenderComponentBuffer>(*this)
+    , bcom::RenderComponentBuffer<com::ColorRenderComponentBuffer>(*this) {}
+
     /**
      * @brief Destroys the object
      */

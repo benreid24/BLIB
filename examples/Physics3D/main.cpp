@@ -3,7 +3,7 @@
 #include <BLIB/Game.hpp>
 #include <BLIB/Objects.hpp>
 
-#include <BLIB/Components/RenderInstanceBuffer.hpp>
+#include <BLIB/Components/RenderComponentBuffer.hpp>
 
 namespace controls
 {

@@ -4,6 +4,7 @@
 #include <BLIB/Objects/3D/PhysicalObject3D.hpp>
 #include <BLIB/Objects/Components/Color.hpp>
 #include <BLIB/Objects/Components/InstanceGroup.hpp>
+#include <BLIB/Objects/Components/Material.hpp>
 #include <BLIB/Objects/Object.hpp>
 
 namespace bl
@@ -22,6 +23,7 @@ namespace o3d
 class InstancedObject3D
 : public virtual Object
 , public virtual PhysicalObject3D
+, public virtual bcom::Material
 , public virtual bcom::Color {
 public:
     /**
@@ -54,24 +56,14 @@ public:
      * @brief Helper function to create the instanced object as part of another objects instance group. Care must be
      *        taken as this object will be invalidated if the underlying entity is detroyed when it's group is destroyed
      *
-     * @tparam TInstanceBuffer The underlying type of instance object buffer. May be inferred usually
      * @param instanceGroup The object which owns the instance group this object should join
      * @param behavior The dependency destruction behavior to use when the instance group is destroyed
      * @return True if the entity was created successfully, false otherwise
      */
-    template<typename TInstanceBuffer>
     bool create(
-        bcom::InstanceGroup<TInstanceBuffer>& instanceGroup,
-        ecs::DependencyDestructionBehavior    behavior = ecs::DependencyDestructionBehavior::DestroyDependent
-    ) {
-        auto world =
-            instanceGroup.engine().template getWorldChecked<engine::World3D>(instanceGroup.entity().getWorldIndex());
-        if (!world) {
-            BL_LOG_ERROR << "Instance group is not in a 3D world, refusing to create instanced object";
-            return false;
-        }
-        return create(*world, instanceGroup.entity(), behavior);
-    }
+        bcom::InstanceGroup&               instanceGroup,
+        ecs::DependencyDestructionBehavior behavior = ecs::DependencyDestructionBehavior::DestroyDependent
+    );
 
 private:
     ecs::Entity groupEntity;

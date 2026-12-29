@@ -1,7 +1,7 @@
 #include <BLIB/Debug/Plugins/Detail/JoltRenderer.hpp>
 
 #include <BLIB/Cameras/3D/Camera3D.hpp>
-#include <BLIB/Components/RenderInstanceBuffer.hpp>
+#include <BLIB/Components/RenderComponentBuffer.hpp>
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Render/Config/Specializations3D.hpp>
 
@@ -28,7 +28,7 @@ struct InstancePayload {
     glm::vec4  color;
 };
 
-using InstanceBufferComponent      = com::RenderInstanceBuffer<InstancePayload>;
+using InstanceBufferComponent      = com::RenderComponentBuffer<InstancePayload>;
 using InstanceBufferShaderResource = rc::sr::BindfulEntityBufferShaderResource<InstanceBufferComponent>;
 
 InstanceBufferShaderResource test;

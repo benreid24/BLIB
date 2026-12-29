@@ -1,6 +1,7 @@
 #ifndef BLIB_COMPONENTS_MATERIALINSTANCE_HPP
 #define BLIB_COMPONENTS_MATERIALINSTANCE_HPP
 
+#include <BLIB/Components/RenderComponentBuffer.hpp>
 #include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Materials/MaterialDescriptor.hpp>
@@ -181,6 +182,14 @@ private:
     virtual void refreshShaderPayload(rc::mat::MaterialId& descriptor) override;
     virtual void refreshShaderPayload(std::uint32_t& textureId) override;
 };
+
+/**
+ * @brief Type alias for a render component buffer that holds material indices
+ *
+ * @ingroup Components
+ */
+using MaterialRenderComponentBuffer =
+    RenderComponentBuffer<std::uint32_t, RenderBufferComponent<std::uint32_t, MaterialInstance>>;
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 

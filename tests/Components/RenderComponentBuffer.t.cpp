@@ -1,4 +1,4 @@
-#include <BLIB/Components/RenderInstanceBuffer.hpp>
+#include <BLIB/Components/RenderComponentBuffer.hpp>
 #include <gtest/gtest.h>
 
 namespace bl
@@ -39,8 +39,20 @@ struct ComponentPayload {
     int b = -1;
 };
 
-using BufferComponent1 = RenderInstanceComponent<ComponentPayload, Component, int, &ComponentPayload::a>;
-using BufferComponent2 = RenderInstanceComponent<ComponentPayload, Component2, int, &ComponentPayload::b>;
+using BufferComponent1 = RenderBufferComponent<ComponentPayload, Component, int, offsetof(ComponentPayload, a)>;
+using BufferComponent2 = RenderBufferComponent<ComponentPayload, Component2, int, offsetof(ComponentPayload, b)>;
+
+struct DirectComponent : rc::rcom::ShaderResourceComponentBase<DirectComponent, int> {
+    int v = 0;
+
+    virtual void refreshShaderPayload(int& payload) override { payload = v; }
+    void         set(int value) {
+        v = value;
+        markDirty();
+    }
+};
+
+using DirectBuffer = RenderComponentBuffer<int, RenderBufferComponent<int, DirectComponent>>;
 
 struct TestDrawable : public rc::rcom::DrawableBase {
     TestDrawable() { drawParams.instanceCount = 0; }
@@ -52,16 +64,16 @@ struct Impostor {
     static int& getPayload(ComponentPayload& payload) { return payload.a; }
 };
 
-static_assert(detail::IsRenderInstanceComponent<BufferComponent1, ComponentPayload>);
-static_assert(detail::IsRenderInstanceComponent<BufferComponent2, ComponentPayload>);
-static_assert(!detail::IsRenderInstanceComponent<BufferComponent1, Payload>);
-static_assert(!detail::IsRenderInstanceComponent<Impostor, ComponentPayload>);
-static_assert(!detail::IsRenderInstanceComponent<int, ComponentPayload>);
+static_assert(detail::IsRenderComponent<BufferComponent1, ComponentPayload>);
+static_assert(detail::IsRenderComponent<BufferComponent2, ComponentPayload>);
+static_assert(!detail::IsRenderComponent<BufferComponent1, Payload>);
+static_assert(!detail::IsRenderComponent<Impostor, ComponentPayload>);
+static_assert(!detail::IsRenderComponent<int, ComponentPayload>);
 
 } // namespace
 
-TEST(RenderInstanceBuffer, RawBuffer) {
-    using Buffer = RenderInstanceBuffer<Payload>;
+TEST(RenderComponentBuffer, RawBuffer) {
+    using Buffer = RenderComponentBuffer<Payload>;
     Buffer buffer(4);
 
     EXPECT_EQ(buffer.getInstanceCount(), 0);
@@ -83,8 +95,8 @@ TEST(RenderInstanceBuffer, RawBuffer) {
     EXPECT_EQ(buffer[0].a, 5);
 }
 
-TEST(RenderInstanceBuffer, ComponentBacked) {
-    using Buffer = RenderInstanceBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
+TEST(RenderComponentBuffer, ComponentBacked) {
+    using Buffer = RenderComponentBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
 
     Buffer        buffer(4);
     ecs::Registry registry;
@@ -154,8 +166,8 @@ TEST(RenderInstanceBuffer, ComponentBacked) {
     EXPECT_EQ(buffer[1].b, 300);
 }
 
-TEST(RenderInstanceBuffer, EntityDelete) {
-    using Buffer = RenderInstanceBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
+TEST(RenderComponentBuffer, EntityDelete) {
+    using Buffer = RenderComponentBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
 
     Buffer        buffer(4);
     ecs::Registry registry;
@@ -173,8 +185,8 @@ TEST(RenderInstanceBuffer, EntityDelete) {
     EXPECT_EQ(buffer.getInstanceCount(), 0);
 }
 
-TEST(RenderInstanceBuffer, ComponentSync) {
-    using Buffer = RenderInstanceBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
+TEST(RenderComponentBuffer, ComponentSync) {
+    using Buffer = RenderComponentBuffer<ComponentPayload, BufferComponent1, BufferComponent2>;
 
     Buffer        buffer(4);
     ecs::Registry registry;
@@ -198,8 +210,8 @@ TEST(RenderInstanceBuffer, ComponentSync) {
     EXPECT_EQ(buffer[0].b, 63); // stale but no crash
 }
 
-TEST(RenderInstanceBuffer, DrawableSync) {
-    using Buffer = RenderInstanceBuffer<Payload>;
+TEST(RenderComponentBuffer, DrawableSync) {
+    using Buffer = RenderComponentBuffer<Payload>;
 
     Buffer       buffer(4);
     TestDrawable drawable;
@@ -217,6 +229,29 @@ TEST(RenderInstanceBuffer, DrawableSync) {
 
     buffer.removeInstance(0);
     EXPECT_EQ(drawable.getDrawParameters().instanceCount, 1u);
+}
+
+TEST(RenderComponentBuffer, DirectComponentPayload) {
+    DirectBuffer  buffer(4);
+    ecs::Registry registry;
+
+    auto  entity = registry.createEntity(0);
+    auto* comp   = registry.emplaceComponent<DirectComponent>(entity);
+    comp->set(42);
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity));
+    EXPECT_EQ(buffer[0], 42);
+
+    auto  entity2 = registry.createEntity(0);
+    auto* comp2   = registry.emplaceComponent<DirectComponent>(entity2);
+    comp2->set(100);
+    ASSERT_TRUE(buffer.addInstanceFromEntity(registry, entity2));
+    EXPECT_EQ(buffer[1], 100);
+
+    registry.destroyEntity(entity);
+    comp2->set(200);
+    util::DirtyRange range;
+    buffer.refreshShaderPayload(range);
+    EXPECT_EQ(buffer[0], 200);
 }
 
 } // namespace unittest

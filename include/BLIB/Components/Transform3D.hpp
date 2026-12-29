@@ -2,6 +2,7 @@
 #define BLIB_COMPONENTS_TRANSFORM3D_HPP
 
 #include <BLIB/Components/Orientation3D.hpp>
+#include <BLIB/Components/RenderComponentBuffer.hpp>
 #include <BLIB/ECS/Traits/ParentAwareVersioned.hpp>
 #include <BLIB/Reflection/ReflectedObject.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
@@ -174,6 +175,14 @@ private:
 
     friend struct refl::ReflectedObject<Transform3D>;
 };
+
+/**
+ * @brief Render component buffer for Transform3D components
+ *
+ * @ingroup Components
+ */
+using Transform3DRenderComponentBuffer =
+    RenderComponentBuffer<rc::dsi::Transform3DPayload, RenderBufferComponent<rc::dsi::Transform3DPayload, Transform3D>>;
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
 

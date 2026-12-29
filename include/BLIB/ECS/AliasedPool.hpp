@@ -88,6 +88,21 @@ public:
     }
 
     /**
+     * @brief Invokes the given callback over all base and aliasing derived components for the given entity
+     *
+     * @tparam TCallback Callback type. See ComponentPool::forEach
+     * @param entity The entity to invoke the callback for
+     * @param cb The callback to invoke on all base and aliasing derived components
+     */
+    template<typename TCallback>
+    void forEach(Entity entity, const TCallback& cb) {
+        for (auto& pair : aliasInstances) {
+            TBase* component = pair.second->get(entity);
+            if (component) { cb(*component); }
+        }
+    }
+
+    /**
      * @brief Called by Registry to alias new component types as they are discovered
      *
      * @tparam TDerived The component type to alias

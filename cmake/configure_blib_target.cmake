@@ -61,6 +61,9 @@ function(configure_blib_target target_name)
             PROPERTIES
             COMPILE_OPTIONS /w
         )
+
+        # We need bigobj :(
+        target_compile_options(${target_name} PUBLIC /bigobj)
     else()
         # lots of warnings
         target_compile_options(${target_name} PUBLIC -Wall -Wextra -pedantic)
