@@ -6,11 +6,23 @@ namespace bl
 {
 namespace com
 {
-MaterialInstance::MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent)
-: renderer(renderer)
-, drawable(drawComponent)
-, pipeline(&renderer.materialPipelineCache().getPipeline(drawComponent.getDefaultMaterialPipelineId()))
+MaterialInstance::MaterialInstance(const rc::res::MaterialRef& material)
+: renderer(nullptr)
+, drawable(nullptr)
+, pipeline(nullptr)
+, material(material)
 , specializationId(0) {}
+
+MaterialInstance::MaterialInstance(rc::Renderer& renderer, rc::rcom::DrawableBase& drawComponent)
+: renderer(&renderer)
+, drawable(&drawComponent)
+, pipeline(nullptr)
+, specializationId(0) {
+    if (drawable) {
+        pipeline = &renderer.materialPipelineCache().getPipeline(drawable->getDefaultMaterialPipelineId());
+        initDrawable();
+    }
+}
 
 MaterialInstance::MaterialInstance(
     rc::Renderer&           renderer,
@@ -18,34 +30,40 @@ MaterialInstance::MaterialInstance(
     std::uint32_t           materialPipelineId,
     std::uint32_t           specializations
 )
-: renderer(renderer)
-, drawable(drawComponent)
+: renderer(&renderer)
+, drawable(&drawComponent)
 , pipeline(&renderer.materialPipelineCache().getPipeline(materialPipelineId))
-, specializationId(specializations) {}
+, specializationId(specializations) {
+    initDrawable();
+}
 
 MaterialInstance::MaterialInstance(
     rc::Renderer&              renderer,
     rc::rcom::DrawableBase&    drawComponent,
-    rc::mat::MaterialPipeline* pipeline,
+    rc::mat::MaterialPipeline& pipeline,
     std::uint32_t              specializations
 )
-: renderer(renderer)
-, drawable(drawComponent)
-, pipeline(pipeline)
-, specializationId(specializations) {}
+: renderer(&renderer)
+, drawable(&drawComponent)
+, pipeline(&pipeline)
+, specializationId(specializations) {
+    initDrawable();
+}
 
 MaterialInstance::MaterialInstance(
     rc::Renderer&               renderer,
     rc::rcom::DrawableBase&     drawComponent,
-    rc::mat::MaterialPipeline*  pipeline,
+    rc::mat::MaterialPipeline&  pipeline,
     const rc::res::MaterialRef& material,
     std::uint32_t               specializations
 )
-: renderer(renderer)
-, drawable(drawComponent)
-, pipeline(pipeline)
+: renderer(&renderer)
+, drawable(&drawComponent)
+, pipeline(&pipeline)
 , material(material)
-, specializationId(specializations) {}
+, specializationId(specializations) {
+    initDrawable();
+}
 
 MaterialInstance::MaterialInstance(
     rc::Renderer&               renderer,
@@ -54,11 +72,17 @@ MaterialInstance::MaterialInstance(
     const rc::res::MaterialRef& material,
     std::uint32_t               specializations
 )
-: renderer(renderer)
-, drawable(drawComponent)
+: renderer(&renderer)
+, drawable(&drawComponent)
 , pipeline(&renderer.materialPipelineCache().getPipeline(materialPipelineId))
 , material(material)
-, specializationId(specializations) {}
+, specializationId(specializations) {
+    initDrawable();
+}
+
+void MaterialInstance::initDrawable() {
+    if (drawable) { drawable->init(this); }
+}
 
 void MaterialInstance::setMaterial(const rc::res::MaterialRef& m) {
     material = m;
@@ -72,13 +96,25 @@ void MaterialInstance::setPipeline(rc::mat::MaterialPipeline* p, std::uint32_t s
 }
 
 void MaterialInstance::setPipeline(std::uint32_t pipelineId, std::uint32_t specializations) {
-    pipeline         = &renderer.materialPipelineCache().getPipeline(pipelineId);
+    if (!renderer) {
+        BL_LOG_ERROR << "Cannot set pipeline on material for instanced entity. Set the pipeline on the instance group "
+                        "entity instead.";
+        return;
+    }
+
+    pipeline         = &renderer->materialPipelineCache().getPipeline(pipelineId);
     specializationId = specializations;
     onPipelineChange();
 }
 
 void MaterialInstance::setPipeline(rc::mat::MaterialPipelineSettings&& settings, std::uint32_t specializations) {
-    pipeline         = &renderer.materialPipelineCache().getOrCreatePipeline(std::move(settings));
+    if (!renderer) {
+        BL_LOG_ERROR << "Cannot set pipeline on material for instanced entity. Set the pipeline on the instance group "
+                        "entity instead.";
+        return;
+    }
+
+    pipeline         = &renderer->materialPipelineCache().getOrCreatePipeline(std::move(settings));
     specializationId = specializations;
     onPipelineChange();
 }
@@ -97,7 +133,9 @@ MaterialInstance& MaterialInstance::operator=(const MaterialInstance& copy) {
     return *this;
 }
 
-void MaterialInstance::onPipelineChange() { drawable.rebucket(); }
+void MaterialInstance::onPipelineChange() {
+    if (drawable) { drawable->rebucket(); }
+}
 
 void MaterialInstance::onMaterialChange() { markDirty(); }
 

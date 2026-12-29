@@ -19,7 +19,7 @@ protected:
     /**
      * @brief Derived classes should return a pointer to the drawable component here
      */
-    virtual rc::rcom::DrawableBase* getDrawable() = 0;
+    virtual rc::rcom::DrawableBase* getDrawable() { return nullptr; }
 
     /**
      * @brief Returns a pointer to the drawable component for this object if one is present

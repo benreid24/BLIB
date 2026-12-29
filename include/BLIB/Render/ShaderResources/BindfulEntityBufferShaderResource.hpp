@@ -20,8 +20,8 @@ concept ComponentBuffer =
         { constCom.getSize() } -> std::convertible_to<std::size_t>;
         { com.link(tracker, key) } -> std::same_as<void>;
         { com.unlink() } -> std::same_as<void>;
-        static_cast<void (TComponent::*)(std::span<TBufferPayload>&)>(&TComponent::refresh);
-        static_cast<std::span<const TBufferPayload> (TComponent::*)() const>(&TComponent::getFullSpan);
+        static_cast<void (TComponent::*)(util::DirtyRange&)>(&TComponent::refreshShaderPayload);
+        static_cast<const TBufferPayload & (TComponent::*)(std::size_t) const>(&TComponent::operator[]);
     };
 } // namespace detail
 
@@ -37,8 +37,6 @@ class BindfulEntityBufferShaderResource : public BufferShaderResource {
     );
 
 public:
-    using ComponentRefreshPayload = std::span<TBufferPayload>;
-
     static constexpr ds::EntityBindMode     EntityBindMode = ds::EntityBindMode::Bindful;
     static constexpr ds::SpeedBucketSetting SpeedBindMode  = ds::SpeedBucketSetting::SpeedAgnostic;
 
@@ -149,12 +147,20 @@ private:
                 needsFullCopy |= buffer->ensureSize(sourceComponent->getSize());
             }
 
-            // TODO - we have competing concepts of span vs dirty range. span is not enough, nor is dirty range.
-            //        - need to think through proper interface and design
-        }
+            util::DirtyRange dirtyRange;
+            sourceComponent->refreshShaderPayload(dirtyRange);
+            if (needsFullCopy) {
+                dirtyRange    = util::DirtyRange(0, sourceComponent->getSize());
+                needsFullCopy = false;
+            }
 
-        void performTransfer() {
-            if (!sourceComponent || !buffer) { return; }
+            for (unsigned int i = dirtyRange.start; i < dirtyRange.start + dirtyRange.size; ++i) {
+                buffer->operator[](i) = sourceComponent->operator[](i);
+            }
+            if (dirtyRange.size > 0) {
+                buffer->markDirty(dirtyRange.start, dirtyRange.size);
+                buffer->queueTransfer();
+            }
         }
     };
 
@@ -211,7 +217,8 @@ bool BindfulEntityBufferShaderResource<TComponent, TBufferPayload, TDynamicStora
         slot.init(*renderer, com);
     };
 
-    alloc(key.updateFreq == UpdateSpeed::Dynamic ? dynamicSlots : staticSlots);
+    if (key.updateFreq == UpdateSpeed::Dynamic) { alloc(dynamicSlots); }
+    else { alloc(staticSlots); }
     return true;
 }
 
@@ -233,31 +240,20 @@ void BindfulEntityBufferShaderResource<TComponent, TBufferPayload, TDynamicStora
 
 template<typename TComponent, typename TBufferPayload, typename TDynamicStorage, typename TStaticStorage>
 void BindfulEntityBufferShaderResource<TComponent, TBufferPayload, TDynamicStorage, TStaticStorage>::performTransfer() {
-    for (unsigned int i = dirtyTracker.dirtyDynamic.start;
-         i < dirtyTracker.dirtyDynamic.start + dirtyTracker.dirtyDynamic.size;
-         ++i) {
-        dynamicSlots[i].performTransfer();
-    }
-    for (unsigned int i = dirtyTracker.dirtyStatic.start;
-         i < dirtyTracker.dirtyStatic.start + dirtyTracker.dirtyStatic.size;
-         ++i) {
-        staticSlots[i].performTransfer();
-    }
-    dirtyTracker.reset();
+    // noop
 }
 
 template<typename TComponent, typename TBufferPayload, typename TDynamicStorage, typename TStaticStorage>
 void BindfulEntityBufferShaderResource<TComponent, TBufferPayload, TDynamicStorage, TStaticStorage>::copyFromSource() {
-    for (unsigned int i = dirtyTracker.dirtyDynamic.start;
-         i < dirtyTracker.dirtyDynamic.start + dirtyTracker.dirtyDynamic.size;
-         ++i) {
-        dynamicSlots[i].copyFromSource();
-    }
-    for (unsigned int i = dirtyTracker.dirtyStatic.start;
-         i < dirtyTracker.dirtyStatic.start + dirtyTracker.dirtyStatic.size;
-         ++i) {
-        staticSlots[i].copyFromSource();
-    }
+    unsigned int start = dirtyTracker.dirtyDynamicRange().start;
+    unsigned int end   = start + dirtyTracker.dirtyDynamicRange().size;
+    for (unsigned int i = start; i < end; ++i) { dynamicSlots[i].copyFromSource(); }
+
+    start = dirtyTracker.dirtyStaticRange().start;
+    end   = start + dirtyTracker.dirtyStaticRange().size;
+    for (unsigned int i = start; i < end; ++i) { staticSlots[i].copyFromSource(); }
+
+    dirtyTracker.reset();
 }
 
 template<typename TComponent, typename TBufferPayload, typename TDynamicStorage, typename TStaticStorage>
@@ -265,11 +261,11 @@ const vk::Buffer& BindfulEntityBufferShaderResource<TComponent, TBufferPayload, 
     getBuffer(UpdateSpeed speed, std::uint32_t frameIndex, std::uint32_t objectSceneIndex) const {
     if (speed == UpdateSpeed::Dynamic) {
         const auto& slot = dynamicSlots[objectSceneIndex];
-        if (slot.buffer) { return slot->getBuffer(frameIndex); }
+        if (slot.buffer) { return slot.buffer->getBuffer(frameIndex); }
     }
     else {
         const auto& slot = staticSlots[objectSceneIndex];
-        if (slot.buffer) { return slot->getBuffer(frameIndex); }
+        if (slot.buffer) { return slot.buffer->getBuffer(frameIndex); }
     }
 
     // TODO - Can we get here in a valid path?

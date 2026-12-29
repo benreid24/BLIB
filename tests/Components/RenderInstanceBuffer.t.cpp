@@ -98,18 +98,19 @@ TEST(RenderInstanceBuffer, ComponentBacked) {
     EXPECT_EQ(buffer[0].a, 42);
     EXPECT_EQ(buffer[0].b, 63);
 
-    buffer.refreshDirtyComponents(); // reset dirty state from add
+    util::DirtyRange range;
+    buffer.refreshShaderPayload(range); // reset dirty state from add
     comp1->set(100);
-    const auto r1 = buffer.refreshDirtyComponents();
-    EXPECT_EQ(r1.start, 0);
-    EXPECT_EQ(r1.size, 1);
+    buffer.refreshShaderPayload(range);
+    EXPECT_EQ(range.start, 0);
+    EXPECT_EQ(range.size, 1);
     EXPECT_EQ(buffer[0].a, 100);
     EXPECT_EQ(buffer[0].b, 63);
 
     comp2->set(100);
-    const auto r2 = buffer.refreshDirtyComponents();
-    EXPECT_EQ(r2.start, 0);
-    EXPECT_EQ(r2.size, 1);
+    buffer.refreshShaderPayload(range);
+    EXPECT_EQ(range.start, 0);
+    EXPECT_EQ(range.size, 1);
     EXPECT_EQ(buffer[0].a, 100);
     EXPECT_EQ(buffer[0].b, 300);
 
@@ -123,12 +124,12 @@ TEST(RenderInstanceBuffer, ComponentBacked) {
     EXPECT_EQ(buffer[1].a, 5);
     EXPECT_EQ(buffer[1].b, 30);
 
-    buffer.refreshDirtyComponents(); // reset dirty state from add
+    buffer.refreshShaderPayload(range); // reset dirty state from add
     comp2a->set(50);
     comp2b->set(100);
-    const auto r3 = buffer.refreshDirtyComponents();
-    EXPECT_EQ(r3.start, 1);
-    EXPECT_EQ(r3.size, 1);
+    buffer.refreshShaderPayload(range);
+    EXPECT_EQ(range.start, 1);
+    EXPECT_EQ(range.size, 1);
     EXPECT_EQ(buffer[0].a, 100);
     EXPECT_EQ(buffer[0].b, 300);
     EXPECT_EQ(buffer[1].a, 50);
@@ -184,14 +185,15 @@ TEST(RenderInstanceBuffer, ComponentSync) {
     EXPECT_EQ(buffer[0].a, 42);
     EXPECT_EQ(buffer[0].b, -1);
 
-    auto* comp2 = registry.emplaceComponent<Component2>(entity);
+    util::DirtyRange range;
+    auto*            comp2 = registry.emplaceComponent<Component2>(entity);
     comp2->set(21);
-    buffer.refreshDirtyComponents();
+    buffer.refreshShaderPayload(range);
     EXPECT_EQ(buffer[0].b, 63);
 
     registry.removeComponent<Component2>(entity);
     comp1->set(50);
-    buffer.refreshDirtyComponents();
+    buffer.refreshShaderPayload(range);
     EXPECT_EQ(buffer[0].a, 50);
     EXPECT_EQ(buffer[0].b, 63); // stale but no crash
 }

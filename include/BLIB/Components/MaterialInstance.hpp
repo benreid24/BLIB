@@ -26,6 +26,14 @@ class MaterialInstance
 : public rc::rcom::ShaderResourceComponentBase<MaterialInstance, rc::mat::MaterialId, std::uint32_t> {
 public:
     /**
+     * @brief Creates a simple material from the renderer material only. Used for instanced objects that do not control
+     *        their render pipeline
+     *
+     * @param material The material to render with
+     */
+    MaterialInstance(const rc::res::MaterialRef& material);
+
+    /**
      * @brief Creates the material instance using the default pipeline from the drawable component
      *
      * @param renderer The renderer instance
@@ -44,7 +52,7 @@ public:
     MaterialInstance(
         rc::Renderer&              renderer,
         rc::rcom::DrawableBase&    drawComponent,
-        rc::mat::MaterialPipeline* pipeline,
+        rc::mat::MaterialPipeline& pipeline,
         std::uint32_t              specializations = 0
     );
 
@@ -75,7 +83,7 @@ public:
     MaterialInstance(
         rc::Renderer&               renderer,
         rc::rcom::DrawableBase&     drawComponent,
-        rc::mat::MaterialPipeline*  pipeline,
+        rc::mat::MaterialPipeline&  pipeline,
         const rc::res::MaterialRef& material,
         std::uint32_t               specializations = 0
     );
@@ -159,12 +167,13 @@ public:
     MaterialInstance& operator=(const MaterialInstance& copy);
 
 private:
-    rc::Renderer&              renderer;
-    rc::rcom::DrawableBase&    drawable;
+    rc::Renderer*              renderer;
+    rc::rcom::DrawableBase*    drawable;
     rc::mat::MaterialPipeline* pipeline;
     rc::res::MaterialRef       material;
     std::uint32_t              specializationId;
 
+    void initDrawable();
     void onPipelineChange();
     void onMaterialChange();
 

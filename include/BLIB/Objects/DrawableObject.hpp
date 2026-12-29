@@ -7,6 +7,7 @@
 #include <BLIB/Engine.hpp>
 #include <BLIB/Engine/HeaderHelpers.hpp>
 #include <BLIB/Objects/Components/DrawableProvider.hpp>
+#include <BLIB/Objects/Components/Material.hpp>
 #include <BLIB/Objects/Object.hpp>
 #include <BLIB/Render/Components/DrawableBase.hpp>
 #include <BLIB/Render/Scenes/CodeScene.hpp>
@@ -33,7 +34,8 @@ namespace obj
 template<typename TCom>
 class DrawableObject
 : public virtual Object
-, public virtual bcom::DrawableProvider {
+, public virtual bcom::DrawableProvider
+, public virtual bcom::Material {
     static_assert(std::is_base_of_v<rc::rcom::DrawableBase, TCom>, "TCom must derive from DrawableBase");
 
 public:
@@ -93,16 +95,6 @@ public:
      * @brief Returns the drawable component. Only call after create()
      */
     const TCom& component() const;
-
-    /**
-     * @brief Returns the material instance for this entity. Only call after create()
-     */
-    com::MaterialInstance& material();
-
-    /**
-     * @brief Returns the material instance for this entity. Only call after create()
-     */
-    const com::MaterialInstance& material() const;
 
     /**
      * @brief Causes the drawable to flash with the given settings
@@ -213,9 +205,8 @@ protected:
     virtual rc::rcom::DrawableBase* getDrawable() override { return handle; }
 
 private:
-    TCom*                  handle;
-    com::MaterialInstance* materialInstance;
-    bool                   isNoHandleError;
+    TCom* handle;
+    bool  isNoHandleError;
 
     template<typename U>
     friend class DrawableObject;
@@ -298,16 +289,6 @@ const TCom& DrawableObject<TCom>::component() const {
 }
 
 template<typename TCom>
-com::MaterialInstance& DrawableObject<TCom>::material() {
-    return *materialInstance;
-}
-
-template<typename TCom>
-const com::MaterialInstance& DrawableObject<TCom>::material() const {
-    return *materialInstance;
-}
-
-template<typename TCom>
 void DrawableObject<TCom>::flash(float onPeriod, float offPeriod) {
     if (component().getSceneRef().object) { doFlash(onPeriod, offPeriod); }
     else {
@@ -323,9 +304,7 @@ void DrawableObject<TCom>::retryFlash(float onPeriod, float offPeriod) {
 
 template<typename TCom>
 void DrawableObject<TCom>::initMaterial() {
-    materialInstance =
-        engine().ecs().template emplaceComponent<com::MaterialInstance>(entity(), engine().renderer(), component());
-    component().init(materialInstance);
+    if (!hasMaterial()) { createDefaultMaterialInstance(); }
 }
 
 template<typename TCom>
@@ -366,14 +345,8 @@ template<typename... TArgs>
 void DrawableObject<TCom>::createWithMaterial(engine::World& world, std::uint32_t materialPipelineId, TArgs&&... args) {
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
-    handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
-    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
-        entity(),
-        engine().renderer(),
-        component(),
-        materialPipelineId
-    );
-    component().init(materialInstance);
+    handle = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
+    createMaterialInstance(materialPipelineId);
 }
 
 template<typename TCom>
@@ -386,15 +359,8 @@ void DrawableObject<TCom>::createWithMaterial(
 ) {
     if (handle != nullptr) { destroy(); }
     createEntityOnly(world);
-    handle           = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
-    materialInstance = engine().ecs().template emplaceComponent<com::MaterialInstance>(
-        entity(),
-        engine().renderer(),
-        component(),
-        materialPipelineId,
-        material
-    );
-    component().init(materialInstance);
+    handle = world.engine().ecs().template emplaceComponent<TCom>(entity(), std::forward<TArgs>(args)...);
+    createMaterialInstance(materialPipelineId, material);
 }
 
 template<typename TCom>

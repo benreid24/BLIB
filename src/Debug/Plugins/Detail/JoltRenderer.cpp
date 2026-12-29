@@ -31,6 +31,8 @@ struct InstancePayload {
 using InstanceBufferComponent      = com::RenderInstanceBuffer<InstancePayload>;
 using InstanceBufferShaderResource = rc::sr::BindfulEntityBufferShaderResource<InstanceBufferComponent>;
 
+InstanceBufferShaderResource test;
+
 // TODO - shader resource
 // TODO - descriptor binding
 // TODO - descriptor set

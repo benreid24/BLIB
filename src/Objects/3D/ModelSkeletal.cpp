@@ -137,7 +137,7 @@ void ModelSkeletal::processNode(
             }
             else { // add mesh to root
                 component().create(world.engine().renderer(), mesh);
-                auto* matInstance = world.engine().ecs().emplaceComponentWithTx<com::MaterialInstance>(
+                world.engine().ecs().emplaceComponentWithTx<com::MaterialInstance>(
                     meshEntity,
                     tx,
                     world.engine().renderer(),
@@ -145,7 +145,6 @@ void ModelSkeletal::processNode(
                     materialId,
                     mat
                 );
-                component().init(matInstance);
             }
             world.engine().ecs().emplaceComponentWithTx<com::SkeletonIndexLink>(meshEntity, tx);
         }
@@ -162,7 +161,7 @@ void ModelSkeletal::processNode(
         if (meshEntity != entity()) {
             std::visit(
                 [&world, &tx, &mat, meshEntity, materialId](auto& meshComponent) {
-                    auto* matInstance = world.engine().ecs().emplaceComponentWithTx<com::MaterialInstance>(
+                    world.engine().ecs().emplaceComponentWithTx<com::MaterialInstance>(
                         meshEntity,
                         tx,
                         world.engine().renderer(),
@@ -170,7 +169,6 @@ void ModelSkeletal::processNode(
                         materialId,
                         mat
                     );
-                    meshComponent->init(matInstance);
                 },
                 children.back().mesh
             );

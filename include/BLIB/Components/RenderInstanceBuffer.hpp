@@ -181,8 +181,7 @@ template<typename TInstancePayload, typename... TComponents>
 class RenderInstanceBuffer
 : public RenderInstanceBufferBase
 , public ecs::trait::AliasesBase<RenderInstanceBufferBase>
-, public rc::rcom::
-      ShaderResourceComponentBase<RenderInstanceBuffer<TInstancePayload, TComponents...>, std::span<TInstancePayload>>
+, public rc::rcom::ShaderResourceComponentBase<RenderInstanceBuffer<TInstancePayload, TComponents...>, util::DirtyRange>
 , public sig::Listener<ecs::event::EntityDestroyed> {
     static_assert(
         (detail::IsRenderInstanceComponent<TComponents, TInstancePayload> && ...),
@@ -232,13 +231,6 @@ public:
      * @brief Returns the number of instances in the buffer. Provided to satisfy BindfulEntityBufferShaderResource
      */
     std::size_t getSize() const { return getInstanceCount(); }
-
-    /**
-     * @brief Returns a span to the full buffer contents. Provided to satisfy BindfulEntityBufferShaderResource
-     */
-    std::span<const TInstancePayload> getFullSpan() const {
-        return std::span<TInstancePayload>(instanceData.data(), instanceData.size());
-    }
 
     /**
      * @brief Syncs the instance count to draw with the given drawable component
@@ -303,9 +295,9 @@ public:
     /**
      * @brief Called automatically by the renderer when necessary. Copies data from entities into the instance buffer
      *
-     * @return The range of dirty components that were refreshed
+     * @param payload The range of dirty components that were refreshed
      */
-    util::DirtyRange refreshDirtyComponents();
+    virtual void refreshShaderPayload(util::DirtyRange& payload) override;
 
 private:
     struct InstanceMetadata {
@@ -333,7 +325,6 @@ private:
     rc::rcom::DrawableBase*         syncTo;
     rc::sr::EntityDirtyRangeTracker dirtyTracker;
 
-    virtual void refreshShaderPayload(std::span<TInstancePayload>& payload) override;
     virtual void process(const ecs::event::EntityDestroyed& event) override;
     void         updateDrawCount();
 };
@@ -503,8 +494,8 @@ void RenderInstanceBuffer<TInstancePayload, TComponents...>::markInstanceDirty(s
 }
 
 template<typename TInstancePayload, typename... TComponents>
-util::DirtyRange RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshDirtyComponents() {
-    util::DirtyRange range = dirtyTracker.dirtyStaticRange();
+void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayload(util::DirtyRange& range) {
+    range = dirtyTracker.dirtyStaticRange();
     range.combine(dirtyTracker.dirtyDynamicRange());
 
     // per frame dirty range is handled in the buffers themselves
@@ -517,17 +508,6 @@ util::DirtyRange RenderInstanceBuffer<TInstancePayload, TComponents...>::refresh
             instanceMetadata[i].components
         );
     }
-
-    return range;
-}
-
-template<typename TInstancePayload, typename... TComponents>
-void RenderInstanceBuffer<TInstancePayload, TComponents...>::refreshShaderPayload(
-    std::span<TInstancePayload>& payload
-) {
-    const auto range = refreshDirtyComponents();
-    const auto start = instanceData.begin() + range.start;
-    payload          = std::span<TInstancePayload>(start, range.size);
 }
 
 template<typename TInstancePayload, typename... TComponents>
