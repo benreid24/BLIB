@@ -42,6 +42,7 @@
 #include <BLIB/Objects/3D/Cube.hpp>
 #include <BLIB/Objects/3D/Cylinder.hpp>
 #include <BLIB/Objects/3D/HeightmapTerrain.hpp>
+#include <BLIB/Objects/3D/InstancedObject3D.hpp>
 #include <BLIB/Objects/3D/Mesh.hpp>
 #include <BLIB/Objects/3D/ModelSkeletal.hpp>
 #include <BLIB/Objects/3D/ModelStatic.hpp>

@@ -181,6 +181,7 @@ void GenericDescriptorSetInstance<TBindings>::bindForObject(
         set.init(renderer);
         set.allocate(descriptorSetLayout);
         bindings.writeSet(setWriter, set.getSet(), sceneKey.updateFreq, frameIndex, sceneKey.sceneId);
+        setWriter.performWrite(HeaderHelpers::getVulkanLayer(renderer).getDevice());
     }
 
     const auto setRaw = set.getSet();
@@ -232,7 +233,7 @@ void GenericDescriptorSetInstance<TBindings>::postSceneRender() {
     if (isBindless()) { return; }
 
     // per-object sets are lazy updated. perform all writes in batch here
-    setWriter.performWrite(HeaderHelpers::getVulkanLayer(renderer).getDevice());
+    // setWriter.performWrite(HeaderHelpers::getVulkanLayer(renderer).getDevice());
 }
 
 template<typename TBindings>

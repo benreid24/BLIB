@@ -37,26 +37,16 @@ private:
 template<typename TBuffer>
 class RenderComponentBufferHolder : public detail::RenderComponentBufferBase {
 public:
-    /**
-     * @brief Does nothing
-     */
+    RenderComponentBufferHolder() = delete;
+
     RenderComponentBufferHolder(InstanceGroup& me)
     : RenderComponentBufferBase(me)
     , buffer(nullptr) {}
 
-    /**
-     * @brief Does nothing
-     */
     virtual ~RenderComponentBufferHolder() = default;
 
-    /**
-     * @brief Returns the underlying ECS buffer component
-     */
     TBuffer* getBuffer() { return buffer; }
 
-    /**
-     * @brief Returns the underlying ECS buffer component
-     */
     const TBuffer* getBuffer() const { return buffer; }
 
 private:
@@ -64,6 +54,7 @@ private:
 
     virtual void createBuffer(ecs::Registry& registry, ecs::Entity entity, std::uint32_t instanceCountHint) override {
         buffer = registry.emplaceComponent<TBuffer>(entity, instanceCountHint);
+        buffer->addInstanceFromEntity(registry, entity, true);
     }
 
     virtual void automaticallySyncInstanceCount(rc::rcom::DrawableBase* drawable) override {
@@ -85,6 +76,16 @@ private:
 template<typename TBuffer>
 class RenderComponentBuffer {
 public:
+    /**
+     * @brief Deleted
+     */
+    RenderComponentBuffer() = delete;
+
+    /**
+     * @brief Deleted
+     */
+    RenderComponentBuffer(const RenderComponentBuffer&) = delete;
+
     /**
      * @brief Does nothing
      */

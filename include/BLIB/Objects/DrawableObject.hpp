@@ -64,8 +64,9 @@ public:
      *
      * @param scene The scene to add to
      * @param updateFreq Whether the entity is expected to be dynamic or static
+     * @param descriptorFamily The descriptor family to use for this entity
      */
-    void addToScene(rc::Scene* scene, rc::UpdateSpeed updateFreq);
+    void addToScene(rc::Scene* scene, rc::UpdateSpeed updateFreq, unsigned int descriptorFamily = 0);
 
     /**
      * @brief Set whether the entity is hidden or not. May only be called on entities in a scene
@@ -235,14 +236,14 @@ DrawableObject<TCom>::~DrawableObject() {
 }
 
 template<typename TCom>
-void DrawableObject<TCom>::addToScene(rc::Scene* scene, rc::UpdateSpeed updateFreq) {
+void DrawableObject<TCom>::addToScene(rc::Scene* scene, rc::UpdateSpeed updateFreq, unsigned int descriptorFamily) {
     const bool hasHandle = handle != nullptr;
 
     if (entity() == ecs::InvalidEntity || (!hasHandle && isNoHandleError)) {
         throw std::runtime_error("DrawableObject must be created before adding to scene");
     }
 
-    if (hasHandle) { component().addToScene(engine().ecs(), entity(), scene, updateFreq); }
+    if (hasHandle) { component().addToScene(engine().ecs(), entity(), scene, updateFreq, descriptorFamily); }
     onAdd(scene, updateFreq);
 }
 

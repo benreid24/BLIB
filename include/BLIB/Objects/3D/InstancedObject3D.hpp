@@ -3,7 +3,6 @@
 
 #include <BLIB/Objects/3D/PhysicalObject3D.hpp>
 #include <BLIB/Objects/Components/Color.hpp>
-#include <BLIB/Objects/Components/InstanceGroup.hpp>
 #include <BLIB/Objects/Components/Material.hpp>
 #include <BLIB/Objects/Object.hpp>
 
@@ -11,6 +10,10 @@ namespace bl
 {
 namespace obj
 {
+namespace bcom
+{
+class InstanceGroup;
+}
 namespace o3d
 {
 /**

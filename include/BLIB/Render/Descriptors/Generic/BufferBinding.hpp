@@ -83,6 +83,8 @@ private:
 
     TShaderResource*                                      buffer;
     std::variant<BindlessDescriptors, BindfulDescriptors> boundBuffers;
+    std::vector<bool>                                     allocatedDynamic;
+    std::vector<bool>                                     allocatedStatic;
 };
 
 //////////////////////////// INLINE FUNCTIONS /////////////////////////////////
@@ -194,6 +196,9 @@ bool BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType, 
     ecs::Entity entity,
     scene::Key  key
 ) {
+    auto& av = key.updateFreq == UpdateSpeed::Dynamic ? allocatedDynamic : allocatedStatic;
+    if (av.size() <= key.sceneId) { av.resize(key.sceneId + 1, false); }
+    av[key.sceneId] = true;
     return buffer->allocateObject(entity, key);
 }
 
@@ -207,6 +212,8 @@ void BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType, 
     ecs::Entity entity,
     scene::Key  key
 ) {
+    auto& av = key.updateFreq == UpdateSpeed::Dynamic ? allocatedDynamic : allocatedStatic;
+    if (av.size() <= key.sceneId) { av[key.sceneId] = false; }
     return buffer->releaseObject(entity, key);
 }
 
@@ -218,6 +225,9 @@ template<
     bool                     ObjectOptional>
 bool BufferBinding<TShaderResource, ResourceKey, ResourceStore, DescriptorType, ObjectOptional>::
     descriptorUpdateRequired(std::uint32_t frameIndex, UpdateSpeed spd, std::uint32_t objectIndex) const {
+    const auto& av = spd == UpdateSpeed::Dynamic ? allocatedDynamic : allocatedStatic;
+    if (av.size() <= objectIndex || !av[objectIndex]) { return false; }
+
     const auto& buf = buffer->getBuffer(spd, frameIndex, objectIndex);
     if (getBindMode() == ds::EntityBindMode::Bindless) {
         const auto& tracker = std::get<BindlessDescriptors>(boundBuffers);

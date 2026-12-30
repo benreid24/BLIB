@@ -80,6 +80,14 @@ void colorVertex(bl::rc::prim::Vertex3D& v) {
     v.color = glm::vec4{v.pos.x / 300.f + 0.5f, v.pos.y / 30.f, v.pos.z / 300.f + 0.5f, 1.f};
 }
 
+glm::vec3 randomPos() {
+    return glm::vec3{
+        bl::rand::Random::get<float>(-100.f, 100.f),
+        bl::rand::Random::get<float>(10.f, 50.f),
+        bl::rand::Random::get<float>(-100.f, 100.f)
+    };
+}
+
 class CharacterController : public bl::input::Listener {
 public:
     static constexpr float RotationSensitivity = 45.f;
@@ -254,6 +262,18 @@ public:
         model.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
         model.getSkeleton().playAnimation(0);
 
+        instancedCube.create(*physicsWorld, 1.f);
+        instancedCube.getTransform().setPosition(randomPos());
+        instancedCube.createInstanceGroup(11);
+        instancedCube.createPhysicsBody(JPH::EMotionType::Dynamic, bl::com::Physics3D::ObjectLayer::Dynamic);
+        instancedCube
+            .addToScene(scene, bl::rc::UpdateSpeed::Dynamic, bl::rc::cfg::DescriptorFamily3D::InstancedBindful);
+
+        // TODO - can we call this automatically inside the class? circular problem where cannot add before component
+        //        buffers are created but component buffers cannot point to drawable before scene add (i think?)
+        // TODO - instance index logic fails when instance count is 1
+        instancedCube.automaticallySyncInstanceCount();
+
         clickIndicator.create(*physicsWorld, 0.2f, 3);
         clickIndicator.setColor({1.f, 0.f, 0.f, 1.f});
         clickIndicator.addToScene(scene, bl::rc::UpdateSpeed::Dynamic);
@@ -361,6 +381,8 @@ private:
     bl::obj::o3d::Cylinder              aiCharacter;
     bl::obj::o3d::Sphere                clickIndicator;
     bl::obj::o2d::Icon                  crosshair;
+    bl::obj::o3d::Cube                  instancedCube;
+    bl::obj::o3d::InstancedObject3D     instancedCubes[10];
     CharacterController                 characterController;
     CharacterController                 virtualCharacterController;
     bl::obj::o3d::ModelSkeletal         model;

@@ -35,9 +35,9 @@ public:
      * @brief Initializes the object
      */
     DrawableObject3D()
-    : bcom::RenderComponentBuffer<com::Transform3DRenderComponentBuffer>(*this)
-    , bcom::RenderComponentBuffer<com::MaterialRenderComponentBuffer>(*this)
-    , bcom::RenderComponentBuffer<com::ColorRenderComponentBuffer>(*this) {}
+    : bcom::RenderComponentBuffer<com::Transform3DRenderComponentBuffer>(static_cast<bcom::InstanceGroup&>(*this))
+    , bcom::RenderComponentBuffer<com::MaterialRenderComponentBuffer>(static_cast<bcom::InstanceGroup&>(*this))
+    , bcom::RenderComponentBuffer<com::ColorRenderComponentBuffer>(static_cast<bcom::InstanceGroup&>(*this)) {}
 
     /**
      * @brief Destroys the object

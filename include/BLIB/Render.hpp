@@ -19,6 +19,7 @@
 #include <BLIB/Render/Components/SceneObjectRef.hpp>
 #include <BLIB/Render/Components/ShaderResourceComponentBase.hpp>
 #include <BLIB/Render/Config/Constants.hpp>
+#include <BLIB/Render/Config/DescriptorFamily3D.hpp>
 #include <BLIB/Render/Config/Limits.hpp>
 #include <BLIB/Render/Config/MaterialPipelineIds.hpp>
 #include <BLIB/Render/Config/PipelineIds.hpp>

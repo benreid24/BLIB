@@ -2,6 +2,7 @@
 
 #include <BLIB/Engine/Engine.hpp>
 #include <BLIB/Engine/Worlds/World3D.hpp>
+#include <BLIB/Objects/Components/InstanceGroup.hpp>
 
 namespace bl
 {

@@ -130,7 +130,7 @@ private:
         void init(Renderer& renderer, TComponent* component) {
             sourceComponent = component;
             buffer          = std::make_unique<TBuffer>();
-            buffer->create(renderer, sourceComponent->getSize());
+            buffer->create(renderer, std::max(sourceComponent->getSize(), std::size_t(1)));
             needsFullCopy = true;
         }
 
@@ -268,7 +268,6 @@ const vk::Buffer& BindfulEntityBufferShaderResource<TComponent, TBufferPayload, 
         if (slot.buffer) { return slot.buffer->getBuffer(frameIndex); }
     }
 
-    // TODO - Can we get here in a valid path?
     BL_ASSERT(false, "Invalid object index for buffer binding");
 }
 
